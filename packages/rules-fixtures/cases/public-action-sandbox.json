@@ -1,0 +1,6634 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/public-action-sandbox.test.ts",
+  "tests": [
+    {
+      "name": "executes isolated native healing using only exported public data",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "find",
+          "definition": "fixture.human.ambassador",
+          "seat": "seat-human",
+          "as": "target"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.normalDamage",
+          "value": 1
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "call",
+          "function": "public-action-sandbox.exportPublicHealing",
+          "args": [
+            {
+              "$engine": true
+            },
+            "seat-human",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "packet"
+        },
+        {
+          "op": "expect",
+          "path": "$packet",
+          "defined": true
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "before"
+        },
+        {
+          "op": "call",
+          "function": "public-action-sandbox.simulatePublicHealing",
+          "args": [
+            "${packet}",
+            "heal:${target}",
+            "${packet.binding}",
+            {
+              "$catalogValues": true
+            }
+          ],
+          "as": "outcome"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "after"
+        },
+        {
+          "op": "expect",
+          "path": "$after",
+          "equals": "${before}"
+        },
+        {
+          "op": "expect",
+          "path": "$outcome.cards[viewRef=${target}].normalDamage",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "$outcome.cards[viewRef=${target}].rotated",
+          "equals": true
+        },
+        {
+          "op": "bind",
+          "path": "state.instances[ownerSeat=seat-narn&zone=hand].id",
+          "as": "hidden"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${hidden}.definitionId",
+          "value": "fixture.event.power"
+        },
+        {
+          "op": "set",
+          "path": "state.deckOrder.seat-narn",
+          "value": [
+            "inst-127",
+            "inst-123",
+            "inst-137",
+            "inst-153",
+            "inst-121",
+            "inst-109",
+            "inst-159",
+            "inst-141",
+            "inst-177",
+            "inst-161",
+            "inst-129",
+            "inst-169",
+            "inst-113",
+            "inst-149",
+            "inst-167",
+            "inst-163",
+            "inst-107",
+            "inst-119",
+            "inst-147",
+            "inst-95",
+            "inst-179",
+            "inst-151",
+            "inst-101",
+            "inst-117",
+            "inst-173",
+            "inst-139",
+            "inst-157",
+            "inst-175",
+            "inst-115",
+            "inst-133",
+            "inst-125",
+            "inst-143",
+            "inst-155",
+            "inst-131",
+            "inst-135",
+            "inst-145",
+            "inst-97",
+            "inst-171",
+            "inst-111",
+            "inst-103",
+            "inst-165"
+          ]
+        },
+        {
+          "op": "call",
+          "function": "public-action-sandbox.exportPublicHealing",
+          "args": [
+            {
+              "$engine": true
+            },
+            "seat-human",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "packet2"
+        },
+        {
+          "op": "expect",
+          "path": "$packet2",
+          "equals": "${packet}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "heal:${target}"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human.cards[viewRef=${target}].normalDamage",
+          "as": "actual"
+        },
+        {
+          "op": "expect",
+          "path": "$outcome.cards[viewRef=${target}].normalDamage",
+          "equals": "${actual}"
+        },
+        {
+          "op": "call",
+          "function": "public-action-sandbox.simulatePublicHealing",
+          "args": [
+            "${packet}",
+            "buy",
+            "${packet.binding}",
+            {
+              "$catalogValues": true
+            }
+          ],
+          "throws": "Unsupported"
+        },
+        {
+          "op": "bind",
+          "path": "$packet.binding",
+          "as": "binding"
+        },
+        {
+          "op": "set",
+          "path": "$binding.version",
+          "value": {
+            "$add": [
+              "${packet.binding.version}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "call",
+          "function": "public-action-sandbox.simulatePublicHealing",
+          "args": [
+            "${packet}",
+            "heal:${target}",
+            "${binding}",
+            {
+              "$catalogValues": true
+            }
+          ],
+          "throws": "Stale"
+        }
+      ]
+    },
+    {
+      "name": "refuses unexported active effects and private continuations",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "find",
+          "definition": "fixture.human.ambassador",
+          "seat": "seat-human",
+          "as": "target"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.normalDamage",
+          "value": 1
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "call",
+          "function": "public-action-sandbox.exportPublicHealing",
+          "args": [
+            {
+              "$engine": true
+            },
+            "seat-human",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "r1"
+        },
+        {
+          "op": "expect",
+          "path": "$r1",
+          "defined": true
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${target}.entryGeneration",
+          "as": "gen"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.directedEventPlan",
+          "value": {
+            "generation": "${gen}",
+            "targetId": null,
+            "choice": {
+              "decline": true
+            }
+          }
+        },
+        {
+          "op": "call",
+          "function": "public-action-sandbox.exportPublicHealing",
+          "args": [
+            {
+              "$engine": true
+            },
+            "seat-human",
+            {
+              "$catalog": true
+            },
+            {
+              "$out": "continuationIssues"
+            }
+          ],
+          "as": "r2"
+        },
+        {
+          "op": "expect",
+          "path": "$r2",
+          "absent": true
+        },
+        {
+          "op": "expect",
+          "path": "$continuationIssues",
+          "equals": [
+            "Active private directed-event continuation."
+          ]
+        },
+        {
+          "op": "delete",
+          "path": "state.instances.${target}.directedEventPlan"
+        },
+        {
+          "op": "call",
+          "function": "public-action-sandbox.exportPublicHealing",
+          "args": [
+            {
+              "$engine": true
+            },
+            "seat-human",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "r3"
+        },
+        {
+          "op": "expect",
+          "path": "$r3",
+          "defined": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.ignoreNormalDamageUntilEot",
+          "value": true
+        },
+        {
+          "op": "call",
+          "function": "public-action-sandbox.exportPublicHealing",
+          "args": [
+            {
+              "$engine": true
+            },
+            "seat-human",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "r4"
+        },
+        {
+          "op": "expect",
+          "path": "$r4",
+          "absent": true
+        },
+        {
+          "op": "delete",
+          "path": "state.instances.${target}.ignoreNormalDamageUntilEot"
+        },
+        {
+          "op": "push",
+          "path": "state.resumeStack",
+          "value": {
+            "type": "after-action",
+            "actor": "seat-human",
+            "substantive": true
+          }
+        },
+        {
+          "op": "call",
+          "function": "public-action-sandbox.exportPublicHealing",
+          "args": [
+            {
+              "$engine": true
+            },
+            "seat-human",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "r5"
+        },
+        {
+          "op": "expect",
+          "path": "$r5",
+          "absent": true
+        }
+      ]
+    },
+    {
+      "name": "simulates two recovery actions with explicit intervening passes and independent branches",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "find",
+          "definition": "fixture.human.ambassador",
+          "seat": "seat-human",
+          "as": "first"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.ambassador",
+          "zone": "support",
+          "as": "second"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${first}.normalDamage",
+          "value": 1
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${second}.normalDamage",
+          "value": 1
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "call",
+          "function": "public-action-sandbox.exportPublicHealing",
+          "args": [
+            {
+              "$engine": true
+            },
+            "seat-human",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "packet"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "before"
+        },
+        {
+          "op": "call",
+          "function": "public-action-sandbox.simulatePublicHealing",
+          "args": [
+            "${packet}",
+            "heal:${first}",
+            "${packet.binding}",
+            {
+              "$catalogValues": true
+            },
+            "heal:${second}"
+          ],
+          "as": "outcome"
+        },
+        {
+          "op": "expect",
+          "path": "$outcome.actions",
+          "equals": [
+            "heal:${first}",
+            "heal:${second}"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$outcome.assumptions",
+          "equals": [
+            "seat-narn passes"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$outcome.cards[viewRef=${first}].normalDamage",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "$outcome.cards[viewRef=${second}].normalDamage",
+          "equals": 0
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "after"
+        },
+        {
+          "op": "expect",
+          "path": "$after",
+          "equals": "${before}"
+        },
+        {
+          "op": "call",
+          "function": "public-action-sandbox.simulatePublicHealing",
+          "args": [
+            "${packet}",
+            "heal:${second}",
+            "${packet.binding}",
+            {
+              "$catalogValues": true
+            }
+          ],
+          "as": "alternate"
+        },
+        {
+          "op": "expect",
+          "path": "$alternate.cards[viewRef=${first}].normalDamage",
+          "equals": 1
+        },
+        {
+          "op": "call",
+          "function": "public-action-sandbox.simulatePublicHealing",
+          "args": [
+            "${packet}",
+            "heal:${first}",
+            "${packet.binding}",
+            {
+              "$catalogValues": true
+            },
+            "heal:${first}"
+          ],
+          "throws": "unavailable"
+        }
+      ]
+    },
+    {
+      "name": "rejects two full repairs that compete for the same influence",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.cruiser",
+          "zone": "support",
+          "as": "first"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.cruiser",
+          "zone": "support",
+          "as": "second"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${first}.normalDamage",
+          "value": 3
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${second}.normalDamage",
+          "value": 3
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 4
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "call",
+          "function": "public-action-sandbox.exportPublicHealing",
+          "args": [
+            {
+              "$engine": true
+            },
+            "seat-human",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "packet"
+        },
+        {
+          "op": "expect",
+          "path": "$packet.options",
+          "contains": "repair:${first}"
+        },
+        {
+          "op": "expect",
+          "path": "$packet.options",
+          "contains": "repair:${second}"
+        },
+        {
+          "op": "call",
+          "function": "public-action-sandbox.simulatePublicHealing",
+          "args": [
+            "${packet}",
+            "repair:${first}",
+            "${packet.binding}",
+            {
+              "$catalogValues": true
+            },
+            "repair:${second}"
+          ],
+          "throws": "continuation"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${first}.normalDamage",
+          "equals": 3
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "recruits a fleet then contributes its native military strength without touching live state",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.cruiser",
+          "zone": "hand",
+          "as": "recruit"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 12
+        },
+        {
+          "op": "find",
+          "definition": "fixture.narn.ambassador",
+          "seat": "seat-narn",
+          "as": "narnAmb"
+        },
+        {
+          "op": "bind",
+          "path": "state.turn",
+          "as": "turn"
+        },
+        {
+          "op": "serial",
+          "as": "cs"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "military",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.military",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": 3,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[0].id",
+          "as": "conflictId"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "call",
+          "function": "public-action-sandbox.exportPublicHealing",
+          "args": [
+            {
+              "$engine": true
+            },
+            "seat-human",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "packet"
+        },
+        {
+          "op": "expect",
+          "path": "$packet",
+          "defined": true
+        },
+        {
+          "op": "expect",
+          "path": "$packet.options",
+          "contains": "sponsor:${recruit}"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "before"
+        },
+        {
+          "op": "call",
+          "function": "public-action-sandbox.simulatePublicHealing",
+          "args": [
+            "${packet}",
+            "sponsor:${recruit}",
+            "${packet.binding}",
+            {
+              "$catalogValues": true
+            },
+            "support:${recruit}:${conflictId}"
+          ],
+          "as": "result"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "after"
+        },
+        {
+          "op": "expect",
+          "path": "$after",
+          "equals": "${before}"
+        },
+        {
+          "op": "expect",
+          "path": "$result.cards[viewRef=${recruit}].zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "$result.conflicts[0].currentStrength.support",
+          "greaterThan": 0
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${recruit}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "pass"
+        },
+        {
+          "op": "call",
+          "function": "public-action-sandbox.exportPublicHealing",
+          "args": [
+            {
+              "$engine": true
+            },
+            "seat-human",
+            {
+              "$catalog": true
+            },
+            {
+              "$out": "resumedIssues"
+            }
+          ],
+          "as": "resumed"
+        },
+        {
+          "op": "expect",
+          "path": "$resumedIssues",
+          "equals": []
+        },
+        {
+          "op": "expect",
+          "path": "$resumed",
+          "defined": true
+        },
+        {
+          "op": "expect",
+          "path": "$resumed.cards[ref=${recruit}]",
+          "partial": {
+            "lastEntryMethod": "sponsor",
+            "sponsoredAtTurn": "${turn}",
+            "sponsoredBySeat": "seat-human"
+          }
+        },
+        {
+          "op": "expect",
+          "path": "$resumed.paymentReceipts",
+          "absent": true
+        },
+        {
+          "op": "bind",
+          "path": "state.paymentReceipts",
+          "as": "receipts"
+        },
+        {
+          "op": "expect",
+          "path": "$receipts.length",
+          "greaterThan": 0
+        },
+        {
+          "op": "for",
+          "over": {
+            "corruption": [
+              {
+                "unknownPrivateChoice": "concealed"
+              },
+              {
+                "payer": "seat-narn"
+              },
+              {
+                "refunded": true
+              },
+              {
+                "amount": -1
+              },
+              {
+                "restricted": [
+                  {
+                    "id": "concealed-grant",
+                    "amount": 1
+                  }
+                ]
+              },
+              {
+                "discount": 2
+              },
+              {
+                "eventSourceId": "private-event"
+              }
+            ]
+          },
+          "steps": [
+            {
+              "op": "set",
+              "path": "state.paymentReceipts",
+              "value": "${receipts}"
+            },
+            {
+              "op": "merge",
+              "path": "state.paymentReceipts[0]",
+              "value": "${corruption}"
+            },
+            {
+              "op": "call",
+              "function": "public-action-sandbox.inspectPublicReconstruction",
+              "args": [
+                {
+                  "$engine": true
+                },
+                "seat-human",
+                {
+                  "$catalog": true
+                }
+              ],
+              "as": "insp"
+            },
+            {
+              "op": "expect",
+              "path": "$insp.issues",
+              "contains": "Unsupported ordinary payment history."
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.paymentReceipts",
+          "value": "${receipts}"
+        },
+        {
+          "op": "call",
+          "function": "public-action-sandbox.simulatePublicHealing",
+          "args": [
+            {
+              "$jsonCopy": "$resumed"
+            },
+            "support:${recruit}:${conflictId}",
+            "${resumed.binding}",
+            {
+              "$catalogValues": true
+            }
+          ],
+          "as": "resumedResult"
+        },
+        {
+          "op": "expect",
+          "path": "$resumedResult.conflicts[0].currentStrength",
+          "equals": "${result.conflicts[0].currentStrength}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "support:${recruit}:${conflictId}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.conflicts[0].currentStrength",
+          "equals": "${result.conflicts[0].currentStrength}"
+        }
+      ]
+    },
+    {
+      "name": "combines two participants and rejects stale or modified commitments",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "find",
+          "definition": "fixture.human.ambassador",
+          "seat": "seat-human",
+          "as": "first"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.ambassador",
+          "zone": "support",
+          "as": "second"
+        },
+        {
+          "op": "find",
+          "definition": "fixture.narn.ambassador",
+          "seat": "seat-narn",
+          "as": "narnAmb"
+        },
+        {
+          "op": "serial",
+          "as": "cs"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": 2,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[0].id",
+          "as": "conflictId"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "call",
+          "function": "public-action-sandbox.exportPublicHealing",
+          "args": [
+            {
+              "$engine": true
+            },
+            "seat-human",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "packet"
+        },
+        {
+          "op": "call",
+          "function": "public-action-sandbox.simulatePublicHealing",
+          "args": [
+            "${packet}",
+            "support:${first}:${conflictId}",
+            "${packet.binding}",
+            {
+              "$catalogValues": true
+            }
+          ],
+          "as": "one"
+        },
+        {
+          "op": "call",
+          "function": "public-action-sandbox.simulatePublicHealing",
+          "args": [
+            "${packet}",
+            "support:${first}:${conflictId}",
+            "${packet.binding}",
+            {
+              "$catalogValues": true
+            },
+            "support:${second}:${conflictId}"
+          ],
+          "as": "two"
+        },
+        {
+          "op": "expect",
+          "path": "$one.conflicts[0].currentStrength.support",
+          "equals": 1
+        },
+        {
+          "op": "expect",
+          "path": "$two.conflicts[0].currentStrength.support",
+          "equals": 2
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${first}.entryGeneration",
+          "as": "firstGen"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[0].commitments",
+          "value": [
+            {
+              "instanceId": "${first}",
+              "seatId": "seat-human",
+              "sideSeat": "seat-human",
+              "role": "support",
+              "sourceAbility": "diplomacy",
+              "asAbility": "diplomacy",
+              "entryGeneration": {
+                "$add": [
+                  "${firstGen}",
+                  1
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "op": "call",
+          "function": "public-action-sandbox.exportPublicHealing",
+          "args": [
+            {
+              "$engine": true
+            },
+            "seat-human",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "e1"
+        },
+        {
+          "op": "expect",
+          "path": "$e1",
+          "absent": true
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[0].commitments[0].entryGeneration",
+          "value": "${firstGen}"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[0].commitments[0].highestTraitAbility",
+          "value": true
+        },
+        {
+          "op": "call",
+          "function": "public-action-sandbox.exportPublicHealing",
+          "args": [
+            {
+              "$engine": true
+            },
+            "seat-human",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "e2"
+        },
+        {
+          "op": "expect",
+          "path": "$e2",
+          "absent": true
+        }
+      ]
+    },
+    {
+      "name": "does not reuse a rotated sponsor for a second recruitment",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.cruiser",
+          "zone": "hand",
+          "as": "first"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.cruiser",
+          "zone": "hand",
+          "as": "second"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 12
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "call",
+          "function": "public-action-sandbox.exportPublicHealing",
+          "args": [
+            {
+              "$engine": true
+            },
+            "seat-human",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "packet"
+        },
+        {
+          "op": "expect",
+          "path": "$packet.options",
+          "contains": "sponsor:${second}"
+        },
+        {
+          "op": "call",
+          "function": "public-action-sandbox.simulatePublicHealing",
+          "args": [
+            "${packet}",
+            "sponsor:${first}",
+            "${packet.binding}",
+            {
+              "$catalogValues": true
+            },
+            "sponsor:${second}"
+          ],
+          "throws": "unavailable"
+        }
+      ]
+    },
+    {
+      "name": "reconstructs a natively declared and revealed conflict card",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "helpers#startAction",
+          "args": [
+            {
+              "humanThird": "fixture.conflict.diplomacy",
+              "declareHuman": true
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[0].cardInstanceId",
+          "matches": ".+"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[0].status",
+          "equals": "initiated"
+        },
+        {
+          "op": "find",
+          "definition": "fixture.human.ambassador",
+          "seat": "seat-human",
+          "as": "actor"
+        },
+        {
+          "op": "call",
+          "function": "public-action-sandbox.exportPublicHealing",
+          "args": [
+            {
+              "$engine": true
+            },
+            "seat-human",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "packet"
+        },
+        {
+          "op": "expect",
+          "path": "$packet",
+          "defined": true
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[0].cardInstanceId",
+          "as": "cardId"
+        },
+        {
+          "op": "expect",
+          "path": "$packet.conflicts[0].source.ref",
+          "equals": "${cardId}"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[0].monitoredInitiator",
+          "equals": {
+            "actor": "seat-human",
+            "origin": "voluntary"
+          }
+        },
+        {
+          "op": "expect",
+          "path": "$packet.$json",
+          "notContains": "monitoredInitiator"
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[0].monitoredInitiator",
+          "as": "provenance"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[0].monitoredInitiator",
+          "value": {
+            "actor": "seat-human",
+            "origin": "voluntary",
+            "unknown": true
+          }
+        },
+        {
+          "op": "call",
+          "function": "public-action-sandbox.exportPublicHealing",
+          "args": [
+            {
+              "$engine": true
+            },
+            "seat-human",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "e1"
+        },
+        {
+          "op": "expect",
+          "path": "$e1",
+          "absent": true
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[0].monitoredInitiator",
+          "value": {
+            "actor": "not-a-seat",
+            "origin": "mandatory"
+          }
+        },
+        {
+          "op": "call",
+          "function": "public-action-sandbox.exportPublicHealing",
+          "args": [
+            {
+              "$engine": true
+            },
+            "seat-human",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "e2"
+        },
+        {
+          "op": "expect",
+          "path": "$e2",
+          "absent": true
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[0].monitoredInitiator",
+          "value": "${provenance}"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "before"
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[0].id",
+          "as": "conflictId"
+        },
+        {
+          "op": "call",
+          "function": "public-action-sandbox.simulatePublicHealing",
+          "args": [
+            "${packet}",
+            "support:${actor}:${conflictId}",
+            "${packet.binding}",
+            {
+              "$catalogValues": true
+            }
+          ],
+          "as": "result"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "after"
+        },
+        {
+          "op": "expect",
+          "path": "$after",
+          "equals": "${before}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "support:${actor}:${conflictId}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.conflicts",
+          "equals": "${result.conflicts}"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[0].commitments[instanceId=${actor}].monitoredCause",
+          "equals": {
+            "actor": "seat-human",
+            "origin": "voluntary"
+          }
+        },
+        {
+          "op": "expect",
+          "path": "$packet.$json",
+          "notContains": "monitoredCause"
+        }
+      ]
+    },
+    {
+      "name": "recruits then supports a revealed military conflict and preserves hidden-information isolation",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "helpers#startAction",
+          "args": [
+            {
+              "humanThird": "fixture.conflict.military",
+              "declareHuman": true
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[0].id",
+          "as": "conflictId"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.cruiser",
+          "zone": "hand",
+          "as": "recruit"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 12
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "call",
+          "function": "public-action-sandbox.exportPublicHealing",
+          "args": [
+            {
+              "$engine": true
+            },
+            "seat-human",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "packet"
+        },
+        {
+          "op": "expect",
+          "path": "$packet",
+          "defined": true
+        },
+        {
+          "op": "bind",
+          "path": "state.instances[ownerSeat=seat-narn&zone=hand].id",
+          "as": "hidden"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${hidden}.definitionId",
+          "value": "fixture.event.power"
+        },
+        {
+          "op": "set",
+          "path": "state.deckOrder.seat-narn",
+          "value": [
+            "inst-127",
+            "inst-123",
+            "inst-137",
+            "inst-153",
+            "inst-121",
+            "inst-109",
+            "inst-159",
+            "inst-141",
+            "inst-177",
+            "inst-161",
+            "inst-129",
+            "inst-169",
+            "inst-113",
+            "inst-149",
+            "inst-167",
+            "inst-163",
+            "inst-107",
+            "inst-119",
+            "inst-147",
+            "inst-95",
+            "inst-179",
+            "inst-151",
+            "inst-101",
+            "inst-117",
+            "inst-173",
+            "inst-139",
+            "inst-157",
+            "inst-175",
+            "inst-115",
+            "inst-133",
+            "inst-125",
+            "inst-143",
+            "inst-155",
+            "inst-131",
+            "inst-135",
+            "inst-145",
+            "inst-97",
+            "inst-171",
+            "inst-111",
+            "inst-103",
+            "inst-165"
+          ]
+        },
+        {
+          "op": "call",
+          "function": "public-action-sandbox.exportPublicHealing",
+          "args": [
+            {
+              "$engine": true
+            },
+            "seat-human",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "packet2"
+        },
+        {
+          "op": "expect",
+          "path": "$packet2",
+          "equals": "${packet}"
+        },
+        {
+          "op": "call",
+          "function": "public-action-sandbox.simulatePublicHealing",
+          "args": [
+            {
+              "$jsonCopy": "$packet"
+            },
+            "sponsor:${recruit}",
+            "${packet.binding}",
+            {
+              "$catalogValues": true
+            },
+            "support:${recruit}:${conflictId}"
+          ],
+          "as": "outcome"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${recruit}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "pass"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "support:${recruit}:${conflictId}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.conflicts",
+          "equals": "${outcome.conflicts}"
+        }
+      ]
+    },
+    {
+      "name": "rejects concealed, missing, stale, and unsupported conflict sources",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "helpers#startAction",
+          "args": [
+            {
+              "humanThird": "fixture.conflict.diplomacy",
+              "declareHuman": true
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[0].cardInstanceId",
+          "as": "sourceId"
+        },
+        {
+          "op": "call",
+          "function": "public-action-sandbox.exportPublicHealing",
+          "args": [
+            {
+              "$engine": true
+            },
+            "seat-human",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "packet"
+        },
+        {
+          "op": "expect",
+          "path": "$packet",
+          "defined": true
+        },
+        {
+          "op": "bind",
+          "path": "$packet",
+          "as": "tampered"
+        },
+        {
+          "op": "bind",
+          "path": "$packet.conflicts[0].source.generation",
+          "as": "gen"
+        },
+        {
+          "op": "set",
+          "path": "$tampered.conflicts[0].source.generation",
+          "value": {
+            "$add": [
+              "${gen}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "path": "$packet.options[0]",
+          "as": "option0"
+        },
+        {
+          "op": "call",
+          "function": "public-action-sandbox.simulatePublicHealing",
+          "args": [
+            "${tampered}",
+            "${option0}",
+            "${packet.binding}",
+            {
+              "$catalogValues": true
+            }
+          ],
+          "throws": "Invalid public conflict source"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${sourceId}.faceDown",
+          "value": true
+        },
+        {
+          "op": "call",
+          "function": "public-action-sandbox.exportPublicHealing",
+          "args": [
+            {
+              "$engine": true
+            },
+            "seat-human",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "e1"
+        },
+        {
+          "op": "expect",
+          "path": "$e1",
+          "absent": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${sourceId}.faceDown",
+          "value": false
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[0].declarationSourceGeneration",
+          "as": "dsg"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[0].declarationSourceGeneration",
+          "value": {
+            "$add": [
+              "${dsg}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "call",
+          "function": "public-action-sandbox.exportPublicHealing",
+          "args": [
+            {
+              "$engine": true
+            },
+            "seat-human",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "e2"
+        },
+        {
+          "op": "expect",
+          "path": "$e2",
+          "absent": true
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[0].declarationSourceGeneration",
+          "value": "${dsg}"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${sourceId}",
+          "as": "sourceCopy"
+        },
+        {
+          "op": "delete",
+          "path": "state.instances.${sourceId}"
+        },
+        {
+          "op": "call",
+          "function": "public-action-sandbox.exportPublicHealing",
+          "args": [
+            {
+              "$engine": true
+            },
+            "seat-human",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "e3"
+        },
+        {
+          "op": "expect",
+          "path": "$e3",
+          "absent": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${sourceId}",
+          "value": "${sourceCopy}"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${sourceId}.definitionId",
+          "as": "sourceDef"
+        },
+        {
+          "op": "patchCard",
+          "id": "${sourceDef}",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "conflict.resolve-first"
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[0].behaviorId",
+          "value": "conflict.resolve-first"
+        },
+        {
+          "op": "call",
+          "function": "public-action-sandbox.exportPublicHealing",
+          "args": [
+            {
+              "$engine": true
+            },
+            "seat-human",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "e4"
+        },
+        {
+          "op": "expect",
+          "path": "$e4",
+          "absent": true
+        }
+      ]
+    },
+    {
+      "name": "reconstructs public permanent modifiers through native participation",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "helpers#startAction",
+          "args": [
+            {
+              "humanThird": "fixture.conflict.diplomacy",
+              "declareHuman": true
+            }
+          ]
+        },
+        {
+          "op": "find",
+          "definition": "fixture.human.ambassador",
+          "seat": "seat-human",
+          "as": "source"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.ambassador",
+          "zone": "support",
+          "as": "target"
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[0].id",
+          "as": "conflictId"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${source}.normalDamage",
+          "value": 1
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.printedDelta.diplomacy",
+          "value": 1
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${source}.entryGeneration",
+          "as": "srcGen"
+        },
+        {
+          "op": "push",
+          "path": "state.instances.${target}.continuous",
+          "value": {
+            "sourceId": "${source}",
+            "sourceGeneration": "${srcGen}",
+            "ability": "diplomacy",
+            "amount": 2,
+            "until": "permanent",
+            "createsPsi": false
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "call",
+          "function": "public-action-sandbox.exportPublicHealing",
+          "args": [
+            {
+              "$engine": true
+            },
+            "seat-human",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "packet"
+        },
+        {
+          "op": "expect",
+          "path": "$packet",
+          "defined": true
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "before"
+        },
+        {
+          "op": "call",
+          "function": "public-action-sandbox.simulatePublicHealing",
+          "args": [
+            {
+              "$jsonCopy": "$packet"
+            },
+            "heal:${source}",
+            "${packet.binding}",
+            {
+              "$catalogValues": true
+            },
+            "support:${target}:${conflictId}"
+          ],
+          "as": "sim"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "after"
+        },
+        {
+          "op": "expect",
+          "path": "$after",
+          "equals": "${before}"
+        },
+        {
+          "op": "expect",
+          "path": "$sim.conflicts[0].currentStrength.support",
+          "equals": 4
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "heal:${source}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "pass"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "support:${target}:${conflictId}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.conflicts",
+          "equals": "${sim.conflicts}"
+        },
+        {
+          "op": "bind",
+          "path": "$sim.cards[viewRef=${target}].abilities",
+          "as": "simAbil"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.cards[viewRef=${target}].abilities",
+          "equals": "${simAbil}"
+        },
+        {
+          "op": "set",
+          "path": "$packet.cards[ref=${target}].modifiers[0].amount",
+          "value": 99
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.continuous[0].amount",
+          "equals": 2
+        }
+      ]
+    },
+    {
+      "name": "reconstructs public endOfTurn modifiers through native participation",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "helpers#startAction",
+          "args": [
+            {
+              "humanThird": "fixture.conflict.diplomacy",
+              "declareHuman": true
+            }
+          ]
+        },
+        {
+          "op": "find",
+          "definition": "fixture.human.ambassador",
+          "seat": "seat-human",
+          "as": "source"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.ambassador",
+          "zone": "support",
+          "as": "target"
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[0].id",
+          "as": "conflictId"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${source}.normalDamage",
+          "value": 1
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.printedDelta.diplomacy",
+          "value": 1
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${source}.entryGeneration",
+          "as": "srcGen"
+        },
+        {
+          "op": "push",
+          "path": "state.instances.${target}.continuous",
+          "value": {
+            "sourceId": "${source}",
+            "sourceGeneration": "${srcGen}",
+            "ability": "diplomacy",
+            "amount": 2,
+            "until": "endOfTurn",
+            "createsPsi": false
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "call",
+          "function": "public-action-sandbox.exportPublicHealing",
+          "args": [
+            {
+              "$engine": true
+            },
+            "seat-human",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "packet"
+        },
+        {
+          "op": "expect",
+          "path": "$packet",
+          "defined": true
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "before"
+        },
+        {
+          "op": "call",
+          "function": "public-action-sandbox.simulatePublicHealing",
+          "args": [
+            {
+              "$jsonCopy": "$packet"
+            },
+            "heal:${source}",
+            "${packet.binding}",
+            {
+              "$catalogValues": true
+            },
+            "support:${target}:${conflictId}"
+          ],
+          "as": "sim"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "after"
+        },
+        {
+          "op": "expect",
+          "path": "$after",
+          "equals": "${before}"
+        },
+        {
+          "op": "expect",
+          "path": "$sim.conflicts[0].currentStrength.support",
+          "equals": 4
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "heal:${source}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "pass"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "support:${target}:${conflictId}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.conflicts",
+          "equals": "${sim.conflicts}"
+        },
+        {
+          "op": "bind",
+          "path": "$sim.cards[viewRef=${target}].abilities",
+          "as": "simAbil"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.cards[viewRef=${target}].abilities",
+          "equals": "${simAbil}"
+        },
+        {
+          "op": "set",
+          "path": "$packet.cards[ref=${target}].modifiers[0].amount",
+          "value": 99
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.continuous[0].amount",
+          "equals": 2
+        }
+      ]
+    },
+    {
+      "name": "reconstructs public whileSourceInPlay modifiers through native participation",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "helpers#startAction",
+          "args": [
+            {
+              "humanThird": "fixture.conflict.diplomacy",
+              "declareHuman": true
+            }
+          ]
+        },
+        {
+          "op": "find",
+          "definition": "fixture.human.ambassador",
+          "seat": "seat-human",
+          "as": "source"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.ambassador",
+          "zone": "support",
+          "as": "target"
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[0].id",
+          "as": "conflictId"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${source}.normalDamage",
+          "value": 1
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.printedDelta.diplomacy",
+          "value": 1
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${source}.entryGeneration",
+          "as": "srcGen"
+        },
+        {
+          "op": "push",
+          "path": "state.instances.${target}.continuous",
+          "value": {
+            "sourceId": "${source}",
+            "sourceGeneration": "${srcGen}",
+            "ability": "diplomacy",
+            "amount": 2,
+            "until": "whileSourceInPlay",
+            "createsPsi": false
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "call",
+          "function": "public-action-sandbox.exportPublicHealing",
+          "args": [
+            {
+              "$engine": true
+            },
+            "seat-human",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "packet"
+        },
+        {
+          "op": "expect",
+          "path": "$packet",
+          "defined": true
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "before"
+        },
+        {
+          "op": "call",
+          "function": "public-action-sandbox.simulatePublicHealing",
+          "args": [
+            {
+              "$jsonCopy": "$packet"
+            },
+            "heal:${source}",
+            "${packet.binding}",
+            {
+              "$catalogValues": true
+            },
+            "support:${target}:${conflictId}"
+          ],
+          "as": "sim"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "after"
+        },
+        {
+          "op": "expect",
+          "path": "$after",
+          "equals": "${before}"
+        },
+        {
+          "op": "expect",
+          "path": "$sim.conflicts[0].currentStrength.support",
+          "equals": 4
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "heal:${source}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "pass"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "support:${target}:${conflictId}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.conflicts",
+          "equals": "${sim.conflicts}"
+        },
+        {
+          "op": "bind",
+          "path": "$sim.cards[viewRef=${target}].abilities",
+          "as": "simAbil"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.cards[viewRef=${target}].abilities",
+          "equals": "${simAbil}"
+        },
+        {
+          "op": "set",
+          "path": "$packet.cards[ref=${target}].modifiers[0].amount",
+          "value": 99
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.continuous[0].amount",
+          "equals": 2
+        }
+      ]
+    },
+    {
+      "name": "reconstructs public whileSourceRotated modifiers through native participation",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "helpers#startAction",
+          "args": [
+            {
+              "humanThird": "fixture.conflict.diplomacy",
+              "declareHuman": true
+            }
+          ]
+        },
+        {
+          "op": "find",
+          "definition": "fixture.human.ambassador",
+          "seat": "seat-human",
+          "as": "source"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.ambassador",
+          "zone": "support",
+          "as": "target"
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[0].id",
+          "as": "conflictId"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${source}.normalDamage",
+          "value": 1
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.printedDelta.diplomacy",
+          "value": 1
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${source}.entryGeneration",
+          "as": "srcGen"
+        },
+        {
+          "op": "push",
+          "path": "state.instances.${target}.continuous",
+          "value": {
+            "sourceId": "${source}",
+            "sourceGeneration": "${srcGen}",
+            "ability": "diplomacy",
+            "amount": 2,
+            "until": "whileSourceRotated",
+            "createsPsi": false
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "call",
+          "function": "public-action-sandbox.exportPublicHealing",
+          "args": [
+            {
+              "$engine": true
+            },
+            "seat-human",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "packet"
+        },
+        {
+          "op": "expect",
+          "path": "$packet",
+          "defined": true
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "before"
+        },
+        {
+          "op": "call",
+          "function": "public-action-sandbox.simulatePublicHealing",
+          "args": [
+            {
+              "$jsonCopy": "$packet"
+            },
+            "heal:${source}",
+            "${packet.binding}",
+            {
+              "$catalogValues": true
+            },
+            "support:${target}:${conflictId}"
+          ],
+          "as": "sim"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "after"
+        },
+        {
+          "op": "expect",
+          "path": "$after",
+          "equals": "${before}"
+        },
+        {
+          "op": "expect",
+          "path": "$sim.conflicts[0].currentStrength.support",
+          "equals": 4
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "heal:${source}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "pass"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "support:${target}:${conflictId}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.conflicts",
+          "equals": "${sim.conflicts}"
+        },
+        {
+          "op": "bind",
+          "path": "$sim.cards[viewRef=${target}].abilities",
+          "as": "simAbil"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.cards[viewRef=${target}].abilities",
+          "equals": "${simAbil}"
+        },
+        {
+          "op": "set",
+          "path": "$packet.cards[ref=${target}].modifiers[0].amount",
+          "value": 99
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.continuous[0].amount",
+          "equals": 2
+        }
+      ]
+    },
+    {
+      "name": "keeps rotation-dependent bonuses inactive until their public source rotates",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "helpers#startAction",
+          "args": [
+            {
+              "humanThird": "fixture.conflict.diplomacy",
+              "declareHuman": true
+            }
+          ]
+        },
+        {
+          "op": "find",
+          "definition": "fixture.human.ambassador",
+          "seat": "seat-human",
+          "as": "source"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.ambassador",
+          "zone": "support",
+          "as": "target"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${source}.entryGeneration",
+          "as": "srcGen"
+        },
+        {
+          "op": "push",
+          "path": "state.instances.${target}.continuous",
+          "value": {
+            "sourceId": "${source}",
+            "sourceGeneration": "${srcGen}",
+            "ability": "diplomacy",
+            "amount": 3,
+            "until": "whileSourceRotated",
+            "createsPsi": false
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "call",
+          "function": "public-action-sandbox.exportPublicHealing",
+          "args": [
+            {
+              "$engine": true
+            },
+            "seat-human",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "packet"
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[0].id",
+          "as": "conflictId"
+        },
+        {
+          "op": "call",
+          "function": "public-action-sandbox.simulatePublicHealing",
+          "args": [
+            "${packet}",
+            "support:${target}:${conflictId}",
+            "${packet.binding}",
+            {
+              "$catalogValues": true
+            }
+          ],
+          "as": "sim"
+        },
+        {
+          "op": "expect",
+          "path": "$sim.conflicts[0].currentStrength.support",
+          "equals": 1
+        }
+      ]
+    },
+    {
+      "name": "rejects hidden, stale, and action-linked modifier sources",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "find",
+          "definition": "fixture.human.ambassador",
+          "seat": "seat-human",
+          "as": "target"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.normalDamage",
+          "value": 1
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.ambassador",
+          "zone": "support",
+          "as": "source"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${source}.entryGeneration",
+          "as": "srcGen"
+        },
+        {
+          "op": "push",
+          "path": "state.instances.${target}.continuous",
+          "value": {
+            "sourceId": "${source}",
+            "sourceGeneration": "${srcGen}",
+            "ability": "diplomacy",
+            "amount": 2,
+            "until": "permanent",
+            "createsPsi": false
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "call",
+          "function": "public-action-sandbox.exportPublicHealing",
+          "args": [
+            {
+              "$engine": true
+            },
+            "seat-human",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "packet"
+        },
+        {
+          "op": "expect",
+          "path": "$packet",
+          "defined": true
+        },
+        {
+          "op": "bind",
+          "path": "$packet",
+          "as": "forged"
+        },
+        {
+          "op": "bind",
+          "path": "$packet.cards[ref=${target}].modifiers[0].sourceGeneration",
+          "as": "fg"
+        },
+        {
+          "op": "set",
+          "path": "$forged.cards[ref=${target}].modifiers[0].sourceGeneration",
+          "value": {
+            "$add": [
+              "${fg}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "call",
+          "function": "public-action-sandbox.simulatePublicHealing",
+          "args": [
+            "${forged}",
+            "heal:${target}",
+            "${packet.binding}",
+            {
+              "$catalogValues": true
+            }
+          ],
+          "throws": "Unsupported public ability modifier"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${source}.faceDown",
+          "value": true
+        },
+        {
+          "op": "call",
+          "function": "public-action-sandbox.exportPublicHealing",
+          "args": [
+            {
+              "$engine": true
+            },
+            "seat-human",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "e1"
+        },
+        {
+          "op": "expect",
+          "path": "$e1",
+          "absent": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${source}.faceDown",
+          "value": false
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${target}.continuous[0].sourceGeneration",
+          "as": "mg"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.continuous[0].sourceGeneration",
+          "value": {
+            "$add": [
+              "${mg}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "call",
+          "function": "public-action-sandbox.exportPublicHealing",
+          "args": [
+            {
+              "$engine": true
+            },
+            "seat-human",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "e2"
+        },
+        {
+          "op": "expect",
+          "path": "$e2",
+          "absent": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.continuous[0].sourceGeneration",
+          "value": "${mg}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.continuous[0].cardActionId",
+          "value": "unexported-action"
+        },
+        {
+          "op": "call",
+          "function": "public-action-sandbox.exportPublicHealing",
+          "args": [
+            {
+              "$engine": true
+            },
+            "seat-human",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "e3"
+        },
+        {
+          "op": "expect",
+          "path": "$e3",
+          "absent": true
+        }
+      ]
+    },
+    {
+      "name": "reconstructs Veteran Fleet and its host for native conflict participation",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "helpers#startAction",
+          "args": [
+            {
+              "humanThird": "fixture.conflict.military",
+              "declareHuman": true
+            }
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.cruiser",
+          "zone": "support",
+          "as": "host"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1620",
+          "zone": "support",
+          "as": "attachment"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${attachment}.attachedTo",
+          "value": "${host}"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${host}.entryGeneration",
+          "as": "hostGen"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "call",
+          "function": "public-action-sandbox.exportPublicHealing",
+          "args": [
+            {
+              "$engine": true
+            },
+            "seat-human",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "packet"
+        },
+        {
+          "op": "expect",
+          "path": "$packet",
+          "defined": true
+        },
+        {
+          "op": "expect",
+          "path": "$packet.cards[ref=${attachment}].attachment",
+          "equals": {
+            "hostRef": "${host}",
+            "hostGeneration": "${hostGen}"
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[0].id",
+          "as": "conflictId"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "before"
+        },
+        {
+          "op": "call",
+          "function": "public-action-sandbox.simulatePublicHealing",
+          "args": [
+            {
+              "$jsonCopy": "$packet"
+            },
+            "support:${host}:${conflictId}",
+            "${packet.binding}",
+            {
+              "$catalogValues": true
+            }
+          ],
+          "as": "sim"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "after"
+        },
+        {
+          "op": "expect",
+          "path": "$after",
+          "equals": "${before}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "support:${host}:${conflictId}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.conflicts",
+          "equals": "${sim.conflicts}"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[\"fixture.human.cruiser\"].printedAbilities.military",
+          "as": "mil",
+          "default": 0
+        },
+        {
+          "op": "expect",
+          "path": "$sim.conflicts[0].currentStrength.support",
+          "equals": {
+            "$add": [
+              "${mil}",
+              1
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "reconstructs Latent Telepath using native Psi creation",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "as": "host"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:778",
+          "zone": "support",
+          "as": "attachment"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${attachment}.attachedTo",
+          "value": "${host}"
+        },
+        {
+          "op": "find",
+          "definition": "fixture.narn.ambassador",
+          "seat": "seat-narn",
+          "as": "narnAmb"
+        },
+        {
+          "op": "serial",
+          "as": "cs"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "psi",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.psi",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[0].id",
+          "as": "conflictId"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "call",
+          "function": "public-action-sandbox.exportPublicHealing",
+          "args": [
+            {
+              "$engine": true
+            },
+            "seat-human",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "packet"
+        },
+        {
+          "op": "expect",
+          "path": "$packet",
+          "defined": true
+        },
+        {
+          "op": "call",
+          "function": "public-action-sandbox.simulatePublicHealing",
+          "args": [
+            "${packet}",
+            "support:${host}:${conflictId}",
+            "${packet.binding}",
+            {
+              "$catalogValues": true
+            }
+          ],
+          "as": "result"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "support:${host}:${conflictId}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.conflicts",
+          "equals": "${result.conflicts}"
+        },
+        {
+          "op": "expect",
+          "path": "$result.conflicts[0].currentStrength.support",
+          "equals": 3
+        }
+      ]
+    },
+    {
+      "name": "rejects invalid attachment links and enhancements with unsupported effects",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.cruiser",
+          "zone": "support",
+          "as": "host"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.normalDamage",
+          "value": 1
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1620",
+          "zone": "support",
+          "as": "attachment"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${attachment}.attachedTo",
+          "value": "${host}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "call",
+          "function": "public-action-sandbox.exportPublicHealing",
+          "args": [
+            {
+              "$engine": true
+            },
+            "seat-human",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "packet"
+        },
+        {
+          "op": "expect",
+          "path": "$packet",
+          "defined": true
+        },
+        {
+          "op": "bind",
+          "path": "$packet",
+          "as": "forged"
+        },
+        {
+          "op": "bind",
+          "path": "$packet.cards[ref=${attachment}].attachment.hostGeneration",
+          "as": "hg"
+        },
+        {
+          "op": "set",
+          "path": "$forged.cards[ref=${attachment}].attachment.hostGeneration",
+          "value": {
+            "$add": [
+              "${hg}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "call",
+          "function": "public-action-sandbox.simulatePublicHealing",
+          "args": [
+            "${forged}",
+            "repair:${host}",
+            "${packet.binding}",
+            {
+              "$catalogValues": true
+            }
+          ],
+          "throws": "Invalid public attachment"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${attachment}.attachedTo",
+          "value": "missing-host"
+        },
+        {
+          "op": "call",
+          "function": "public-action-sandbox.exportPublicHealing",
+          "args": [
+            {
+              "$engine": true
+            },
+            "seat-human",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "e1"
+        },
+        {
+          "op": "expect",
+          "path": "$e1",
+          "absent": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${attachment}.attachedTo",
+          "value": "${attachment}"
+        },
+        {
+          "op": "call",
+          "function": "public-action-sandbox.exportPublicHealing",
+          "args": [
+            {
+              "$engine": true
+            },
+            "seat-human",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "e2"
+        },
+        {
+          "op": "expect",
+          "path": "$e2",
+          "absent": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${attachment}.attachedTo",
+          "value": "${host}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.faceDown",
+          "value": true
+        },
+        {
+          "op": "call",
+          "function": "public-action-sandbox.exportPublicHealing",
+          "args": [
+            {
+              "$engine": true
+            },
+            "seat-human",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "e3"
+        },
+        {
+          "op": "expect",
+          "path": "$e3",
+          "absent": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.faceDown",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${attachment}.definitionId",
+          "value": "owner:519"
+        },
+        {
+          "op": "call",
+          "function": "public-action-sandbox.exportPublicHealing",
+          "args": [
+            {
+              "$engine": true
+            },
+            "seat-human",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "e4"
+        },
+        {
+          "op": "expect",
+          "path": "$e4",
+          "absent": true
+        }
+      ]
+    },
+    {
+      "name": "simulates leadership followed by participation and re-exports native action lifetimes",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "helpers#startAction",
+          "args": [
+            {
+              "humanThird": "fixture.conflict.military",
+              "declareHuman": true
+            }
+          ]
+        },
+        {
+          "op": "find",
+          "definition": "fixture.human.ambassador",
+          "seat": "seat-human",
+          "as": "leader"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.cruiser",
+          "zone": "support",
+          "as": "fleet"
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[0].id",
+          "as": "conflictId"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "call",
+          "function": "public-action-sandbox.exportPublicHealing",
+          "args": [
+            {
+              "$engine": true
+            },
+            "seat-human",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "packet"
+        },
+        {
+          "op": "expect",
+          "path": "$packet.options",
+          "contains": "lead:${leader}:${fleet}"
+        },
+        {
+          "op": "call",
+          "function": "public-action-sandbox.simulatePublicHealing",
+          "args": [
+            "${packet}",
+            "lead:${leader}:${fleet}",
+            "${packet.binding}",
+            {
+              "$catalogValues": true
+            },
+            "support:${fleet}:${conflictId}"
+          ],
+          "as": "sim"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "lead:${leader}:${fleet}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "pass"
+        },
+        {
+          "op": "call",
+          "function": "public-action-sandbox.exportPublicHealing",
+          "args": [
+            {
+              "$engine": true
+            },
+            "seat-human",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "led"
+        },
+        {
+          "op": "expect",
+          "path": "$led",
+          "defined": true
+        },
+        {
+          "op": "expect",
+          "path": "$led.actions",
+          "some": {
+            "leadingFleetId": "${fleet}"
+          }
+        },
+        {
+          "op": "call",
+          "function": "public-action-sandbox.simulatePublicHealing",
+          "args": [
+            {
+              "$jsonCopy": "$led"
+            },
+            "support:${fleet}:${conflictId}",
+            "${led.binding}",
+            {
+              "$catalogValues": true
+            }
+          ],
+          "as": "resumed"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "support:${fleet}:${conflictId}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.conflicts",
+          "equals": "${sim.conflicts}"
+        },
+        {
+          "op": "expect",
+          "path": "$resumed.conflicts",
+          "equals": "${sim.conflicts}"
+        }
+      ]
+    },
+    {
+      "name": "preserves cancellation of action-linked ability bonuses: false",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "helpers#startAction",
+          "args": [
+            {
+              "humanThird": "fixture.conflict.diplomacy",
+              "declareHuman": true
+            }
+          ]
+        },
+        {
+          "op": "find",
+          "definition": "fixture.human.ambassador",
+          "seat": "seat-human",
+          "as": "source"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.ambassador",
+          "zone": "support",
+          "as": "target"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${source}.rotated",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${source}.rotationSequence",
+          "value": 10
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${source}.entryGeneration",
+          "as": "srcGen"
+        },
+        {
+          "op": "bind",
+          "path": "state.turn",
+          "as": "turn"
+        },
+        {
+          "op": "set",
+          "path": "state.sourceActions",
+          "value": [
+            {
+              "id": "card-action-700",
+              "sourceId": "${source}",
+              "generation": "${srcGen}",
+              "turn": "${turn}",
+              "rotationSequence": 10,
+              "key": "boost",
+              "canceled": false,
+              "preserved": false
+            }
+          ]
+        },
+        {
+          "op": "push",
+          "path": "state.instances.${target}.continuous",
+          "value": {
+            "sourceId": "${source}",
+            "sourceGeneration": "${srcGen}",
+            "ability": "diplomacy",
+            "amount": 3,
+            "until": "whileSourceRotated",
+            "createsPsi": false,
+            "cardActionId": "card-action-700"
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "call",
+          "function": "public-action-sandbox.exportPublicHealing",
+          "args": [
+            {
+              "$engine": true
+            },
+            "seat-human",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "packet"
+        },
+        {
+          "op": "expect",
+          "path": "$packet",
+          "defined": true
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[0].id",
+          "as": "conflictId"
+        },
+        {
+          "op": "call",
+          "function": "public-action-sandbox.simulatePublicHealing",
+          "args": [
+            "${packet}",
+            "support:${target}:${conflictId}",
+            "${packet.binding}",
+            {
+              "$catalogValues": true
+            }
+          ],
+          "as": "sim"
+        },
+        {
+          "op": "expect",
+          "path": "$sim.conflicts[0].currentStrength.support",
+          "equals": 4
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "support:${target}:${conflictId}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.conflicts",
+          "equals": "${sim.conflicts}"
+        }
+      ]
+    },
+    {
+      "name": "preserves cancellation of action-linked ability bonuses: true",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "helpers#startAction",
+          "args": [
+            {
+              "humanThird": "fixture.conflict.diplomacy",
+              "declareHuman": true
+            }
+          ]
+        },
+        {
+          "op": "find",
+          "definition": "fixture.human.ambassador",
+          "seat": "seat-human",
+          "as": "source"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.ambassador",
+          "zone": "support",
+          "as": "target"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${source}.rotated",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${source}.rotationSequence",
+          "value": 10
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${source}.entryGeneration",
+          "as": "srcGen"
+        },
+        {
+          "op": "bind",
+          "path": "state.turn",
+          "as": "turn"
+        },
+        {
+          "op": "set",
+          "path": "state.sourceActions",
+          "value": [
+            {
+              "id": "card-action-700",
+              "sourceId": "${source}",
+              "generation": "${srcGen}",
+              "turn": "${turn}",
+              "rotationSequence": 10,
+              "key": "boost",
+              "canceled": true,
+              "preserved": false
+            }
+          ]
+        },
+        {
+          "op": "push",
+          "path": "state.instances.${target}.continuous",
+          "value": {
+            "sourceId": "${source}",
+            "sourceGeneration": "${srcGen}",
+            "ability": "diplomacy",
+            "amount": 3,
+            "until": "whileSourceRotated",
+            "createsPsi": false,
+            "cardActionId": "card-action-700"
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "call",
+          "function": "public-action-sandbox.exportPublicHealing",
+          "args": [
+            {
+              "$engine": true
+            },
+            "seat-human",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "packet"
+        },
+        {
+          "op": "expect",
+          "path": "$packet",
+          "defined": true
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[0].id",
+          "as": "conflictId"
+        },
+        {
+          "op": "call",
+          "function": "public-action-sandbox.simulatePublicHealing",
+          "args": [
+            "${packet}",
+            "support:${target}:${conflictId}",
+            "${packet.binding}",
+            {
+              "$catalogValues": true
+            }
+          ],
+          "as": "sim"
+        },
+        {
+          "op": "expect",
+          "path": "$sim.conflicts[0].currentStrength.support",
+          "equals": 1
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "support:${target}:${conflictId}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.conflicts",
+          "equals": "${sim.conflicts}"
+        }
+      ]
+    },
+    {
+      "name": "reconstructs public agenda The Hope of Peace with world and faction state",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "helpers#startAction",
+          "args": [
+            {
+              "humanThird": "fixture.conflict.diplomacy",
+              "declareHuman": true
+            }
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1492",
+          "zone": "agenda",
+          "as": "agenda"
+        },
+        {
+          "op": "set",
+          "path": "state.babylon5Influence",
+          "value": 12
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].powerBonus",
+          "value": 2
+        },
+        {
+          "op": "push",
+          "path": "state.relations",
+          "value": {
+            "id": "public-relation",
+            "kind": "war",
+            "parties": [
+              "seat-human",
+              "seat-narn"
+            ]
+          }
+        },
+        {
+          "op": "find",
+          "definition": "fixture.human.ambassador",
+          "seat": "seat-human",
+          "as": "actor"
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[0].id",
+          "as": "conflictId"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "call",
+          "function": "public-action-sandbox.exportPublicHealing",
+          "args": [
+            {
+              "$engine": true
+            },
+            "seat-human",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "packet"
+        },
+        {
+          "op": "expect",
+          "path": "$packet",
+          "defined": true
+        },
+        {
+          "op": "expect",
+          "path": "$packet.world.scalars.babylon5Influence",
+          "equals": 12
+        },
+        {
+          "op": "expect",
+          "path": "$packet.world.relations[0].parties",
+          "equals": [
+            "seat-human",
+            "seat-narn"
+          ]
+        },
+        {
+          "op": "call",
+          "function": "public-action-sandbox.simulatePublicHealing",
+          "args": [
+            "${packet}",
+            "support:${actor}:${conflictId}",
+            "${packet.binding}",
+            {
+              "$catalogValues": true
+            }
+          ],
+          "as": "sim"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "support:${actor}:${conflictId}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.conflicts",
+          "equals": "${sim.conflicts}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.factions",
+          "equals": "${sim.factions}"
+        }
+      ]
+    },
+    {
+      "name": "reconstructs public agenda Military Buildup with world and faction state",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "helpers#startAction",
+          "args": [
+            {
+              "humanThird": "fixture.conflict.diplomacy",
+              "declareHuman": true
+            }
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:902",
+          "zone": "agenda",
+          "as": "agenda"
+        },
+        {
+          "op": "set",
+          "path": "state.babylon5Influence",
+          "value": 12
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].powerBonus",
+          "value": 2
+        },
+        {
+          "op": "push",
+          "path": "state.relations",
+          "value": {
+            "id": "public-relation",
+            "kind": "war",
+            "parties": [
+              "seat-human",
+              "seat-narn"
+            ]
+          }
+        },
+        {
+          "op": "find",
+          "definition": "fixture.human.ambassador",
+          "seat": "seat-human",
+          "as": "actor"
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[0].id",
+          "as": "conflictId"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "call",
+          "function": "public-action-sandbox.exportPublicHealing",
+          "args": [
+            {
+              "$engine": true
+            },
+            "seat-human",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "packet"
+        },
+        {
+          "op": "expect",
+          "path": "$packet",
+          "defined": true
+        },
+        {
+          "op": "expect",
+          "path": "$packet.world.scalars.babylon5Influence",
+          "equals": 12
+        },
+        {
+          "op": "expect",
+          "path": "$packet.world.relations[0].parties",
+          "equals": [
+            "seat-human",
+            "seat-narn"
+          ]
+        },
+        {
+          "op": "call",
+          "function": "public-action-sandbox.simulatePublicHealing",
+          "args": [
+            "${packet}",
+            "support:${actor}:${conflictId}",
+            "${packet.binding}",
+            {
+              "$catalogValues": true
+            }
+          ],
+          "as": "sim"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "support:${actor}:${conflictId}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.conflicts",
+          "equals": "${sim.conflicts}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.factions",
+          "equals": "${sim.factions}"
+        }
+      ]
+    },
+    {
+      "name": "reconstructs public agenda Build Infrastructure with world and faction state",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "helpers#startAction",
+          "args": [
+            {
+              "humanThird": "fixture.conflict.diplomacy",
+              "declareHuman": true
+            }
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:176",
+          "zone": "agenda",
+          "as": "agenda"
+        },
+        {
+          "op": "set",
+          "path": "state.babylon5Influence",
+          "value": 12
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].powerBonus",
+          "value": 2
+        },
+        {
+          "op": "push",
+          "path": "state.relations",
+          "value": {
+            "id": "public-relation",
+            "kind": "war",
+            "parties": [
+              "seat-human",
+              "seat-narn"
+            ]
+          }
+        },
+        {
+          "op": "find",
+          "definition": "fixture.human.ambassador",
+          "seat": "seat-human",
+          "as": "actor"
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[0].id",
+          "as": "conflictId"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "call",
+          "function": "public-action-sandbox.exportPublicHealing",
+          "args": [
+            {
+              "$engine": true
+            },
+            "seat-human",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "packet"
+        },
+        {
+          "op": "expect",
+          "path": "$packet",
+          "defined": true
+        },
+        {
+          "op": "expect",
+          "path": "$packet.world.scalars.babylon5Influence",
+          "equals": 12
+        },
+        {
+          "op": "expect",
+          "path": "$packet.world.relations[0].parties",
+          "equals": [
+            "seat-human",
+            "seat-narn"
+          ]
+        },
+        {
+          "op": "call",
+          "function": "public-action-sandbox.simulatePublicHealing",
+          "args": [
+            "${packet}",
+            "support:${actor}:${conflictId}",
+            "${packet.binding}",
+            {
+              "$catalogValues": true
+            }
+          ],
+          "as": "sim"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "support:${actor}:${conflictId}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.conflicts",
+          "equals": "${sim.conflicts}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.factions",
+          "equals": "${sim.factions}"
+        }
+      ]
+    },
+    {
+      "name": "reconstructs a temporary sponsorship rule and its resulting ability reductions",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "find",
+          "definition": "fixture.human.ambassador",
+          "seat": "seat-human",
+          "as": "source"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.cruiser",
+          "zone": "hand",
+          "as": "recruit"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 12
+        },
+        {
+          "op": "bind",
+          "path": "state.turn",
+          "as": "turn"
+        },
+        {
+          "op": "set",
+          "path": "state.turnRules",
+          "value": [
+            {
+              "id": "public-rule",
+              "sourceId": "${source}",
+              "kind": "halve-sponsored-abilities",
+              "startTurn": "${turn}",
+              "endTurn": "${turn}",
+              "passedSeats": []
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "call",
+          "function": "public-action-sandbox.exportPublicHealing",
+          "args": [
+            {
+              "$engine": true
+            },
+            "seat-human",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "packet"
+        },
+        {
+          "op": "expect",
+          "path": "$packet",
+          "defined": true
+        },
+        {
+          "op": "call",
+          "function": "public-action-sandbox.simulatePublicHealing",
+          "args": [
+            "${packet}",
+            "sponsor:${recruit}",
+            "${packet.binding}",
+            {
+              "$catalogValues": true
+            }
+          ],
+          "as": "sim"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${recruit}"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human.cards[viewRef=${recruit}].abilities",
+          "as": "recAbil"
+        },
+        {
+          "op": "expect",
+          "path": "$sim.cards[viewRef=${recruit}].abilities",
+          "equals": "${recAbil}"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[\"fixture.human.cruiser\"].printedAbilities.military",
+          "as": "mil"
+        },
+        {
+          "op": "expect",
+          "path": "$sim.cards[viewRef=${recruit}].abilities.military",
+          "lessThan": "${mil}"
+        }
+      ]
+    },
+    {
+      "name": "preserves marks, fractional commitments and public histories across JSON reconstruction",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "helpers#startAction",
+          "args": [
+            {
+              "humanThird": "fixture.conflict.diplomacy",
+              "declareHuman": true
+            }
+          ]
+        },
+        {
+          "op": "find",
+          "definition": "fixture.human.ambassador",
+          "seat": "seat-human",
+          "as": "actor"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.ambassador",
+          "zone": "support",
+          "as": "other"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${actor}.marks.destiny",
+          "value": 2
+        },
+        {
+          "op": "push",
+          "path": "state.instances.${actor}.continuous",
+          "value": {
+            "sourceId": "${actor}",
+            "ability": "diplomacy",
+            "amount": 1,
+            "perMark": "destiny",
+            "perMarkAmount": 2,
+            "until": "permanent",
+            "createsPsi": false
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${other}.entryGeneration",
+          "as": "otherGen"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${other}.rotated",
+          "value": true
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[0].id",
+          "as": "conflictId"
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts[0].commitments",
+          "value": {
+            "instanceId": "${other}",
+            "seatId": "seat-human",
+            "sideSeat": "seat-human",
+            "role": "support",
+            "sourceAbility": "diplomacy",
+            "asAbility": "diplomacy",
+            "entryGeneration": "${otherGen}",
+            "halfContribution": true
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.turn",
+          "as": "turn"
+        },
+        {
+          "op": "set",
+          "path": "state.participationHistory",
+          "value": [
+            {
+              "sourceId": "${other}",
+              "generation": "${otherGen}",
+              "turn": "${turn}",
+              "conflictId": "${conflictId}"
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.conflictVictories",
+          "value": [
+            {
+              "conflictId": "earlier-public-conflict",
+              "seatId": "seat-human",
+              "turn": 0
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "call",
+          "function": "public-action-sandbox.exportPublicHealing",
+          "args": [
+            {
+              "$engine": true
+            },
+            "seat-human",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "packet"
+        },
+        {
+          "op": "expect",
+          "path": "$packet",
+          "defined": true
+        },
+        {
+          "op": "bind",
+          "path": "state.participationHistory",
+          "as": "history"
+        },
+        {
+          "op": "expect",
+          "path": "$packet.world.participationHistory",
+          "equals": "${history}"
+        },
+        {
+          "op": "call",
+          "function": "public-action-sandbox.simulatePublicHealing",
+          "args": [
+            {
+              "$jsonCopy": "$packet"
+            },
+            "support:${actor}:${conflictId}",
+            "${packet.binding}",
+            {
+              "$catalogValues": true
+            }
+          ],
+          "as": "sim"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "support:${actor}:${conflictId}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.conflicts",
+          "equals": "${sim.conflicts}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.factions",
+          "equals": "${sim.factions}"
+        }
+      ]
+    },
+    {
+      "name": "reports unsupported reconstruction without exposing private continuations",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "find",
+          "definition": "fixture.human.ambassador",
+          "seat": "seat-human",
+          "as": "actor"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${actor}.normalDamage",
+          "value": 1
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "call",
+          "function": "public-action-sandbox.inspectPublicReconstruction",
+          "args": [
+            {
+              "$engine": true
+            },
+            "seat-human",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "r1"
+        },
+        {
+          "op": "expect",
+          "path": "$r1.executable",
+          "equals": true
+        },
+        {
+          "op": "push",
+          "path": "state.resumeStack",
+          "value": {
+            "type": "after-action",
+            "actor": "seat-human",
+            "substantive": true
+          }
+        },
+        {
+          "op": "call",
+          "function": "public-action-sandbox.inspectPublicReconstruction",
+          "args": [
+            {
+              "$engine": true
+            },
+            "seat-human",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "report"
+        },
+        {
+          "op": "expect",
+          "path": "$report.executable",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "$report.issues",
+          "contains": "Unreconstructed match field: resumeStack."
+        },
+        {
+          "op": "expect",
+          "path": "$report.$json",
+          "notContains": "substantive"
+        },
+        {
+          "op": "set",
+          "path": "state.resumeStack",
+          "value": []
+        },
+        {
+          "op": "set",
+          "path": "state.turnRules",
+          "value": [
+            {
+              "id": "unknown-draw",
+              "kind": "catchup-draw",
+              "sourceId": "${actor}",
+              "startTurn": 1,
+              "endTurn": 1,
+              "passedSeats": []
+            }
+          ]
+        },
+        {
+          "op": "call",
+          "function": "public-action-sandbox.inspectPublicReconstruction",
+          "args": [
+            {
+              "$engine": true
+            },
+            "seat-human",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "r3"
+        },
+        {
+          "op": "expect",
+          "path": "$r3.issues",
+          "contains": "Unknown draw transition: catchup-draw."
+        }
+      ]
+    },
+    {
+      "name": "reconstructs action-bound damage protection without leaking action checkpoints",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "helpers#startAction",
+          "args": [
+            {
+              "humanThird": "fixture.conflict.military",
+              "declareHuman": true
+            }
+          ]
+        },
+        {
+          "op": "find",
+          "definition": "fixture.human.ambassador",
+          "seat": "seat-human",
+          "as": "source"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.cruiser",
+          "zone": "support",
+          "as": "fleet"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${source}.rotated",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${source}.rotationSequence",
+          "value": 5
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${fleet}.normalDamage",
+          "value": 2
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${source}.entryGeneration",
+          "as": "srcGen"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${fleet}.entryGeneration",
+          "as": "fleetGen"
+        },
+        {
+          "op": "bind",
+          "path": "state.turn",
+          "as": "turn"
+        },
+        {
+          "op": "set",
+          "path": "state.sourceActions",
+          "value": [
+            {
+              "id": "protection-action",
+              "sourceId": "${source}",
+              "generation": "${srcGen}",
+              "turn": "${turn}",
+              "rotationSequence": 5,
+              "key": "protect",
+              "canceled": false,
+              "preserved": false
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.actionGrants",
+          "value": [
+            {
+              "actionId": "protection-action",
+              "targetId": "${fleet}",
+              "generation": "${fleetGen}",
+              "turn": "${turn}",
+              "kind": "ignoreDamage"
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "call",
+          "function": "public-action-sandbox.exportPublicHealing",
+          "args": [
+            {
+              "$engine": true
+            },
+            "seat-human",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "packet"
+        },
+        {
+          "op": "expect",
+          "path": "$packet",
+          "defined": true
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[0].id",
+          "as": "conflictId"
+        },
+        {
+          "op": "call",
+          "function": "public-action-sandbox.simulatePublicHealing",
+          "args": [
+            "${packet}",
+            "support:${fleet}:${conflictId}",
+            "${packet.binding}",
+            {
+              "$catalogValues": true
+            }
+          ],
+          "as": "sim"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "support:${fleet}:${conflictId}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.conflicts",
+          "equals": "${sim.conflicts}"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[\"fixture.human.cruiser\"].printedAbilities.military",
+          "as": "mil"
+        },
+        {
+          "op": "expect",
+          "path": "$sim.conflicts[0].currentStrength.support",
+          "equals": "${mil}"
+        },
+        {
+          "op": "expect",
+          "path": "$packet.actions.$json",
+          "notContains": "snapshot"
+        }
+      ]
+    },
+    {
+      "name": "preserves public participation suppression",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "helpers#startAction",
+          "args": [
+            {
+              "humanThird": "fixture.conflict.diplomacy",
+              "declareHuman": true
+            }
+          ]
+        },
+        {
+          "op": "find",
+          "definition": "fixture.human.ambassador",
+          "seat": "seat-human",
+          "as": "actor"
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[0].id",
+          "as": "conflictId"
+        },
+        {
+          "op": "bind",
+          "path": "state.turn",
+          "as": "turn"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${actor}.entryGeneration",
+          "as": "actorGen"
+        },
+        {
+          "op": "set",
+          "path": "state.participationEffects",
+          "value": [
+            {
+              "id": "public-suppression",
+              "kind": "suppress-support",
+              "turn": "${turn}",
+              "sourceSeat": "seat-narn",
+              "targetId": "${actor}",
+              "generation": "${actorGen}",
+              "conflictId": "${conflictId}",
+              "active": true
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "call",
+          "function": "public-action-sandbox.exportPublicHealing",
+          "args": [
+            {
+              "$engine": true
+            },
+            "seat-human",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "packet"
+        },
+        {
+          "op": "expect",
+          "path": "$packet",
+          "defined": true
+        },
+        {
+          "op": "call",
+          "function": "public-action-sandbox.simulatePublicHealing",
+          "args": [
+            "${packet}",
+            "oppose:${actor}:${conflictId}",
+            "${packet.binding}",
+            {
+              "$catalogValues": true
+            }
+          ],
+          "as": "sim"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "oppose:${actor}:${conflictId}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.conflicts",
+          "equals": "${sim.conflicts}"
+        }
+      ]
+    },
+    {
+      "name": "preserves the current seat cursor when planning from the second seat",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "find",
+          "definition": "fixture.narn.ambassador",
+          "seat": "seat-narn",
+          "as": "first"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.narn.ambassador",
+          "zone": "support",
+          "as": "second"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${first}.normalDamage",
+          "value": 1
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${second}.normalDamage",
+          "value": 1
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "pass"
+        },
+        {
+          "op": "call",
+          "function": "public-action-sandbox.exportPublicHealing",
+          "args": [
+            {
+              "$engine": true
+            },
+            "seat-narn",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "packet"
+        },
+        {
+          "op": "expect",
+          "path": "$packet",
+          "defined": true
+        },
+        {
+          "op": "call",
+          "function": "public-action-sandbox.simulatePublicHealing",
+          "args": [
+            "${packet}",
+            "heal:${first}",
+            "${packet.binding}",
+            {
+              "$catalogValues": true
+            },
+            "heal:${second}"
+          ],
+          "as": "sim"
+        },
+        {
+          "op": "expect",
+          "path": "$sim.assumptions",
+          "equals": [
+            "seat-human passes"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "heal:${first}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "pass"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "heal:${second}"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-narn.cards[viewRef=${second}].normalDamage",
+          "as": "actualDmg"
+        },
+        {
+          "op": "expect",
+          "path": "$sim.cards[viewRef=${second}].normalDamage",
+          "equals": "${actualDmg}"
+        }
+      ]
+    },
+    {
+      "name": "preserves suppressed agenda text and neutralized character recovery",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1492",
+          "zone": "agenda",
+          "as": "agenda"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${agenda}.suppressed",
+          "value": true
+        },
+        {
+          "op": "find",
+          "definition": "fixture.human.ambassador",
+          "seat": "seat-human",
+          "as": "actor"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${actor}.neutralized",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${actor}.neutralizedAtTurn",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${actor}.normalDamage",
+          "value": 1
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "call",
+          "function": "public-action-sandbox.exportPublicHealing",
+          "args": [
+            {
+              "$engine": true
+            },
+            "seat-human",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "packet"
+        },
+        {
+          "op": "expect",
+          "path": "$packet",
+          "defined": true
+        },
+        {
+          "op": "call",
+          "function": "public-action-sandbox.simulatePublicHealing",
+          "args": [
+            "${packet}",
+            "heal:${actor}",
+            "${packet.binding}",
+            {
+              "$catalogValues": true
+            }
+          ],
+          "as": "sim"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "heal:${actor}"
+        },
+        {
+          "op": "expect",
+          "path": "$sim.cards[viewRef=${actor}].neutralized",
+          "equals": false
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human.cards[viewRef=${actor}].abilities",
+          "as": "actualAbil"
+        },
+        {
+          "op": "expect",
+          "path": "$sim.cards[viewRef=${actor}].abilities",
+          "equals": "${actualAbil}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.factions",
+          "equals": "${sim.factions}"
+        }
+      ]
+    },
+    {
+      "name": "rejects newly added public effect fields instead of silently omitting them",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "find",
+          "definition": "fixture.human.ambassador",
+          "seat": "seat-human",
+          "as": "actor"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${actor}.normalDamage",
+          "value": 1
+        },
+        {
+          "op": "set",
+          "path": "state.relations",
+          "value": [
+            {
+              "id": "future-relation",
+              "kind": "war",
+              "parties": [
+                "seat-human",
+                "seat-narn"
+              ]
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.relations[0].unreviewedEffect",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "call",
+          "function": "public-action-sandbox.inspectPublicReconstruction",
+          "args": [
+            {
+              "$engine": true
+            },
+            "seat-human",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "r"
+        },
+        {
+          "op": "expect",
+          "path": "$r.issues",
+          "equals": [
+            "Unreconstructed public section: relations."
+          ]
+        }
+      ]
+    },
+    {
+      "name": "reconstructs native ambassador assistance and sustained boost records",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "helpers#startAction",
+          "args": [
+            {
+              "humanThird": "fixture.conflict.diplomacy",
+              "declareHuman": true
+            }
+          ]
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.public-assistant",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "boldTraits": [
+              "Human Ambassador's Assistant"
+            ]
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.public-assistant",
+          "zone": "support",
+          "as": "source"
+        },
+        {
+          "op": "find",
+          "definition": "fixture.human.ambassador",
+          "seat": "seat-human",
+          "as": "target"
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[0].id",
+          "as": "conflictId"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "call",
+          "function": "public-action-sandbox.exportPublicHealing",
+          "args": [
+            {
+              "$engine": true
+            },
+            "seat-human",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "packet"
+        },
+        {
+          "op": "expect",
+          "path": "$packet.options",
+          "contains": "assist:${source}:abilities"
+        },
+        {
+          "op": "call",
+          "function": "public-action-sandbox.simulatePublicHealing",
+          "args": [
+            "${packet}",
+            "assist:${source}:abilities",
+            "${packet.binding}",
+            {
+              "$catalogValues": true
+            },
+            "support:${target}:${conflictId}"
+          ],
+          "as": "sim"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "assist:${source}:abilities"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "pass"
+        },
+        {
+          "op": "call",
+          "function": "public-action-sandbox.exportPublicHealing",
+          "args": [
+            {
+              "$engine": true
+            },
+            "seat-human",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "assisted"
+        },
+        {
+          "op": "expect",
+          "path": "$assisted",
+          "defined": true
+        },
+        {
+          "op": "expect",
+          "path": "$assisted.actions[*assistance.mode=abilities&boost].length",
+          "greaterThan": 0
+        },
+        {
+          "op": "call",
+          "function": "public-action-sandbox.simulatePublicHealing",
+          "args": [
+            {
+              "$jsonCopy": "$assisted"
+            },
+            "support:${target}:${conflictId}",
+            "${assisted.binding}",
+            {
+              "$catalogValues": true
+            }
+          ],
+          "as": "resumed"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "support:${target}:${conflictId}"
+        },
+        {
+          "op": "expect",
+          "path": "$sim.conflicts[0].currentStrength.support",
+          "equals": 2
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.conflicts",
+          "equals": "${sim.conflicts}"
+        },
+        {
+          "op": "expect",
+          "path": "$resumed.conflicts",
+          "equals": "${sim.conflicts}"
+        }
+      ]
+    },
+    {
+      "name": "preserves ambassador assistance discounts during native recruitment",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.discount-assistant",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "boldTraits": [
+              "Human Ambassador's Assistant"
+            ]
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.discount-assistant",
+          "zone": "support",
+          "as": "source"
+        },
+        {
+          "op": "find",
+          "definition": "fixture.human.cruiser",
+          "seat": "seat-human",
+          "as": "recruit"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "call",
+          "function": "public-action-sandbox.exportPublicHealing",
+          "args": [
+            {
+              "$engine": true
+            },
+            "seat-human",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "packet"
+        },
+        {
+          "op": "call",
+          "function": "public-action-sandbox.simulatePublicHealing",
+          "args": [
+            "${packet}",
+            "assist:${source}:discount",
+            "${packet.binding}",
+            {
+              "$catalogValues": true
+            },
+            "sponsor:${recruit}"
+          ],
+          "as": "sim"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "assist:${source}:discount"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "pass"
+        },
+        {
+          "op": "call",
+          "function": "public-action-sandbox.exportPublicHealing",
+          "args": [
+            {
+              "$engine": true
+            },
+            "seat-human",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "assisted"
+        },
+        {
+          "op": "expect",
+          "path": "$assisted",
+          "defined": true
+        },
+        {
+          "op": "expect",
+          "path": "$assisted.world.factions[seatId=seat-human].assistantDiscounts.length",
+          "equals": 1
+        },
+        {
+          "op": "call",
+          "function": "public-action-sandbox.simulatePublicHealing",
+          "args": [
+            "${assisted}",
+            "sponsor:${recruit}",
+            "${assisted.binding}",
+            {
+              "$catalogValues": true
+            }
+          ],
+          "as": "resumed"
+        },
+        {
+          "op": "expect",
+          "path": "$sim.factions",
+          "equals": "${resumed.factions}"
+        }
+      ]
+    },
+    {
+      "name": "preserves relevant Unique recruitment history without exposing unrelated concealed identities",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "find",
+          "definition": "fixture.human.ambassador",
+          "seat": "seat-human",
+          "as": "target"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.normalDamage",
+          "value": 1
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.unique-recruit",
+          "from": "fixture.human.cruiser",
+          "set": {
+            "identityClass": "unique",
+            "identityKey": "unique-recruit"
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.unique-recruit",
+          "zone": "hand",
+          "as": "recruit"
+        },
+        {
+          "op": "push",
+          "path": "state.usedUnique",
+          "value": [
+            "unique-recruit",
+            "hidden-conflict-identity"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "call",
+          "function": "public-action-sandbox.exportPublicHealing",
+          "args": [
+            {
+              "$engine": true
+            },
+            "seat-human",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "packet"
+        },
+        {
+          "op": "expect",
+          "path": "$packet.world.usedRecruitIdentities",
+          "contains": "unique-recruit"
+        },
+        {
+          "op": "expect",
+          "path": "$packet.world.usedRecruitIdentities",
+          "notContains": "hidden-conflict-identity"
+        },
+        {
+          "op": "expect",
+          "path": "$packet.options",
+          "notContains": "sponsor:${recruit}"
+        },
+        {
+          "op": "push",
+          "path": "state.usedUnique",
+          "value": "another-hidden-identity"
+        },
+        {
+          "op": "call",
+          "function": "public-action-sandbox.exportPublicHealing",
+          "args": [
+            {
+              "$engine": true
+            },
+            "seat-human",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "packet2"
+        },
+        {
+          "op": "expect",
+          "path": "$packet2",
+          "equals": "${packet}"
+        },
+        {
+          "op": "call",
+          "function": "public-action-sandbox.simulatePublicHealing",
+          "args": [
+            "${packet}",
+            "heal:${target}",
+            "${packet.binding}",
+            {
+              "$catalogValues": true
+            },
+            "sponsor:${recruit}"
+          ],
+          "throws": "unavailable"
+        }
+      ]
+    },
+    {
+      "name": "preserves the frozen beginning-turn rating through the legacy planning world",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "find",
+          "definition": "fixture.human.ambassador",
+          "seat": "seat-human",
+          "as": "target"
+        },
+        {
+          "op": "bind",
+          "path": "state.turn",
+          "as": "turn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].beginningTurnRating",
+          "value": {
+            "turn": "${turn}",
+            "rating": 81
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 99
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.normalDamage",
+          "value": 1
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "call",
+          "function": "public-action-sandbox.exportPublicHealing",
+          "args": [
+            {
+              "$engine": true
+            },
+            "seat-human",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "packet"
+        },
+        {
+          "op": "expect",
+          "path": "$packet",
+          "defined": true
+        },
+        {
+          "op": "expect",
+          "path": "$packet.world.factions[seatId=seat-human].beginningTurnRating",
+          "equals": {
+            "turn": "${turn}",
+            "rating": 81
+          }
+        },
+        {
+          "op": "base",
+          "base": "action/human-narn",
+          "as": "restored"
+        },
+        {
+          "op": "call",
+          "function": "public-world-state.restorePublicWorld",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$jsonCopy": "$packet.world"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].beginningTurnRating",
+          "equals": {
+            "turn": "${turn}",
+            "rating": 81
+          }
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "call",
+          "function": "public-action-sandbox.simulatePublicHealing",
+          "args": [
+            {
+              "$jsonCopy": "$packet"
+            },
+            "heal:${target}",
+            "${packet.binding}",
+            {
+              "$catalogValues": true
+            }
+          ],
+          "as": "outcome"
+        },
+        {
+          "op": "expect",
+          "path": "$outcome.cards[viewRef=${target}].normalDamage",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.normalDamage",
+          "equals": 1
+        }
+      ]
+    },
+    {
+      "name": "rejects malformed or unreviewed beginning-turn rating records in planning exports",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "find",
+          "definition": "fixture.human.ambassador",
+          "seat": "seat-human",
+          "as": "target"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.normalDamage",
+          "value": 1
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "call",
+          "function": "public-action-sandbox.exportPublicHealing",
+          "args": [
+            {
+              "$engine": true
+            },
+            "seat-human",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "packet"
+        },
+        {
+          "op": "for",
+          "over": {
+            "value": [
+              {
+                "turn": 1,
+                "rating": 81,
+                "unknown": true
+              },
+              {
+                "turn": 1,
+                "rating": -1
+              },
+              {
+                "turn": 1.5,
+                "rating": 81
+              },
+              {
+                "turn": 1,
+                "rating": "81"
+              }
+            ]
+          },
+          "steps": [
+            {
+              "op": "base",
+              "base": "action/human-narn",
+              "as": "fresh"
+            },
+            {
+              "op": "bind",
+              "path": "$packet",
+              "as": "altered"
+            },
+            {
+              "op": "set",
+              "path": "$altered.world.factions[0].beginningTurnRating",
+              "value": "${value}"
+            },
+            {
+              "op": "call",
+              "function": "public-world-state.restorePublicWorld",
+              "args": [
+                {
+                  "$ref": "state"
+                },
+                "${altered.world}"
+              ],
+              "throws": "Invalid beginning-turn rating"
+            }
+          ]
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[0].beginningTurnRating.unknown",
+          "value": true
+        },
+        {
+          "op": "call",
+          "function": "public-action-sandbox.exportPublicHealing",
+          "args": [
+            {
+              "$engine": true
+            },
+            "seat-human",
+            {
+              "$catalog": true
+            },
+            {
+              "$out": "issues"
+            }
+          ],
+          "as": "issuesCheck"
+        },
+        {
+          "op": "expect",
+          "path": "$issuesCheck",
+          "absent": true
+        },
+        {
+          "op": "expect",
+          "path": "$issues",
+          "contains": "Unreconstructed public section: beginningTurnRating."
+        }
+      ]
+    },
+    {
+      "name": "plain public simulations ignore private Taunts receipts and never certify its event action",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "find",
+          "definition": "fixture.human.ambassador",
+          "seat": "seat-human",
+          "as": "amb"
+        },
+        {
+          "op": "find",
+          "definition": "fixture.narn.cruiser",
+          "seat": "seat-narn",
+          "as": "target"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1451",
+          "zone": "hand",
+          "as": "event"
+        },
+        {
+          "op": "invoke",
+          "method": "moveZone",
+          "args": [
+            {
+              "$ref": "state.instances.${target}"
+            },
+            "support"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.faceDown",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${amb}.normalDamage",
+          "value": 1
+        },
+        {
+          "op": "bind",
+          "path": "state.sequence",
+          "as": "seq"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${target}.entryGeneration",
+          "as": "gen"
+        },
+        {
+          "op": "set",
+          "path": "state.ongoingSponsorships",
+          "value": [
+            {
+              "actor": "seat-narn",
+              "targetId": "${target}",
+              "generation": "${gen}",
+              "definitionId": "fixture.narn.cruiser",
+              "sequence": {
+                "$add": [
+                  "${seq}",
+                  1
+                ]
+              },
+              "paid": 1
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.legalActions",
+          "some": {
+            "id": "play:${event}"
+          }
+        },
+        {
+          "op": "call",
+          "function": "public-action-sandbox.exportPublicHealing",
+          "args": [
+            {
+              "$engine": true
+            },
+            "seat-human",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "first"
+        },
+        {
+          "op": "expect",
+          "path": "$first",
+          "defined": true
+        },
+        {
+          "op": "expect",
+          "path": "$first.options",
+          "notContains": "play:${event}"
+        },
+        {
+          "op": "set",
+          "path": "state.ongoingSponsorships[0].paid",
+          "value": 9
+        },
+        {
+          "op": "call",
+          "function": "public-action-sandbox.exportPublicHealing",
+          "args": [
+            {
+              "$engine": true
+            },
+            "seat-human",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "second"
+        },
+        {
+          "op": "expect",
+          "path": "$second",
+          "equals": "${first}"
+        },
+        {
+          "op": "expect",
+          "path": "$first.$json",
+          "notContains": "ongoingSponsorships"
+        },
+        {
+          "op": "call",
+          "function": "public-action-sandbox.simulatePublicHealing",
+          "args": [
+            "${first}",
+            "play:${event}",
+            "${first.binding}",
+            {
+              "$catalogValues": true
+            }
+          ],
+          "throws": true
+        }
+      ]
+    },
+    {
+      "name": "roundtrips Conflict Round presidency history including the no-holder snapshot",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "find",
+          "definition": "fixture.human.ambassador",
+          "seat": "seat-human",
+          "as": "target"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.normalDamage",
+          "value": 1
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.turn",
+          "as": "turn"
+        },
+        {
+          "op": "expect",
+          "path": "state.reactionPresidentConflictSeat",
+          "equals": {
+            "turn": "${turn}",
+            "actor": {
+              "$undefined": true
+            }
+          }
+        },
+        {
+          "op": "for",
+          "over": {
+            "snap": [
+              {
+                "turn": "${turn}"
+              },
+              {
+                "turn": "${turn}",
+                "actor": "seat-narn"
+              }
+            ]
+          },
+          "steps": [
+            {
+              "op": "use",
+              "engine": "main"
+            },
+            {
+              "op": "set",
+              "path": "state.reactionPresidentConflictSeat",
+              "value": "${snap}"
+            },
+            {
+              "op": "call",
+              "function": "public-action-sandbox.exportPublicHealing",
+              "args": [
+                {
+                  "$engine": true
+                },
+                "seat-human",
+                {
+                  "$catalog": true
+                }
+              ],
+              "as": "packet"
+            },
+            {
+              "op": "expect",
+              "path": "$packet",
+              "defined": true
+            },
+            {
+              "op": "expect",
+              "path": "$packet.world.reactionPresidentConflictSeat",
+              "equals": "${snap}"
+            },
+            {
+              "op": "base",
+              "base": "action/human-narn",
+              "as": "restored"
+            },
+            {
+              "op": "call",
+              "function": "public-world-state.restorePublicWorld",
+              "args": [
+                {
+                  "$ref": "state"
+                },
+                {
+                  "$jsonCopy": "$packet.world"
+                }
+              ]
+            },
+            {
+              "op": "expect",
+              "path": "state.reactionPresidentConflictSeat",
+              "equals": "${snap}"
+            },
+            {
+              "op": "use",
+              "engine": "main"
+            },
+            {
+              "op": "call",
+              "function": "public-action-sandbox.simulatePublicHealing",
+              "args": [
+                {
+                  "$jsonCopy": "$packet"
+                },
+                "heal:${target}",
+                "${packet.binding}",
+                {
+                  "$catalogValues": true
+                }
+              ],
+              "as": "outcome"
+            },
+            {
+              "op": "expect",
+              "path": "$outcome.cards[viewRef=${target}].normalDamage",
+              "equals": 0
+            }
+          ]
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "call",
+          "function": "public-action-sandbox.exportPublicHealing",
+          "args": [
+            {
+              "$engine": true
+            },
+            "seat-human",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "packet2"
+        },
+        {
+          "op": "delete",
+          "path": "$packet2.world.reactionPresidentConflictSeat"
+        },
+        {
+          "op": "call",
+          "function": "public-world-state.restorePublicWorld",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$path": "$packet2.world"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.reactionPresidentConflictSeat",
+          "absent": true
+        }
+      ]
+    },
+    {
+      "name": "rejects forged Conflict Round presidency records on public export and restore",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "find",
+          "definition": "fixture.human.ambassador",
+          "seat": "seat-human",
+          "as": "target"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.normalDamage",
+          "value": 1
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "call",
+          "function": "public-action-sandbox.exportPublicHealing",
+          "args": [
+            {
+              "$engine": true
+            },
+            "seat-human",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "packet"
+        },
+        {
+          "op": "for",
+          "over": {
+            "invalid": [
+              null,
+              [],
+              {
+                "turn": -1
+              },
+              {
+                "turn": 2
+              },
+              {
+                "turn": 1.5
+              },
+              {
+                "turn": "1"
+              },
+              {
+                "turn": 1,
+                "actor": "unknown-seat"
+              },
+              {
+                "turn": 1,
+                "actor": null
+              },
+              {
+                "turn": 1,
+                "unknown": true
+              }
+            ]
+          },
+          "steps": [
+            {
+              "op": "use",
+              "engine": "main"
+            },
+            {
+              "op": "bind",
+              "path": "$packet",
+              "as": "altered"
+            },
+            {
+              "op": "set",
+              "path": "$altered.world.reactionPresidentConflictSeat",
+              "value": "${invalid}"
+            },
+            {
+              "op": "base",
+              "base": "action/human-narn",
+              "as": "fresh"
+            },
+            {
+              "op": "call",
+              "function": "public-world-state.restorePublicWorld",
+              "args": [
+                {
+                  "$ref": "state"
+                },
+                "${altered.world}"
+              ],
+              "throws": "Invalid Conflict Round presidency snapshot"
+            },
+            {
+              "op": "use",
+              "engine": "main"
+            },
+            {
+              "op": "set",
+              "path": "state.reactionPresidentConflictSeat",
+              "value": "${invalid}"
+            },
+            {
+              "op": "call",
+              "function": "public-action-sandbox.exportPublicHealing",
+              "args": [
+                {
+                  "$engine": true
+                },
+                "seat-human",
+                {
+                  "$catalog": true
+                },
+                {
+                  "$out": "issues"
+                }
+              ],
+              "as": "r"
+            },
+            {
+              "op": "expect",
+              "path": "$r",
+              "absent": true
+            },
+            {
+              "op": "expect",
+              "path": "$issues",
+              "contains": "Unreconstructed public section: reactionPresidentConflictSeat."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "roundtrips the typed Pacification sustain grant and rejects malformed nested provenance",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "find",
+          "definition": "fixture.human.ambassador",
+          "seat": "seat-human",
+          "as": "target"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.planning-pacifier",
+          "from": "fixture.human.officer",
+          "set": {
+            "identityKey": "fixture.planning-pacifier",
+            "printedAbilities": {
+              "psi": 3
+            },
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.planning-pacifier",
+          "zone": "support",
+          "as": "source"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${source}.rotated",
+          "value": true
+        },
+        {
+          "op": "bind",
+          "path": "state.sequence",
+          "as": "seq"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${source}.rotationSequence",
+          "value": "${seq}"
+        },
+        {
+          "op": "call",
+          "function": "action-lifetime.beginCardAction",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${source}"
+            },
+            "support"
+          ],
+          "as": "action",
+          "live": true
+        },
+        {
+          "op": "bind",
+          "path": "$action.id",
+          "as": "actionId"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${source}.entryGeneration",
+          "as": "srcGen"
+        },
+        {
+          "op": "bind",
+          "path": "state.turn",
+          "as": "turn"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${source}.sustainedAbility",
+          "value": {
+            "id": "planning-pacification",
+            "generation": "${srcGen}",
+            "spec": {
+              "kind": "pacification",
+              "whileRotated": true,
+              "pacification": {
+                "race": "Human",
+                "conflictId": "resolved-public-conflict",
+                "limit": 2
+              }
+            },
+            "targets": [
+              {
+                "id": "${source}",
+                "generation": "${srcGen}"
+              }
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "$action.boost",
+          "value": {
+            "id": "planning-pacification",
+            "generation": "${srcGen}",
+            "spec": {
+              "kind": "pacification",
+              "whileRotated": true,
+              "pacification": {
+                "race": "Human",
+                "conflictId": "resolved-public-conflict",
+                "limit": 2
+              }
+            },
+            "targets": [
+              {
+                "id": "${source}",
+                "generation": "${srcGen}"
+              }
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "$action.boostUntilTurn",
+          "value": "${turn}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.normalDamage",
+          "value": 1
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "call",
+          "function": "public-action-sandbox.exportPublicHealing",
+          "args": [
+            {
+              "$engine": true
+            },
+            "seat-human",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "packet"
+        },
+        {
+          "op": "expect",
+          "path": "$packet",
+          "defined": true
+        },
+        {
+          "op": "bind",
+          "path": "$packet",
+          "as": "jsonPacket"
+        },
+        {
+          "op": "expect",
+          "path": "$jsonPacket.actions[id=${actionId}]",
+          "partial": {
+            "boostUntilTurn": "${turn}",
+            "boost": {
+              "spec": {
+                "pacification": {
+                  "race": "Human",
+                  "conflictId": "resolved-public-conflict",
+                  "limit": 2
+                }
+              }
+            }
+          }
+        },
+        {
+          "op": "call",
+          "function": "public-action-sandbox.simulatePublicHealing",
+          "args": [
+            "${jsonPacket}",
+            "heal:${target}",
+            "${jsonPacket.binding}",
+            {
+              "$catalogValues": true
+            }
+          ],
+          "as": "sim2"
+        },
+        {
+          "op": "expect",
+          "path": "$sim2.cards[viewRef=${target}].normalDamage",
+          "equals": 0
+        },
+        {
+          "op": "for",
+          "over": {
+            "invalid": [
+              {
+                "race": "Human",
+                "conflictId": "x",
+                "limit": 0
+              },
+              {
+                "race": "Human",
+                "conflictId": "x",
+                "limit": 1,
+                "unknown": true
+              },
+              {
+                "race": "Human",
+                "conflictId": "",
+                "limit": 1
+              }
+            ]
+          },
+          "steps": [
+            {
+              "op": "bind",
+              "path": "$packet",
+              "as": "altered"
+            },
+            {
+              "op": "set",
+              "path": "$altered.actions[id=${actionId}].boost.spec.pacification",
+              "value": "${invalid}"
+            },
+            {
+              "op": "call",
+              "function": "public-action-sandbox.simulatePublicHealing",
+              "args": [
+                "${altered}",
+                "heal:${target}",
+                "${altered.binding}",
+                {
+                  "$catalogValues": true
+                }
+              ],
+              "throws": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "certifies only ordinary public native histories and refuses unknown or foreign provenance",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.history-assistant",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "boldTraits": [
+              "Human Ambassador's Assistant"
+            ]
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.history-assistant",
+          "zone": "support",
+          "as": "source"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "assist:${source}:discount"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "pass"
+        },
+        {
+          "op": "expect",
+          "path": "state.nativeCharacterActions.length",
+          "greaterThan": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.nativeCharacterRotations.length",
+          "greaterThan": 0
+        },
+        {
+          "op": "call",
+          "function": "public-action-sandbox.exportPublicHealing",
+          "args": [
+            {
+              "$engine": true
+            },
+            "seat-human",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "packet"
+        },
+        {
+          "op": "expect",
+          "path": "$packet",
+          "defined": true
+        },
+        {
+          "op": "expect",
+          "path": "$packet.nativeCharacterActions",
+          "absent": true
+        },
+        {
+          "op": "expect",
+          "path": "$packet.nativeCharacterRotations",
+          "absent": true
+        },
+        {
+          "op": "bind",
+          "path": "state.nativeCharacterActions[0].actor",
+          "as": "histActor"
+        },
+        {
+          "op": "merge",
+          "path": "state.nativeCharacterActions[0]",
+          "value": {
+            "unreviewedPrivateChoice": "hidden-source"
+          }
+        },
+        {
+          "op": "call",
+          "function": "public-action-sandbox.inspectPublicReconstruction",
+          "args": [
+            {
+              "$engine": true
+            },
+            "seat-human",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "i1"
+        },
+        {
+          "op": "expect",
+          "path": "$i1.issues",
+          "contains": "Unsupported native character action history."
+        },
+        {
+          "op": "delete",
+          "path": "state.nativeCharacterActions[0].unreviewedPrivateChoice"
+        },
+        {
+          "op": "set",
+          "path": "state.nativeCharacterActions[0].actor",
+          "value": "seat-narn"
+        },
+        {
+          "op": "call",
+          "function": "public-action-sandbox.exportPublicHealing",
+          "args": [
+            {
+              "$engine": true
+            },
+            "seat-human",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "e1"
+        },
+        {
+          "op": "expect",
+          "path": "$e1",
+          "absent": true
+        },
+        {
+          "op": "set",
+          "path": "state.nativeCharacterActions[0].actor",
+          "value": "${histActor}"
+        },
+        {
+          "op": "bind",
+          "path": "state.nativeCharacterRotations[0].sequence",
+          "as": "rotSeq"
+        },
+        {
+          "op": "set",
+          "path": "state.nativeCharacterRotations[0].sequence",
+          "value": -1
+        },
+        {
+          "op": "call",
+          "function": "public-action-sandbox.inspectPublicReconstruction",
+          "args": [
+            {
+              "$engine": true
+            },
+            "seat-human",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "i2"
+        },
+        {
+          "op": "expect",
+          "path": "$i2.issues",
+          "contains": "Unsupported native character rotation history."
+        },
+        {
+          "op": "set",
+          "path": "state.nativeCharacterRotations[0].sequence",
+          "value": "${rotSeq}"
+        },
+        {
+          "op": "merge",
+          "path": "state.nativeCharacterRotations[0]",
+          "value": {
+            "unreviewedPrivateChoice": "hidden-source"
+          }
+        },
+        {
+          "op": "call",
+          "function": "public-action-sandbox.exportPublicHealing",
+          "args": [
+            {
+              "$engine": true
+            },
+            "seat-human",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "e2"
+        },
+        {
+          "op": "expect",
+          "path": "$e2",
+          "absent": true
+        },
+        {
+          "op": "delete",
+          "path": "state.nativeCharacterRotations[0].unreviewedPrivateChoice"
+        },
+        {
+          "op": "call",
+          "function": "public-action-sandbox.exportPublicHealing",
+          "args": [
+            {
+              "$engine": true
+            },
+            "seat-human",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "e3"
+        },
+        {
+          "op": "expect",
+          "path": "$e3",
+          "defined": true
+        },
+        {
+          "op": "for",
+          "over": {
+            "field": [
+              "nativeCharacterActions",
+              "nativeCharacterRotations",
+              "paymentReceipts"
+            ]
+          },
+          "steps": [
+            {
+              "op": "bind",
+              "path": "state.${field}",
+              "as": "previous"
+            },
+            {
+              "op": "set",
+              "path": "state.${field}",
+              "value": null
+            },
+            {
+              "op": "call",
+              "function": "public-action-sandbox.exportPublicHealing",
+              "args": [
+                {
+                  "$engine": true
+                },
+                "seat-human",
+                {
+                  "$catalog": true
+                }
+              ],
+              "as": "e4"
+            },
+            {
+              "op": "expect",
+              "path": "$e4",
+              "absent": true
+            },
+            {
+              "op": "set",
+              "path": "state.${field}",
+              "value": "${previous}"
+            }
+          ]
+        },
+        {
+          "op": "find",
+          "definition": "fixture.human.ambassador",
+          "seat": "seat-human",
+          "as": "amb2"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1497",
+          "zone": "support",
+          "as": "enh"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${enh}.attachedTo",
+          "value": "${amb2}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "call",
+          "function": "public-action-sandbox.exportPublicHealing",
+          "args": [
+            {
+              "$engine": true
+            },
+            "seat-human",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "e5"
+        },
+        {
+          "op": "expect",
+          "path": "$e5",
+          "absent": true
+        }
+      ]
+    }
+  ],
+  "outOfScope": [
+    {
+      "name": "runs the native planner through the normal controller and validator",
+      "reason": "Computer player: drives NativePlanningAgent through runSeatAgents and the seat controller, not the engine."
+    },
+    {
+      "name": "chooses a legal recruitment plan through the controller and remains invariant to hidden cards",
+      "reason": "Computer player: NativePlanningAgent.decide chooses the command; the assertions are about the agent's decision."
+    },
+    {
+      "name": "uses the native follow-up to prefer a recruit that reaches the conflict threshold",
+      "reason": "Computer player: stubs HeuristicAgent.prototype.rank with vi.spyOn and asserts the agent's choice."
+    },
+    {
+      "name": "generates lead-then-participate plans when leadership alone misses the threshold",
+      "reason": "Computer player: stubs HeuristicAgent.prototype.rank with vi.spyOn and asserts the agent's choice."
+    },
+    {
+      "name": "preserves public conflict initiation history in the isolated native engine",
+      "reason": "Wraps Engine.prototype.apply with vi.spyOn to observe state during simulation; its assertions are about the stub."
+    },
+    {
+      "name": "roundtrips public unrest attempt history counters without dropping Seeds eligibility",
+      "reason": "Wraps Engine.prototype.apply with vi.spyOn to observe state during simulation; its assertions are about the stub."
+    }
+  ]
+}

@@ -1,0 +1,3460 @@
+{
+ "schema": "b5.engine-case.v1",
+ "source": "packages/rules-fixtures/src/phase4-private-inspection-five.test.ts",
+ "tests": [
+  {
+   "name": "Private inspection five whole-card behavior > owner:220 legal whole-card path and snapshot",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "private-inspection-five-fixtures#privateInspectionSetup",
+     "args": [
+      "owner:220"
+     ],
+     "as": "first"
+    },
+    {
+     "op": "base",
+     "fixture": "private-inspection-five-fixtures#privateInspectionSetup",
+     "args": [
+      "owner:220",
+      false
+     ],
+     "as": "main"
+    },
+    {
+     "op": "invoke",
+     "method": "hand",
+     "args": [
+      "seat-narn"
+     ],
+     "as": "tmpHand"
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.${item}"
+      },
+      "discard"
+     ],
+     "each": "$tmpHand.$map:id"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.narn.diplomat",
+     "zone": "hand",
+     "as": "card"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=${other}].ambassadorInstanceId",
+     "as": "narnAmb"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${narnAmb}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.rotated",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "hand-inspection"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "done"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "decline"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${card}.zone",
+     "equals": "hand"
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-human",
+     "as": "viewBefore"
+    },
+    {
+     "op": "restart",
+     "as": "restored"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human",
+     "equals": "${viewBefore}"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    }
+   ]
+  },
+  {
+   "name": "Private inspection five whole-card behavior > owner:636 legal whole-card path and snapshot",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "private-inspection-five-fixtures#privateInspectionSetup",
+     "args": [
+      "owner:636"
+     ],
+     "as": "first"
+    },
+    {
+     "op": "base",
+     "fixture": "private-inspection-five-fixtures#privateInspectionSetup",
+     "args": [
+      "owner:636",
+      true
+     ],
+     "as": "main"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "2"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "2"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 4
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "inspect"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "done"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "inst-61"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "inspect"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "done"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "inst-165"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-human",
+     "as": "viewBefore"
+    },
+    {
+     "op": "restart",
+     "as": "restored"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human",
+     "equals": "${viewBefore}"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    }
+   ]
+  },
+  {
+   "name": "Private inspection five whole-card behavior > owner:693 legal whole-card path and snapshot",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "private-inspection-five-fixtures#privateInspectionSetup",
+     "args": [
+      "owner:693"
+     ],
+     "as": "first"
+    },
+    {
+     "op": "base",
+     "fixture": "private-inspection-five-fixtures#privateInspectionSetup",
+     "args": [
+      "owner:693",
+      true
+     ],
+     "as": "main"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.event.spend-three",
+     "zone": "hand",
+     "as": "ev1"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.event.spend-three",
+     "zone": "hand",
+     "as": "ev2"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "page:1"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "done"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${ev1}"
+    },
+    {
+     "op": "invoke",
+     "method": "hand",
+     "args": [
+      "seat-narn"
+     ],
+     "as": "narnHandP"
+    },
+    {
+     "op": "expect",
+     "path": "$narnHandP[*definitionId=fixture.event.spend-three]",
+     "length": 1
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-human",
+     "as": "viewBefore"
+    },
+    {
+     "op": "restart",
+     "as": "restored"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human",
+     "equals": "${viewBefore}"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    }
+   ]
+  },
+  {
+   "name": "Private inspection five whole-card behavior > owner:823 legal whole-card path and snapshot",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "private-inspection-five-fixtures#privateInspectionSetup",
+     "args": [
+      "owner:823"
+     ],
+     "as": "first"
+    },
+    {
+     "op": "base",
+     "fixture": "private-inspection-five-fixtures#privateInspectionSetup",
+     "args": [
+      "owner:823",
+      true
+     ],
+     "as": "main"
+    },
+    {
+     "op": "serial",
+     "as": "cSerial"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${cSerial}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "intrigue",
+       "cardInstanceId": "${subject}",
+       "revealedCardId": null,
+       "behaviorId": "conflict.looking-ahead",
+       "faceDown": false,
+       "status": "resolved",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [
+        {
+         "instanceId": "${host}",
+         "seatId": "seat-human",
+         "sideSeat": "seat-human",
+         "role": "oppose",
+         "sourceAbility": "intrigue",
+         "asAbility": "intrigue"
+        }
+       ],
+       "won": true,
+       "rewardThresholdMet": true,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": []
+      }
+     ]
+    },
+    {
+     "op": "bind",
+     "value": "wave-conflict-${cSerial}",
+     "as": "cid"
+    },
+    {
+     "op": "invoke",
+     "method": "applyConflictCardRewards",
+     "args": [
+      {
+       "$ref": "state.conflicts[id=${cid}]"
+      }
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "hand-inspection"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "done"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "decline"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-human",
+     "as": "viewBefore"
+    },
+    {
+     "op": "restart",
+     "as": "restored"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human",
+     "equals": "${viewBefore}"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    }
+   ]
+  },
+  {
+   "name": "Private inspection five whole-card behavior > owner:1372 legal whole-card path and snapshot",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "private-inspection-five-fixtures#privateInspectionSetup",
+     "args": [
+      "owner:1372"
+     ],
+     "as": "first"
+    },
+    {
+     "op": "base",
+     "fixture": "private-inspection-five-fixtures#privateInspectionSetup",
+     "args": [
+      "owner:1372",
+      false
+     ],
+     "as": "main"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.attachedTo",
+     "value": "${host}"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:994",
+     "zone": "support",
+     "as": "cont"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${cont}.faceDown",
+     "value": true
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=${other}].ambassadorInstanceId",
+     "as": "narnAmb"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${cont}.attachedTo",
+     "value": "${narnAmb}"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${cont}.definitionId",
+     "as": "contDef"
+    },
+    {
+     "op": "invoke",
+     "method": "abilityActionPlans",
+     "args": [
+      "seat-human"
+     ],
+     "as": "plans"
+    },
+    {
+     "op": "bind",
+     "path": "$plans[source.id=${subject}].id",
+     "as": "planId"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "ability-permission:${planId}:${host}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${host}.rotated",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${cont}.faceDown",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human.cards[viewRef=${cont}].definitionId",
+     "equals": "${contDef}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "done"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${cont}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-human",
+     "as": "viewBefore"
+    },
+    {
+     "op": "restart",
+     "as": "restored"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human",
+     "equals": "${viewBefore}"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    }
+   ]
+  },
+  {
+   "name": "Private inspection five whole-card behavior > Centauri Telepath moves only one of the three randomly inspected cards to the top",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "private-inspection-five-fixtures#privateInspectionSetup",
+     "args": []
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.narn.diplomat",
+     "zone": "hand"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.narn.diplomat",
+     "zone": "hand"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.narn.diplomat",
+     "zone": "hand"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.narn.diplomat",
+     "zone": "hand"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.narn.diplomat",
+     "zone": "hand"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.narn.diplomat",
+     "zone": "hand"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.narn.diplomat",
+     "zone": "hand"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.narn.diplomat",
+     "zone": "hand"
+    },
+    {
+     "op": "bind",
+     "path": "state.deckOrder.seat-narn",
+     "as": "before"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=${other}].ambassadorInstanceId",
+     "as": "narnAmb"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${narnAmb}"
+    },
+    {
+     "op": "bind",
+     "path": "state.pending.resume.cards.$map:id",
+     "as": "ids"
+    },
+    {
+     "op": "bind",
+     "path": "state.pending.resume.cards[1].id",
+     "as": "pick"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.cards",
+     "length": 3
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "done"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${pick}"
+    },
+    {
+     "op": "bind",
+     "value": {
+      "list": "${before}"
+     },
+     "as": "holder"
+    },
+    {
+     "op": "push",
+     "path": "$holder.list",
+     "value": "${pick}",
+     "at": 0
+    },
+    {
+     "op": "expect",
+     "path": "state.deckOrder.seat-narn",
+     "equals": "${holder.list}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${pick}.zone",
+     "equals": "deck"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances[*id in ${ids}&zone=hand]",
+     "length": 2
+    }
+   ]
+  },
+  {
+   "name": "Private inspection five whole-card behavior > Centauri Telepath cannot act when blanked or neutralized",
+   "steps": [
+    {
+     "op": "for",
+     "over": {
+      "key": [
+       "suppressed",
+       "neutralized"
+      ]
+     },
+     "steps": [
+      {
+       "op": "base",
+       "fixture": "private-inspection-five-fixtures#privateInspectionSetup",
+       "args": []
+      },
+      {
+       "op": "set",
+       "path": "state.instances.${subject}.${key}",
+       "value": true
+      },
+      {
+       "op": "action",
+       "actor": "seat-human",
+       "option": "activate:${subject}",
+       "allowError": true
+      },
+      {
+       "op": "expect",
+       "path": "result.ok",
+       "equals": false
+      },
+      {
+       "op": "expect",
+       "path": "state.instances.${subject}.rotated",
+       "equals": false
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Private inspection five whole-card behavior > Centauri Telepath rejects a stale inspected entry",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "private-inspection-five-fixtures#privateInspectionSetup",
+     "args": []
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.narn.diplomat",
+     "zone": "hand",
+     "as": "card"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=${other}].ambassadorInstanceId",
+     "as": "narnAmb"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${narnAmb}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "done"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${card}.secretKey",
+     "as": "sk"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${card}.secretKey",
+     "value": "${sk}changed"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${card}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${card}.zone",
+     "equals": "hand"
+    }
+   ]
+  },
+  {
+   "name": "Private inspection five whole-card behavior > Hidden Knowledge requires two Vorlon marks before payment",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "private-inspection-five-fixtures#privateInspectionSetup",
+     "args": [
+      "owner:636",
+      true
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.marks.vorlon",
+     "value": 1
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Private inspection five whole-card behavior > Hidden Knowledge accepts zero and independently allocates up to five per player",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "private-inspection-five-fixtures#privateInspectionSetup",
+     "args": [
+      "owner:636",
+      true
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.deckOrder.seat-human",
+     "as": "before"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "0"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "5"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 5
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "inspect"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "page:1"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "done"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "inst-165"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "inst-103"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "inst-111"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "inst-171"
+    },
+    {
+     "op": "expect",
+     "path": "state.deckOrder.seat-human",
+     "equals": "${before}"
+    }
+   ]
+  },
+  {
+   "name": "Private inspection five whole-card behavior > Hidden Knowledge limits later allocations by remaining available influence",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "private-inspection-five-fixtures#privateInspectionSetup",
+     "args": [
+      "owner:636",
+      true
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=${seat}].influenceRating",
+     "value": 6
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "5"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.options.$map:id",
+     "equals": [
+      "0",
+      "1"
+     ]
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "2",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 0
+    }
+   ]
+  },
+  {
+   "name": "Private inspection five whole-card behavior > Hidden Knowledge paid inspection offers and order survive a snapshot",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "private-inspection-five-fixtures#privateInspectionSetup",
+     "args": [
+      "owner:636",
+      true
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "2"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "3"
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-human",
+     "as": "viewA"
+    },
+    {
+     "op": "restart",
+     "as": "restored"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human",
+     "equals": "${viewA}"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "inspect"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "done"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "inst-61"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "inspect"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "done"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "inst-165"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "inst-103"
+    },
+    {
+     "op": "expect",
+     "path": "state.inspectionQueue",
+     "absent": true
+    }
+   ]
+  },
+  {
+   "name": "Private inspection five whole-card behavior > Inflexible Plans forbids an unmarked player",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "private-inspection-five-fixtures#privateInspectionSetup",
+     "args": [
+      "owner:693",
+      true
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=${other}].ambassadorInstanceId",
+     "as": "narnAmb"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${narnAmb}.marks.doom",
+     "value": 0
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Private inspection five whole-card behavior > Inflexible Plans retains one Event of each identity and every non-Event",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "private-inspection-five-fixtures#privateInspectionSetup",
+     "args": [
+      "owner:693",
+      true
+     ]
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.event.spend-three",
+     "zone": "hand",
+     "as": "a1"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.event.spend-three",
+     "zone": "hand",
+     "as": "a2"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.event.spend-three",
+     "zone": "hand",
+     "as": "a3"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.narn.diplomat",
+     "zone": "hand",
+     "as": "diplomat"
+    },
+    {
+     "op": "bind",
+     "value": [
+      "${a1}",
+      "${a2}",
+      "${a3}"
+     ],
+     "as": "aIds"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "page:1"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "page:2"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "done"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${a1}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances[*id in ${aIds}&zone=discard]",
+     "length": 2
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${diplomat}.zone",
+     "equals": "hand"
+    },
+    {
+     "op": "expect",
+     "path": "state.eventPlays[-1].irreversibleReason",
+     "absent": true
+    }
+   ]
+  },
+  {
+   "name": "Private inspection five whole-card behavior > Snoop sponsorship rejects a host without a Conspiracy Mark",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "private-inspection-five-fixtures#privateInspectionSetup",
+     "args": [
+      "owner:1372",
+      true
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.marks.conspiracy",
+     "value": 0
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Private inspection five whole-card behavior > Snoop rotates its host and keeps the inspection private without revealing the contingency",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "private-inspection-five-fixtures#privateInspectionSetup",
+     "args": [
+      "owner:1372"
+     ],
+     "as": "first"
+    },
+    {
+     "op": "base",
+     "fixture": "private-inspection-five-fixtures#privateInspectionSetup",
+     "args": [
+      "owner:1372",
+      false
+     ],
+     "as": "main"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.attachedTo",
+     "value": "${host}"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:994",
+     "zone": "support",
+     "as": "cont"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${cont}.faceDown",
+     "value": true
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=${other}].ambassadorInstanceId",
+     "as": "narnAmb"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${cont}.attachedTo",
+     "value": "${narnAmb}"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${cont}.definitionId",
+     "as": "contDef"
+    },
+    {
+     "op": "invoke",
+     "method": "abilityActionPlans",
+     "args": [
+      "seat-human"
+     ],
+     "as": "plans"
+    },
+    {
+     "op": "bind",
+     "path": "$plans[source.id=${subject}].id",
+     "as": "planId"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "ability-permission:${planId}:${host}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${host}.rotated",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${cont}.faceDown",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human.cards[viewRef=${cont}].definitionId",
+     "equals": "${contDef}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "done"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${cont}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-human",
+     "as": "viewBefore"
+    },
+    {
+     "op": "restart",
+     "as": "restored"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human",
+     "equals": "${viewBefore}"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${host}.rotated",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.rotated",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Private inspection five whole-card behavior > Looking Ahead declares an Intrigue conflict and becomes an enhancement only after winning",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "private-inspection-five-fixtures#privateInspectionSetup",
+     "args": [
+      "owner:823",
+      true
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "conflict"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=${seat}].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "promptConflict",
+     "args": []
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "declare:${subject}"
+    },
+    {
+     "op": "bind",
+     "path": "state.conflicts[-1].id",
+     "as": "cid"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[-1].type",
+     "equals": "intrigue"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.printedDelta.intrigue",
+     "value": 10
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${cid}].commitments",
+     "value": [
+      {
+       "instanceId": "${host}",
+       "seatId": "seat-human",
+       "sideSeat": "seat-human",
+       "role": "support",
+       "sourceAbility": "intrigue",
+       "asAbility": "intrigue"
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "resolution"
+    },
+    {
+     "op": "set",
+     "path": "state.resolutionQueue",
+     "value": [
+      "${cid}"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "resolveNextConflict",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=${cid}].won",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.faceDown",
+     "equals": false
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "hand-inspection"
+    }
+   ]
+  },
+  {
+   "name": "Private inspection five whole-card behavior > Looking Ahead failure does not grant its ongoing ability",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "private-inspection-five-fixtures#privateInspectionSetup",
+     "args": [
+      "owner:823",
+      true
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "conflict"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=${seat}].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "promptConflict",
+     "args": []
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "declare:${subject}"
+    },
+    {
+     "op": "bind",
+     "path": "state.conflicts[-1].id",
+     "as": "cid"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[-1].type",
+     "equals": "intrigue"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "resolution"
+    },
+    {
+     "op": "set",
+     "path": "state.resolutionQueue",
+     "value": [
+      "${cid}"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "resolveNextConflict",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=${cid}].won",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.enhancedFactionSeat",
+     "absent": true
+    },
+    {
+     "op": "invoke",
+     "method": "cleanupConflict",
+     "args": [
+      {
+       "$ref": "state.conflicts[id=${cid}]"
+      }
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Private inspection five whole-card behavior > Looking Ahead can bottom only the single top card and becomes available next turn",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "private-inspection-five-fixtures#privateInspectionSetup",
+     "args": [
+      "owner:823"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.deckOrder.seat-human",
+     "as": "before"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "done"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${before[0]}"
+    },
+    {
+     "op": "bind",
+     "value": {
+      "list": "${before}"
+     },
+     "as": "holder"
+    },
+    {
+     "op": "delete",
+     "path": "$holder.list[0]"
+    },
+    {
+     "op": "push",
+     "path": "$holder.list",
+     "value": "${before[0]}"
+    },
+    {
+     "op": "expect",
+     "path": "state.deckOrder.seat-human",
+     "equals": "${holder.list}"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "bind",
+     "path": "state.turn",
+     "as": "turn"
+    },
+    {
+     "op": "set",
+     "path": "state.turn",
+     "value": {
+      "$add": [
+       "${turn}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    }
+   ]
+  },
+  {
+   "name": "Private inspection five whole-card behavior > owner:220 suppressed blocks its native ability",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "private-inspection-five-fixtures#privateInspectionSetup",
+     "args": [
+      "owner:220"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": true
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Private inspection five whole-card behavior > owner:220 neutralized blocks its native ability",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "private-inspection-five-fixtures#privateInspectionSetup",
+     "args": [
+      "owner:220"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.neutralized",
+     "value": true
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Private inspection five whole-card behavior > owner:823 suppressed blocks its native ability",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "private-inspection-five-fixtures#privateInspectionSetup",
+     "args": [
+      "owner:823"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": true
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Private inspection five whole-card behavior > owner:823 neutralized blocks its native ability",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "private-inspection-five-fixtures#privateInspectionSetup",
+     "args": [
+      "owner:823"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.neutralized",
+     "value": true
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Private inspection five whole-card behavior > Snoop host suppressed prevents the granted rotation",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "private-inspection-five-fixtures#privateInspectionSetup",
+     "args": [
+      "owner:1372"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.attachedTo",
+     "value": "${host}"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.suppressed",
+     "value": true
+    },
+    {
+     "op": "invoke",
+     "method": "abilityActionPlans",
+     "args": [
+      "seat-human"
+     ],
+     "as": "plans"
+    },
+    {
+     "op": "expect",
+     "path": "$plans",
+     "some": {
+      "source": {
+       "id": "${subject}"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "Private inspection five whole-card behavior > Snoop host neutralized prevents the granted rotation",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "private-inspection-five-fixtures#privateInspectionSetup",
+     "args": [
+      "owner:1372"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.attachedTo",
+     "value": "${host}"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.neutralized",
+     "value": true
+    },
+    {
+     "op": "invoke",
+     "method": "abilityActionPlans",
+     "args": [
+      "seat-human"
+     ],
+     "as": "plans"
+    },
+    {
+     "op": "expect",
+     "path": "$plans",
+     "none": {
+      "source": {
+       "id": "${subject}"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "Private inspection five whole-card behavior > Snoop host rotated prevents the granted rotation",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "private-inspection-five-fixtures#privateInspectionSetup",
+     "args": [
+      "owner:1372"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.attachedTo",
+     "value": "${host}"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.rotated",
+     "value": true
+    },
+    {
+     "op": "invoke",
+     "method": "abilityActionPlans",
+     "args": [
+      "seat-human"
+     ],
+     "as": "plans"
+    },
+    {
+     "op": "expect",
+     "path": "$plans",
+     "none": {
+      "source": {
+       "id": "${subject}"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "Private inspection five whole-card behavior > Snoop cannot be activated from a blanked or departed enhancement",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "private-inspection-five-fixtures#privateInspectionSetup",
+     "args": [
+      "owner:1372"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.attachedTo",
+     "value": "${host}"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": true
+    },
+    {
+     "op": "invoke",
+     "method": "abilityActionPlans",
+     "args": [
+      "seat-human"
+     ],
+     "as": "plans1"
+    },
+    {
+     "op": "expect",
+     "path": "$plans1",
+     "none": {
+      "source": {
+       "id": "${subject}"
+      }
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "discard"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "abilityActionPlans",
+     "args": [
+      "seat-human"
+     ],
+     "as": "plans2"
+    },
+    {
+     "op": "expect",
+     "path": "$plans2",
+     "none": {
+      "source": {
+       "id": "${subject}"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "Private inspection five whole-card behavior > Snoop placement admits a marked controlled character and pays its actual cost",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "private-inspection-five-fixtures#privateInspectionSetup",
+     "args": [
+      "owner:1372",
+      true
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.attachedTo",
+     "equals": "${host}"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 1
+    }
+   ]
+  },
+  {
+   "name": "Private inspection five whole-card behavior > Hidden Knowledge may decline every inspection after paying and preserves all deck orders",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "private-inspection-five-fixtures#privateInspectionSetup",
+     "args": [
+      "owner:636",
+      true
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.deckOrder",
+     "as": "before"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "2"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "2"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "decline"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "decline"
+    },
+    {
+     "op": "expect",
+     "path": "state.deckOrder",
+     "equals": "${before}"
+    },
+    {
+     "op": "expect",
+     "path": "state.eventPlays[-1].influencePaid",
+     "equals": 4
+    },
+    {
+     "op": "expect",
+     "path": "state.eventPlays[-1].irreversibleReason",
+     "absent": true
+    }
+   ]
+  },
+  {
+   "name": "Private inspection five whole-card behavior > Hidden Knowledge's accepted private information prevents a fabricated reversal",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "private-inspection-five-fixtures#privateInspectionSetup",
+     "args": [
+      "owner:636",
+      true
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "1"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "0"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "inspect"
+    },
+    {
+     "op": "expect",
+     "path": "state.eventPlays[-1].irreversibleReason",
+     "contains": "REV03"
+    }
+   ]
+  },
+  {
+   "name": "Private inspection five whole-card behavior > Centauri Telepath self-targeting is legal / R2:p17:e7",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "private-inspection-five-fixtures#privateInspectionSetup",
+     "args": []
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+     "as": "humanAmb"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${humanAmb}"
+    },
+    {
+     "op": "bind",
+     "path": "state.pending.resume.cards.$map:id",
+     "as": "ids"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances[*id in ${ids}]",
+     "every": {
+      "ownerSeat": "seat-human"
+     }
+    }
+   ]
+  },
+  {
+   "name": "Private inspection five whole-card behavior > Centauri Telepath's accepted choice survives source departure and a snapshot",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "private-inspection-five-fixtures#privateInspectionSetup",
+     "args": []
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=${other}].ambassadorInstanceId",
+     "as": "narnAmb"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${narnAmb}"
+    },
+    {
+     "op": "bind",
+     "path": "state.pending.resume.cards.$map:id",
+     "as": "ids"
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "discard"
+     ]
+    },
+    {
+     "op": "restart",
+     "as": "restored"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "done"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${ids[0]}"
+    },
+    {
+     "op": "expect",
+     "path": "state.deckOrder.seat-narn[0]",
+     "equals": "${ids[0]}"
+    }
+   ]
+  },
+  {
+   "name": "Private inspection five whole-card behavior > Snoop rejects source-departure at the target choice before paying",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "private-inspection-five-fixtures#privateInspectionSetup",
+     "args": [
+      "owner:1372"
+     ],
+     "as": "main"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.attachedTo",
+     "value": "${host}"
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=${other}].ambassadorInstanceId",
+     "as": "narnAmb"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:994",
+     "zone": "support",
+     "as": "t0"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${t0}.faceDown",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${t0}.attachedTo",
+     "value": "${narnAmb}"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:994",
+     "zone": "support",
+     "as": "t1"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${t1}.faceDown",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${t1}.attachedTo",
+     "value": "${narnAmb}"
+    },
+    {
+     "op": "invoke",
+     "method": "abilityActionPlans",
+     "args": [
+      "seat-human"
+     ],
+     "as": "plans"
+    },
+    {
+     "op": "bind",
+     "path": "$plans[source.id=${subject}].id",
+     "as": "planId"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "ability-permission:${planId}:${host}"
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "discard"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${host}.rotated",
+     "equals": false
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${t0}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Private inspection five whole-card behavior > Snoop rejects host-rotation at the target choice before paying",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "private-inspection-five-fixtures#privateInspectionSetup",
+     "args": [
+      "owner:1372"
+     ],
+     "as": "main"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.attachedTo",
+     "value": "${host}"
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=${other}].ambassadorInstanceId",
+     "as": "narnAmb"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:994",
+     "zone": "support",
+     "as": "t0"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${t0}.faceDown",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${t0}.attachedTo",
+     "value": "${narnAmb}"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:994",
+     "zone": "support",
+     "as": "t1"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${t1}.faceDown",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${t1}.attachedTo",
+     "value": "${narnAmb}"
+    },
+    {
+     "op": "invoke",
+     "method": "abilityActionPlans",
+     "args": [
+      "seat-human"
+     ],
+     "as": "plans"
+    },
+    {
+     "op": "bind",
+     "path": "$plans[source.id=${subject}].id",
+     "as": "planId"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "ability-permission:${planId}:${host}"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.rotated",
+     "value": true
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${t0}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Private inspection five whole-card behavior > Snoop rejects target-generation at the target choice before paying",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "private-inspection-five-fixtures#privateInspectionSetup",
+     "args": [
+      "owner:1372"
+     ],
+     "as": "main"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.attachedTo",
+     "value": "${host}"
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=${other}].ambassadorInstanceId",
+     "as": "narnAmb"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:994",
+     "zone": "support",
+     "as": "t0"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${t0}.faceDown",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${t0}.attachedTo",
+     "value": "${narnAmb}"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:994",
+     "zone": "support",
+     "as": "t1"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${t1}.faceDown",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${t1}.attachedTo",
+     "value": "${narnAmb}"
+    },
+    {
+     "op": "invoke",
+     "method": "abilityActionPlans",
+     "args": [
+      "seat-human"
+     ],
+     "as": "plans"
+    },
+    {
+     "op": "bind",
+     "path": "$plans[source.id=${subject}].id",
+     "as": "planId"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "ability-permission:${planId}:${host}"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${t0}.entryGeneration",
+     "as": "gen0"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${t0}.entryGeneration",
+     "value": {
+      "$add": [
+       "${gen0}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${host}.rotated",
+     "equals": false
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${t0}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Private inspection five whole-card behavior > Snoop rejects target-reveal at the target choice before paying",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "private-inspection-five-fixtures#privateInspectionSetup",
+     "args": [
+      "owner:1372"
+     ],
+     "as": "main"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.attachedTo",
+     "value": "${host}"
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=${other}].ambassadorInstanceId",
+     "as": "narnAmb"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:994",
+     "zone": "support",
+     "as": "t0"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${t0}.faceDown",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${t0}.attachedTo",
+     "value": "${narnAmb}"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:994",
+     "zone": "support",
+     "as": "t1"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${t1}.faceDown",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${t1}.attachedTo",
+     "value": "${narnAmb}"
+    },
+    {
+     "op": "invoke",
+     "method": "abilityActionPlans",
+     "args": [
+      "seat-human"
+     ],
+     "as": "plans"
+    },
+    {
+     "op": "bind",
+     "path": "$plans[source.id=${subject}].id",
+     "as": "planId"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "ability-permission:${planId}:${host}"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${t0}.faceDown",
+     "value": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${host}.rotated",
+     "equals": false
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${t0}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Private inspection five whole-card behavior > Snoop target choice recovers from snapshot and the inspection does not consume the contingency / R2:p126:e12",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "private-inspection-five-fixtures#privateInspectionSetup",
+     "args": [
+      "owner:1372"
+     ],
+     "as": "main"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.attachedTo",
+     "value": "${host}"
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=${other}].ambassadorInstanceId",
+     "as": "narnAmb"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:994",
+     "zone": "support",
+     "as": "t0"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${t0}.faceDown",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${t0}.attachedTo",
+     "value": "${narnAmb}"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:994",
+     "zone": "support",
+     "as": "t1"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${t1}.faceDown",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${t1}.attachedTo",
+     "value": "${narnAmb}"
+    },
+    {
+     "op": "invoke",
+     "method": "abilityActionPlans",
+     "args": [
+      "seat-human"
+     ],
+     "as": "plans"
+    },
+    {
+     "op": "bind",
+     "path": "$plans[source.id=${subject}].id",
+     "as": "planId"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "ability-permission:${planId}:${host}"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${t0}.definitionId",
+     "as": "t0Def"
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=${other}].ambassadorInstanceId",
+     "as": "narnAmb"
+    },
+    {
+     "op": "restart",
+     "as": "restored"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${t0}"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human.cards[viewRef=${t0}].definitionId",
+     "equals": "${t0Def}"
+    },
+    {
+     "op": "expect",
+     "path": "view.spectator.cards",
+     "none": {
+      "definitionId": "${t0Def}"
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "done"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${t0}.faceDown",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${t0}.attachedTo",
+     "equals": "${narnAmb}"
+    }
+   ]
+  },
+  {
+   "name": "Private inspection five whole-card behavior > Snoop's mark is a placement requirement, not a continuous discard condition",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "private-inspection-five-fixtures#privateInspectionSetup",
+     "args": [
+      "owner:1372"
+     ],
+     "as": "main"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.attachedTo",
+     "value": "${host}"
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=${other}].ambassadorInstanceId",
+     "as": "narnAmb"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:994",
+     "zone": "support",
+     "as": "t0"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${t0}.faceDown",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${t0}.attachedTo",
+     "value": "${narnAmb}"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:994",
+     "zone": "support",
+     "as": "t1"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${t1}.faceDown",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${t1}.attachedTo",
+     "value": "${narnAmb}"
+    },
+    {
+     "op": "invoke",
+     "method": "abilityActionPlans",
+     "args": [
+      "seat-human"
+     ],
+     "as": "plans"
+    },
+    {
+     "op": "bind",
+     "path": "$plans[source.id=${subject}].id",
+     "as": "planId"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "ability-permission:${planId}:${host}"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.marks.conspiracy",
+     "value": 0
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${t0}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${host}.rotated",
+     "equals": true
+    }
+   ]
+  },
+  {
+   "name": "Private inspection five whole-card behavior > Hidden Knowledge rechecks its source generation during public allocation",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "private-inspection-five-fixtures#privateInspectionSetup",
+     "args": [
+      "owner:636",
+      true
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${subject}.entryGeneration",
+     "as": "eg"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.entryGeneration",
+     "value": {
+      "$add": [
+       "${eg}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "1",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 0
+    }
+   ]
+  },
+  {
+   "name": "Private inspection five whole-card behavior > Hidden Knowledge can pay for a short or empty deck without drawing or forfeiting",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "private-inspection-five-fixtures#privateInspectionSetup",
+     "args": [
+      "owner:636",
+      true
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "deck",
+     "args": [
+      "seat-narn"
+     ],
+     "as": "narnDeck"
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.${item}"
+      },
+      "removed"
+     ],
+     "each": "$narnDeck.$map:id"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "0"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "5"
+    },
+    {
+     "op": "expect",
+     "path": "state.inspectionQueue",
+     "absent": true
+    },
+    {
+     "op": "expect",
+     "path": "state.status",
+     "equals": "playing"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 5
+    }
+   ]
+  },
+  {
+   "name": "Private inspection five whole-card behavior > Centauri Telepath inspection is private and declines preserve both hand and deck",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "private-inspection-five-fixtures#privateInspectionSetup",
+     "args": []
+    },
+    {
+     "op": "bind",
+     "path": "state.deckOrder",
+     "as": "before"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=${other}].ambassadorInstanceId",
+     "as": "narnAmb"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${narnAmb}"
+    },
+    {
+     "op": "bind",
+     "path": "state.pending.resume.cards.$map:id",
+     "as": "ids"
+    },
+    {
+     "op": "expect",
+     "path": "view.spectator.cards[*viewRef in ${ids}]",
+     "length": 0
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "done"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "decline"
+    },
+    {
+     "op": "expect",
+     "path": "state.deckOrder",
+     "equals": "${before}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances[*id in ${ids}]",
+     "every": {
+      "zone": "hand"
+     }
+    }
+   ]
+  },
+  {
+   "name": "Private inspection five whole-card behavior > Centauri Telepath empty-hand activation rotates but never draws",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "private-inspection-five-fixtures#privateInspectionSetup",
+     "args": []
+    },
+    {
+     "op": "invoke",
+     "method": "hand",
+     "args": [
+      "seat-narn"
+     ],
+     "as": "tmpHand"
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.${item}"
+      },
+      "discard"
+     ],
+     "each": "$tmpHand.$map:id"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=${other}].ambassadorInstanceId",
+     "as": "narnAmb"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${narnAmb}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.rotated",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "notEquals": "hand-inspection"
+    },
+    {
+     "op": "expect",
+     "path": "state.status",
+     "equals": "playing"
+    }
+   ]
+  },
+  {
+   "name": "Private inspection five whole-card behavior > Inflexible Plans retained-copy choice rejects a stale hand key",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "private-inspection-five-fixtures#privateInspectionSetup",
+     "args": [
+      "owner:693",
+      true
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "hand",
+     "args": [
+      "seat-narn"
+     ],
+     "as": "tmpHand"
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.${item}"
+      },
+      "discard"
+     ],
+     "each": "$tmpHand.$map:id"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.event.spend-three",
+     "zone": "hand",
+     "as": "a"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.event.spend-three",
+     "zone": "hand",
+     "as": "b"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "done"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${a}.secretKey",
+     "as": "sk"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${a}.secretKey",
+     "value": "${sk}changed"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${a}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${b}.zone",
+     "equals": "hand"
+    }
+   ]
+  },
+  {
+   "name": "Private inspection five whole-card behavior > Inflexible Plans no duplicate Events still inspects and keeps the hand",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "private-inspection-five-fixtures#privateInspectionSetup",
+     "args": [
+      "owner:693",
+      true
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "hand",
+     "args": [
+      "seat-narn"
+     ],
+     "as": "tmpHand"
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.${item}"
+      },
+      "discard"
+     ],
+     "each": "$tmpHand.$map:id"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.narn.diplomat",
+     "zone": "hand",
+     "as": "c"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "hand-inspection"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "done"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${c}.zone",
+     "equals": "hand"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "notEquals": "inspection-keep-event"
+    }
+   ]
+  },
+  {
+   "name": "Private inspection five whole-card behavior > Looking Ahead is an enhancement target only after successful conversion",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "private-inspection-five-fixtures#privateInspectionSetup",
+     "args": [
+      "owner:823",
+      true
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "moveZone",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "support"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.faceDown",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "targetsFor",
+     "args": [
+      "seat-narn",
+      "enhancement"
+     ],
+     "as": "t1"
+    },
+    {
+     "op": "expect",
+     "path": "$t1",
+     "none": {
+      "id": "${subject}"
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "applyOps",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      [
+       {
+        "op": "attachSelfAsFactionEnhancement"
+       }
+      ],
+      []
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "targetsFor",
+     "args": [
+      "seat-narn",
+      "enhancement"
+     ],
+     "as": "t2"
+    },
+    {
+     "op": "expect",
+     "path": "$t2",
+     "some": {
+      "id": "${subject}"
+     }
+    }
+   ]
+  },
+  {
+   "name": "Private inspection five whole-card behavior > Inflexible Plans reversal restores only its own still-discarded entries",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "private-inspection-five-fixtures#privateInspectionSetup",
+     "args": [
+      "owner:693",
+      true
+     ]
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.event.spend-three",
+     "zone": "hand",
+     "as": "k1"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.event.spend-three",
+     "zone": "hand",
+     "as": "k2"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.event.spend-three",
+     "zone": "hand",
+     "as": "k3"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.event.spend-three",
+     "zone": "discard",
+     "as": "unrelated"
+    },
+    {
+     "op": "bind",
+     "value": [
+      "${k1}",
+      "${k2}",
+      "${k3}"
+     ],
+     "as": "kIds"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "page:1"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "done"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${k1}"
+    },
+    {
+     "op": "bind",
+     "path": "state.eventPlays[sourceInstanceId=${subject}]",
+     "as": "record"
+    },
+    {
+     "op": "invoke",
+     "method": "reverseEventPlay",
+     "args": [
+      "seat-narn",
+      "${record.id}"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.instances[*id in ${kIds}&zone=hand]",
+     "length": 3
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${unrelated}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 1
+    }
+   ]
+  },
+  {
+   "name": "Private inspection five whole-card behavior > R2:p53:e10 and p83:e3: native reversal of reversal recalculates all but one",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "private-inspection-five-fixtures#privateInspectionSetup",
+     "args": [
+      "owner:693",
+      true
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "hand",
+     "args": [
+      "seat-narn"
+     ],
+     "as": "tmpHand"
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.${item}"
+      },
+      "discard"
+     ],
+     "each": "$tmpHand.$map:id"
+    },
+    {
+     "op": "bind",
+     "path": "catalog[behaviorRefsByRuleset.published-original-v1=event.not-meant-to-be].id",
+     "as": "defId"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "${defId}",
+     "zone": "hand",
+     "as": "c1"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "${defId}",
+     "zone": "hand",
+     "as": "c2"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "${defId}",
+     "zone": "hand",
+     "as": "c3"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "done"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${c1}"
+    },
+    {
+     "op": "bind",
+     "path": "state.eventPlays[sourceInstanceId=${subject}]",
+     "as": "original"
+    },
+    {
+     "op": "bind",
+     "value": [
+      "${c1}",
+      "${c2}",
+      "${c3}"
+     ],
+     "as": "cIds"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances[*id in ${cIds}&zone=hand]",
+     "length": 1
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "play:${c1}"
+    },
+    {
+     "op": "invoke",
+     "method": "hand",
+     "args": [
+      "seat-narn"
+     ],
+     "as": "narnHandA"
+    },
+    {
+     "op": "expect",
+     "path": "$narnHandA[*definitionId=${defId}]",
+     "length": 2
+    },
+    {
+     "op": "bind",
+     "path": "state.eventPlays[-1]",
+     "as": "firstReverse"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "${defId}",
+     "zone": "hand",
+     "as": "response"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${response}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "done"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${c2}"
+    },
+    {
+     "op": "invoke",
+     "method": "hand",
+     "args": [
+      "seat-narn"
+     ],
+     "as": "narnHandB"
+    },
+    {
+     "op": "expect",
+     "path": "$narnHandB[*definitionId=${defId}]",
+     "length": 1
+    },
+    {
+     "op": "expect",
+     "path": "state.eventPlays[id=${original.id}].reversed",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.operations[*kind=handReductionReversal&amount<0].length",
+     "greaterThan": 0
+    }
+   ]
+  }
+ ]
+}

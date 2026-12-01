@@ -1,0 +1,5458 @@
+{
+ "schema": "b5.engine-case.v1",
+ "source": "packages/rules-fixtures/src/phase4-shared-healing-five.test.ts",
+ "tests": [
+  {
+   "name": "Shared healing five (R1 actions/healing/base abilities/aftermaths) > owner:400 enters natively and resolves its printed healing",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "shared-healing-five-fixtures#healingSetup",
+     "args": [
+      "owner:400"
+     ],
+     "as": "discarded"
+    },
+    {
+     "op": "base",
+     "fixture": "shared-healing-five-fixtures#healingSetup",
+     "args": [
+      "owner:400"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.normalDamage",
+     "value": 4
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "normal"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${target}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.normalDamage",
+     "equals": 0
+    },
+    {
+     "op": "bind",
+     "as": "vH",
+     "path": "view.seat-human"
+    },
+    {
+     "op": "bind",
+     "as": "vN",
+     "path": "view.seat-narn"
+    },
+    {
+     "op": "bind",
+     "as": "vS",
+     "path": "view.spectator"
+    },
+    {
+     "op": "restart",
+     "as": "restored"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human",
+     "equals": "${vH}"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn",
+     "equals": "${vN}"
+    },
+    {
+     "op": "expect",
+     "path": "view.spectator",
+     "equals": "${vS}"
+    }
+   ]
+  },
+  {
+   "name": "Shared healing five (R1 actions/healing/base abilities/aftermaths) > owner:401 enters natively and resolves its printed healing",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "shared-healing-five-fixtures#healingSetup",
+     "args": [
+      "owner:401"
+     ],
+     "as": "discarded"
+    },
+    {
+     "op": "base",
+     "fixture": "shared-healing-five-fixtures#healingSetup",
+     "args": [
+      "owner:401"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.normalDamage",
+     "value": 4
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "normal"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${target}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.normalDamage",
+     "equals": 0
+    },
+    {
+     "op": "bind",
+     "as": "vH",
+     "path": "view.seat-human"
+    },
+    {
+     "op": "bind",
+     "as": "vN",
+     "path": "view.seat-narn"
+    },
+    {
+     "op": "bind",
+     "as": "vS",
+     "path": "view.spectator"
+    },
+    {
+     "op": "restart",
+     "as": "restored"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human",
+     "equals": "${vH}"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn",
+     "equals": "${vN}"
+    },
+    {
+     "op": "expect",
+     "path": "view.spectator",
+     "equals": "${vS}"
+    }
+   ]
+  },
+  {
+   "name": "Shared healing five (R1 actions/healing/base abilities/aftermaths) > owner:887 enters natively and resolves its printed healing",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "shared-healing-five-fixtures#healingSetup",
+     "args": [
+      "owner:887"
+     ],
+     "as": "discarded"
+    },
+    {
+     "op": "base",
+     "fixture": "shared-healing-five-fixtures#healingSetup",
+     "args": [
+      "owner:887"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.normalDamage",
+     "value": 4
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.rotated",
+     "value": false
+    },
+    {
+     "op": "bind",
+     "as": "before",
+     "path": "state.factions[seatId=seat-narn].appliedInfluence"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "normal"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-narn].appliedInfluence",
+     "equals": {
+      "$add": [
+       "${before}",
+       6
+      ]
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.normalDamage",
+     "equals": 0
+    },
+    {
+     "op": "bind",
+     "as": "vH",
+     "path": "view.seat-human"
+    },
+    {
+     "op": "bind",
+     "as": "vN",
+     "path": "view.seat-narn"
+    },
+    {
+     "op": "bind",
+     "as": "vS",
+     "path": "view.spectator"
+    },
+    {
+     "op": "restart",
+     "as": "restored"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human",
+     "equals": "${vH}"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn",
+     "equals": "${vN}"
+    },
+    {
+     "op": "expect",
+     "path": "view.spectator",
+     "equals": "${vS}"
+    }
+   ]
+  },
+  {
+   "name": "Shared healing five (R1 actions/healing/base abilities/aftermaths) > owner:1401 enters natively and resolves its printed healing",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "shared-healing-five-fixtures#healingSetup",
+     "args": [
+      "owner:1401"
+     ],
+     "as": "discarded"
+    },
+    {
+     "op": "base",
+     "fixture": "shared-healing-five-fixtures#healingSetup",
+     "args": [
+      "owner:1401"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.normalDamage",
+     "value": 4
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${target}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.normalDamage",
+     "equals": 0
+    },
+    {
+     "op": "bind",
+     "as": "vH",
+     "path": "view.seat-human"
+    },
+    {
+     "op": "bind",
+     "as": "vN",
+     "path": "view.seat-narn"
+    },
+    {
+     "op": "bind",
+     "as": "vS",
+     "path": "view.spectator"
+    },
+    {
+     "op": "restart",
+     "as": "restored"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human",
+     "equals": "${vH}"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn",
+     "equals": "${vN}"
+    },
+    {
+     "op": "expect",
+     "path": "view.spectator",
+     "equals": "${vS}"
+    }
+   ]
+  },
+  {
+   "name": "Shared healing five (R1 actions/healing/base abilities/aftermaths) > owner:1551 enters natively and resolves its printed healing",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "shared-healing-five-fixtures#healingSetup",
+     "args": [
+      "owner:1551"
+     ],
+     "as": "discarded"
+    },
+    {
+     "op": "base",
+     "fixture": "shared-healing-five-fixtures#healingSetup",
+     "args": [
+      "owner:1551"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.printedDelta.psi",
+     "value": 13
+    },
+    {
+     "op": "serial",
+     "as": "attemptSerial"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${attemptSerial}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "psi",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "behaviorId": "conflict.psi",
+       "faceDown": false,
+       "status": "resolved",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [
+        {
+         "instanceId": "${target}",
+         "seatId": "seat-narn",
+         "sideSeat": "seat-narn",
+         "role": "oppose",
+         "sourceAbility": "psi",
+         "asAbility": "psi"
+        }
+       ],
+       "won": true,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": []
+      }
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "markTotal",
+     "args": [
+      {
+       "$ref": "state.instances.${target}"
+      },
+      "vorlon"
+     ],
+     "as": "before"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.printedDelta.psi",
+     "value": 13
+    },
+    {
+     "op": "serial",
+     "as": "touchedSerial"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${touchedSerial}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "psi",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "behaviorId": "conflict.psi",
+       "faceDown": false,
+       "status": "resolved",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [
+        {
+         "instanceId": "${target}",
+         "seatId": "seat-narn",
+         "sideSeat": "seat-narn",
+         "role": "oppose",
+         "sourceAbility": "psi",
+         "asAbility": "psi"
+        }
+       ],
+       "won": true,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 10,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": []
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.resolvingConflictId",
+     "value": "wave-conflict-${touchedSerial}"
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "resolution"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": {
+      "decisionId": "touched-play",
+      "chooserSeat": "seat-human",
+      "kind": "aftermath",
+      "optional": false,
+      "visibility": "public",
+      "prompt": "Aftermath",
+      "publicPrompt": "Aftermath",
+      "options": [
+       {
+        "id": "aftermath:${subject}",
+        "label": "Play Touched By Vorlons"
+       }
+      ],
+      "min": 1,
+      "max": 1,
+      "resume": {
+       "flow": "aftermath"
+      }
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "aftermath:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.attachedTo",
+     "equals": "${target}"
+    },
+    {
+     "op": "invoke",
+     "method": "markTotal",
+     "args": [
+      {
+       "$ref": "state.instances.${target}"
+      },
+      "vorlon"
+     ],
+     "as": "afterMarks"
+    },
+    {
+     "op": "expect",
+     "path": "$afterMarks",
+     "equals": {
+      "$add": [
+       "${before}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.normalDamage",
+     "value": 6
+    },
+    {
+     "op": "bind",
+     "as": "rr",
+     "path": "state.readyRounds"
+    },
+    {
+     "op": "set",
+     "path": "state.readyRounds",
+     "value": {
+      "$add": [
+       "${rr}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "ready"
+    },
+    {
+     "op": "set",
+     "path": "state.substep",
+     "value": "sustain"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "invoke",
+     "method": "finishReady",
+     "args": [
+      {
+       "$set": []
+      }
+     ]
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "normal:5"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.normalDamage",
+     "equals": 1
+    },
+    {
+     "op": "bind",
+     "as": "vH",
+     "path": "view.seat-human"
+    },
+    {
+     "op": "bind",
+     "as": "vN",
+     "path": "view.seat-narn"
+    },
+    {
+     "op": "bind",
+     "as": "vS",
+     "path": "view.spectator"
+    },
+    {
+     "op": "restart",
+     "as": "restored"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human",
+     "equals": "${vH}"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn",
+     "equals": "${vN}"
+    },
+    {
+     "op": "expect",
+     "path": "view.spectator",
+     "equals": "${vS}"
+    }
+   ]
+  },
+  {
+   "name": "Shared healing five (R1 actions/healing/base abilities/aftermaths) > owner:400 uses normal sponsorship cost for ISA members",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "shared-healing-five-fixtures#healingSetup",
+     "args": [
+      "owner:400"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "sponsorCost",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-narn]"
+      },
+      {
+       "$card": "owner:400"
+      }
+     ],
+     "as": "c1"
+    },
+    {
+     "op": "expect",
+     "path": "$c1",
+     "equals": 10
+    },
+    {
+     "op": "set",
+     "path": "state.isa.exists",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.isa.members",
+     "value": [
+      "seat-narn"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "sponsorCost",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-narn]"
+      },
+      {
+       "$card": "owner:400"
+      }
+     ],
+     "as": "c2"
+    },
+    {
+     "op": "expect",
+     "path": "$c2",
+     "equals": 5
+    },
+    {
+     "op": "invoke",
+     "method": "sponsorCost",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$card": "owner:400"
+      }
+     ],
+     "as": "c3"
+    },
+    {
+     "op": "expect",
+     "path": "$c3",
+     "equals": 5
+    }
+   ]
+  },
+  {
+   "name": "Shared healing five (R1 actions/healing/base abilities/aftermaths) > owner:401 uses normal sponsorship cost for ISA members",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "shared-healing-five-fixtures#healingSetup",
+     "args": [
+      "owner:401"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "sponsorCost",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-narn]"
+      },
+      {
+       "$card": "owner:401"
+      }
+     ],
+     "as": "c1"
+    },
+    {
+     "op": "expect",
+     "path": "$c1",
+     "equals": 10
+    },
+    {
+     "op": "set",
+     "path": "state.isa.exists",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.isa.members",
+     "value": [
+      "seat-narn"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "sponsorCost",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-narn]"
+      },
+      {
+       "$card": "owner:401"
+      }
+     ],
+     "as": "c2"
+    },
+    {
+     "op": "expect",
+     "path": "$c2",
+     "equals": 5
+    },
+    {
+     "op": "invoke",
+     "method": "sponsorCost",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$card": "owner:401"
+      }
+     ],
+     "as": "c3"
+    },
+    {
+     "op": "expect",
+     "path": "$c3",
+     "equals": 5
+    }
+   ]
+  },
+  {
+   "name": "Shared healing five (R1 actions/healing/base abilities/aftermaths) > Sarah's two printings share one effective personality without changing imported keys",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "shared-healing-five-fixtures#healingSetup",
+     "args": []
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:401",
+     "zone": "hand",
+     "as": "otherPrint"
+    },
+    {
+     "op": "invoke",
+     "method": "identityAllows",
+     "args": [
+      {
+       "$card": "owner:401"
+      }
+     ],
+     "as": "ia"
+    },
+    {
+     "op": "expect",
+     "path": "$ia",
+     "equals": false
+    },
+    {
+     "op": "invoke",
+     "method": "def",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      }
+     ],
+     "as": "d"
+    },
+    {
+     "op": "expect",
+     "path": "$d.personalityKey",
+     "equals": "sarah-chambers"
+    },
+    {
+     "op": "expect",
+     "path": "catalog[\"owner:400\"].personalityKey",
+     "equals": "owner-personality-400"
+    },
+    {
+     "op": "invoke",
+     "method": "canSponsor",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-narn]"
+      },
+      {
+       "$ref": "state.instances.${otherPrint}"
+      }
+     ],
+     "as": "cs"
+    },
+    {
+     "op": "expect",
+     "path": "$cs",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Shared healing five (R1 actions/healing/base abilities/aftermaths) > removing either Sarah printing bars both printings under the shared personality",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "shared-healing-five-fixtures#healingSetup",
+     "args": []
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.removedPersonalities",
+     "contains": "sarah-chambers"
+    },
+    {
+     "op": "invoke",
+     "method": "identityAllows",
+     "args": [
+      {
+       "$card": "owner:401"
+      }
+     ],
+     "as": "ia"
+    },
+    {
+     "op": "expect",
+     "path": "$ia",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Shared healing five (R1 actions/healing/base abilities/aftermaths) > Sarah removes one severe token without unneutralizing the recipient",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "shared-healing-five-fixtures#healingSetup",
+     "args": []
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.neutralized",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.severeDamage",
+     "value": 1
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "severe"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${target}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.severeDamage",
+     "equals": 0
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.neutralized",
+     "equals": true
+    }
+   ]
+  },
+  {
+   "name": "Shared healing five (R1 actions/healing/base abilities/aftermaths) > Sarah explicitly unneutralizes a character with no severe damage and preserves the turn ban",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "shared-healing-five-fixtures#healingSetup",
+     "args": []
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "bind",
+     "as": "turn",
+     "path": "state.turn"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.neutralized",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.neutralizedAtTurn",
+     "value": "${turn}"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "unneutralize"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.neutralized",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.neutralizedAtTurn",
+     "equals": "${turn}"
+    }
+   ]
+  },
+  {
+   "name": "Shared healing five (R1 actions/healing/base abilities/aftermaths) > Stephen removes severe tokens and Sarah can then rescue the still-neutralized supporting character",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "shared-healing-five-fixtures#healingSetup",
+     "args": [
+      "owner:1401"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "bind",
+     "as": "turn",
+     "path": "state.turn"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.zone",
+     "value": "support"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.neutralized",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.neutralizedAtTurn",
+     "value": "${turn}"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.severeDamage",
+     "value": 2
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${target}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "2"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.neutralized",
+     "equals": true
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:400",
+     "zone": "support",
+     "as": "sarah"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${sarah}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "unneutralize"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.neutralized",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.neutralizedAtTurn",
+     "equals": "${turn}"
+    }
+   ]
+  },
+  {
+   "name": "Shared healing five (R1 actions/healing/base abilities/aftermaths) > Sarah cannot unneutralize while severe damage remains",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "shared-healing-five-fixtures#healingSetup",
+     "args": []
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.neutralized",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.severeDamage",
+     "value": 1
+    },
+    {
+     "op": "invoke",
+     "method": "activationChoices",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      }
+     ],
+     "as": "ch"
+    },
+    {
+     "op": "bind",
+     "as": "chosen",
+     "path": "$ch[choiceId=unneutralize]"
+    },
+    {
+     "op": "invoke",
+     "method": "activatedTargetLegal",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "${chosen}",
+      {
+       "$ref": "state.instances.${target}"
+      }
+     ],
+     "as": "lg"
+    },
+    {
+     "op": "expect",
+     "path": "$lg",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.rotated",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Shared healing five (R1 actions/healing/base abilities/aftermaths) > Sarah is not an any-player action",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "shared-healing-five-fixtures#healingSetup",
+     "args": []
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.normalDamage",
+     "value": 2
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "activate:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.rotated",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Shared healing five (R1 actions/healing/base abilities/aftermaths) > Sarah protection is recorded before later participants join",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "shared-healing-five-fixtures#healingSetup",
+     "args": []
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "serial",
+     "as": "cs"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${cs}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "intrigue",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "behaviorId": "conflict.intrigue",
+       "faceDown": false,
+       "status": "initiated",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [
+        {
+         "instanceId": "${host}",
+         "seatId": "seat-human",
+         "sideSeat": "seat-human",
+         "role": "oppose",
+         "sourceAbility": "intrigue",
+         "asAbility": "intrigue"
+        }
+       ],
+       "won": null,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": []
+      }
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "protect"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.human.diplomat",
+     "zone": "support",
+     "as": "late"
+    },
+    {
+     "op": "bind",
+     "as": "lateGen",
+     "path": "state.instances.${late}.entryGeneration"
+    },
+    {
+     "op": "push",
+     "path": "state.conflicts[id=wave-conflict-${cs}].commitments",
+     "value": {
+      "instanceId": "${late}",
+      "seatId": "seat-human",
+      "sideSeat": "seat-human",
+      "role": "support",
+      "sourceAbility": "intrigue",
+      "asAbility": "intrigue",
+      "entryGeneration": "${lateGen}"
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.attackContext",
+     "value": {
+      "attackerId": "${target}",
+      "targetId": "${late}",
+      "conflictId": "wave-conflict-${cs}"
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "resist",
+     "args": [
+      {
+       "$ref": "state.instances.${late}"
+      },
+      5,
+      "intrigue",
+      false,
+      {
+       "$ref": "state.instances.${target}"
+      },
+      true
+     ],
+     "as": "r1"
+    },
+    {
+     "op": "expect",
+     "path": "$r1",
+     "equals": 4
+    },
+    {
+     "op": "invoke",
+     "method": "resist",
+     "args": [
+      {
+       "$ref": "state.instances.${late}"
+      },
+      5,
+      "intrigue",
+      false,
+      {
+       "$ref": "state.instances.${target}"
+      },
+      false
+     ],
+     "as": "r2"
+    },
+    {
+     "op": "expect",
+     "path": "$r2",
+     "equals": 5
+    },
+    {
+     "op": "bind",
+     "as": "turn",
+     "path": "state.turn"
+    },
+    {
+     "op": "push",
+     "path": "state.sourceActions",
+     "value": {
+      "id": "canceled-participation",
+      "sourceId": "${late}",
+      "generation": "${lateGen}",
+      "turn": "${turn}",
+      "key": "participate",
+      "canceled": true,
+      "preserved": false
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=wave-conflict-${cs}].commitments[-1].cardActionId",
+     "value": "canceled-participation"
+    },
+    {
+     "op": "invoke",
+     "method": "resist",
+     "args": [
+      {
+       "$ref": "state.instances.${late}"
+      },
+      5,
+      "intrigue",
+      false,
+      {
+       "$ref": "state.instances.${target}"
+      },
+      true
+     ],
+     "as": "r3"
+    },
+    {
+     "op": "expect",
+     "path": "$r3",
+     "equals": 5
+    }
+   ]
+  },
+  {
+   "name": "Shared healing five (R1 actions/healing/base abilities/aftermaths) > Sarah reduces an actual attack on a current own participant",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "shared-healing-five-fixtures#healingSetup",
+     "args": []
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "serial",
+     "as": "cs"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${cs}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "intrigue",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "behaviorId": "conflict.intrigue",
+       "faceDown": false,
+       "status": "initiated",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [
+        {
+         "instanceId": "${host}",
+         "seatId": "seat-human",
+         "sideSeat": "seat-human",
+         "role": "oppose",
+         "sourceAbility": "intrigue",
+         "asAbility": "intrigue"
+        }
+       ],
+       "won": null,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": []
+      }
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "protect"
+    },
+    {
+     "op": "bind",
+     "as": "tdef",
+     "path": "state.instances.${target}.definitionId"
+    },
+    {
+     "op": "call",
+     "function": "currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${target}"
+      },
+      {
+       "$card": "${tdef}"
+      },
+      "intrigue",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "damage"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "attack:${target}:${host}:wave-conflict-${cs}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${host}.normalDamage",
+     "equals": {
+      "$add": [
+       "${damage}",
+       -1
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "Shared healing five (R1 actions/healing/base abilities/aftermaths) > Sarah protection excludes other factions, nonparticipants, other conflicts and non-attack damage",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "shared-healing-five-fixtures#healingSetup",
+     "args": []
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "serial",
+     "as": "cs"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${cs}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "intrigue",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "behaviorId": "conflict.intrigue",
+       "faceDown": false,
+       "status": "initiated",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [
+        {
+         "instanceId": "${host}",
+         "seatId": "seat-human",
+         "sideSeat": "seat-human",
+         "role": "oppose",
+         "sourceAbility": "intrigue",
+         "asAbility": "intrigue"
+        }
+       ],
+       "won": null,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": []
+      }
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "protect"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.human.diplomat",
+     "zone": "support",
+     "as": "stranger"
+    },
+    {
+     "op": "set",
+     "path": "state.attackContext",
+     "value": {
+      "attackerId": "${target}",
+      "targetId": "${host}",
+      "conflictId": "wave-conflict-${cs}"
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "resist",
+     "args": [
+      {
+       "$ref": "state.instances.${target}"
+      },
+      5,
+      "intrigue",
+      false,
+      {
+       "$ref": "state.instances.${host}"
+      },
+      true
+     ],
+     "as": "r1"
+    },
+    {
+     "op": "expect",
+     "path": "$r1",
+     "equals": 5
+    },
+    {
+     "op": "invoke",
+     "method": "resist",
+     "args": [
+      {
+       "$ref": "state.instances.${stranger}"
+      },
+      5,
+      "intrigue",
+      false,
+      {
+       "$ref": "state.instances.${target}"
+      },
+      true
+     ],
+     "as": "r2"
+    },
+    {
+     "op": "expect",
+     "path": "$r2",
+     "equals": 5
+    },
+    {
+     "op": "set",
+     "path": "state.attackContext.conflictId",
+     "value": "different"
+    },
+    {
+     "op": "invoke",
+     "method": "resist",
+     "args": [
+      {
+       "$ref": "state.instances.${host}"
+      },
+      5,
+      "intrigue",
+      false,
+      {
+       "$ref": "state.instances.${target}"
+      },
+      true
+     ],
+     "as": "r3"
+    },
+    {
+     "op": "expect",
+     "path": "$r3",
+     "equals": 5
+    }
+   ]
+  },
+  {
+   "name": "Shared healing five (R1 actions/healing/base abilities/aftermaths) > Sarah's accepted protection persists after source blanking/departure and follows action disposition",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "shared-healing-five-fixtures#healingSetup",
+     "args": []
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "serial",
+     "as": "cs"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${cs}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "intrigue",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "behaviorId": "conflict.intrigue",
+       "faceDown": false,
+       "status": "initiated",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [
+        {
+         "instanceId": "${host}",
+         "seatId": "seat-human",
+         "sideSeat": "seat-human",
+         "role": "oppose",
+         "sourceAbility": "intrigue",
+         "asAbility": "intrigue"
+        }
+       ],
+       "won": null,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": []
+      }
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "protect"
+    },
+    {
+     "op": "set",
+     "path": "state.attackContext",
+     "value": {
+      "attackerId": "${target}",
+      "targetId": "${host}",
+      "conflictId": "wave-conflict-${cs}"
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": true
+    },
+    {
+     "op": "invoke",
+     "method": "resist",
+     "args": [
+      {
+       "$ref": "state.instances.${host}"
+      },
+      5,
+      "intrigue",
+      false,
+      {
+       "$ref": "state.instances.${target}"
+      },
+      true
+     ],
+     "as": "r1"
+    },
+    {
+     "op": "expect",
+     "path": "$r1",
+     "equals": 4
+    },
+    {
+     "op": "call",
+     "function": "action-lifetime.setActionDisposition",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      false
+     ],
+     "as": "receipt"
+    },
+    {
+     "op": "invoke",
+     "method": "resist",
+     "args": [
+      {
+       "$ref": "state.instances.${host}"
+      },
+      5,
+      "intrigue",
+      false,
+      {
+       "$ref": "state.instances.${target}"
+      },
+      true
+     ],
+     "as": "r2"
+    },
+    {
+     "op": "expect",
+     "path": "$r2",
+     "equals": 5
+    },
+    {
+     "op": "call",
+     "function": "action-lifetime.reverseActionDisposition",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      "${receipt}"
+     ],
+     "as": "rev"
+    },
+    {
+     "op": "expect",
+     "path": "$rev",
+     "equals": true
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "discard"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "resist",
+     "args": [
+      {
+       "$ref": "state.instances.${host}"
+      },
+      5,
+      "intrigue",
+      false,
+      {
+       "$ref": "state.instances.${target}"
+      },
+      true
+     ],
+     "as": "r3"
+    },
+    {
+     "op": "expect",
+     "path": "$r3",
+     "equals": 4
+    }
+   ]
+  },
+  {
+   "name": "Shared healing five (R1 actions/healing/base abilities/aftermaths) > Sarah resistance combines with ordinary half-damage in native order",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "shared-healing-five-fixtures#healingSetup",
+     "args": []
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "serial",
+     "as": "cs"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${cs}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "intrigue",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "behaviorId": "conflict.intrigue",
+       "faceDown": false,
+       "status": "initiated",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [
+        {
+         "instanceId": "${host}",
+         "seatId": "seat-human",
+         "sideSeat": "seat-human",
+         "role": "oppose",
+         "sourceAbility": "intrigue",
+         "asAbility": "intrigue"
+        }
+       ],
+       "won": null,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": []
+      }
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "protect"
+    },
+    {
+     "op": "set",
+     "path": "state.attackContext",
+     "value": {
+      "attackerId": "${target}",
+      "targetId": "${host}",
+      "conflictId": "wave-conflict-${cs}"
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "resist",
+     "args": [
+      {
+       "$ref": "state.instances.${host}"
+      },
+      5,
+      "intrigue",
+      true,
+      {
+       "$ref": "state.instances.${target}"
+      },
+      true
+     ],
+     "as": "r1"
+    },
+    {
+     "op": "expect",
+     "path": "$r1",
+     "equals": 2
+    }
+   ]
+  },
+  {
+   "name": "Shared healing five (R1 actions/healing/base abilities/aftermaths) > Stephen's owner can heal another faction's character without rotating the recipient",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "shared-healing-five-fixtures#healingSetup",
+     "args": [
+      "owner:1401"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.normalDamage",
+     "value": 4
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${target}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.normalDamage",
+     "equals": 0
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.rotated",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.rotated",
+     "equals": true
+    }
+   ]
+  },
+  {
+   "name": "Shared healing five (R1 actions/healing/base abilities/aftermaths) > another player can rotate Stephen to heal that player's injured ambassador",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "shared-healing-five-fixtures#healingSetup",
+     "args": [
+      "owner:1401"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.normalDamage",
+     "value": 4
+    },
+    {
+     "op": "invoke",
+     "method": "actionOptions",
+     "args": [
+      "seat-narn"
+     ],
+     "as": "opts"
+    },
+    {
+     "op": "expect",
+     "path": "$opts.$map:id",
+     "contains": "activate:${subject}"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.normalDamage",
+     "equals": 0
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.rotated",
+     "equals": true
+    }
+   ]
+  },
+  {
+   "name": "Shared healing five (R1 actions/healing/base abilities/aftermaths) > foreign Stephen use excludes ordinary characters and healthy ambassadors",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "shared-healing-five-fixtures#healingSetup",
+     "args": [
+      "owner:1401"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.narn.diplomat",
+     "zone": "support",
+     "as": "foreign"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${foreign}.normalDamage",
+     "value": 1
+    },
+    {
+     "op": "invoke",
+     "method": "activationChoices",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      }
+     ],
+     "as": "ch"
+    },
+    {
+     "op": "bind",
+     "as": "ab",
+     "path": "$ch[choiceId=ambassador]"
+    },
+    {
+     "op": "invoke",
+     "method": "activatedTargetLegal",
+     "args": [
+      "seat-narn",
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "${ab}",
+      {
+       "$ref": "state.instances.${foreign}"
+      }
+     ],
+     "as": "l1"
+    },
+    {
+     "op": "expect",
+     "path": "$l1",
+     "equals": false
+    },
+    {
+     "op": "invoke",
+     "method": "activatedTargetLegal",
+     "args": [
+      "seat-narn",
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "${ab}",
+      {
+       "$ref": "state.instances.${target}"
+      }
+     ],
+     "as": "l2"
+    },
+    {
+     "op": "expect",
+     "path": "$l2",
+     "equals": false
+    },
+    {
+     "op": "invoke",
+     "method": "actionOptions",
+     "args": [
+      "seat-narn"
+     ],
+     "as": "opts"
+    },
+    {
+     "op": "expect",
+     "path": "$opts.$map:id",
+     "notContains": "activate:${subject}"
+    }
+   ]
+  },
+  {
+   "name": "Shared healing five (R1 actions/healing/base abilities/aftermaths) > Stephen never exposes his owner's unrestricted healing mode to a foreign actor",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "shared-healing-five-fixtures#healingSetup",
+     "args": [
+      "owner:1401"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.normalDamage",
+     "value": 2
+    },
+    {
+     "op": "invoke",
+     "method": "activationChoices",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      }
+     ],
+     "as": "ch"
+    },
+    {
+     "op": "bind",
+     "as": "own",
+     "path": "$ch[choiceId=heal]"
+    },
+    {
+     "op": "invoke",
+     "method": "activationActorAllowed",
+     "args": [
+      "seat-narn",
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "${own}"
+     ],
+     "as": "a1"
+    },
+    {
+     "op": "expect",
+     "path": "$a1",
+     "equals": false
+    },
+    {
+     "op": "invoke",
+     "method": "activatedTargetLegal",
+     "args": [
+      "seat-narn",
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "${own}",
+      {
+       "$ref": "state.instances.${host}"
+      }
+     ],
+     "as": "a2"
+    },
+    {
+     "op": "expect",
+     "path": "$a2",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Shared healing five (R1 actions/healing/base abilities/aftermaths) > Stephen offers zero, one or two severe tokens before paying rotation",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "shared-healing-five-fixtures#healingSetup",
+     "args": [
+      "owner:1401"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.neutralized",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.severeDamage",
+     "value": 3
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${target}"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.options.$map:id",
+     "equals": [
+      "0",
+      "1",
+      "2"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.rotated",
+     "equals": false
+    },
+    {
+     "op": "bind",
+     "as": "vH",
+     "path": "view.seat-human"
+    },
+    {
+     "op": "bind",
+     "as": "vN",
+     "path": "view.seat-narn"
+    },
+    {
+     "op": "bind",
+     "as": "vS",
+     "path": "view.spectator"
+    },
+    {
+     "op": "restart",
+     "as": "restored"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human",
+     "equals": "${vH}"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn",
+     "equals": "${vN}"
+    },
+    {
+     "op": "expect",
+     "path": "view.spectator",
+     "equals": "${vS}"
+    },
+    {
+     "op": "use",
+     "engine": "restored"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "1"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "1"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.severeDamage",
+     "equals": 2
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.neutralized",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.rotated",
+     "equals": true
+    },
+    {
+     "op": "use",
+     "engine": "restored"
+    },
+    {
+     "op": "bind",
+     "as": "rH",
+     "path": "view.seat-human"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human",
+     "equals": "${rH}"
+    }
+   ]
+  },
+  {
+   "name": "Shared healing five (R1 actions/healing/base abilities/aftermaths) > Stephen does not remove severe damage from an unneutralized character",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "shared-healing-five-fixtures#healingSetup",
+     "args": [
+      "owner:1401"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.normalDamage",
+     "value": 3
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.severeDamage",
+     "value": 1
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${target}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.normalDamage",
+     "equals": 0
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.severeDamage",
+     "equals": 1
+    }
+   ]
+  },
+  {
+   "name": "Shared healing five (R1 actions/healing/base abilities/aftermaths) > Stephen offers a paid-effect choice if Cloud of Doom neutralizes him while rotating to heal himself",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "shared-healing-five-fixtures#healingSetup",
+     "args": [
+      "owner:1401"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:238",
+     "zone": "hand",
+     "as": "event"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${event}"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.marks.doom",
+     "value": 2
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.normalDamage",
+     "value": 2
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.neutralized",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.severeDamage",
+     "equals": 1
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "activated-paid-healing"
+    },
+    {
+     "op": "bind",
+     "as": "rotation",
+     "path": "state.instances.${subject}.rotationSequence"
+    },
+    {
+     "op": "bind",
+     "as": "vH",
+     "path": "view.seat-human"
+    },
+    {
+     "op": "bind",
+     "as": "vN",
+     "path": "view.seat-narn"
+    },
+    {
+     "op": "bind",
+     "as": "vS",
+     "path": "view.spectator"
+    },
+    {
+     "op": "restart",
+     "as": "restored"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human",
+     "equals": "${vH}"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn",
+     "equals": "${vN}"
+    },
+    {
+     "op": "expect",
+     "path": "view.spectator",
+     "equals": "${vS}"
+    },
+    {
+     "op": "use",
+     "engine": "restored"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "1"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "1"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.severeDamage",
+     "equals": 0
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.neutralized",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.rotationSequence",
+     "equals": "${rotation}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.severeDamage",
+     "greaterThan": {
+      "$number": "-Infinity"
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.severeDamage",
+     "lessThan": {
+      "$number": "Infinity"
+     }
+    },
+    {
+     "op": "use",
+     "engine": "restored"
+    },
+    {
+     "op": "bind",
+     "as": "rH",
+     "path": "view.seat-human"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human",
+     "equals": "${rH}"
+    }
+   ]
+  },
+  {
+   "name": "Shared healing five (R1 actions/healing/base abilities/aftermaths) > a stale Stephen target entry rejects without rotation",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "shared-healing-five-fixtures#healingSetup",
+     "args": [
+      "owner:1401"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.neutralized",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.severeDamage",
+     "value": 2
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${target}"
+    },
+    {
+     "op": "bind",
+     "as": "eg",
+     "path": "state.instances.${target}.entryGeneration"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.entryGeneration",
+     "value": {
+      "$add": [
+       "${eg}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "2",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.rotated",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Shared healing five (R1 actions/healing/base abilities/aftermaths) > Med Lab charges the acting player and does not rotate either card",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "shared-healing-five-fixtures#healingSetup",
+     "args": [
+      "owner:887"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.normalDamage",
+     "value": 4
+    },
+    {
+     "op": "bind",
+     "as": "own",
+     "path": "state.factions[seatId=seat-human].appliedInfluence"
+    },
+    {
+     "op": "bind",
+     "as": "before",
+     "path": "state.factions[seatId=seat-narn].appliedInfluence"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "normal"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.normalDamage",
+     "equals": 0
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.rotated",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.rotated",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-narn].appliedInfluence",
+     "equals": {
+      "$add": [
+       "${before}",
+       6
+      ]
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": "${own}"
+    }
+   ]
+  },
+  {
+   "name": "Shared healing five (R1 actions/healing/base abilities/aftermaths) > Med Lab severe treatment accepts rotated neutralized characters",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "shared-healing-five-fixtures#healingSetup",
+     "args": [
+      "owner:887"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.neutralized",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.rotated",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.severeDamage",
+     "value": 2
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "${target}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.severeDamage",
+     "equals": 1
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.neutralized",
+     "equals": true
+    }
+   ]
+  },
+  {
+   "name": "Shared healing five (R1 actions/healing/base abilities/aftermaths) > Med Lab normal treatment requires a ready character",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "shared-healing-five-fixtures#healingSetup",
+     "args": [
+      "owner:887"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.rotated",
+     "value": true
+    },
+    {
+     "op": "invoke",
+     "method": "activationChoices",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      }
+     ],
+     "as": "ch"
+    },
+    {
+     "op": "bind",
+     "as": "a",
+     "path": "$ch[choiceId=normal]"
+    },
+    {
+     "op": "invoke",
+     "method": "activatedTargetLegal",
+     "args": [
+      "seat-narn",
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "${a}",
+      {
+       "$ref": "state.instances.${target}"
+      }
+     ],
+     "as": "l"
+    },
+    {
+     "op": "expect",
+     "path": "$l",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Shared healing five (R1 actions/healing/base abilities/aftermaths) > Med Lab excludes a target possessing shadow marks",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "shared-healing-five-fixtures#healingSetup",
+     "args": [
+      "owner:887"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.marks.shadow",
+     "value": 1
+    },
+    {
+     "op": "invoke",
+     "method": "activationChoices",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      }
+     ],
+     "as": "ch"
+    },
+    {
+     "op": "bind",
+     "as": "a0",
+     "path": "$ch[0]"
+    },
+    {
+     "op": "bind",
+     "as": "a1",
+     "path": "$ch[1]"
+    },
+    {
+     "op": "invoke",
+     "method": "activatedTargetLegal",
+     "args": [
+      "seat-narn",
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "${a0}",
+      {
+       "$ref": "state.instances.${target}"
+      }
+     ],
+     "as": "l0"
+    },
+    {
+     "op": "expect",
+     "path": "$l0",
+     "equals": false
+    },
+    {
+     "op": "invoke",
+     "method": "activatedTargetLegal",
+     "args": [
+      "seat-narn",
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "${a1}",
+      {
+       "$ref": "state.instances.${target}"
+      }
+     ],
+     "as": "l1"
+    },
+    {
+     "op": "expect",
+     "path": "$l1",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Shared healing five (R1 actions/healing/base abilities/aftermaths) > Med Lab excludes a target possessing vorlon marks",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "shared-healing-five-fixtures#healingSetup",
+     "args": [
+      "owner:887"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.marks.vorlon",
+     "value": 1
+    },
+    {
+     "op": "invoke",
+     "method": "activationChoices",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      }
+     ],
+     "as": "ch"
+    },
+    {
+     "op": "bind",
+     "as": "a0",
+     "path": "$ch[0]"
+    },
+    {
+     "op": "bind",
+     "as": "a1",
+     "path": "$ch[1]"
+    },
+    {
+     "op": "invoke",
+     "method": "activatedTargetLegal",
+     "args": [
+      "seat-narn",
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "${a0}",
+      {
+       "$ref": "state.instances.${target}"
+      }
+     ],
+     "as": "l0"
+    },
+    {
+     "op": "expect",
+     "path": "$l0",
+     "equals": false
+    },
+    {
+     "op": "invoke",
+     "method": "activatedTargetLegal",
+     "args": [
+      "seat-narn",
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "${a1}",
+      {
+       "$ref": "state.instances.${target}"
+      }
+     ],
+     "as": "l1"
+    },
+    {
+     "op": "expect",
+     "path": "$l1",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Shared healing five (R1 actions/healing/base abilities/aftermaths) > Med Lab does not exclude an unmarked character because another character is marked",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "shared-healing-five-fixtures#healingSetup",
+     "args": [
+      "owner:887"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.marks.shadow",
+     "value": 1
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.normalDamage",
+     "value": 2
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "normal"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.normalDamage",
+     "equals": 0
+    }
+   ]
+  },
+  {
+   "name": "Shared healing five (R1 actions/healing/base abilities/aftermaths) > Med Lab considers marks supplied by an attached source",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "shared-healing-five-fixtures#healingSetup",
+     "args": [
+      "owner:887"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.vorlon.source",
+     "zone": "support",
+     "as": "attached"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${attached}.attachedTo",
+     "value": "${target}"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${attached}.marks",
+     "value": {
+      "vorlon": 1
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "activationChoices",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      }
+     ],
+     "as": "ch"
+    },
+    {
+     "op": "bind",
+     "as": "a",
+     "path": "$ch[choiceId=normal]"
+    },
+    {
+     "op": "invoke",
+     "method": "markTotal",
+     "args": [
+      {
+       "$ref": "state.instances.${target}"
+      },
+      "vorlon"
+     ],
+     "as": "mt"
+    },
+    {
+     "op": "expect",
+     "path": "$mt",
+     "equals": 1
+    },
+    {
+     "op": "invoke",
+     "method": "activatedTargetLegal",
+     "args": [
+      "seat-narn",
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "${a}",
+      {
+       "$ref": "state.instances.${target}"
+      }
+     ],
+     "as": "l"
+    },
+    {
+     "op": "expect",
+     "path": "$l",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Shared healing five (R1 actions/healing/base abilities/aftermaths) > Med Lab rejects unaffordable use before removing damage",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "shared-healing-five-fixtures#healingSetup",
+     "args": [
+      "owner:887"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.normalDamage",
+     "value": 3
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].appliedInfluence",
+     "value": 25
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "activate:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.normalDamage",
+     "equals": 3
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-narn].appliedInfluence",
+     "equals": 25
+    }
+   ]
+  },
+  {
+   "name": "Shared healing five (R1 actions/healing/base abilities/aftermaths) > Med Lab can be used more than once on separate action opportunities",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "shared-healing-five-fixtures#healingSetup",
+     "args": [
+      "owner:887"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.severeDamage",
+     "value": 2
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.neutralized",
+     "value": true
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "${target}"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "${target}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.severeDamage",
+     "equals": 0
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-narn].appliedInfluence",
+     "equals": 12
+    }
+   ]
+  },
+  {
+   "name": "Shared healing five (R1 actions/healing/base abilities/aftermaths) > owner:400 source blanking prevents activated healing",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "shared-healing-five-fixtures#healingSetup",
+     "args": [
+      "owner:400"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": true
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.rotated",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Shared healing five (R1 actions/healing/base abilities/aftermaths) > owner:401 source blanking prevents activated healing",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "shared-healing-five-fixtures#healingSetup",
+     "args": [
+      "owner:401"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": true
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.rotated",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Shared healing five (R1 actions/healing/base abilities/aftermaths) > owner:887 source blanking prevents activated healing",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "shared-healing-five-fixtures#healingSetup",
+     "args": [
+      "owner:887"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": true
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.rotated",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Shared healing five (R1 actions/healing/base abilities/aftermaths) > owner:1401 source blanking prevents activated healing",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "shared-healing-five-fixtures#healingSetup",
+     "args": [
+      "owner:1401"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": true
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.rotated",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Shared healing five (R1 actions/healing/base abilities/aftermaths) > Touched grants exactly one Vorlon and Strife mark without counting its printed symbols twice",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "shared-healing-five-fixtures#healingSetup",
+     "args": [
+      "owner:1551"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.printedDelta.psi",
+     "value": 13
+    },
+    {
+     "op": "serial",
+     "as": "touchedSerial"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${touchedSerial}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "psi",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "behaviorId": "conflict.psi",
+       "faceDown": false,
+       "status": "resolved",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [
+        {
+         "instanceId": "${target}",
+         "seatId": "seat-narn",
+         "sideSeat": "seat-narn",
+         "role": "oppose",
+         "sourceAbility": "psi",
+         "asAbility": "psi"
+        }
+       ],
+       "won": true,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 10,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": []
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.resolvingConflictId",
+     "value": "wave-conflict-${touchedSerial}"
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "resolution"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": {
+      "decisionId": "touched-play",
+      "chooserSeat": "seat-human",
+      "kind": "aftermath",
+      "optional": false,
+      "visibility": "public",
+      "prompt": "Aftermath",
+      "publicPrompt": "Aftermath",
+      "options": [
+       {
+        "id": "aftermath:${subject}",
+        "label": "Play Touched By Vorlons"
+       }
+      ],
+      "min": 1,
+      "max": 1,
+      "resume": {
+       "flow": "aftermath"
+      }
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "aftermath:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.attachedTo",
+     "equals": "${target}"
+    },
+    {
+     "op": "invoke",
+     "method": "markTotal",
+     "args": [
+      {
+       "$ref": "state.instances.${target}"
+      },
+      "vorlon"
+     ],
+     "as": "mv"
+    },
+    {
+     "op": "expect",
+     "path": "$mv",
+     "equals": 1
+    },
+    {
+     "op": "invoke",
+     "method": "markTotal",
+     "args": [
+      {
+       "$ref": "state.instances.${target}"
+      },
+      "strife"
+     ],
+     "as": "ms"
+    },
+    {
+     "op": "expect",
+     "path": "$ms",
+     "equals": 1
+    },
+    {
+     "op": "invoke",
+     "method": "factionMarkTotal",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      "vorlon"
+     ],
+     "as": "fh"
+    },
+    {
+     "op": "expect",
+     "path": "$fh",
+     "equals": 0
+    },
+    {
+     "op": "invoke",
+     "method": "factionMarkTotal",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-narn]"
+      },
+      "vorlon"
+     ],
+     "as": "fn"
+    },
+    {
+     "op": "expect",
+     "path": "$fn",
+     "equals": 1
+    }
+   ]
+  },
+  {
+   "name": "Shared healing five (R1 actions/healing/base abilities/aftermaths) > Touched tests base Psi rather than damaged current Psi",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "shared-healing-five-fixtures#healingSetup",
+     "args": [
+      "owner:1551"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.normalDamage",
+     "value": 5
+    },
+    {
+     "op": "bind",
+     "as": "tdef",
+     "path": "state.instances.${target}.definitionId"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.printedDelta.psi",
+     "value": 13
+    },
+    {
+     "op": "serial",
+     "as": "touchedSerial"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${touchedSerial}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "psi",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "behaviorId": "conflict.psi",
+       "faceDown": false,
+       "status": "resolved",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [
+        {
+         "instanceId": "${target}",
+         "seatId": "seat-narn",
+         "sideSeat": "seat-narn",
+         "role": "oppose",
+         "sourceAbility": "psi",
+         "asAbility": "psi"
+        }
+       ],
+       "won": true,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 10,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": []
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.resolvingConflictId",
+     "value": "wave-conflict-${touchedSerial}"
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "resolution"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": {
+      "decisionId": "touched-play",
+      "chooserSeat": "seat-human",
+      "kind": "aftermath",
+      "optional": false,
+      "visibility": "public",
+      "prompt": "Aftermath",
+      "publicPrompt": "Aftermath",
+      "options": [
+       {
+        "id": "aftermath:${subject}",
+        "label": "Play Touched By Vorlons"
+       }
+      ],
+      "min": 1,
+      "max": 1,
+      "resume": {
+       "flow": "aftermath"
+      }
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "aftermath:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.attachedTo",
+     "equals": "${target}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "call",
+     "function": "currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${target}"
+      },
+      {
+       "$card": "${tdef}"
+      },
+      "psi",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "ca"
+    },
+    {
+     "op": "expect",
+     "path": "$ca",
+     "lessThan": 13
+    }
+   ]
+  },
+  {
+   "name": "Shared healing five (R1 actions/healing/base abilities/aftermaths) > Touched excludes a participant with base Psi twelve and a nonparticipant",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "shared-healing-five-fixtures#healingSetup",
+     "args": [
+      "owner:1551"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.printedDelta.psi",
+     "value": 12
+    },
+    {
+     "op": "serial",
+     "as": "cs"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${cs}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "psi",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "behaviorId": "conflict.psi",
+       "faceDown": false,
+       "status": "resolved",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [
+        {
+         "instanceId": "${target}",
+         "seatId": "seat-narn",
+         "sideSeat": "seat-narn",
+         "role": "oppose",
+         "sourceAbility": "psi",
+         "asAbility": "psi"
+        }
+       ],
+       "won": true,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": []
+      }
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "aftermathLegal",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      {
+       "$ref": "state.conflicts[id=wave-conflict-${cs}]"
+      }
+     ],
+     "as": "al1"
+    },
+    {
+     "op": "expect",
+     "path": "$al1",
+     "equals": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.printedDelta.psi",
+     "value": 13
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=wave-conflict-${cs}].commitments",
+     "value": []
+    },
+    {
+     "op": "invoke",
+     "method": "aftermathLegal",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      {
+       "$ref": "state.conflicts[id=wave-conflict-${cs}]"
+      }
+     ],
+     "as": "al2"
+    },
+    {
+     "op": "expect",
+     "path": "$al2",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Shared healing five (R1 actions/healing/base abilities/aftermaths) > Touched checks the recipient faction for Shadow Marks rather than the player's faction",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "shared-healing-five-fixtures#healingSetup",
+     "args": [
+      "owner:1551"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.marks.shadow",
+     "value": 1
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.printedDelta.psi",
+     "value": 13
+    },
+    {
+     "op": "serial",
+     "as": "touchedSerial"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${touchedSerial}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "psi",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "behaviorId": "conflict.psi",
+       "faceDown": false,
+       "status": "resolved",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [
+        {
+         "instanceId": "${target}",
+         "seatId": "seat-narn",
+         "sideSeat": "seat-narn",
+         "role": "oppose",
+         "sourceAbility": "psi",
+         "asAbility": "psi"
+        }
+       ],
+       "won": true,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 10,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": []
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.resolvingConflictId",
+     "value": "wave-conflict-${touchedSerial}"
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "resolution"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": {
+      "decisionId": "touched-play",
+      "chooserSeat": "seat-human",
+      "kind": "aftermath",
+      "optional": false,
+      "visibility": "public",
+      "prompt": "Aftermath",
+      "publicPrompt": "Aftermath",
+      "options": [
+       {
+        "id": "aftermath:${subject}",
+        "label": "Play Touched By Vorlons"
+       }
+      ],
+      "min": 1,
+      "max": 1,
+      "resume": {
+       "flow": "aftermath"
+      }
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "aftermath:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.attachedTo",
+     "equals": "${target}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.attachedTo",
+     "equals": "${target}"
+    },
+    {
+     "op": "base",
+     "fixture": "shared-healing-five-fixtures#healingSetup",
+     "args": [
+      "owner:1551"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.printedDelta.psi",
+     "value": 13
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.marks.shadow",
+     "value": 1
+    },
+    {
+     "op": "serial",
+     "as": "cs"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${cs}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "psi",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "behaviorId": "conflict.psi",
+       "faceDown": false,
+       "status": "resolved",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [
+        {
+         "instanceId": "${target}",
+         "seatId": "seat-narn",
+         "sideSeat": "seat-narn",
+         "role": "oppose",
+         "sourceAbility": "psi",
+         "asAbility": "psi"
+        }
+       ],
+       "won": true,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": []
+      }
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "aftermathLegal",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      {
+       "$ref": "state.conflicts[id=wave-conflict-${cs}]"
+      }
+     ],
+     "as": "al"
+    },
+    {
+     "op": "expect",
+     "path": "$al",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Shared healing five (R1 actions/healing/base abilities/aftermaths) > Touched offers partial healing and snapshots the Ready continuation",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "shared-healing-five-fixtures#healingSetup",
+     "args": [
+      "owner:1551"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.printedDelta.psi",
+     "value": 13
+    },
+    {
+     "op": "serial",
+     "as": "touchedSerial"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${touchedSerial}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "psi",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "behaviorId": "conflict.psi",
+       "faceDown": false,
+       "status": "resolved",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [
+        {
+         "instanceId": "${target}",
+         "seatId": "seat-narn",
+         "sideSeat": "seat-narn",
+         "role": "oppose",
+         "sourceAbility": "psi",
+         "asAbility": "psi"
+        }
+       ],
+       "won": true,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 10,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": []
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.resolvingConflictId",
+     "value": "wave-conflict-${touchedSerial}"
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "resolution"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": {
+      "decisionId": "touched-play",
+      "chooserSeat": "seat-human",
+      "kind": "aftermath",
+      "optional": false,
+      "visibility": "public",
+      "prompt": "Aftermath",
+      "publicPrompt": "Aftermath",
+      "options": [
+       {
+        "id": "aftermath:${subject}",
+        "label": "Play Touched By Vorlons"
+       }
+      ],
+      "min": 1,
+      "max": 1,
+      "resume": {
+       "flow": "aftermath"
+      }
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "aftermath:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.attachedTo",
+     "equals": "${target}"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.normalDamage",
+     "value": 6
+    },
+    {
+     "op": "bind",
+     "as": "rr",
+     "path": "state.readyRounds"
+    },
+    {
+     "op": "set",
+     "path": "state.readyRounds",
+     "value": {
+      "$add": [
+       "${rr}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "ready"
+    },
+    {
+     "op": "set",
+     "path": "state.substep",
+     "value": "sustain"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "invoke",
+     "method": "finishReady",
+     "args": [
+      {
+       "$set": []
+      }
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "ready-healing"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.options.$map:id",
+     "equals": [
+      "none",
+      "normal:1",
+      "normal:2",
+      "normal:3",
+      "normal:4",
+      "normal:5"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "vH",
+     "path": "view.seat-human"
+    },
+    {
+     "op": "bind",
+     "as": "vN",
+     "path": "view.seat-narn"
+    },
+    {
+     "op": "bind",
+     "as": "vS",
+     "path": "view.spectator"
+    },
+    {
+     "op": "restart",
+     "as": "restored"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human",
+     "equals": "${vH}"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn",
+     "equals": "${vN}"
+    },
+    {
+     "op": "expect",
+     "path": "view.spectator",
+     "equals": "${vS}"
+    },
+    {
+     "op": "use",
+     "engine": "restored"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "normal:3"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "normal:3"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.normalDamage",
+     "equals": 3
+    },
+    {
+     "op": "use",
+     "engine": "restored"
+    },
+    {
+     "op": "bind",
+     "as": "rN",
+     "path": "view.seat-narn"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn",
+     "equals": "${rN}"
+    }
+   ]
+  },
+  {
+   "name": "Shared healing five (R1 actions/healing/base abilities/aftermaths) > Touched reaches its healing choice through the actual resolution/draw/Ready transition",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "shared-healing-five-fixtures#healingSetup",
+     "args": [
+      "owner:1551"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 10
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "value": 10
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.printedDelta.psi",
+     "value": 13
+    },
+    {
+     "op": "serial",
+     "as": "touchedSerial"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${touchedSerial}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "psi",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "behaviorId": "conflict.psi",
+       "faceDown": false,
+       "status": "resolved",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [
+        {
+         "instanceId": "${target}",
+         "seatId": "seat-narn",
+         "sideSeat": "seat-narn",
+         "role": "oppose",
+         "sourceAbility": "psi",
+         "asAbility": "psi"
+        }
+       ],
+       "won": true,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 10,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": []
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.resolvingConflictId",
+     "value": "wave-conflict-${touchedSerial}"
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "resolution"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": {
+      "decisionId": "touched-play",
+      "chooserSeat": "seat-human",
+      "kind": "aftermath",
+      "optional": false,
+      "visibility": "public",
+      "prompt": "Aftermath",
+      "publicPrompt": "Aftermath",
+      "options": [
+       {
+        "id": "aftermath:${subject}",
+        "label": "Play Touched By Vorlons"
+       }
+      ],
+      "min": 1,
+      "max": 1,
+      "resume": {
+       "flow": "aftermath"
+      }
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "aftermath:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.attachedTo",
+     "equals": "${target}"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.normalDamage",
+     "value": 5
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "none"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "decline"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "none"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "decline"
+    },
+    {
+     "op": "expect",
+     "path": "state.phase",
+     "equals": "ready"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "ready-healing"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.chooserSeat",
+     "equals": "seat-human"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "normal:4"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.normalDamage",
+     "equals": 1
+    }
+   ]
+  },
+  {
+   "name": "Shared healing five (R1 actions/healing/base abilities/aftermaths) > Touched rechecks the recipient entry and permits skipping a stale offer",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "shared-healing-five-fixtures#healingSetup",
+     "args": [
+      "owner:1551"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.printedDelta.psi",
+     "value": 13
+    },
+    {
+     "op": "serial",
+     "as": "touchedSerial"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${touchedSerial}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "psi",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "behaviorId": "conflict.psi",
+       "faceDown": false,
+       "status": "resolved",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [
+        {
+         "instanceId": "${target}",
+         "seatId": "seat-narn",
+         "sideSeat": "seat-narn",
+         "role": "oppose",
+         "sourceAbility": "psi",
+         "asAbility": "psi"
+        }
+       ],
+       "won": true,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 10,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": []
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.resolvingConflictId",
+     "value": "wave-conflict-${touchedSerial}"
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "resolution"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": {
+      "decisionId": "touched-play",
+      "chooserSeat": "seat-human",
+      "kind": "aftermath",
+      "optional": false,
+      "visibility": "public",
+      "prompt": "Aftermath",
+      "publicPrompt": "Aftermath",
+      "options": [
+       {
+        "id": "aftermath:${subject}",
+        "label": "Play Touched By Vorlons"
+       }
+      ],
+      "min": 1,
+      "max": 1,
+      "resume": {
+       "flow": "aftermath"
+      }
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "aftermath:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.attachedTo",
+     "equals": "${target}"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.normalDamage",
+     "value": 5
+    },
+    {
+     "op": "bind",
+     "as": "rr",
+     "path": "state.readyRounds"
+    },
+    {
+     "op": "set",
+     "path": "state.readyRounds",
+     "value": {
+      "$add": [
+       "${rr}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "ready"
+    },
+    {
+     "op": "set",
+     "path": "state.substep",
+     "value": "sustain"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "invoke",
+     "method": "finishReady",
+     "args": [
+      {
+       "$set": []
+      }
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "eg",
+     "path": "state.instances.${target}.entryGeneration"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.entryGeneration",
+     "value": {
+      "$add": [
+       "${eg}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "normal:1",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.normalDamage",
+     "equals": 5
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "none"
+    }
+   ]
+  },
+  {
+   "name": "Shared healing five (R1 actions/healing/base abilities/aftermaths) > Touched may remove severe damage without unneutralizing or rotating the character",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "shared-healing-five-fixtures#healingSetup",
+     "args": [
+      "owner:1551"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.printedDelta.psi",
+     "value": 13
+    },
+    {
+     "op": "serial",
+     "as": "touchedSerial"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${touchedSerial}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "psi",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "behaviorId": "conflict.psi",
+       "faceDown": false,
+       "status": "resolved",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [
+        {
+         "instanceId": "${target}",
+         "seatId": "seat-narn",
+         "sideSeat": "seat-narn",
+         "role": "oppose",
+         "sourceAbility": "psi",
+         "asAbility": "psi"
+        }
+       ],
+       "won": true,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 10,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": []
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.resolvingConflictId",
+     "value": "wave-conflict-${touchedSerial}"
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "resolution"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": {
+      "decisionId": "touched-play",
+      "chooserSeat": "seat-human",
+      "kind": "aftermath",
+      "optional": false,
+      "visibility": "public",
+      "prompt": "Aftermath",
+      "publicPrompt": "Aftermath",
+      "options": [
+       {
+        "id": "aftermath:${subject}",
+        "label": "Play Touched By Vorlons"
+       }
+      ],
+      "min": 1,
+      "max": 1,
+      "resume": {
+       "flow": "aftermath"
+      }
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "aftermath:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.attachedTo",
+     "equals": "${target}"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.neutralized",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.severeDamage",
+     "value": 3
+    },
+    {
+     "op": "bind",
+     "as": "rr",
+     "path": "state.readyRounds"
+    },
+    {
+     "op": "set",
+     "path": "state.readyRounds",
+     "value": {
+      "$add": [
+       "${rr}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "ready"
+    },
+    {
+     "op": "set",
+     "path": "state.substep",
+     "value": "sustain"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "invoke",
+     "method": "finishReady",
+     "args": [
+      {
+       "$set": []
+      }
+     ]
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "severe:2"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.severeDamage",
+     "equals": 1
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.neutralized",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.rotated",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Shared healing five (R1 actions/healing/base abilities/aftermaths) > Touched can decline healing, and its source leaving preserves earned marks",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "shared-healing-five-fixtures#healingSetup",
+     "args": [
+      "owner:1551"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.printedDelta.psi",
+     "value": 13
+    },
+    {
+     "op": "serial",
+     "as": "touchedSerial"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${touchedSerial}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "psi",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "behaviorId": "conflict.psi",
+       "faceDown": false,
+       "status": "resolved",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [
+        {
+         "instanceId": "${target}",
+         "seatId": "seat-narn",
+         "sideSeat": "seat-narn",
+         "role": "oppose",
+         "sourceAbility": "psi",
+         "asAbility": "psi"
+        }
+       ],
+       "won": true,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 10,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": []
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.resolvingConflictId",
+     "value": "wave-conflict-${touchedSerial}"
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "resolution"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": {
+      "decisionId": "touched-play",
+      "chooserSeat": "seat-human",
+      "kind": "aftermath",
+      "optional": false,
+      "visibility": "public",
+      "prompt": "Aftermath",
+      "publicPrompt": "Aftermath",
+      "options": [
+       {
+        "id": "aftermath:${subject}",
+        "label": "Play Touched By Vorlons"
+       }
+      ],
+      "min": 1,
+      "max": 1,
+      "resume": {
+       "flow": "aftermath"
+      }
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "aftermath:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.attachedTo",
+     "equals": "${target}"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.normalDamage",
+     "value": 5
+    },
+    {
+     "op": "bind",
+     "as": "rr",
+     "path": "state.readyRounds"
+    },
+    {
+     "op": "set",
+     "path": "state.readyRounds",
+     "value": {
+      "$add": [
+       "${rr}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "ready"
+    },
+    {
+     "op": "set",
+     "path": "state.substep",
+     "value": "sustain"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "invoke",
+     "method": "finishReady",
+     "args": [
+      {
+       "$set": []
+      }
+     ]
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "none"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.normalDamage",
+     "equals": 5
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "discard"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "markTotal",
+     "args": [
+      {
+       "$ref": "state.instances.${target}"
+      },
+      "vorlon"
+     ],
+     "as": "mv"
+    },
+    {
+     "op": "expect",
+     "path": "$mv",
+     "equals": 1
+    },
+    {
+     "op": "invoke",
+     "method": "markTotal",
+     "args": [
+      {
+       "$ref": "state.instances.${target}"
+      },
+      "strife"
+     ],
+     "as": "ms"
+    },
+    {
+     "op": "expect",
+     "path": "$ms",
+     "equals": 1
+    }
+   ]
+  },
+  {
+   "name": "Shared healing five (R1 actions/healing/base abilities/aftermaths) > Touched source blanking suppresses the Ready trigger without purging marks",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "shared-healing-five-fixtures#healingSetup",
+     "args": [
+      "owner:1551"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.printedDelta.psi",
+     "value": 13
+    },
+    {
+     "op": "serial",
+     "as": "touchedSerial"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${touchedSerial}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "psi",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "behaviorId": "conflict.psi",
+       "faceDown": false,
+       "status": "resolved",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [
+        {
+         "instanceId": "${target}",
+         "seatId": "seat-narn",
+         "sideSeat": "seat-narn",
+         "role": "oppose",
+         "sourceAbility": "psi",
+         "asAbility": "psi"
+        }
+       ],
+       "won": true,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 10,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": []
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.resolvingConflictId",
+     "value": "wave-conflict-${touchedSerial}"
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "resolution"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": {
+      "decisionId": "touched-play",
+      "chooserSeat": "seat-human",
+      "kind": "aftermath",
+      "optional": false,
+      "visibility": "public",
+      "prompt": "Aftermath",
+      "publicPrompt": "Aftermath",
+      "options": [
+       {
+        "id": "aftermath:${subject}",
+        "label": "Play Touched By Vorlons"
+       }
+      ],
+      "min": 1,
+      "max": 1,
+      "resume": {
+       "flow": "aftermath"
+      }
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "aftermath:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.attachedTo",
+     "equals": "${target}"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.normalDamage",
+     "value": 5
+    },
+    {
+     "op": "bind",
+     "as": "rr",
+     "path": "state.readyRounds"
+    },
+    {
+     "op": "set",
+     "path": "state.readyRounds",
+     "value": {
+      "$add": [
+       "${rr}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "ready"
+    },
+    {
+     "op": "set",
+     "path": "state.substep",
+     "value": "sustain"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "invoke",
+     "method": "finishReady",
+     "args": [
+      {
+       "$set": []
+      }
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "notEquals": "ready-healing"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.normalDamage",
+     "equals": 5
+    },
+    {
+     "op": "invoke",
+     "method": "markTotal",
+     "args": [
+      {
+       "$ref": "state.instances.${target}"
+      },
+      "vorlon"
+     ],
+     "as": "mv"
+    },
+    {
+     "op": "expect",
+     "path": "$mv",
+     "equals": 1
+    }
+   ]
+  }
+ ],
+ "outOfScope": []
+}

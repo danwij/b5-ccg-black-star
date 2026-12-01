@@ -1,0 +1,7258 @@
+{
+ "schema": "b5.engine-case.v1",
+ "source": "packages/rules-fixtures/src/phase4-economy-policies.test.ts",
+ "tests": [
+  {
+   "name": "Unrest costs, paid draws, dynamic sponsorship and victory eligibility > owner:41 full legal command path",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 60
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 0
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:41",
+     "zone": "hand",
+     "as": "subject",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "bind",
+     "as": "sponsorId",
+     "path": "state.factions[seatId=seat-human].ambassadorInstanceId"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].unrest",
+     "value": 3
+    },
+    {
+     "op": "invoke",
+     "method": "shadowCardSurcharge",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$card": "owner:49"
+      }
+     ],
+     "as": "surcharge"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": true
+    },
+    {
+     "op": "invoke",
+     "method": "sponsorCost",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$card": "owner:49"
+      }
+     ],
+     "as": "baseCost"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "sponsorCost",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$card": "owner:49"
+      }
+     ],
+     "as": "cost"
+    },
+    {
+     "op": "bind",
+     "as": "allowed",
+     "value": [
+      0,
+      6
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "$allowed",
+     "contains": "${surcharge}"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:49",
+     "zone": "hand",
+     "as": "candidate"
+    },
+    {
+     "op": "invoke",
+     "method": "eventInfluenceCost",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.instances.${candidate}"
+      },
+      null
+     ],
+     "as": "evCost"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": true
+    },
+    {
+     "op": "invoke",
+     "method": "eventInfluenceCost",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.instances.${candidate}"
+      },
+      null
+     ],
+     "as": "evCostBlank"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": false
+    },
+    {
+     "op": "expect",
+     "path": "$evCost",
+     "equals": {
+      "$add": [
+       "${evCostBlank}",
+       "${surcharge}"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "Unrest costs, paid draws, dynamic sponsorship and victory eligibility > owner:177 full legal command path",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 60
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 0
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:177",
+     "zone": "hand",
+     "as": "subject",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "bind",
+     "as": "sponsorId",
+     "path": "state.factions[seatId=seat-human].ambassadorInstanceId"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "seat-human"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].unrest",
+     "value": 3
+    },
+    {
+     "op": "invoke",
+     "method": "hand",
+     "args": [
+      "seat-human"
+     ],
+     "as": "handNow"
+    },
+    {
+     "op": "bind",
+     "as": "handLen",
+     "path": "$handNow.length"
+    },
+    {
+     "op": "invoke",
+     "method": "paidDrawCost",
+     "args": [
+      "seat-human"
+     ],
+     "as": "drawH"
+    },
+    {
+     "op": "expect",
+     "path": "$drawH",
+     "equals": {
+      "$add": [
+       3,
+       {
+        "$floorDiv": [
+         "${handLen}",
+         4
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "paidDrawCost",
+     "args": [
+      "seat-narn"
+     ],
+     "as": "drawN"
+    },
+    {
+     "op": "expect",
+     "path": "$drawN",
+     "equals": 3
+    }
+   ]
+  },
+  {
+   "name": "Unrest costs, paid draws, dynamic sponsorship and victory eligibility > owner:394 full legal command path",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 60
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 0
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:394",
+     "zone": "hand",
+     "as": "subject",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "bind",
+     "as": "sponsorId",
+     "path": "state.factions[seatId=seat-human].ambassadorInstanceId"
+    },
+    {
+     "op": "invoke",
+     "method": "hand",
+     "args": [
+      "seat-human"
+     ],
+     "as": "handPre"
+    },
+    {
+     "op": "bind",
+     "as": "preLen",
+     "path": "$handPre.length"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].unrest",
+     "value": 3
+    },
+    {
+     "op": "invoke",
+     "method": "hand",
+     "args": [
+      "seat-human"
+     ],
+     "as": "handPost"
+    },
+    {
+     "op": "expect",
+     "path": "$handPost",
+     "length": "${preLen}"
+    },
+    {
+     "op": "invoke",
+     "method": "paidDrawCost",
+     "args": [
+      "seat-human"
+     ],
+     "as": "dc"
+    },
+    {
+     "op": "expect",
+     "path": "$dc",
+     "equals": 5
+    }
+   ]
+  },
+  {
+   "name": "Unrest costs, paid draws, dynamic sponsorship and victory eligibility > owner:610 full legal command path",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 60
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 0
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:610",
+     "zone": "hand",
+     "as": "subject",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "bind",
+     "as": "sponsorId",
+     "path": "state.factions[seatId=seat-human].ambassadorInstanceId"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].unrest",
+     "value": 3
+    },
+    {
+     "op": "expect",
+     "path": "catalog.owner:610.printedCost",
+     "equals": null
+    },
+    {
+     "op": "invoke",
+     "method": "sponsorCost",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$card": "owner:610"
+      }
+     ],
+     "as": "sc610"
+    },
+    {
+     "op": "expect",
+     "path": "$sc610",
+     "equals": 2
+    },
+    {
+     "op": "call",
+     "function": "stats.powerOf",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$ref": "state"
+      },
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "pow"
+    },
+    {
+     "op": "expect",
+     "path": "$pow",
+     "equals": 58
+    }
+   ]
+  },
+  {
+   "name": "Unrest costs, paid draws, dynamic sponsorship and victory eligibility > owner:1474 full legal command path",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 60
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 0
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1474",
+     "zone": "hand",
+     "as": "subject",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "bind",
+     "as": "sponsorId",
+     "path": "state.factions[seatId=seat-human].ambassadorInstanceId"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "seat-human"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].unrest",
+     "value": 3
+    },
+    {
+     "op": "invoke",
+     "method": "victoryCheckBlocked",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      }
+     ],
+     "as": "vb1"
+    },
+    {
+     "op": "expect",
+     "path": "$vb1",
+     "equals": true
+    },
+    {
+     "op": "serial",
+     "as": "cs"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${cs}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "diplomacy",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "behaviorId": "conflict.diplomacy",
+       "faceDown": false,
+       "status": "initiated",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [
+        {
+         "instanceId": "${sponsorId}",
+         "seatId": "seat-human",
+         "sideSeat": "seat-human",
+         "role": "oppose",
+         "sourceAbility": "diplomacy",
+         "asAbility": "diplomacy"
+        }
+       ],
+       "won": null,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": []
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=wave-conflict-${cs}].status",
+     "value": "resolved"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=wave-conflict-${cs}].won",
+     "value": true
+    },
+    {
+     "op": "invoke",
+     "method": "victoryCheckBlocked",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      }
+     ],
+     "as": "vb2"
+    },
+    {
+     "op": "expect",
+     "path": "$vb2",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Unrest costs, paid draws, dynamic sponsorship and victory eligibility > owner:41 rejects unaffordable sponsorship without entry",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 60
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 0
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:41",
+     "zone": "hand",
+     "as": "subject",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "bind",
+     "as": "sponsorId",
+     "path": "state.factions[seatId=seat-human].ambassadorInstanceId"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 0
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "hand"
+    }
+   ]
+  },
+  {
+   "name": "Unrest costs, paid draws, dynamic sponsorship and victory eligibility > owner:177 rejects unaffordable sponsorship without entry",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 60
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 0
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:177",
+     "zone": "hand",
+     "as": "subject",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "bind",
+     "as": "sponsorId",
+     "path": "state.factions[seatId=seat-human].ambassadorInstanceId"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 0
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "hand"
+    }
+   ]
+  },
+  {
+   "name": "Unrest costs, paid draws, dynamic sponsorship and victory eligibility > owner:394 rejects unaffordable sponsorship without entry",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 60
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 0
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:394",
+     "zone": "hand",
+     "as": "subject",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "bind",
+     "as": "sponsorId",
+     "path": "state.factions[seatId=seat-human].ambassadorInstanceId"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 0
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "hand"
+    }
+   ]
+  },
+  {
+   "name": "Unrest costs, paid draws, dynamic sponsorship and victory eligibility > owner:610 rejects unaffordable sponsorship without entry",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 60
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 0
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:610",
+     "zone": "hand",
+     "as": "subject",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "bind",
+     "as": "sponsorId",
+     "path": "state.factions[seatId=seat-human].ambassadorInstanceId"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 0
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "hand"
+    }
+   ]
+  },
+  {
+   "name": "Unrest costs, paid draws, dynamic sponsorship and victory eligibility > owner:1474 rejects unaffordable sponsorship without entry",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 60
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 0
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1474",
+     "zone": "hand",
+     "as": "subject",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "bind",
+     "as": "sponsorId",
+     "path": "state.factions[seatId=seat-human].ambassadorInstanceId"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 0
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "hand"
+    }
+   ]
+  },
+  {
+   "name": "Unrest costs, paid draws, dynamic sponsorship and victory eligibility > owner:41 JSON replay reproduces next action",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 60
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 0
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:41",
+     "zone": "hand",
+     "as": "subject",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "bind",
+     "as": "sponsorId",
+     "path": "state.factions[seatId=seat-human].ambassadorInstanceId"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].unrest",
+     "value": 3
+    },
+    {
+     "op": "invoke",
+     "method": "shadowCardSurcharge",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$card": "owner:49"
+      }
+     ],
+     "as": "surcharge"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": true
+    },
+    {
+     "op": "invoke",
+     "method": "sponsorCost",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$card": "owner:49"
+      }
+     ],
+     "as": "baseCost"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "sponsorCost",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$card": "owner:49"
+      }
+     ],
+     "as": "cost"
+    },
+    {
+     "op": "bind",
+     "as": "allowed",
+     "value": [
+      0,
+      6
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "$allowed",
+     "contains": "${surcharge}"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:49",
+     "zone": "hand",
+     "as": "candidate"
+    },
+    {
+     "op": "invoke",
+     "method": "eventInfluenceCost",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.instances.${candidate}"
+      },
+      null
+     ],
+     "as": "evCost"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": true
+    },
+    {
+     "op": "invoke",
+     "method": "eventInfluenceCost",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.instances.${candidate}"
+      },
+      null
+     ],
+     "as": "evCostBlank"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": false
+    },
+    {
+     "op": "expect",
+     "path": "$evCost",
+     "equals": {
+      "$add": [
+       "${evCostBlank}",
+       "${surcharge}"
+      ]
+     }
+    },
+    {
+     "op": "save",
+     "name": "snap"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "pass"
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "args": [],
+     "as": "first"
+    },
+    {
+     "op": "delete",
+     "path": "$first.receipts"
+    },
+    {
+     "op": "restore",
+     "name": "snap"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "pass"
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "args": [],
+     "as": "second"
+    },
+    {
+     "op": "delete",
+     "path": "$second.receipts"
+    },
+    {
+     "op": "expect",
+     "path": "$second",
+     "equals": "${first}"
+    }
+   ]
+  },
+  {
+   "name": "Unrest costs, paid draws, dynamic sponsorship and victory eligibility > owner:177 JSON replay reproduces next action",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 60
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 0
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:177",
+     "zone": "hand",
+     "as": "subject",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "bind",
+     "as": "sponsorId",
+     "path": "state.factions[seatId=seat-human].ambassadorInstanceId"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "seat-human"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].unrest",
+     "value": 3
+    },
+    {
+     "op": "invoke",
+     "method": "hand",
+     "args": [
+      "seat-human"
+     ],
+     "as": "handNow"
+    },
+    {
+     "op": "bind",
+     "as": "handLen",
+     "path": "$handNow.length"
+    },
+    {
+     "op": "invoke",
+     "method": "paidDrawCost",
+     "args": [
+      "seat-human"
+     ],
+     "as": "drawH"
+    },
+    {
+     "op": "expect",
+     "path": "$drawH",
+     "equals": {
+      "$add": [
+       3,
+       {
+        "$floorDiv": [
+         "${handLen}",
+         4
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "paidDrawCost",
+     "args": [
+      "seat-narn"
+     ],
+     "as": "drawN"
+    },
+    {
+     "op": "expect",
+     "path": "$drawN",
+     "equals": 3
+    },
+    {
+     "op": "save",
+     "name": "snap"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "pass"
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "args": [],
+     "as": "first"
+    },
+    {
+     "op": "delete",
+     "path": "$first.receipts"
+    },
+    {
+     "op": "restore",
+     "name": "snap"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "pass"
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "args": [],
+     "as": "second"
+    },
+    {
+     "op": "delete",
+     "path": "$second.receipts"
+    },
+    {
+     "op": "expect",
+     "path": "$second",
+     "equals": "${first}"
+    }
+   ]
+  },
+  {
+   "name": "Unrest costs, paid draws, dynamic sponsorship and victory eligibility > owner:394 JSON replay reproduces next action",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 60
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 0
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:394",
+     "zone": "hand",
+     "as": "subject",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "bind",
+     "as": "sponsorId",
+     "path": "state.factions[seatId=seat-human].ambassadorInstanceId"
+    },
+    {
+     "op": "invoke",
+     "method": "hand",
+     "args": [
+      "seat-human"
+     ],
+     "as": "handPre"
+    },
+    {
+     "op": "bind",
+     "as": "preLen",
+     "path": "$handPre.length"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].unrest",
+     "value": 3
+    },
+    {
+     "op": "invoke",
+     "method": "hand",
+     "args": [
+      "seat-human"
+     ],
+     "as": "handPost"
+    },
+    {
+     "op": "expect",
+     "path": "$handPost",
+     "length": "${preLen}"
+    },
+    {
+     "op": "invoke",
+     "method": "paidDrawCost",
+     "args": [
+      "seat-human"
+     ],
+     "as": "dc"
+    },
+    {
+     "op": "expect",
+     "path": "$dc",
+     "equals": 5
+    },
+    {
+     "op": "save",
+     "name": "snap"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "pass"
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "args": [],
+     "as": "first"
+    },
+    {
+     "op": "delete",
+     "path": "$first.receipts"
+    },
+    {
+     "op": "restore",
+     "name": "snap"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "pass"
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "args": [],
+     "as": "second"
+    },
+    {
+     "op": "delete",
+     "path": "$second.receipts"
+    },
+    {
+     "op": "expect",
+     "path": "$second",
+     "equals": "${first}"
+    }
+   ]
+  },
+  {
+   "name": "Unrest costs, paid draws, dynamic sponsorship and victory eligibility > owner:610 JSON replay reproduces next action",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 60
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 0
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:610",
+     "zone": "hand",
+     "as": "subject",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "bind",
+     "as": "sponsorId",
+     "path": "state.factions[seatId=seat-human].ambassadorInstanceId"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].unrest",
+     "value": 3
+    },
+    {
+     "op": "expect",
+     "path": "catalog.owner:610.printedCost",
+     "equals": null
+    },
+    {
+     "op": "invoke",
+     "method": "sponsorCost",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$card": "owner:610"
+      }
+     ],
+     "as": "sc610"
+    },
+    {
+     "op": "expect",
+     "path": "$sc610",
+     "equals": 2
+    },
+    {
+     "op": "call",
+     "function": "stats.powerOf",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$ref": "state"
+      },
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "pow"
+    },
+    {
+     "op": "expect",
+     "path": "$pow",
+     "equals": 58
+    },
+    {
+     "op": "save",
+     "name": "snap"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "pass"
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "args": [],
+     "as": "first"
+    },
+    {
+     "op": "delete",
+     "path": "$first.receipts"
+    },
+    {
+     "op": "restore",
+     "name": "snap"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "pass"
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "args": [],
+     "as": "second"
+    },
+    {
+     "op": "delete",
+     "path": "$second.receipts"
+    },
+    {
+     "op": "expect",
+     "path": "$second",
+     "equals": "${first}"
+    }
+   ]
+  },
+  {
+   "name": "Unrest costs, paid draws, dynamic sponsorship and victory eligibility > owner:1474 JSON replay reproduces next action",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 60
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 0
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1474",
+     "zone": "hand",
+     "as": "subject",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "bind",
+     "as": "sponsorId",
+     "path": "state.factions[seatId=seat-human].ambassadorInstanceId"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "seat-human"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].unrest",
+     "value": 3
+    },
+    {
+     "op": "invoke",
+     "method": "victoryCheckBlocked",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      }
+     ],
+     "as": "vb1"
+    },
+    {
+     "op": "expect",
+     "path": "$vb1",
+     "equals": true
+    },
+    {
+     "op": "serial",
+     "as": "cs"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${cs}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "diplomacy",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "behaviorId": "conflict.diplomacy",
+       "faceDown": false,
+       "status": "initiated",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [
+        {
+         "instanceId": "${sponsorId}",
+         "seatId": "seat-human",
+         "sideSeat": "seat-human",
+         "role": "oppose",
+         "sourceAbility": "diplomacy",
+         "asAbility": "diplomacy"
+        }
+       ],
+       "won": null,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": []
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=wave-conflict-${cs}].status",
+     "value": "resolved"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=wave-conflict-${cs}].won",
+     "value": true
+    },
+    {
+     "op": "invoke",
+     "method": "victoryCheckBlocked",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      }
+     ],
+     "as": "vb2"
+    },
+    {
+     "op": "expect",
+     "path": "$vb2",
+     "equals": false
+    },
+    {
+     "op": "save",
+     "name": "snap"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "pass"
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "args": [],
+     "as": "first"
+    },
+    {
+     "op": "delete",
+     "path": "$first.receipts"
+    },
+    {
+     "op": "restore",
+     "name": "snap"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "pass"
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "args": [],
+     "as": "second"
+    },
+    {
+     "op": "delete",
+     "path": "$second.receipts"
+    },
+    {
+     "op": "expect",
+     "path": "$second",
+     "equals": "${first}"
+    }
+   ]
+  },
+  {
+   "name": "Unrest costs, paid draws, dynamic sponsorship and victory eligibility > owner:41 refuses duplicate global sponsorship",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 60
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 0
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:41",
+     "zone": "hand",
+     "as": "subject",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "bind",
+     "as": "sponsorId",
+     "path": "state.factions[seatId=seat-human].ambassadorInstanceId"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsorId}.rotated",
+     "value": false
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:41",
+     "zone": "hand",
+     "as": "copy"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "value": 60
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "sponsor:${copy}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Unrest costs, paid draws, dynamic sponsorship and victory eligibility > owner:394 refuses duplicate global sponsorship",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 60
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 0
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:394",
+     "zone": "hand",
+     "as": "subject",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "bind",
+     "as": "sponsorId",
+     "path": "state.factions[seatId=seat-human].ambassadorInstanceId"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsorId}.rotated",
+     "value": false
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:394",
+     "zone": "hand",
+     "as": "copy"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "value": 60
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "sponsor:${copy}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Unrest costs, paid draws, dynamic sponsorship and victory eligibility > owner:610 refuses duplicate global sponsorship",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 60
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 0
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:610",
+     "zone": "hand",
+     "as": "subject",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "bind",
+     "as": "sponsorId",
+     "path": "state.factions[seatId=seat-human].ambassadorInstanceId"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsorId}.rotated",
+     "value": false
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:610",
+     "zone": "hand",
+     "as": "copy"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "value": 60
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "sponsor:${copy}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Unrest costs, paid draws, dynamic sponsorship and victory eligibility > owner:177 saves a foreign faction target and forbids duplicates",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 60
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 0
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:177",
+     "zone": "hand",
+     "as": "subject",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "bind",
+     "as": "sponsorId",
+     "path": "state.factions[seatId=seat-human].ambassadorInstanceId"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "seat-narn"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.enhancedFactionSeat",
+     "equals": "seat-narn"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:177",
+     "zone": "hand",
+     "as": "copy"
+    },
+    {
+     "op": "invoke",
+     "method": "legalFactionEnhancementTargets",
+     "args": [
+      {
+       "$ref": "state.instances.${copy}"
+      }
+     ],
+     "as": "targets1"
+    },
+    {
+     "op": "expect",
+     "path": "$targets1",
+     "notContains": "seat-narn"
+    },
+    {
+     "op": "invoke",
+     "method": "legalFactionEnhancementTargets",
+     "args": [
+      {
+       "$ref": "state.instances.${copy}"
+      }
+     ],
+     "as": "targets2"
+    },
+    {
+     "op": "expect",
+     "path": "$targets2",
+     "contains": "seat-human"
+    }
+   ]
+  },
+  {
+   "name": "Unrest costs, paid draws, dynamic sponsorship and victory eligibility > owner:1474 saves a foreign faction target and forbids duplicates",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 60
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 0
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1474",
+     "zone": "hand",
+     "as": "subject",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "bind",
+     "as": "sponsorId",
+     "path": "state.factions[seatId=seat-human].ambassadorInstanceId"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "seat-narn"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.enhancedFactionSeat",
+     "equals": "seat-narn"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1474",
+     "zone": "hand",
+     "as": "copy"
+    },
+    {
+     "op": "invoke",
+     "method": "legalFactionEnhancementTargets",
+     "args": [
+      {
+       "$ref": "state.instances.${copy}"
+      }
+     ],
+     "as": "targets1"
+    },
+    {
+     "op": "expect",
+     "path": "$targets1",
+     "notContains": "seat-narn"
+    },
+    {
+     "op": "invoke",
+     "method": "legalFactionEnhancementTargets",
+     "args": [
+      {
+       "$ref": "state.instances.${copy}"
+      }
+     ],
+     "as": "targets2"
+    },
+    {
+     "op": "expect",
+     "path": "$targets2",
+     "contains": "seat-human"
+    }
+   ]
+  },
+  {
+   "name": "Unrest costs, paid draws, dynamic sponsorship and victory eligibility > live economic text boundary: blank",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 60
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 0
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:41",
+     "zone": "hand",
+     "as": "subject",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "bind",
+     "as": "sponsorId",
+     "path": "state.factions[seatId=seat-human].ambassadorInstanceId"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].unrest",
+     "value": 3
+    },
+    {
+     "op": "invoke",
+     "method": "shadowCardSurcharge",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$card": "owner:49"
+      }
+     ],
+     "as": "surcharge"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": true
+    },
+    {
+     "op": "invoke",
+     "method": "sponsorCost",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$card": "owner:49"
+      }
+     ],
+     "as": "baseCost"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "sponsorCost",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$card": "owner:49"
+      }
+     ],
+     "as": "cost"
+    },
+    {
+     "op": "bind",
+     "as": "allowed",
+     "value": [
+      0,
+      6
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "$allowed",
+     "contains": "${surcharge}"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:49",
+     "zone": "hand",
+     "as": "candidate"
+    },
+    {
+     "op": "invoke",
+     "method": "eventInfluenceCost",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.instances.${candidate}"
+      },
+      null
+     ],
+     "as": "evCost"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": true
+    },
+    {
+     "op": "invoke",
+     "method": "eventInfluenceCost",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.instances.${candidate}"
+      },
+      null
+     ],
+     "as": "evCostBlank"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": false
+    },
+    {
+     "op": "expect",
+     "path": "$evCost",
+     "equals": {
+      "$add": [
+       "${evCostBlank}",
+       "${surcharge}"
+      ]
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": true
+    },
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 60
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 0
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:177",
+     "zone": "hand",
+     "as": "subject",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "bind",
+     "as": "sponsorId",
+     "path": "state.factions[seatId=seat-human].ambassadorInstanceId"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "seat-human"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].unrest",
+     "value": 3
+    },
+    {
+     "op": "invoke",
+     "method": "hand",
+     "args": [
+      "seat-human"
+     ],
+     "as": "handNow"
+    },
+    {
+     "op": "bind",
+     "as": "handLen",
+     "path": "$handNow.length"
+    },
+    {
+     "op": "invoke",
+     "method": "paidDrawCost",
+     "args": [
+      "seat-human"
+     ],
+     "as": "drawH"
+    },
+    {
+     "op": "expect",
+     "path": "$drawH",
+     "equals": {
+      "$add": [
+       3,
+       {
+        "$floorDiv": [
+         "${handLen}",
+         4
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "paidDrawCost",
+     "args": [
+      "seat-narn"
+     ],
+     "as": "drawN"
+    },
+    {
+     "op": "expect",
+     "path": "$drawN",
+     "equals": 3
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": true
+    },
+    {
+     "op": "invoke",
+     "method": "hand",
+     "args": [
+      "seat-human"
+     ],
+     "as": "hLive"
+    },
+    {
+     "op": "bind",
+     "as": "hLiveLen",
+     "path": "$hLive.length"
+    },
+    {
+     "op": "invoke",
+     "method": "paidDrawCost",
+     "args": [
+      "seat-human"
+     ],
+     "as": "dcLive"
+    },
+    {
+     "op": "expect",
+     "path": "$dcLive",
+     "equals": 3
+    },
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 60
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 0
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:394",
+     "zone": "hand",
+     "as": "subject",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "bind",
+     "as": "sponsorId",
+     "path": "state.factions[seatId=seat-human].ambassadorInstanceId"
+    },
+    {
+     "op": "invoke",
+     "method": "hand",
+     "args": [
+      "seat-human"
+     ],
+     "as": "handPre"
+    },
+    {
+     "op": "bind",
+     "as": "preLen",
+     "path": "$handPre.length"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].unrest",
+     "value": 3
+    },
+    {
+     "op": "invoke",
+     "method": "hand",
+     "args": [
+      "seat-human"
+     ],
+     "as": "handPost"
+    },
+    {
+     "op": "expect",
+     "path": "$handPost",
+     "length": "${preLen}"
+    },
+    {
+     "op": "invoke",
+     "method": "paidDrawCost",
+     "args": [
+      "seat-human"
+     ],
+     "as": "dc"
+    },
+    {
+     "op": "expect",
+     "path": "$dc",
+     "equals": 5
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": true
+    },
+    {
+     "op": "invoke",
+     "method": "paidDrawCost",
+     "args": [
+      "seat-human"
+     ],
+     "as": "dcLive"
+    },
+    {
+     "op": "expect",
+     "path": "$dcLive",
+     "equals": 3
+    },
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 60
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 0
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:610",
+     "zone": "hand",
+     "as": "subject",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "bind",
+     "as": "sponsorId",
+     "path": "state.factions[seatId=seat-human].ambassadorInstanceId"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].unrest",
+     "value": 3
+    },
+    {
+     "op": "expect",
+     "path": "catalog.owner:610.printedCost",
+     "equals": null
+    },
+    {
+     "op": "invoke",
+     "method": "sponsorCost",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$card": "owner:610"
+      }
+     ],
+     "as": "sc610"
+    },
+    {
+     "op": "expect",
+     "path": "$sc610",
+     "equals": 2
+    },
+    {
+     "op": "call",
+     "function": "stats.powerOf",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$ref": "state"
+      },
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "pow"
+    },
+    {
+     "op": "expect",
+     "path": "$pow",
+     "equals": 58
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": true
+    },
+    {
+     "op": "call",
+     "function": "stats.powerOf",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$ref": "state"
+      },
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "powLive"
+    },
+    {
+     "op": "expect",
+     "path": "$powLive",
+     "equals": 60
+    },
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 60
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 0
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1474",
+     "zone": "hand",
+     "as": "subject",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "bind",
+     "as": "sponsorId",
+     "path": "state.factions[seatId=seat-human].ambassadorInstanceId"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "seat-human"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].unrest",
+     "value": 3
+    },
+    {
+     "op": "invoke",
+     "method": "victoryCheckBlocked",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      }
+     ],
+     "as": "vb1"
+    },
+    {
+     "op": "expect",
+     "path": "$vb1",
+     "equals": true
+    },
+    {
+     "op": "serial",
+     "as": "cs"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${cs}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "diplomacy",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "behaviorId": "conflict.diplomacy",
+       "faceDown": false,
+       "status": "initiated",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [
+        {
+         "instanceId": "${sponsorId}",
+         "seatId": "seat-human",
+         "sideSeat": "seat-human",
+         "role": "oppose",
+         "sourceAbility": "diplomacy",
+         "asAbility": "diplomacy"
+        }
+       ],
+       "won": null,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": []
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=wave-conflict-${cs}].status",
+     "value": "resolved"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=wave-conflict-${cs}].won",
+     "value": true
+    },
+    {
+     "op": "invoke",
+     "method": "victoryCheckBlocked",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      }
+     ],
+     "as": "vb2"
+    },
+    {
+     "op": "expect",
+     "path": "$vb2",
+     "equals": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": true
+    }
+   ]
+  },
+  {
+   "name": "Unrest costs, paid draws, dynamic sponsorship and victory eligibility > live economic text boundary: gone",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 60
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 0
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:41",
+     "zone": "hand",
+     "as": "subject",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "bind",
+     "as": "sponsorId",
+     "path": "state.factions[seatId=seat-human].ambassadorInstanceId"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].unrest",
+     "value": 3
+    },
+    {
+     "op": "invoke",
+     "method": "shadowCardSurcharge",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$card": "owner:49"
+      }
+     ],
+     "as": "surcharge"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": true
+    },
+    {
+     "op": "invoke",
+     "method": "sponsorCost",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$card": "owner:49"
+      }
+     ],
+     "as": "baseCost"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "sponsorCost",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$card": "owner:49"
+      }
+     ],
+     "as": "cost"
+    },
+    {
+     "op": "bind",
+     "as": "allowed",
+     "value": [
+      0,
+      6
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "$allowed",
+     "contains": "${surcharge}"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:49",
+     "zone": "hand",
+     "as": "candidate"
+    },
+    {
+     "op": "invoke",
+     "method": "eventInfluenceCost",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.instances.${candidate}"
+      },
+      null
+     ],
+     "as": "evCost"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": true
+    },
+    {
+     "op": "invoke",
+     "method": "eventInfluenceCost",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.instances.${candidate}"
+      },
+      null
+     ],
+     "as": "evCostBlank"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": false
+    },
+    {
+     "op": "expect",
+     "path": "$evCost",
+     "equals": {
+      "$add": [
+       "${evCostBlank}",
+       "${surcharge}"
+      ]
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "discard"
+     ]
+    },
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 60
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 0
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:177",
+     "zone": "hand",
+     "as": "subject",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "bind",
+     "as": "sponsorId",
+     "path": "state.factions[seatId=seat-human].ambassadorInstanceId"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "seat-human"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].unrest",
+     "value": 3
+    },
+    {
+     "op": "invoke",
+     "method": "hand",
+     "args": [
+      "seat-human"
+     ],
+     "as": "handNow"
+    },
+    {
+     "op": "bind",
+     "as": "handLen",
+     "path": "$handNow.length"
+    },
+    {
+     "op": "invoke",
+     "method": "paidDrawCost",
+     "args": [
+      "seat-human"
+     ],
+     "as": "drawH"
+    },
+    {
+     "op": "expect",
+     "path": "$drawH",
+     "equals": {
+      "$add": [
+       3,
+       {
+        "$floorDiv": [
+         "${handLen}",
+         4
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "paidDrawCost",
+     "args": [
+      "seat-narn"
+     ],
+     "as": "drawN"
+    },
+    {
+     "op": "expect",
+     "path": "$drawN",
+     "equals": 3
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "discard"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "hand",
+     "args": [
+      "seat-human"
+     ],
+     "as": "hLive"
+    },
+    {
+     "op": "bind",
+     "as": "hLiveLen",
+     "path": "$hLive.length"
+    },
+    {
+     "op": "invoke",
+     "method": "paidDrawCost",
+     "args": [
+      "seat-human"
+     ],
+     "as": "dcLive"
+    },
+    {
+     "op": "expect",
+     "path": "$dcLive",
+     "equals": 3
+    },
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 60
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 0
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:394",
+     "zone": "hand",
+     "as": "subject",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "bind",
+     "as": "sponsorId",
+     "path": "state.factions[seatId=seat-human].ambassadorInstanceId"
+    },
+    {
+     "op": "invoke",
+     "method": "hand",
+     "args": [
+      "seat-human"
+     ],
+     "as": "handPre"
+    },
+    {
+     "op": "bind",
+     "as": "preLen",
+     "path": "$handPre.length"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].unrest",
+     "value": 3
+    },
+    {
+     "op": "invoke",
+     "method": "hand",
+     "args": [
+      "seat-human"
+     ],
+     "as": "handPost"
+    },
+    {
+     "op": "expect",
+     "path": "$handPost",
+     "length": "${preLen}"
+    },
+    {
+     "op": "invoke",
+     "method": "paidDrawCost",
+     "args": [
+      "seat-human"
+     ],
+     "as": "dc"
+    },
+    {
+     "op": "expect",
+     "path": "$dc",
+     "equals": 5
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "discard"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "paidDrawCost",
+     "args": [
+      "seat-human"
+     ],
+     "as": "dcLive"
+    },
+    {
+     "op": "expect",
+     "path": "$dcLive",
+     "equals": 3
+    },
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 60
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 0
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:610",
+     "zone": "hand",
+     "as": "subject",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "bind",
+     "as": "sponsorId",
+     "path": "state.factions[seatId=seat-human].ambassadorInstanceId"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].unrest",
+     "value": 3
+    },
+    {
+     "op": "expect",
+     "path": "catalog.owner:610.printedCost",
+     "equals": null
+    },
+    {
+     "op": "invoke",
+     "method": "sponsorCost",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$card": "owner:610"
+      }
+     ],
+     "as": "sc610"
+    },
+    {
+     "op": "expect",
+     "path": "$sc610",
+     "equals": 2
+    },
+    {
+     "op": "call",
+     "function": "stats.powerOf",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$ref": "state"
+      },
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "pow"
+    },
+    {
+     "op": "expect",
+     "path": "$pow",
+     "equals": 58
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "discard"
+     ]
+    },
+    {
+     "op": "call",
+     "function": "stats.powerOf",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$ref": "state"
+      },
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "powLive"
+    },
+    {
+     "op": "expect",
+     "path": "$powLive",
+     "equals": 60
+    },
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 60
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 0
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1474",
+     "zone": "hand",
+     "as": "subject",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "bind",
+     "as": "sponsorId",
+     "path": "state.factions[seatId=seat-human].ambassadorInstanceId"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "seat-human"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].unrest",
+     "value": 3
+    },
+    {
+     "op": "invoke",
+     "method": "victoryCheckBlocked",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      }
+     ],
+     "as": "vb1"
+    },
+    {
+     "op": "expect",
+     "path": "$vb1",
+     "equals": true
+    },
+    {
+     "op": "serial",
+     "as": "cs"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${cs}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "diplomacy",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "behaviorId": "conflict.diplomacy",
+       "faceDown": false,
+       "status": "initiated",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [
+        {
+         "instanceId": "${sponsorId}",
+         "seatId": "seat-human",
+         "sideSeat": "seat-human",
+         "role": "oppose",
+         "sourceAbility": "diplomacy",
+         "asAbility": "diplomacy"
+        }
+       ],
+       "won": null,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": []
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=wave-conflict-${cs}].status",
+     "value": "resolved"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=wave-conflict-${cs}].won",
+     "value": true
+    },
+    {
+     "op": "invoke",
+     "method": "victoryCheckBlocked",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      }
+     ],
+     "as": "vb2"
+    },
+    {
+     "op": "expect",
+     "path": "$vb2",
+     "equals": false
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "discard"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Unrest costs, paid draws, dynamic sponsorship and victory eligibility > live economic text boundary: neutralized",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 60
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 0
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:41",
+     "zone": "hand",
+     "as": "subject",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "bind",
+     "as": "sponsorId",
+     "path": "state.factions[seatId=seat-human].ambassadorInstanceId"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].unrest",
+     "value": 3
+    },
+    {
+     "op": "invoke",
+     "method": "shadowCardSurcharge",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$card": "owner:49"
+      }
+     ],
+     "as": "surcharge"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": true
+    },
+    {
+     "op": "invoke",
+     "method": "sponsorCost",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$card": "owner:49"
+      }
+     ],
+     "as": "baseCost"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "sponsorCost",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$card": "owner:49"
+      }
+     ],
+     "as": "cost"
+    },
+    {
+     "op": "bind",
+     "as": "allowed",
+     "value": [
+      0,
+      6
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "$allowed",
+     "contains": "${surcharge}"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:49",
+     "zone": "hand",
+     "as": "candidate"
+    },
+    {
+     "op": "invoke",
+     "method": "eventInfluenceCost",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.instances.${candidate}"
+      },
+      null
+     ],
+     "as": "evCost"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": true
+    },
+    {
+     "op": "invoke",
+     "method": "eventInfluenceCost",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.instances.${candidate}"
+      },
+      null
+     ],
+     "as": "evCostBlank"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": false
+    },
+    {
+     "op": "expect",
+     "path": "$evCost",
+     "equals": {
+      "$add": [
+       "${evCostBlank}",
+       "${surcharge}"
+      ]
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.neutralized",
+     "value": true
+    },
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 60
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 0
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:177",
+     "zone": "hand",
+     "as": "subject",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "bind",
+     "as": "sponsorId",
+     "path": "state.factions[seatId=seat-human].ambassadorInstanceId"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "seat-human"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].unrest",
+     "value": 3
+    },
+    {
+     "op": "invoke",
+     "method": "hand",
+     "args": [
+      "seat-human"
+     ],
+     "as": "handNow"
+    },
+    {
+     "op": "bind",
+     "as": "handLen",
+     "path": "$handNow.length"
+    },
+    {
+     "op": "invoke",
+     "method": "paidDrawCost",
+     "args": [
+      "seat-human"
+     ],
+     "as": "drawH"
+    },
+    {
+     "op": "expect",
+     "path": "$drawH",
+     "equals": {
+      "$add": [
+       3,
+       {
+        "$floorDiv": [
+         "${handLen}",
+         4
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "paidDrawCost",
+     "args": [
+      "seat-narn"
+     ],
+     "as": "drawN"
+    },
+    {
+     "op": "expect",
+     "path": "$drawN",
+     "equals": 3
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.neutralized",
+     "value": true
+    },
+    {
+     "op": "invoke",
+     "method": "hand",
+     "args": [
+      "seat-human"
+     ],
+     "as": "hLive"
+    },
+    {
+     "op": "bind",
+     "as": "hLiveLen",
+     "path": "$hLive.length"
+    },
+    {
+     "op": "invoke",
+     "method": "paidDrawCost",
+     "args": [
+      "seat-human"
+     ],
+     "as": "dcLive"
+    },
+    {
+     "op": "expect",
+     "path": "$dcLive",
+     "equals": {
+      "$add": [
+       3,
+       {
+        "$floorDiv": [
+         "${hLiveLen}",
+         4
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 60
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 0
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:394",
+     "zone": "hand",
+     "as": "subject",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "bind",
+     "as": "sponsorId",
+     "path": "state.factions[seatId=seat-human].ambassadorInstanceId"
+    },
+    {
+     "op": "invoke",
+     "method": "hand",
+     "args": [
+      "seat-human"
+     ],
+     "as": "handPre"
+    },
+    {
+     "op": "bind",
+     "as": "preLen",
+     "path": "$handPre.length"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].unrest",
+     "value": 3
+    },
+    {
+     "op": "invoke",
+     "method": "hand",
+     "args": [
+      "seat-human"
+     ],
+     "as": "handPost"
+    },
+    {
+     "op": "expect",
+     "path": "$handPost",
+     "length": "${preLen}"
+    },
+    {
+     "op": "invoke",
+     "method": "paidDrawCost",
+     "args": [
+      "seat-human"
+     ],
+     "as": "dc"
+    },
+    {
+     "op": "expect",
+     "path": "$dc",
+     "equals": 5
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.neutralized",
+     "value": true
+    },
+    {
+     "op": "invoke",
+     "method": "paidDrawCost",
+     "args": [
+      "seat-human"
+     ],
+     "as": "dcLive"
+    },
+    {
+     "op": "expect",
+     "path": "$dcLive",
+     "equals": 5
+    },
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 60
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 0
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:610",
+     "zone": "hand",
+     "as": "subject",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "bind",
+     "as": "sponsorId",
+     "path": "state.factions[seatId=seat-human].ambassadorInstanceId"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].unrest",
+     "value": 3
+    },
+    {
+     "op": "expect",
+     "path": "catalog.owner:610.printedCost",
+     "equals": null
+    },
+    {
+     "op": "invoke",
+     "method": "sponsorCost",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$card": "owner:610"
+      }
+     ],
+     "as": "sc610"
+    },
+    {
+     "op": "expect",
+     "path": "$sc610",
+     "equals": 2
+    },
+    {
+     "op": "call",
+     "function": "stats.powerOf",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$ref": "state"
+      },
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "pow"
+    },
+    {
+     "op": "expect",
+     "path": "$pow",
+     "equals": 58
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.neutralized",
+     "value": true
+    },
+    {
+     "op": "call",
+     "function": "stats.powerOf",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$ref": "state"
+      },
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "powLive"
+    },
+    {
+     "op": "expect",
+     "path": "$powLive",
+     "equals": 58
+    },
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 60
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 0
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1474",
+     "zone": "hand",
+     "as": "subject",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "bind",
+     "as": "sponsorId",
+     "path": "state.factions[seatId=seat-human].ambassadorInstanceId"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "seat-human"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].unrest",
+     "value": 3
+    },
+    {
+     "op": "invoke",
+     "method": "victoryCheckBlocked",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      }
+     ],
+     "as": "vb1"
+    },
+    {
+     "op": "expect",
+     "path": "$vb1",
+     "equals": true
+    },
+    {
+     "op": "serial",
+     "as": "cs"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${cs}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "diplomacy",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "behaviorId": "conflict.diplomacy",
+       "faceDown": false,
+       "status": "initiated",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [
+        {
+         "instanceId": "${sponsorId}",
+         "seatId": "seat-human",
+         "sideSeat": "seat-human",
+         "role": "oppose",
+         "sourceAbility": "diplomacy",
+         "asAbility": "diplomacy"
+        }
+       ],
+       "won": null,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": []
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=wave-conflict-${cs}].status",
+     "value": "resolved"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=wave-conflict-${cs}].won",
+     "value": true
+    },
+    {
+     "op": "invoke",
+     "method": "victoryCheckBlocked",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      }
+     ],
+     "as": "vb2"
+    },
+    {
+     "op": "expect",
+     "path": "$vb2",
+     "equals": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.neutralized",
+     "value": true
+    }
+   ]
+  },
+  {
+   "name": "Unrest costs, paid draws, dynamic sponsorship and victory eligibility > Bureaucracy prices each purchase from the current hand, and a restored choice uses current affordability",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 60
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 0
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:177",
+     "zone": "hand",
+     "as": "subject",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "bind",
+     "as": "sponsorId",
+     "path": "state.factions[seatId=seat-human].ambassadorInstanceId"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "seat-human"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.event.gain-one",
+     "zone": "hand"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.event.gain-one",
+     "zone": "hand"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.event.gain-one",
+     "zone": "hand"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.event.gain-one",
+     "zone": "hand"
+    },
+    {
+     "op": "set",
+     "path": "state.preferences.seat-human.autoDeclineOptional",
+     "value": false
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.event.gain-one",
+     "zone": "deck",
+     "as": "added0"
+    },
+    {
+     "op": "push",
+     "path": "state.deckOrder.seat-human",
+     "value": "${added0}"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.event.gain-one",
+     "zone": "deck",
+     "as": "added1"
+    },
+    {
+     "op": "push",
+     "path": "state.deckOrder.seat-human",
+     "value": "${added1}"
+    },
+    {
+     "op": "invoke",
+     "method": "paidDrawCost",
+     "args": [
+      "seat-human"
+     ],
+     "as": "d0"
+    },
+    {
+     "op": "expect",
+     "path": "$d0",
+     "equals": 4
+    },
+    {
+     "op": "invoke",
+     "method": "offerBuy",
+     "args": [
+      "seat-human"
+     ]
+    },
+    {
+     "op": "save",
+     "name": "buySnap"
+    },
+    {
+     "op": "bind",
+     "as": "before",
+     "path": "state.factions[seatId=seat-human].appliedInfluence"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "buy"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": {
+      "$add": [
+       "${before}",
+       4
+      ]
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "paidDrawCost",
+     "args": [
+      "seat-human"
+     ],
+     "as": "d1"
+    },
+    {
+     "op": "expect",
+     "path": "$d1",
+     "equals": 5
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.prompt",
+     "contains": "5 influence"
+    },
+    {
+     "op": "restore",
+     "name": "buySnap"
+    },
+    {
+     "op": "bind",
+     "as": "appliedNow",
+     "path": "state.factions[seatId=seat-human].appliedInfluence"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": {
+      "$add": [
+       "${appliedNow}",
+       3
+      ]
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "buy",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "invoke",
+     "method": "hand",
+     "args": [
+      "seat-human"
+     ],
+     "as": "hFinal"
+    },
+    {
+     "op": "expect",
+     "path": "$hFinal",
+     "length": 7
+    }
+   ]
+  },
+  {
+   "name": "Unrest costs, paid draws, dynamic sponsorship and victory eligibility > Domestic Concerns draws only on sponsorship; its draw cost affects both players and tracks unrest",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 60
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 0
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:394",
+     "zone": "hand",
+     "as": "subject",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "bind",
+     "as": "sponsorId",
+     "path": "state.factions[seatId=seat-human].ambassadorInstanceId"
+    },
+    {
+     "op": "invoke",
+     "method": "hand",
+     "args": [
+      "seat-human"
+     ],
+     "as": "hBefore"
+    },
+    {
+     "op": "bind",
+     "as": "beforeLen",
+     "path": "$hBefore.length"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "invoke",
+     "method": "hand",
+     "args": [
+      "seat-human"
+     ],
+     "as": "h2"
+    },
+    {
+     "op": "expect",
+     "path": "$h2",
+     "length": "${beforeLen}"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].unrest",
+     "value": 5
+    },
+    {
+     "op": "invoke",
+     "method": "paidDrawCost",
+     "args": [
+      "seat-narn"
+     ],
+     "as": "dn"
+    },
+    {
+     "op": "expect",
+     "path": "$dn",
+     "equals": 7
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "discard"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "hand",
+     "args": [
+      "seat-human"
+     ],
+     "as": "h3"
+    },
+    {
+     "op": "bind",
+     "as": "handLen",
+     "path": "$h3.length"
+    },
+    {
+     "op": "invoke",
+     "method": "enterPlay",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "support",
+      "seat-human",
+      "returnToPlay"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "hand",
+     "args": [
+      "seat-human"
+     ],
+     "as": "h4"
+    },
+    {
+     "op": "expect",
+     "path": "$h4",
+     "length": "${handLen}"
+    }
+   ]
+  },
+  {
+   "name": "Unrest costs, paid draws, dynamic sponsorship and victory eligibility > Domestic Concerns and Bureaucracy compose after the base paid draw price",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 60
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 0
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:177",
+     "zone": "hand",
+     "as": "subject",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "bind",
+     "as": "sponsorId",
+     "path": "state.factions[seatId=seat-human].ambassadorInstanceId"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "seat-human"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:394",
+     "zone": "support",
+     "as": "c394"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].unrest",
+     "value": 4
+    },
+    {
+     "op": "invoke",
+     "method": "hand",
+     "args": [
+      "seat-human"
+     ],
+     "as": "hh"
+    },
+    {
+     "op": "bind",
+     "as": "hl",
+     "path": "$hh.length"
+    },
+    {
+     "op": "invoke",
+     "method": "paidDrawCost",
+     "args": [
+      "seat-human"
+     ],
+     "as": "dd"
+    },
+    {
+     "op": "expect",
+     "path": "$dd",
+     "equals": {
+      "$add": [
+       6,
+       {
+        "$floorDiv": [
+         "${hl}",
+         4
+        ]
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "Unrest costs, paid draws, dynamic sponsorship and victory eligibility > Guerillas pays per player while keeping an undefined printed cost",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 60
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 0
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:610",
+     "zone": "hand",
+     "as": "subject",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "bind",
+     "as": "sponsorId",
+     "path": "state.factions[seatId=seat-human].ambassadorInstanceId"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 2
+    },
+    {
+     "op": "expect",
+     "path": "catalog.owner:610.printedCost",
+     "equals": null
+    },
+    {
+     "op": "bind",
+     "as": "copy",
+     "path": "catalog.owner:610"
+    },
+    {
+     "op": "set",
+     "path": "$copy.behaviorRefsByRuleset",
+     "value": {}
+    },
+    {
+     "op": "invoke",
+     "method": "sponsorCost",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      "${copy}"
+     ],
+     "as": "scCopy"
+    },
+    {
+     "op": "expect",
+     "path": "$scCopy",
+     "equals": "illegal"
+    }
+   ]
+  },
+  {
+   "name": "Unrest costs, paid draws, dynamic sponsorship and victory eligibility > Guerillas changes power, never rating or applied influence, and uses each player's unrest",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 60
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 0
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:610",
+     "zone": "hand",
+     "as": "subject",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "bind",
+     "as": "sponsorId",
+     "path": "state.factions[seatId=seat-human].ambassadorInstanceId"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].unrest",
+     "value": 5
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].unrest",
+     "value": 1
+    },
+    {
+     "op": "call",
+     "function": "stats.powerOf",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$ref": "state"
+      },
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "powH"
+    },
+    {
+     "op": "expect",
+     "path": "$powH",
+     "equals": 56
+    },
+    {
+     "op": "call",
+     "function": "stats.powerOf",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-narn]"
+      },
+      {
+       "$ref": "state"
+      },
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "powN"
+    },
+    {
+     "op": "bind",
+     "as": "narnRating",
+     "path": "state.factions[seatId=seat-narn].influenceRating"
+    },
+    {
+     "op": "expect",
+     "path": "$powN",
+     "equals": "${narnRating}"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "equals": 60
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 2
+    }
+   ]
+  },
+  {
+   "name": "Unrest costs, paid draws, dynamic sponsorship and victory eligibility > Test of Merit blocks even major-margin and Babylon 5 victory (B5=false)",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 60
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 0
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1474",
+     "zone": "hand",
+     "as": "subject",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "bind",
+     "as": "sponsorId",
+     "path": "state.factions[seatId=seat-human].ambassadorInstanceId"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "seat-human"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 30
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "value": 10
+    },
+    {
+     "op": "set",
+     "path": "state.babylon5Influence",
+     "value": 0
+    },
+    {
+     "op": "invoke",
+     "method": "checkVictory",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.status",
+     "equals": "playing"
+    }
+   ]
+  },
+  {
+   "name": "Unrest costs, paid draws, dynamic sponsorship and victory eligibility > Test of Merit blocks even major-margin and Babylon 5 victory (B5=true)",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 60
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 0
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1474",
+     "zone": "hand",
+     "as": "subject",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "bind",
+     "as": "sponsorId",
+     "path": "state.factions[seatId=seat-human].ambassadorInstanceId"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "seat-human"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 12
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "value": 11
+    },
+    {
+     "op": "set",
+     "path": "state.babylon5Influence",
+     "value": 20
+    },
+    {
+     "op": "invoke",
+     "method": "checkVictory",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.status",
+     "equals": "playing"
+    }
+   ]
+  },
+  {
+   "name": "Unrest costs, paid draws, dynamic sponsorship and victory eligibility > Test of Merit requires a resolved initiator win, not a helper role, lost or canceled conflict",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 60
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 0
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1474",
+     "zone": "hand",
+     "as": "subject",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "bind",
+     "as": "sponsorId",
+     "path": "state.factions[seatId=seat-human].ambassadorInstanceId"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "seat-human"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "serial",
+     "as": "cs"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${cs}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "diplomacy",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "behaviorId": "conflict.diplomacy",
+       "faceDown": false,
+       "status": "initiated",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [
+        {
+         "instanceId": "${sponsorId}",
+         "seatId": "seat-human",
+         "sideSeat": "seat-human",
+         "role": "oppose",
+         "sourceAbility": "diplomacy",
+         "asAbility": "diplomacy"
+        }
+       ],
+       "won": null,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": []
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=wave-conflict-${cs}].status",
+     "value": "resolved"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=wave-conflict-${cs}].won",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=wave-conflict-${cs}].initiatorSeat",
+     "value": "seat-narn"
+    },
+    {
+     "op": "invoke",
+     "method": "victoryCheckBlocked",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      }
+     ],
+     "as": "vb"
+    },
+    {
+     "op": "expect",
+     "path": "$vb",
+     "equals": true
+    },
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 60
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 0
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1474",
+     "zone": "hand",
+     "as": "subject",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "bind",
+     "as": "sponsorId",
+     "path": "state.factions[seatId=seat-human].ambassadorInstanceId"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "seat-human"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "serial",
+     "as": "cs"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${cs}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "diplomacy",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "behaviorId": "conflict.diplomacy",
+       "faceDown": false,
+       "status": "initiated",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [
+        {
+         "instanceId": "${sponsorId}",
+         "seatId": "seat-human",
+         "sideSeat": "seat-human",
+         "role": "oppose",
+         "sourceAbility": "diplomacy",
+         "asAbility": "diplomacy"
+        }
+       ],
+       "won": null,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": []
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=wave-conflict-${cs}].status",
+     "value": "resolved"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=wave-conflict-${cs}].won",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "victoryCheckBlocked",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      }
+     ],
+     "as": "vb"
+    },
+    {
+     "op": "expect",
+     "path": "$vb",
+     "equals": true
+    },
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 60
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 0
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1474",
+     "zone": "hand",
+     "as": "subject",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "bind",
+     "as": "sponsorId",
+     "path": "state.factions[seatId=seat-human].ambassadorInstanceId"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "seat-human"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "serial",
+     "as": "cs"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${cs}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "diplomacy",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "behaviorId": "conflict.diplomacy",
+       "faceDown": false,
+       "status": "initiated",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [
+        {
+         "instanceId": "${sponsorId}",
+         "seatId": "seat-human",
+         "sideSeat": "seat-human",
+         "role": "oppose",
+         "sourceAbility": "diplomacy",
+         "asAbility": "diplomacy"
+        }
+       ],
+       "won": null,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": []
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=wave-conflict-${cs}].status",
+     "value": "canceled"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=wave-conflict-${cs}].won",
+     "value": true
+    },
+    {
+     "op": "invoke",
+     "method": "victoryCheckBlocked",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      }
+     ],
+     "as": "vb"
+    },
+    {
+     "op": "expect",
+     "path": "$vb",
+     "equals": true
+    },
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 60
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 0
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1474",
+     "zone": "hand",
+     "as": "subject",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "bind",
+     "as": "sponsorId",
+     "path": "state.factions[seatId=seat-human].ambassadorInstanceId"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "seat-human"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "serial",
+     "as": "cs"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${cs}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "diplomacy",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "behaviorId": "conflict.diplomacy",
+       "faceDown": false,
+       "status": "initiated",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [
+        {
+         "instanceId": "${sponsorId}",
+         "seatId": "seat-human",
+         "sideSeat": "seat-human",
+         "role": "oppose",
+         "sourceAbility": "diplomacy",
+         "asAbility": "diplomacy"
+        }
+       ],
+       "won": null,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": []
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=wave-conflict-${cs}].status",
+     "value": "resolved"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=wave-conflict-${cs}].won",
+     "value": true
+    },
+    {
+     "op": "invoke",
+     "method": "victoryCheckBlocked",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      }
+     ],
+     "as": "vb"
+    },
+    {
+     "op": "expect",
+     "path": "$vb",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Unrest costs, paid draws, dynamic sponsorship and victory eligibility > A successful conflict permits Test of Merit's victory check even without influence reward",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 60
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 0
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1474",
+     "zone": "hand",
+     "as": "subject",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "bind",
+     "as": "sponsorId",
+     "path": "state.factions[seatId=seat-human].ambassadorInstanceId"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "seat-human"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "serial",
+     "as": "cs"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${cs}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "diplomacy",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "behaviorId": "conflict.diplomacy",
+       "faceDown": false,
+       "status": "initiated",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [
+        {
+         "instanceId": "${sponsorId}",
+         "seatId": "seat-human",
+         "sideSeat": "seat-human",
+         "role": "oppose",
+         "sourceAbility": "diplomacy",
+         "asAbility": "diplomacy"
+        }
+       ],
+       "won": null,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": []
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=wave-conflict-${cs}].status",
+     "value": "resolved"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=wave-conflict-${cs}].won",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=wave-conflict-${cs}].rewardThresholdMet",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 30
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "value": 10
+    },
+    {
+     "op": "invoke",
+     "method": "checkVictory",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.status",
+     "equals": "finished"
+    }
+   ]
+  },
+  {
+   "name": "Unrest costs, paid draws, dynamic sponsorship and victory eligibility > Afraid of the Dark charges current unrest 1 for a real marked event",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 60
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 0
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:41",
+     "zone": "hand",
+     "as": "subject",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "bind",
+     "as": "sponsorId",
+     "path": "state.factions[seatId=seat-human].ambassadorInstanceId"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].unrest",
+     "value": 1
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsorId}.marks.shadow",
+     "value": 1
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:834",
+     "zone": "hand",
+     "as": "card"
+    },
+    {
+     "op": "bind",
+     "as": "paid",
+     "path": "state.factions[seatId=seat-human].appliedInfluence"
+    },
+    {
+     "op": "invoke",
+     "method": "eventInfluenceCost",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.instances.${card}"
+      },
+      null
+     ],
+     "as": "quote"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${card}"
+    },
+    {
+     "op": "bind",
+     "as": "narnAmb",
+     "path": "state.factions[seatId=seat-narn].ambassadorInstanceId"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${narnAmb}"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": {
+      "$add": [
+       "${paid}",
+       8
+      ]
+     }
+    },
+    {
+     "op": "expect",
+     "path": "$quote",
+     "equals": 8
+    }
+   ]
+  },
+  {
+   "name": "Unrest costs, paid draws, dynamic sponsorship and victory eligibility > Afraid of the Dark charges current unrest 3 for a real marked event",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 60
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 0
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:41",
+     "zone": "hand",
+     "as": "subject",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "bind",
+     "as": "sponsorId",
+     "path": "state.factions[seatId=seat-human].ambassadorInstanceId"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].unrest",
+     "value": 3
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsorId}.marks.shadow",
+     "value": 1
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:834",
+     "zone": "hand",
+     "as": "card"
+    },
+    {
+     "op": "bind",
+     "as": "paid",
+     "path": "state.factions[seatId=seat-human].appliedInfluence"
+    },
+    {
+     "op": "invoke",
+     "method": "eventInfluenceCost",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.instances.${card}"
+      },
+      null
+     ],
+     "as": "quote"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${card}"
+    },
+    {
+     "op": "bind",
+     "as": "narnAmb",
+     "path": "state.factions[seatId=seat-narn].ambassadorInstanceId"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${narnAmb}"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": {
+      "$add": [
+       "${paid}",
+       12
+      ]
+     }
+    },
+    {
+     "op": "expect",
+     "path": "$quote",
+     "equals": 12
+    }
+   ]
+  },
+  {
+   "name": "Unrest costs, paid draws, dynamic sponsorship and victory eligibility > Afraid of the Dark charges current unrest 5 for a real marked event",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 60
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 0
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:41",
+     "zone": "hand",
+     "as": "subject",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "bind",
+     "as": "sponsorId",
+     "path": "state.factions[seatId=seat-human].ambassadorInstanceId"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].unrest",
+     "value": 5
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsorId}.marks.shadow",
+     "value": 1
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:834",
+     "zone": "hand",
+     "as": "card"
+    },
+    {
+     "op": "bind",
+     "as": "paid",
+     "path": "state.factions[seatId=seat-human].appliedInfluence"
+    },
+    {
+     "op": "invoke",
+     "method": "eventInfluenceCost",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.instances.${card}"
+      },
+      null
+     ],
+     "as": "quote"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${card}"
+    },
+    {
+     "op": "bind",
+     "as": "narnAmb",
+     "path": "state.factions[seatId=seat-narn].ambassadorInstanceId"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${narnAmb}"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": {
+      "$add": [
+       "${paid}",
+       16
+      ]
+     }
+    },
+    {
+     "op": "expect",
+     "path": "$quote",
+     "equals": 16
+    }
+   ]
+  },
+  {
+   "name": "Unrest costs, paid draws, dynamic sponsorship and victory eligibility > Afraid of the Dark rejects an underfunded marked sponsorship before rotation or attachment",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 60
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 0
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:41",
+     "zone": "hand",
+     "as": "subject",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "bind",
+     "as": "sponsorId",
+     "path": "state.factions[seatId=seat-human].ambassadorInstanceId"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].unrest",
+     "value": 3
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsorId}.marks.shadow",
+     "value": 3
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsorId}.rotated",
+     "value": false
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.human.outpost",
+     "zone": "support"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1327",
+     "zone": "hand",
+     "as": "card"
+    },
+    {
+     "op": "bind",
+     "as": "appliedNowU",
+     "path": "state.factions[seatId=seat-human].appliedInfluence"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": {
+      "$add": [
+       "${appliedNowU}",
+       8
+      ]
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "sponsorCost",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$card": "owner:1327"
+      }
+     ],
+     "as": "scU"
+    },
+    {
+     "op": "expect",
+     "path": "$scU",
+     "equals": 11
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${card}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${sponsorId}.rotated",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${card}.zone",
+     "equals": "hand"
+    }
+   ]
+  },
+  {
+   "name": "Unrest costs, paid draws, dynamic sponsorship and victory eligibility > Afraid of the Dark charges sponsorship, but not promotion or unmarked mark-granting cards",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 60
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 0
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:41",
+     "zone": "hand",
+     "as": "subject",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "bind",
+     "as": "sponsorId",
+     "path": "state.factions[seatId=seat-human].ambassadorInstanceId"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].unrest",
+     "value": 3
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.human.diplomat",
+     "zone": "support",
+     "as": "host"
+    },
+    {
+     "op": "invoke",
+     "method": "promotionCost",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$ref": "state.instances.${host}"
+      }
+     ],
+     "as": "promo1"
+    },
+    {
+     "op": "invoke",
+     "method": "shadowCardSurcharge",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$card": "owner:1122"
+      }
+     ],
+     "as": "surX"
+    },
+    {
+     "op": "expect",
+     "path": "$surX",
+     "equals": 0
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": true
+    },
+    {
+     "op": "invoke",
+     "method": "promotionCost",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$ref": "state.instances.${host}"
+      }
+     ],
+     "as": "promo2"
+    },
+    {
+     "op": "expect",
+     "path": "$promo2",
+     "equals": "${promo1}"
+    }
+   ]
+  },
+  {
+   "name": "Unrest costs, paid draws, dynamic sponsorship and victory eligibility > owner:177 saved faction choice rejects a new source entry",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 60
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 0
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:177",
+     "zone": "hand",
+     "as": "subject",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "bind",
+     "as": "sponsorId",
+     "path": "state.factions[seatId=seat-human].ambassadorInstanceId"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "enhance-faction"
+    },
+    {
+     "op": "save",
+     "name": "snap"
+    },
+    {
+     "op": "invoke",
+     "method": "enterPlay",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "support",
+      "seat-human",
+      "returnToPlay"
+     ]
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "seat-narn",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "restore",
+     "name": "snap"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "seat-narn"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.enhancedFactionSeat",
+     "equals": "seat-narn"
+    }
+   ]
+  },
+  {
+   "name": "Unrest costs, paid draws, dynamic sponsorship and victory eligibility > owner:1474 saved faction choice rejects a new source entry",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 60
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 0
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1474",
+     "zone": "hand",
+     "as": "subject",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "bind",
+     "as": "sponsorId",
+     "path": "state.factions[seatId=seat-human].ambassadorInstanceId"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "enhance-faction"
+    },
+    {
+     "op": "save",
+     "name": "snap"
+    },
+    {
+     "op": "invoke",
+     "method": "enterPlay",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "support",
+      "seat-human",
+      "returnToPlay"
+     ]
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "seat-narn",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "restore",
+     "name": "snap"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "seat-narn"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.enhancedFactionSeat",
+     "equals": "seat-narn"
+    }
+   ]
+  },
+  {
+   "name": "Unrest costs, paid draws, dynamic sponsorship and victory eligibility > owner:177 passive text follows the targeted faction after source control changes",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 60
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 0
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:177",
+     "zone": "hand",
+     "as": "subject",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "bind",
+     "as": "sponsorId",
+     "path": "state.factions[seatId=seat-human].ambassadorInstanceId"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "seat-narn"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.controllerSeat",
+     "value": "seat-narn"
+    },
+    {
+     "op": "invoke",
+     "method": "hand",
+     "args": [
+      "seat-narn"
+     ],
+     "as": "hN"
+    },
+    {
+     "op": "bind",
+     "as": "hNLen",
+     "path": "$hN.length"
+    },
+    {
+     "op": "invoke",
+     "method": "paidDrawCost",
+     "args": [
+      "seat-narn"
+     ],
+     "as": "dN"
+    },
+    {
+     "op": "expect",
+     "path": "$dN",
+     "equals": {
+      "$add": [
+       3,
+       {
+        "$floorDiv": [
+         "${hNLen}",
+         4
+        ]
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "Unrest costs, paid draws, dynamic sponsorship and victory eligibility > owner:1474 passive text follows the targeted faction after source control changes",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 60
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 0
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1474",
+     "zone": "hand",
+     "as": "subject",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "bind",
+     "as": "sponsorId",
+     "path": "state.factions[seatId=seat-human].ambassadorInstanceId"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "seat-narn"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.controllerSeat",
+     "value": "seat-narn"
+    },
+    {
+     "op": "invoke",
+     "method": "victoryCheckBlocked",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-narn]"
+      }
+     ],
+     "as": "vbN"
+    },
+    {
+     "op": "expect",
+     "path": "$vbN",
+     "equals": true
+    }
+   ]
+  },
+  {
+   "name": "Unrest costs, paid draws, dynamic sponsorship and victory eligibility > Afraid of the Dark is based on typed play requirements, not Shadow marks merely mentioned or granted",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 60
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 0
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:41",
+     "zone": "hand",
+     "as": "subject",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "bind",
+     "as": "sponsorId",
+     "path": "state.factions[seatId=seat-human].ambassadorInstanceId"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].unrest",
+     "value": 3
+    },
+    {
+     "op": "invoke",
+     "method": "shadowCardSurcharge",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$card": "owner:41"
+      }
+     ],
+     "as": "sur"
+    },
+    {
+     "op": "expect",
+     "path": "$sur",
+     "equals": 0
+    },
+    {
+     "op": "invoke",
+     "method": "shadowCardSurcharge",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$card": "owner:109"
+      }
+     ],
+     "as": "sur"
+    },
+    {
+     "op": "expect",
+     "path": "$sur",
+     "equals": 0
+    },
+    {
+     "op": "invoke",
+     "method": "shadowCardSurcharge",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$card": "owner:623"
+      }
+     ],
+     "as": "sur"
+    },
+    {
+     "op": "expect",
+     "path": "$sur",
+     "equals": 0
+    },
+    {
+     "op": "invoke",
+     "method": "shadowCardSurcharge",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$card": "owner:805"
+      }
+     ],
+     "as": "sur"
+    },
+    {
+     "op": "expect",
+     "path": "$sur",
+     "equals": 0
+    },
+    {
+     "op": "invoke",
+     "method": "shadowCardSurcharge",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$card": "owner:1122"
+      }
+     ],
+     "as": "sur"
+    },
+    {
+     "op": "expect",
+     "path": "$sur",
+     "equals": 0
+    },
+    {
+     "op": "invoke",
+     "method": "shadowCardSurcharge",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$card": "owner:1337"
+      }
+     ],
+     "as": "sur"
+    },
+    {
+     "op": "expect",
+     "path": "$sur",
+     "equals": 0
+    },
+    {
+     "op": "invoke",
+     "method": "shadowCardSurcharge",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$card": "owner:1515"
+      }
+     ],
+     "as": "sur"
+    },
+    {
+     "op": "expect",
+     "path": "$sur",
+     "equals": 0
+    },
+    {
+     "op": "invoke",
+     "method": "shadowCardSurcharge",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$card": "owner:178"
+      }
+     ],
+     "as": "sur"
+    },
+    {
+     "op": "expect",
+     "path": "$sur",
+     "equals": 6
+    },
+    {
+     "op": "invoke",
+     "method": "shadowCardSurcharge",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$card": "owner:634"
+      }
+     ],
+     "as": "sur"
+    },
+    {
+     "op": "expect",
+     "path": "$sur",
+     "equals": 6
+    },
+    {
+     "op": "invoke",
+     "method": "shadowCardSurcharge",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$card": "owner:684"
+      }
+     ],
+     "as": "sur"
+    },
+    {
+     "op": "expect",
+     "path": "$sur",
+     "equals": 6
+    },
+    {
+     "op": "invoke",
+     "method": "shadowCardSurcharge",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$card": "owner:834"
+      }
+     ],
+     "as": "sur"
+    },
+    {
+     "op": "expect",
+     "path": "$sur",
+     "equals": 6
+    },
+    {
+     "op": "invoke",
+     "method": "shadowCardSurcharge",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$card": "owner:1036"
+      }
+     ],
+     "as": "sur"
+    },
+    {
+     "op": "expect",
+     "path": "$sur",
+     "equals": 6
+    },
+    {
+     "op": "invoke",
+     "method": "shadowCardSurcharge",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$card": "owner:1312"
+      }
+     ],
+     "as": "sur"
+    },
+    {
+     "op": "expect",
+     "path": "$sur",
+     "equals": 6
+    },
+    {
+     "op": "invoke",
+     "method": "shadowCardSurcharge",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$card": "owner:1326"
+      }
+     ],
+     "as": "sur"
+    },
+    {
+     "op": "expect",
+     "path": "$sur",
+     "equals": 6
+    },
+    {
+     "op": "invoke",
+     "method": "shadowCardSurcharge",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$card": "owner:1327"
+      }
+     ],
+     "as": "sur"
+    },
+    {
+     "op": "expect",
+     "path": "$sur",
+     "equals": 6
+    },
+    {
+     "op": "invoke",
+     "method": "shadowCardSurcharge",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$card": "owner:1332"
+      }
+     ],
+     "as": "sur"
+    },
+    {
+     "op": "expect",
+     "path": "$sur",
+     "equals": 6
+    },
+    {
+     "op": "invoke",
+     "method": "shadowCardSurcharge",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$card": "owner:1341"
+      }
+     ],
+     "as": "sur"
+    },
+    {
+     "op": "expect",
+     "path": "$sur",
+     "equals": 6
+    },
+    {
+     "op": "invoke",
+     "method": "shadowCardSurcharge",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$card": "owner:1404"
+      }
+     ],
+     "as": "sur"
+    },
+    {
+     "op": "expect",
+     "path": "$sur",
+     "equals": 6
+    },
+    {
+     "op": "invoke",
+     "method": "shadowCardSurcharge",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$card": "owner:1544"
+      }
+     ],
+     "as": "sur"
+    },
+    {
+     "op": "expect",
+     "path": "$sur",
+     "equals": 6
+    },
+    {
+     "op": "invoke",
+     "method": "shadowCardSurcharge",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$card": "owner:1592"
+      }
+     ],
+     "as": "sur"
+    },
+    {
+     "op": "expect",
+     "path": "$sur",
+     "equals": 6
+    }
+   ]
+  },
+  {
+   "name": "Unrest costs, paid draws, dynamic sponsorship and victory eligibility > Afraid of the Dark prices a marked event's reversal from the actual paid amount",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 60
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 0
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:41",
+     "zone": "hand",
+     "as": "subject",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "bind",
+     "as": "sponsorId",
+     "path": "state.factions[seatId=seat-human].ambassadorInstanceId"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].unrest",
+     "value": 3
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsorId}.marks.shadow",
+     "value": 2
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:684",
+     "zone": "hand",
+     "as": "card"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${card}"
+    },
+    {
+     "op": "expect",
+     "path": "state.eventPlays[definitionId=owner:684].influencePaid",
+     "equals": 14
+    },
+    {
+     "op": "expect",
+     "path": "state.turnRules",
+     "some": {
+      "kind": "ignore-aftermath-outcome"
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "value": 30
+    },
+    {
+     "op": "set",
+     "path": "state.lastChanceSequence.seat-narn",
+     "value": -1
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "published.not-meant-to-be",
+     "zone": "hand",
+     "as": "reversal"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "play:${reversal}"
+    },
+    {
+     "op": "expect",
+     "path": "state.eventPlays[definitionId=owner:684].reversed",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-narn].appliedInfluence",
+     "equals": 18
+    },
+    {
+     "op": "expect",
+     "path": "state.turnRules",
+     "none": {
+      "kind": "ignore-aftermath-outcome"
+     }
+    }
+   ]
+  },
+  {
+   "name": "Unrest costs, paid draws, dynamic sponsorship and victory eligibility > Afraid of the Dark charges a marked conflict at declaration without inventing participation",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 60
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 0
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:41",
+     "zone": "hand",
+     "as": "subject",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "bind",
+     "as": "sponsorId",
+     "path": "state.factions[seatId=seat-human].ambassadorInstanceId"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].unrest",
+     "value": 3
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsorId}.marks.shadow",
+     "value": 3
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1036",
+     "zone": "hand",
+     "as": "card"
+    },
+    {
+     "op": "bind",
+     "as": "beforeDecl",
+     "path": "state.factions[seatId=seat-human].appliedInfluence"
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "conflict"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": {
+      "decisionId": "economy-declare",
+      "chooserSeat": "seat-human",
+      "kind": "declare",
+      "optional": false,
+      "visibility": "public",
+      "prompt": "Declare",
+      "publicPrompt": "Declare",
+      "options": [
+       {
+        "id": "declare:${card}",
+        "label": "Declare"
+       }
+      ],
+      "min": 1,
+      "max": 1,
+      "resume": {
+       "flow": "declare"
+      }
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "declare:${card}"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": {
+      "$add": [
+       "${beforeDecl}",
+       6
+      ]
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[cardInstanceId=${card}].commitments",
+     "length": 0
+    }
+   ]
+  },
+  {
+   "name": "Unrest costs, paid draws, dynamic sponsorship and victory eligibility > Afraid of the Dark charges marked aftermaths only when actually played",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 60
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 0
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:41",
+     "zone": "hand",
+     "as": "subject",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "bind",
+     "as": "sponsorId",
+     "path": "state.factions[seatId=seat-human].ambassadorInstanceId"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].unrest",
+     "value": 3
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsorId}.marks.shadow",
+     "value": 1
+    },
+    {
+     "op": "bind",
+     "as": "narnAmb",
+     "path": "state.factions[seatId=seat-narn].ambassadorInstanceId"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${narnAmb}.marks.vorlon",
+     "value": 1
+    },
+    {
+     "op": "serial",
+     "as": "cs"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${cs}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "diplomacy",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "behaviorId": "conflict.diplomacy",
+       "faceDown": false,
+       "status": "initiated",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [
+        {
+         "instanceId": "${narnAmb}",
+         "seatId": "seat-narn",
+         "sideSeat": "seat-narn",
+         "role": "oppose",
+         "sourceAbility": "diplomacy",
+         "asAbility": "diplomacy"
+        }
+       ],
+       "won": null,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": []
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=wave-conflict-${cs}].commitments[0].role",
+     "value": "support"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=wave-conflict-${cs}].status",
+     "value": "resolved"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=wave-conflict-${cs}].won",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "resolution"
+    },
+    {
+     "op": "set",
+     "path": "state.substep",
+     "value": "aftermath"
+    },
+    {
+     "op": "set",
+     "path": "state.resolutionQueue",
+     "value": [
+      "wave-conflict-${cs}"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.vorlonInfluence",
+     "value": 4
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1332",
+     "zone": "hand",
+     "as": "card"
+    },
+    {
+     "op": "bind",
+     "as": "beforeAft",
+     "path": "state.factions[seatId=seat-human].appliedInfluence"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": {
+      "decisionId": "economy-aftermath",
+      "chooserSeat": "seat-human",
+      "kind": "aftermath",
+      "optional": false,
+      "visibility": "public",
+      "prompt": "Aftermath",
+      "publicPrompt": "Aftermath",
+      "options": [
+       {
+        "id": "aftermath:${card}",
+        "label": "Play"
+       }
+      ],
+      "min": 1,
+      "max": 1,
+      "resume": {
+       "flow": "aftermath"
+      }
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "aftermath:${card}"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": {
+      "$add": [
+       "${beforeAft}",
+       6
+      ]
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.vorlonInfluence",
+     "equals": 2
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${card}.zone",
+     "equals": "discard"
+    }
+   ]
+  }
+ ],
+ "outOfScope": []
+}

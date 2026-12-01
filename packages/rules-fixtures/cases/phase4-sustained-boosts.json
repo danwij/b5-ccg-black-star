@@ -1,0 +1,4200 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/phase4-sustained-boosts.test.ts",
+  "tests": [
+    {
+      "name": "sustained ability actions / R1 Sustained Actions > owner:570: full activation and distinguishing ability values",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "sustained-boost-fixtures#boostSetup",
+          "args": [
+            "owner:570"
+          ]
+        },
+        {
+          "op": "call",
+          "function": "currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "owner:1010"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "b_diplomacy"
+        },
+        {
+          "op": "call",
+          "function": "currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "owner:1010"
+            },
+            "intrigue",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "b_intrigue"
+        },
+        {
+          "op": "call",
+          "function": "currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "owner:1010"
+            },
+            "psi",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "b_psi"
+        },
+        {
+          "op": "call",
+          "function": "currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "owner:1010"
+            },
+            "leadership",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "b_leadership"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.sustainedAbility",
+          "defined": true
+        },
+        {
+          "op": "call",
+          "function": "currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "owner:1010"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "a_diplomacy"
+        },
+        {
+          "op": "expect",
+          "path": "$a_diplomacy",
+          "equals": {
+            "$add": [
+              "${b_diplomacy}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "call",
+          "function": "currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "owner:1010"
+            },
+            "intrigue",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "a_intrigue"
+        },
+        {
+          "op": "expect",
+          "path": "$a_intrigue",
+          "equals": "${b_intrigue}"
+        },
+        {
+          "op": "call",
+          "function": "currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "owner:1010"
+            },
+            "psi",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "a_psi"
+        },
+        {
+          "op": "expect",
+          "path": "$a_psi",
+          "equals": "${b_psi}"
+        },
+        {
+          "op": "call",
+          "function": "currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "owner:1010"
+            },
+            "leadership",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "a_leadership"
+        },
+        {
+          "op": "expect",
+          "path": "$a_leadership",
+          "equals": "${b_leadership}"
+        }
+      ]
+    },
+    {
+      "name": "sustained ability actions / R1 Sustained Actions > owner:570: rotated, neutralized, blanked and departed sources cannot activate",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "sustained-boost-fixtures#boostSetup",
+          "args": [
+            "owner:570"
+          ],
+          "as": "rot"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.rotated",
+          "value": true
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "base",
+          "fixture": "sustained-boost-fixtures#boostSetup",
+          "args": [
+            "owner:570"
+          ],
+          "as": "neu"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.neutralized",
+          "value": true
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "base",
+          "fixture": "sustained-boost-fixtures#boostSetup",
+          "args": [
+            "owner:570"
+          ],
+          "as": "sup"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": true
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "base",
+          "fixture": "sustained-boost-fixtures#boostSetup",
+          "args": [
+            "owner:570"
+          ],
+          "as": "zon"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.zone",
+          "value": "discard"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "sustained ability actions / R1 Sustained Actions > owner:570: sustain crosses EOT/Ready without adding a second bonus",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "sustained-boost-fixtures#boostSetup",
+          "args": [
+            "owner:570"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "call",
+          "function": "currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "owner:1010"
+            },
+            "intrigue",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "value"
+        },
+        {
+          "op": "invoke",
+          "method": "expireEndOfTurn",
+          "args": []
+        },
+        {
+          "op": "call",
+          "function": "currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "owner:1010"
+            },
+            "intrigue",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "r1"
+        },
+        {
+          "op": "expect",
+          "path": "$r1",
+          "equals": "${value}"
+        },
+        {
+          "op": "invoke",
+          "method": "beginReady",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options",
+          "some": {
+            "id": "sustain:${subject}"
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "sustain:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": true
+        },
+        {
+          "op": "call",
+          "function": "currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "owner:1010"
+            },
+            "intrigue",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "r2"
+        },
+        {
+          "op": "expect",
+          "path": "$r2",
+          "equals": "${value}"
+        }
+      ]
+    },
+    {
+      "name": "sustained ability actions / R1 Sustained Actions > owner:570: declining sustain readies source and removes its own bonus",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "sustained-boost-fixtures#boostSetup",
+          "args": [
+            "owner:570"
+          ]
+        },
+        {
+          "op": "call",
+          "function": "currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "owner:1010"
+            },
+            "intrigue",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "before"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "invoke",
+          "method": "beginReady",
+          "args": []
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "sustain:none"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": false
+        },
+        {
+          "op": "call",
+          "function": "currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "owner:1010"
+            },
+            "intrigue",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "r"
+        },
+        {
+          "op": "expect",
+          "path": "$r",
+          "equals": "${before}"
+        }
+      ]
+    },
+    {
+      "name": "sustained ability actions / R1 Sustained Actions > owner:570: snapshot preserves pending sustain and source/recipient references",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "sustained-boost-fixtures#boostSetup",
+          "args": [
+            "owner:570"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "invoke",
+          "method": "beginReady",
+          "args": []
+        },
+        {
+          "op": "save",
+          "name": "snap"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.zone",
+          "value": "discard"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "sustain:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "restore",
+          "name": "snap"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "sustain:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "sustained ability actions / R1 Sustained Actions > owner:969: full activation and distinguishing ability values",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "sustained-boost-fixtures#boostSetup",
+          "args": [
+            "owner:969"
+          ]
+        },
+        {
+          "op": "call",
+          "function": "currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "owner:969"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "b_diplomacy"
+        },
+        {
+          "op": "call",
+          "function": "currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "owner:969"
+            },
+            "intrigue",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "b_intrigue"
+        },
+        {
+          "op": "call",
+          "function": "currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "owner:969"
+            },
+            "psi",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "b_psi"
+        },
+        {
+          "op": "call",
+          "function": "currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "owner:969"
+            },
+            "leadership",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "b_leadership"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.sustainedAbility",
+          "defined": true
+        },
+        {
+          "op": "call",
+          "function": "currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "owner:969"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "a_diplomacy"
+        },
+        {
+          "op": "expect",
+          "path": "$a_diplomacy",
+          "equals": {
+            "$add": [
+              "${b_diplomacy}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "call",
+          "function": "currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "owner:969"
+            },
+            "intrigue",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "a_intrigue"
+        },
+        {
+          "op": "expect",
+          "path": "$a_intrigue",
+          "equals": "${b_intrigue}"
+        },
+        {
+          "op": "call",
+          "function": "currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "owner:969"
+            },
+            "psi",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "a_psi"
+        },
+        {
+          "op": "expect",
+          "path": "$a_psi",
+          "equals": "${b_psi}"
+        },
+        {
+          "op": "call",
+          "function": "currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "owner:969"
+            },
+            "leadership",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "a_leadership"
+        },
+        {
+          "op": "expect",
+          "path": "$a_leadership",
+          "equals": "${b_leadership}"
+        }
+      ]
+    },
+    {
+      "name": "sustained ability actions / R1 Sustained Actions > owner:969: rotated, neutralized, blanked and departed sources cannot activate",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "sustained-boost-fixtures#boostSetup",
+          "args": [
+            "owner:969"
+          ],
+          "as": "rot"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.rotated",
+          "value": true
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "base",
+          "fixture": "sustained-boost-fixtures#boostSetup",
+          "args": [
+            "owner:969"
+          ],
+          "as": "neu"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.neutralized",
+          "value": true
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "base",
+          "fixture": "sustained-boost-fixtures#boostSetup",
+          "args": [
+            "owner:969"
+          ],
+          "as": "sup"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": true
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "base",
+          "fixture": "sustained-boost-fixtures#boostSetup",
+          "args": [
+            "owner:969"
+          ],
+          "as": "zon"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.zone",
+          "value": "discard"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "sustained ability actions / R1 Sustained Actions > owner:969: sustain crosses EOT/Ready without adding a second bonus",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "sustained-boost-fixtures#boostSetup",
+          "args": [
+            "owner:969"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "call",
+          "function": "currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "owner:969"
+            },
+            "intrigue",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "value"
+        },
+        {
+          "op": "invoke",
+          "method": "expireEndOfTurn",
+          "args": []
+        },
+        {
+          "op": "call",
+          "function": "currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "owner:969"
+            },
+            "intrigue",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "r1"
+        },
+        {
+          "op": "expect",
+          "path": "$r1",
+          "equals": "${value}"
+        },
+        {
+          "op": "invoke",
+          "method": "beginReady",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options",
+          "some": {
+            "id": "sustain:${subject}"
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "sustain:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": true
+        },
+        {
+          "op": "call",
+          "function": "currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "owner:969"
+            },
+            "intrigue",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "r2"
+        },
+        {
+          "op": "expect",
+          "path": "$r2",
+          "equals": "${value}"
+        }
+      ]
+    },
+    {
+      "name": "sustained ability actions / R1 Sustained Actions > owner:969: declining sustain readies source and removes its own bonus",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "sustained-boost-fixtures#boostSetup",
+          "args": [
+            "owner:969"
+          ]
+        },
+        {
+          "op": "call",
+          "function": "currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "owner:969"
+            },
+            "intrigue",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "before"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "invoke",
+          "method": "beginReady",
+          "args": []
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "sustain:none"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": false
+        },
+        {
+          "op": "call",
+          "function": "currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "owner:969"
+            },
+            "intrigue",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "r"
+        },
+        {
+          "op": "expect",
+          "path": "$r",
+          "equals": "${before}"
+        }
+      ]
+    },
+    {
+      "name": "sustained ability actions / R1 Sustained Actions > owner:969: snapshot preserves pending sustain and source/recipient references",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "sustained-boost-fixtures#boostSetup",
+          "args": [
+            "owner:969"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "invoke",
+          "method": "beginReady",
+          "args": []
+        },
+        {
+          "op": "save",
+          "name": "snap"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.zone",
+          "value": "discard"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "sustain:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "restore",
+          "name": "snap"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "sustain:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "sustained ability actions / R1 Sustained Actions > owner:985: full activation and distinguishing ability values",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "sustained-boost-fixtures#boostSetup",
+          "args": [
+            "owner:985"
+          ]
+        },
+        {
+          "op": "call",
+          "function": "currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "owner:1228"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "b_diplomacy"
+        },
+        {
+          "op": "call",
+          "function": "currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "owner:1228"
+            },
+            "intrigue",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "b_intrigue"
+        },
+        {
+          "op": "call",
+          "function": "currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "owner:1228"
+            },
+            "psi",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "b_psi"
+        },
+        {
+          "op": "call",
+          "function": "currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "owner:1228"
+            },
+            "leadership",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "b_leadership"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.sustainedAbility",
+          "defined": true
+        },
+        {
+          "op": "call",
+          "function": "currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "owner:1228"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "a_diplomacy"
+        },
+        {
+          "op": "expect",
+          "path": "$a_diplomacy",
+          "equals": {
+            "$add": [
+              "${b_diplomacy}",
+              3
+            ]
+          }
+        },
+        {
+          "op": "call",
+          "function": "currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "owner:1228"
+            },
+            "intrigue",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "a_intrigue"
+        },
+        {
+          "op": "expect",
+          "path": "$a_intrigue",
+          "equals": "${b_intrigue}"
+        },
+        {
+          "op": "call",
+          "function": "currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "owner:1228"
+            },
+            "psi",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "a_psi"
+        },
+        {
+          "op": "expect",
+          "path": "$a_psi",
+          "equals": {
+            "$add": [
+              "${b_psi}",
+              3
+            ]
+          }
+        },
+        {
+          "op": "call",
+          "function": "currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "owner:1228"
+            },
+            "leadership",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "a_leadership"
+        },
+        {
+          "op": "expect",
+          "path": "$a_leadership",
+          "equals": "${b_leadership}"
+        }
+      ]
+    },
+    {
+      "name": "sustained ability actions / R1 Sustained Actions > owner:985: rotated, neutralized, blanked and departed sources cannot activate",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "sustained-boost-fixtures#boostSetup",
+          "args": [
+            "owner:985"
+          ],
+          "as": "rot"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.rotated",
+          "value": true
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "base",
+          "fixture": "sustained-boost-fixtures#boostSetup",
+          "args": [
+            "owner:985"
+          ],
+          "as": "neu"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.neutralized",
+          "value": true
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "base",
+          "fixture": "sustained-boost-fixtures#boostSetup",
+          "args": [
+            "owner:985"
+          ],
+          "as": "sup"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": true
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "base",
+          "fixture": "sustained-boost-fixtures#boostSetup",
+          "args": [
+            "owner:985"
+          ],
+          "as": "zon"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.zone",
+          "value": "discard"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "sustained ability actions / R1 Sustained Actions > owner:985: sustain crosses EOT/Ready without adding a second bonus",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "sustained-boost-fixtures#boostSetup",
+          "args": [
+            "owner:985"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "call",
+          "function": "currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "owner:1228"
+            },
+            "intrigue",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "value"
+        },
+        {
+          "op": "invoke",
+          "method": "expireEndOfTurn",
+          "args": []
+        },
+        {
+          "op": "call",
+          "function": "currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "owner:1228"
+            },
+            "intrigue",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "r1"
+        },
+        {
+          "op": "expect",
+          "path": "$r1",
+          "equals": "${value}"
+        },
+        {
+          "op": "invoke",
+          "method": "beginReady",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options",
+          "some": {
+            "id": "sustain:${subject}"
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "sustain:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": true
+        },
+        {
+          "op": "call",
+          "function": "currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "owner:1228"
+            },
+            "intrigue",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "r2"
+        },
+        {
+          "op": "expect",
+          "path": "$r2",
+          "equals": "${value}"
+        }
+      ]
+    },
+    {
+      "name": "sustained ability actions / R1 Sustained Actions > owner:985: declining sustain readies source and removes its own bonus",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "sustained-boost-fixtures#boostSetup",
+          "args": [
+            "owner:985"
+          ]
+        },
+        {
+          "op": "call",
+          "function": "currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "owner:1228"
+            },
+            "intrigue",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "before"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "invoke",
+          "method": "beginReady",
+          "args": []
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "sustain:none"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": false
+        },
+        {
+          "op": "call",
+          "function": "currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "owner:1228"
+            },
+            "intrigue",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "r"
+        },
+        {
+          "op": "expect",
+          "path": "$r",
+          "equals": "${before}"
+        }
+      ]
+    },
+    {
+      "name": "sustained ability actions / R1 Sustained Actions > owner:985: snapshot preserves pending sustain and source/recipient references",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "sustained-boost-fixtures#boostSetup",
+          "args": [
+            "owner:985"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "invoke",
+          "method": "beginReady",
+          "args": []
+        },
+        {
+          "op": "save",
+          "name": "snap"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.zone",
+          "value": "discard"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "sustain:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "restore",
+          "name": "snap"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "sustain:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "sustained ability actions / R1 Sustained Actions > owner:1228: full activation and distinguishing ability values",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "sustained-boost-fixtures#boostSetup",
+          "args": [
+            "owner:1228"
+          ]
+        },
+        {
+          "op": "call",
+          "function": "currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "owner:139"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "b_diplomacy"
+        },
+        {
+          "op": "call",
+          "function": "currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "owner:139"
+            },
+            "intrigue",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "b_intrigue"
+        },
+        {
+          "op": "call",
+          "function": "currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "owner:139"
+            },
+            "psi",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "b_psi"
+        },
+        {
+          "op": "call",
+          "function": "currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "owner:139"
+            },
+            "leadership",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "b_leadership"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.sustainedAbility",
+          "defined": true
+        },
+        {
+          "op": "call",
+          "function": "currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "owner:139"
+            },
+            "psi",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "a_psi"
+        },
+        {
+          "op": "expect",
+          "path": "$a_psi",
+          "equals": {
+            "$add": [
+              "${b_psi}",
+              5
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "sustained ability actions / R1 Sustained Actions > owner:1228: rotated, neutralized, blanked and departed sources cannot activate",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "sustained-boost-fixtures#boostSetup",
+          "args": [
+            "owner:1228"
+          ],
+          "as": "rot"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.rotated",
+          "value": true
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "base",
+          "fixture": "sustained-boost-fixtures#boostSetup",
+          "args": [
+            "owner:1228"
+          ],
+          "as": "neu"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.neutralized",
+          "value": true
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "base",
+          "fixture": "sustained-boost-fixtures#boostSetup",
+          "args": [
+            "owner:1228"
+          ],
+          "as": "sup"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": true
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "base",
+          "fixture": "sustained-boost-fixtures#boostSetup",
+          "args": [
+            "owner:1228"
+          ],
+          "as": "zon"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.zone",
+          "value": "discard"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "sustained ability actions / R1 Sustained Actions > owner:1228: sustain crosses EOT/Ready without adding a second bonus",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "sustained-boost-fixtures#boostSetup",
+          "args": [
+            "owner:1228"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "call",
+          "function": "currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "owner:139"
+            },
+            "psi",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "value"
+        },
+        {
+          "op": "invoke",
+          "method": "expireEndOfTurn",
+          "args": []
+        },
+        {
+          "op": "call",
+          "function": "currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "owner:139"
+            },
+            "psi",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "r1"
+        },
+        {
+          "op": "expect",
+          "path": "$r1",
+          "equals": "${value}"
+        },
+        {
+          "op": "invoke",
+          "method": "beginReady",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options",
+          "some": {
+            "id": "sustain:${subject}"
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "sustain:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": true
+        },
+        {
+          "op": "call",
+          "function": "currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "owner:139"
+            },
+            "psi",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "r2"
+        },
+        {
+          "op": "expect",
+          "path": "$r2",
+          "equals": "${value}"
+        }
+      ]
+    },
+    {
+      "name": "sustained ability actions / R1 Sustained Actions > owner:1228: declining sustain readies source and removes its own bonus",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "sustained-boost-fixtures#boostSetup",
+          "args": [
+            "owner:1228"
+          ]
+        },
+        {
+          "op": "call",
+          "function": "currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "owner:139"
+            },
+            "psi",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "before"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "invoke",
+          "method": "beginReady",
+          "args": []
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "sustain:none"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": false
+        },
+        {
+          "op": "call",
+          "function": "currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "owner:139"
+            },
+            "psi",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "r"
+        },
+        {
+          "op": "expect",
+          "path": "$r",
+          "equals": "${before}"
+        }
+      ]
+    },
+    {
+      "name": "sustained ability actions / R1 Sustained Actions > owner:1228: snapshot preserves pending sustain and source/recipient references",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "sustained-boost-fixtures#boostSetup",
+          "args": [
+            "owner:1228"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "invoke",
+          "method": "beginReady",
+          "args": []
+        },
+        {
+          "op": "save",
+          "name": "snap"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.zone",
+          "value": "discard"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "sustain:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "restore",
+          "name": "snap"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "sustain:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "sustained ability actions / R1 Sustained Actions > owner:1441: full activation and distinguishing ability values",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "sustained-boost-fixtures#boostSetup",
+          "args": [
+            "owner:1441"
+          ]
+        },
+        {
+          "op": "call",
+          "function": "currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "fixture.human.diplomat"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "b_diplomacy"
+        },
+        {
+          "op": "call",
+          "function": "currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "fixture.human.diplomat"
+            },
+            "intrigue",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "b_intrigue"
+        },
+        {
+          "op": "call",
+          "function": "currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "fixture.human.diplomat"
+            },
+            "psi",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "b_psi"
+        },
+        {
+          "op": "call",
+          "function": "currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "fixture.human.diplomat"
+            },
+            "leadership",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "b_leadership"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.sustainedAbility",
+          "defined": true
+        },
+        {
+          "op": "call",
+          "function": "currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "fixture.human.diplomat"
+            },
+            "intrigue",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "a_intrigue"
+        },
+        {
+          "op": "expect",
+          "path": "$a_intrigue",
+          "equals": {
+            "$add": [
+              "${b_intrigue}",
+              4
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "sustained ability actions / R1 Sustained Actions > owner:1441: rotated, neutralized, blanked and departed sources cannot activate",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "sustained-boost-fixtures#boostSetup",
+          "args": [
+            "owner:1441"
+          ],
+          "as": "rot"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.rotated",
+          "value": true
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "base",
+          "fixture": "sustained-boost-fixtures#boostSetup",
+          "args": [
+            "owner:1441"
+          ],
+          "as": "neu"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.neutralized",
+          "value": true
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "base",
+          "fixture": "sustained-boost-fixtures#boostSetup",
+          "args": [
+            "owner:1441"
+          ],
+          "as": "sup"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": true
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "base",
+          "fixture": "sustained-boost-fixtures#boostSetup",
+          "args": [
+            "owner:1441"
+          ],
+          "as": "zon"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.zone",
+          "value": "discard"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "sustained ability actions / R1 Sustained Actions > owner:1441: sustain crosses EOT/Ready without adding a second bonus",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "sustained-boost-fixtures#boostSetup",
+          "args": [
+            "owner:1441"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "call",
+          "function": "currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "fixture.human.diplomat"
+            },
+            "intrigue",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "value"
+        },
+        {
+          "op": "invoke",
+          "method": "expireEndOfTurn",
+          "args": []
+        },
+        {
+          "op": "call",
+          "function": "currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "fixture.human.diplomat"
+            },
+            "intrigue",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "r1"
+        },
+        {
+          "op": "expect",
+          "path": "$r1",
+          "equals": "${value}"
+        },
+        {
+          "op": "invoke",
+          "method": "beginReady",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options",
+          "some": {
+            "id": "sustain:${subject}"
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "sustain:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": true
+        },
+        {
+          "op": "call",
+          "function": "currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "fixture.human.diplomat"
+            },
+            "intrigue",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "r2"
+        },
+        {
+          "op": "expect",
+          "path": "$r2",
+          "equals": "${value}"
+        }
+      ]
+    },
+    {
+      "name": "sustained ability actions / R1 Sustained Actions > owner:1441: declining sustain readies source and removes its own bonus",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "sustained-boost-fixtures#boostSetup",
+          "args": [
+            "owner:1441"
+          ]
+        },
+        {
+          "op": "call",
+          "function": "currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "fixture.human.diplomat"
+            },
+            "intrigue",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "before"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "invoke",
+          "method": "beginReady",
+          "args": []
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "sustain:none"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": false
+        },
+        {
+          "op": "call",
+          "function": "currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "fixture.human.diplomat"
+            },
+            "intrigue",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "r"
+        },
+        {
+          "op": "expect",
+          "path": "$r",
+          "equals": "${before}"
+        }
+      ]
+    },
+    {
+      "name": "sustained ability actions / R1 Sustained Actions > owner:1441: snapshot preserves pending sustain and source/recipient references",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "sustained-boost-fixtures#boostSetup",
+          "args": [
+            "owner:1441"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "invoke",
+          "method": "beginReady",
+          "args": []
+        },
+        {
+          "op": "save",
+          "name": "snap"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.zone",
+          "value": "discard"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "sustain:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "restore",
+          "name": "snap"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "sustain:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "sustained ability actions / R1 Sustained Actions > Renegade: own other teep only, amount uses current Psi fixed at activation",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "sustained-boost-fixtures#boostSetup",
+          "args": [
+            "owner:1228"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.normalDamage",
+          "value": 2
+        },
+        {
+          "op": "call",
+          "function": "currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "owner:139"
+            },
+            "psi",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "before"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "call",
+          "function": "currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "owner:139"
+            },
+            "psi",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "a1"
+        },
+        {
+          "op": "expect",
+          "path": "$a1",
+          "equals": {
+            "$add": [
+              "${before}",
+              3
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.normalDamage",
+          "value": 0
+        },
+        {
+          "op": "call",
+          "function": "currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "owner:139"
+            },
+            "psi",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "a2"
+        },
+        {
+          "op": "expect",
+          "path": "$a2",
+          "equals": {
+            "$add": [
+              "${before}",
+              3
+            ]
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "beginReady",
+          "args": []
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "sustain:${subject}"
+        },
+        {
+          "op": "call",
+          "function": "currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "owner:139"
+            },
+            "psi",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "a3"
+        },
+        {
+          "op": "expect",
+          "path": "$a3",
+          "equals": {
+            "$add": [
+              "${before}",
+              3
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "sustained ability actions / R1 Sustained Actions > Gaim Merchant: other Gaim can belong to another faction; ordinary characters and self excluded",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "sustained-boost-fixtures#boostSetup",
+          "args": [
+            "owner:570"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${peer}.controllerSeat",
+          "value": "seat-narn"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options",
+          "none": {
+            "id": "${subject}"
+          }
+        },
+        {
+          "op": "bind",
+          "as": "printedDip",
+          "path": "catalog.owner:1010.printedAbilities.diplomacy",
+          "default": 0
+        },
+        {
+          "op": "call",
+          "function": "currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "owner:1010"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "a"
+        },
+        {
+          "op": "expect",
+          "path": "$a",
+          "equals": {
+            "$add": [
+              "${printedDip}",
+              1
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "sustained ability actions / R1 Sustained Actions > Narn Agitator: every in-play copy, across factions, excluding cards sponsored later",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "sustained-boost-fixtures#boostSetup",
+          "args": [
+            "owner:969"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "call",
+          "function": "currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "owner:969"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "a"
+        },
+        {
+          "op": "expect",
+          "path": "$a",
+          "equals": 3
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:969",
+          "zone": "support",
+          "as": "later"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${later}.continuous",
+          "length": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.continuous",
+          "some": {
+            "amount": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "sustained ability actions / R1 Sustained Actions > Ta'Lon: an actual Intrigue-conflict target is required, not merely a participant",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "sustained-boost-fixtures#boostSetup",
+          "args": [
+            "owner:1441"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict.id}].targetCardId",
+          "value": null
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "sustained ability actions / R1 Sustained Actions > Ta'Lon: resolved conflicts no longer satisfy the target condition for sustaining",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "sustained-boost-fixtures#boostSetup",
+          "args": [
+            "owner:1441"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict.id}].status",
+          "value": "resolved"
+        },
+        {
+          "op": "invoke",
+          "method": "expireEndOfTurn",
+          "args": []
+        },
+        {
+          "op": "bind",
+          "as": "printedInt",
+          "path": "catalog[\"fixture.human.diplomat\"].printedAbilities.intrigue",
+          "default": 0
+        },
+        {
+          "op": "call",
+          "function": "currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "fixture.human.diplomat"
+            },
+            "intrigue",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "a"
+        },
+        {
+          "op": "expect",
+          "path": "$a",
+          "equals": "${printedInt}"
+        },
+        {
+          "op": "invoke",
+          "method": "beginReady",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options",
+          "none": {
+            "id": "sustain:${subject}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "sustained ability actions / R1 Sustained Actions > sustain decisions belong to each source controller, with multiple selections per controller",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "sustained-boost-fixtures#boostSetup",
+          "args": [
+            "owner:969"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:969",
+          "zone": "support",
+          "as": "other"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "activate:${other}"
+        },
+        {
+          "op": "command",
+          "actor": "seat-narn",
+          "kind": "setPreference",
+          "args": {
+            "autoDeclineOptional": false
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "beginReady",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.chooserSeat",
+          "equals": "seat-human"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "sustain:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.chooserSeat",
+          "equals": "seat-narn"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "sustain:none"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${other}.rotated",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "sustained ability actions / R1 Sustained Actions > Gaim sustain: no EOT/Ready gap neutralizes a damaged recipient; declining does",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "sustained-boost-fixtures#boostSetup",
+          "args": [
+            "owner:570"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${peer}.normalDamage",
+          "value": 2
+        },
+        {
+          "op": "invoke",
+          "method": "expireEndOfTurn",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${peer}.neutralized",
+          "equals": false
+        },
+        {
+          "op": "invoke",
+          "method": "beginReady",
+          "args": []
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "sustain:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${peer}.neutralized",
+          "equals": false
+        },
+        {
+          "op": "invoke",
+          "method": "beginReady",
+          "args": []
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "sustain:none"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${peer}.neutralized",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "sustained ability actions / R1 Sustained Actions > multiple same-controller sources can sustain together without one source removing the other's grant",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "sustained-boost-fixtures#boostSetup",
+          "args": [
+            "owner:969"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:969",
+          "zone": "support",
+          "as": "second"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${second}"
+        },
+        {
+          "op": "invoke",
+          "method": "beginReady",
+          "args": []
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "options": [
+            "sustain:${subject}",
+            "sustain:${second}"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${second}.rotated",
+          "equals": true
+        },
+        {
+          "op": "call",
+          "function": "currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "owner:969"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "a"
+        },
+        {
+          "op": "expect",
+          "path": "$a",
+          "equals": 4
+        }
+      ]
+    },
+    {
+      "name": "sustained ability actions / R1 Sustained Actions > offers Commercial Telepaths alongside fleet leadership at the next Ready Round",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "sustained-boost-fixtures#boostSetup",
+          "args": [
+            "owner:253",
+            {
+              "$card": "owner:139"
+            }
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.cruiser",
+          "zone": "support",
+          "as": "fleet"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "as": "pilot"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${pilot}.printedDelta.leadership",
+          "value": 3
+        },
+        {
+          "op": "call",
+          "function": "currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "owner:139"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "before"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${peer}"
+        },
+        {
+          "op": "call",
+          "function": "currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "owner:139"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "a1"
+        },
+        {
+          "op": "expect",
+          "path": "$a1",
+          "greaterThan": "${before}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "lead:${pilot}:${fleet}"
+        },
+        {
+          "op": "invoke",
+          "method": "expireEndOfTurn",
+          "args": []
+        },
+        {
+          "op": "bind",
+          "as": "turn0",
+          "path": "state.turn"
+        },
+        {
+          "op": "set",
+          "path": "state.turn",
+          "value": {
+            "$add": [
+              "${turn0}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "beginReady",
+          "args": []
+        },
+        {
+          "op": "bind",
+          "as": "optSub",
+          "value": "sustain:${subject}"
+        },
+        {
+          "op": "bind",
+          "as": "optPilot",
+          "value": "sustain:${pilot}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options.$map:id",
+          "contains": "sustain:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options.$map:id",
+          "contains": "sustain:${pilot}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.pending.decision.options[id=${optSub}].label",
+          "contains": "Diplomacy for Black Omega Pilot"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.pending.decision.options[id=${optPilot}].label",
+          "contains": "Lead Battle Fleet"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "options": [
+            "${optSub}",
+            "${optPilot}"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${pilot}.leaderOf",
+          "equals": "${fleet}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${peer}.continuous",
+          "some": {
+            "sourceId": "${subject}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "sustained ability actions / R1 Sustained Actions > Network Support: interruption ends the while-rotated action, which does not resume after healing",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "sustained-boost-fixtures#boostSetup",
+          "args": [
+            "owner:985"
+          ]
+        },
+        {
+          "op": "call",
+          "function": "currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "owner:1228"
+            },
+            "psi",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "before"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "call",
+          "function": "currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "owner:1228"
+            },
+            "psi",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "a1"
+        },
+        {
+          "op": "expect",
+          "path": "$a1",
+          "equals": {
+            "$add": [
+              "${before}",
+              3
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.neutralized",
+          "value": true
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "pass"
+        },
+        {
+          "op": "call",
+          "function": "currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "owner:1228"
+            },
+            "psi",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "a2"
+        },
+        {
+          "op": "expect",
+          "path": "$a2",
+          "equals": "${before}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.neutralized",
+          "value": false
+        },
+        {
+          "op": "call",
+          "function": "currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "owner:1228"
+            },
+            "psi",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "a3"
+        },
+        {
+          "op": "expect",
+          "path": "$a3",
+          "equals": "${before}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.sustainedAbility",
+          "absent": true
+        }
+      ]
+    },
+    {
+      "name": "sustained ability actions / R1 Sustained Actions > Hunted / R2 sustain: an eligible action automatically continues when the source cannot pay to ready",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "sustained-boost-fixtures#boostSetup",
+          "args": [
+            "owner:1228"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "call",
+          "function": "currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "owner:139"
+            },
+            "psi",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "before"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:664",
+          "zone": "support",
+          "as": "hunted",
+          "set": {
+            "attachedTo": "${subject}"
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 1
+        },
+        {
+          "op": "invoke",
+          "method": "beginReady",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options",
+          "none": {
+            "id": "sustain:${subject}"
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": true
+        },
+        {
+          "op": "call",
+          "function": "currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "owner:139"
+            },
+            "psi",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "a"
+        },
+        {
+          "op": "expect",
+          "path": "$a",
+          "equals": "${before}"
+        }
+      ]
+    },
+    {
+      "name": "sustained ability actions / R1 Sustained Actions > Disruption forbids choosing to sustain and removes turn bonuses at Ready",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "sustained-boost-fixtures#boostSetup",
+          "args": [
+            "owner:1228"
+          ]
+        },
+        {
+          "op": "call",
+          "function": "currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "owner:139"
+            },
+            "psi",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "before"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "bind",
+          "as": "turn",
+          "path": "state.turn"
+        },
+        {
+          "op": "set",
+          "path": "state.forbidSustainUntilTurn",
+          "value": "${turn}"
+        },
+        {
+          "op": "invoke",
+          "method": "beginReady",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": false
+        },
+        {
+          "op": "call",
+          "function": "currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "owner:139"
+            },
+            "psi",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "a"
+        },
+        {
+          "op": "expect",
+          "path": "$a",
+          "equals": "${before}"
+        }
+      ]
+    },
+    {
+      "name": "sustained ability actions / R1 Sustained Actions > a new recipient generation cannot inherit or renew a previous activation",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "sustained-boost-fixtures#boostSetup",
+          "args": [
+            "owner:1228"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "bind",
+          "as": "gen",
+          "path": "state.instances.${peer}.entryGeneration"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${peer}.entryGeneration",
+          "value": {
+            "$add": [
+              "${gen}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${peer}.continuous",
+          "value": []
+        },
+        {
+          "op": "invoke",
+          "method": "beginReady",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options",
+          "none": {
+            "id": "sustain:${subject}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "sustained ability actions / R1 Sustained Actions > activated ability bonuses create no reversible event play for Not Meant to Be",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "sustained-boost-fixtures#boostSetup",
+          "args": [
+            "owner:1228"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "call",
+          "function": "currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "owner:139"
+            },
+            "psi",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "before"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "published.not-meant-to-be",
+          "zone": "hand",
+          "as": "reversal"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${reversal}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "call",
+          "function": "currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "owner:139"
+            },
+            "psi",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "a"
+        },
+        {
+          "op": "expect",
+          "path": "$a",
+          "equals": "${before}"
+        }
+      ]
+    },
+    {
+      "name": "sustained ability actions / R1 Sustained Actions > turn-duration boosts survive source departure until EOT but cannot be renewed",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "sustained-boost-fixtures#boostSetup",
+          "args": [
+            "owner:570"
+          ]
+        },
+        {
+          "op": "call",
+          "function": "currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "owner:1010"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "before"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.zone",
+          "value": "discard"
+        },
+        {
+          "op": "call",
+          "function": "currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "owner:1010"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "a1"
+        },
+        {
+          "op": "expect",
+          "path": "$a1",
+          "equals": {
+            "$add": [
+              "${before}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "expireEndOfTurn",
+          "args": []
+        },
+        {
+          "op": "call",
+          "function": "currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "owner:1010"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "a2"
+        },
+        {
+          "op": "expect",
+          "path": "$a2",
+          "equals": "${before}"
+        }
+      ]
+    },
+    {
+      "name": "sustained ability actions / R1 Sustained Actions > Nowhere But Down prevents an increase; a legal activation does not override that prohibition",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "sustained-boost-fixtures#boostSetup",
+          "args": [
+            "owner:1228"
+          ]
+        },
+        {
+          "op": "call",
+          "function": "currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "owner:139"
+            },
+            "psi",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "before"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:1023",
+          "zone": "support",
+          "as": "blocked",
+          "set": {
+            "attachedTo": "${peer}"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "call",
+          "function": "currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "owner:139"
+            },
+            "psi",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "a"
+        },
+        {
+          "op": "expect",
+          "path": "$a",
+          "equals": "${before}"
+        },
+        {
+          "op": "invoke",
+          "method": "beginReady",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options",
+          "none": {
+            "id": "sustain:${subject}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "sustained ability actions / R1 Sustained Actions > Renegade target choice rechecks control after serialization before any rotation",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "sustained-boost-fixtures#boostSetup",
+          "args": [
+            "owner:1228"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:139",
+          "zone": "support",
+          "as": "extra"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "save",
+          "name": "snap"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${peer}.controllerSeat",
+          "value": "seat-narn"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${peer}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": false
+        },
+        {
+          "op": "restore",
+          "name": "snap"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${peer}"
+        },
+        {
+          "op": "bind",
+          "as": "printedPsi",
+          "path": "catalog.owner:139.printedAbilities.psi",
+          "default": 0
+        },
+        {
+          "op": "call",
+          "function": "currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "owner:139"
+            },
+            "psi",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "a"
+        },
+        {
+          "op": "expect",
+          "path": "$a",
+          "equals": {
+            "$add": [
+              "${printedPsi}",
+              5
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "sustained ability actions / R1 Sustained Actions > declining one linked bonus can neutralize another source and interrupt its selected sustain",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "sustained-boost-fixtures#boostSetup",
+          "args": [
+            "owner:969"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:969",
+          "zone": "support",
+          "as": "second"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${second}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${second}.normalDamage",
+          "value": 3
+        },
+        {
+          "op": "invoke",
+          "method": "beginReady",
+          "args": []
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "sustain:${second}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${second}.neutralized",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${second}.sustainedAbility",
+          "absent": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${peer}.continuous",
+          "none": {
+            "sourceId": "${second}"
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,3591 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/phase4-table-politics-five.test.ts",
+  "tests": [
+    {
+      "name": "table politics five foundations > Unrest offers only a Diplomacy challenge to any player",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "table-politics-five-fixtures#setup",
+          "args": [
+            "owner:115"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "generatedDiscardTypes",
+          "args": [
+            "seat-narn",
+            {
+              "$ref": "state.instances.${c}"
+            }
+          ],
+          "as": "types"
+        },
+        {
+          "op": "expect",
+          "path": "$types",
+          "equals": [
+            "diplomacy"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "table politics five foundations > Commerce offers only a Military challenge",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "table-politics-five-fixtures#setup",
+          "args": [
+            "owner:252"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "generatedDiscardTypes",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${c}"
+            }
+          ],
+          "as": "types"
+        },
+        {
+          "op": "expect",
+          "path": "$types",
+          "equals": [
+            "military"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "table politics five foundations > owner:115 departure removes the challenge",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "table-politics-five-fixtures#setup",
+          "args": [
+            "owner:115"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "moveZone",
+          "args": [
+            {
+              "$ref": "state.instances.${c}"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "generatedDiscardTypes",
+          "args": [
+            "seat-narn",
+            {
+              "$ref": "state.instances.${c}"
+            }
+          ],
+          "as": "types"
+        },
+        {
+          "op": "expect",
+          "path": "$types",
+          "equals": []
+        }
+      ]
+    },
+    {
+      "name": "table politics five foundations > owner:252 departure removes the challenge",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "table-politics-five-fixtures#setup",
+          "args": [
+            "owner:252"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "moveZone",
+          "args": [
+            {
+              "$ref": "state.instances.${c}"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "generatedDiscardTypes",
+          "args": [
+            "seat-narn",
+            {
+              "$ref": "state.instances.${c}"
+            }
+          ],
+          "as": "types"
+        },
+        {
+          "op": "expect",
+          "path": "$types",
+          "equals": []
+        }
+      ]
+    },
+    {
+      "name": "table politics five foundations > owner:115 makes an uncontrolled source-bound challenge with fixed opposition",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "table-politics-five-fixtures#setup",
+          "args": [
+            "owner:115"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "bind",
+          "as": "gen",
+          "path": "state.instances.${c}.entryGeneration"
+        },
+        {
+          "op": "invoke",
+          "method": "resolveDeclare",
+          "args": [
+            "seat-human",
+            "declare-discard:${c}:${gen}"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options.$map:id",
+          "equals": [
+            "diplomacy"
+          ]
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "diplomacy"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[-1].type",
+          "equals": "diplomacy"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[-1].automaticOpposition",
+          "equals": 5
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[-1].targetFactionSeat",
+          "absent": "null-or-missing"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[-1].discardSourceOnWin",
+          "equals": {
+            "id": "${c}",
+            "generation": "${gen}"
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${c}.uncontrolledGlobal",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "table politics five foundations > owner:252 makes an uncontrolled source-bound challenge with fixed opposition",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "table-politics-five-fixtures#setup",
+          "args": [
+            "owner:252"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "bind",
+          "as": "gen",
+          "path": "state.instances.${c}.entryGeneration"
+        },
+        {
+          "op": "invoke",
+          "method": "resolveDeclare",
+          "args": [
+            "seat-human",
+            "declare-discard:${c}:${gen}"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options.$map:id",
+          "equals": [
+            "military"
+          ]
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "military"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[-1].type",
+          "equals": "military"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[-1].automaticOpposition",
+          "equals": 10
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[-1].targetFactionSeat",
+          "absent": "null-or-missing"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[-1].discardSourceOnWin",
+          "equals": {
+            "id": "${c}",
+            "generation": "${gen}"
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${c}.uncontrolledGlobal",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "table politics five foundations > Unrest applies a station loss once per turn, even after snapshot restore",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "table-politics-five-fixtures#setup",
+          "args": [
+            "owner:115"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.babylon5Influence",
+          "value": 8
+        },
+        {
+          "op": "invoke",
+          "method": "applyTableDrawLosses",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.babylon5Influence",
+          "equals": 7
+        },
+        {
+          "op": "bind",
+          "as": "turn",
+          "path": "state.turn"
+        },
+        {
+          "op": "restart",
+          "as": "clone"
+        },
+        {
+          "op": "invoke",
+          "method": "applyTableDrawLosses",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.babylon5Influence",
+          "equals": 7
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${c}.tableDrawLossTurn",
+          "equals": "${turn}"
+        }
+      ]
+    },
+    {
+      "name": "table politics five foundations > Commerce grants its sponsor a direct rating point and removes it on departure",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "table-politics-five-fixtures#setup",
+          "args": [
+            "owner:252"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "equals": 41
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "equals": 40
+        },
+        {
+          "op": "invoke",
+          "method": "moveZone",
+          "args": [
+            {
+              "$ref": "state.instances.${c}"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "equals": 40
+        }
+      ]
+    },
+    {
+      "name": "table politics five foundations > Commerce suspends existing trade without deleting its record",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "table-politics-five-fixtures#setup",
+          "args": [
+            "owner:252"
+          ]
+        },
+        {
+          "op": "push",
+          "path": "state.relations",
+          "value": {
+            "id": "fixture-trade",
+            "kind": "free-trade",
+            "parties": [
+              "seat-human",
+              "seat-narn"
+            ]
+          }
+        },
+        {
+          "op": "call",
+          "function": "stats.activeFreeTrade",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.relations[id=fixture-trade]"
+            },
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "before"
+        },
+        {
+          "op": "expect",
+          "path": "$before",
+          "equals": false
+        },
+        {
+          "op": "invoke",
+          "method": "moveZone",
+          "args": [
+            {
+              "$ref": "state.instances.${c}"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.relations",
+          "contains": {
+            "id": "fixture-trade",
+            "kind": "free-trade",
+            "parties": [
+              "seat-human",
+              "seat-narn"
+            ]
+          }
+        },
+        {
+          "op": "call",
+          "function": "stats.activeFreeTrade",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.relations[id=fixture-trade]"
+            },
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "after"
+        },
+        {
+          "op": "expect",
+          "path": "$after",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "table politics five foundations > Peace presents directed race pairs and pays the actual cost",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "table-politics-five-fixtures#setup",
+          "args": [
+            "owner:1075"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${c}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "peace-tension-pair"
+        },
+        {
+          "op": "invoke",
+          "method": "tensionTowardSeat",
+          "args": [
+            "seat-human",
+            "seat-narn"
+          ],
+          "as": "before"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "[\"Human\",\"Narn\"]"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 10
+        },
+        {
+          "op": "invoke",
+          "method": "tensionTowardSeat",
+          "args": [
+            "seat-human",
+            "seat-narn"
+          ],
+          "as": "after"
+        },
+        {
+          "op": "expect",
+          "path": "$after",
+          "equals": {
+            "$max": [
+              1,
+              {
+                "$add": [
+                  "${before}",
+                  -1
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${c}.rotated",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "table politics five foundations > Peace prices every live fleet of the selected race regardless of control",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "table-politics-five-fixtures#setup",
+          "args": [
+            "owner:1075"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "race",
+          "path": "state.factions[seatId=seat-human].race"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.politics-fleet",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "primaryType": "fleet",
+            "printedRace": "${race}",
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.politics-fleet",
+          "zone": "support",
+          "as": "fleet"
+        },
+        {
+          "op": "invoke",
+          "method": "peaceTensionCost",
+          "args": [
+            "${race}"
+          ],
+          "as": "cost"
+        },
+        {
+          "op": "expect",
+          "path": "$cost",
+          "equals": 11
+        },
+        {
+          "op": "invoke",
+          "method": "moveZone",
+          "args": [
+            {
+              "$ref": "state.instances.${fleet}"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "peaceTensionCost",
+          "args": [
+            "${race}"
+          ],
+          "as": "cost2"
+        },
+        {
+          "op": "expect",
+          "path": "$cost2",
+          "equals": 10
+        }
+      ]
+    },
+    {
+      "name": "table politics five foundations > Peace rejects a foreign response without paying",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "table-politics-five-fixtures#setup",
+          "args": [
+            "owner:1075"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${c}"
+        },
+        {
+          "op": "bind",
+          "as": "dec",
+          "path": "state.pending.decisionId"
+        },
+        {
+          "op": "bind",
+          "as": "opt",
+          "path": "state.pending.options[0].id"
+        },
+        {
+          "op": "command",
+          "actor": "seat-narn",
+          "kind": "submitChoice",
+          "args": {
+            "decisionId": "${dec}",
+            "optionIds": [
+              "${opt}"
+            ]
+          },
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "table politics five foundations > Peace rejects an unaffordable new fleet count before paying",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "table-politics-five-fixtures#setup",
+          "args": [
+            "owner:1075"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 10
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${c}"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.politics-fleet",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "primaryType": "fleet",
+            "printedRace": "Human",
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.politics-fleet",
+          "zone": "support"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "[\"Human\",\"Narn\"]",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "table politics five foundations > Power Politics pays nine for a normal-slot multiside conflict",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "table-politics-five-fixtures#setup",
+          "args": [
+            "owner:1118"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "bind",
+          "as": "gen",
+          "path": "state.instances.${c}.entryGeneration"
+        },
+        {
+          "op": "invoke",
+          "method": "resolveDeclare",
+          "args": [
+            "seat-human",
+            "declare-table-agenda:${c}:${gen}"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[-1].multiSide",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[-1].behaviorId",
+          "equals": "conflict.power-politics-generated"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 9
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "table politics five foundations > Power Politics cannot be declared without nine influence",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "table-politics-five-fixtures#setup",
+          "args": [
+            "owner:1118"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 8
+        },
+        {
+          "op": "invoke",
+          "method": "tableAgendaLegal",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${c}"
+            }
+          ],
+          "as": "legal"
+        },
+        {
+          "op": "expect",
+          "path": "$legal",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "table politics five foundations > Seeking Knowledge declares an additional conflict by rotating its source",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "table-politics-five-fixtures#setup",
+          "args": [
+            "owner:1315"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "canDeclarePrintedConflict",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${c}"
+            }
+          ],
+          "as": "can"
+        },
+        {
+          "op": "expect",
+          "path": "$can",
+          "equals": true
+        },
+        {
+          "op": "invoke",
+          "method": "finishPrintedConflict",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${c}"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${c}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[-1].printedSource.kind",
+          "equals": "knowledge"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "table politics five foundations > Seeking Knowledge rejects a rotated source",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "table-politics-five-fixtures#setup",
+          "args": [
+            "owner:1315"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${c}.rotated",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "canDeclarePrintedConflict",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${c}"
+            }
+          ],
+          "as": "can"
+        },
+        {
+          "op": "expect",
+          "path": "$can",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "table politics five foundations > Knowledge discards may include old hand cards and stay private",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "table-politics-five-fixtures#setup",
+          "args": [
+            "owner:1315"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "hand",
+          "as": "old"
+        },
+        {
+          "op": "serial",
+          "as": "cs"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${c}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "oppose",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "beginKnowledgeDiscard",
+          "args": [
+            {
+              "$ref": "state.conflicts[0]"
+            },
+            1
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.visibility",
+          "equals": "chooser"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options",
+          "some": {
+            "id": "${old}"
+          }
+        },
+        {
+          "op": "bind",
+          "as": "dec",
+          "path": "state.pending.decisionId"
+        },
+        {
+          "op": "command",
+          "actor": "seat-narn",
+          "kind": "submitChoice",
+          "args": {
+            "decisionId": "${dec}",
+            "optionIds": [
+              "${old}"
+            ]
+          },
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "table politics resolution and lifetime > owner:115 failed challenge removes only the live source",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "table-politics-five-fixtures#setup",
+          "args": [
+            "owner:115"
+          ]
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.politics-support",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "printedAbilities": {
+              "diplomacy": 1
+            },
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.politics-support",
+          "zone": "innerCircle",
+          "as": "body"
+        },
+        {
+          "op": "bind",
+          "as": "gen",
+          "path": "state.instances.${c}.entryGeneration"
+        },
+        {
+          "op": "serial",
+          "as": "cs"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${body}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "oppose",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[0].commitments[0].role",
+          "value": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[0].commitments[0].sideSeat",
+          "value": "seat-human"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[0].automaticOpposition",
+          "value": 5
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[0].discardSourceOnWin",
+          "value": {
+            "id": "${c}",
+            "generation": "${gen}"
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "scoreConflict",
+          "args": [
+            {
+              "$ref": "state.conflicts[0]"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[0].won",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${c}.zone",
+          "equals": "support"
+        }
+      ]
+    },
+    {
+      "name": "table politics resolution and lifetime > owner:115 successful challenge removes only the live source",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "table-politics-five-fixtures#setup",
+          "args": [
+            "owner:115"
+          ]
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.politics-support",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "printedAbilities": {
+              "diplomacy": 20
+            },
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.politics-support",
+          "zone": "innerCircle",
+          "as": "body"
+        },
+        {
+          "op": "bind",
+          "as": "gen",
+          "path": "state.instances.${c}.entryGeneration"
+        },
+        {
+          "op": "serial",
+          "as": "cs"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${body}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "oppose",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[0].commitments[0].role",
+          "value": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[0].commitments[0].sideSeat",
+          "value": "seat-human"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[0].automaticOpposition",
+          "value": 5
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[0].discardSourceOnWin",
+          "value": {
+            "id": "${c}",
+            "generation": "${gen}"
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "scoreConflict",
+          "args": [
+            {
+              "$ref": "state.conflicts[0]"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[0].won",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${c}.zone",
+          "equals": "discard"
+        }
+      ]
+    },
+    {
+      "name": "table politics resolution and lifetime > owner:252 failed challenge removes only the live source",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "table-politics-five-fixtures#setup",
+          "args": [
+            "owner:252"
+          ]
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.politics-support",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "printedAbilities": {
+              "military": 1
+            },
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.politics-support",
+          "zone": "innerCircle",
+          "as": "body"
+        },
+        {
+          "op": "bind",
+          "as": "gen",
+          "path": "state.instances.${c}.entryGeneration"
+        },
+        {
+          "op": "serial",
+          "as": "cs"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "military",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.military",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${body}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "oppose",
+                  "sourceAbility": "military",
+                  "asAbility": "military"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[0].commitments[0].role",
+          "value": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[0].commitments[0].sideSeat",
+          "value": "seat-human"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[0].automaticOpposition",
+          "value": 10
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[0].discardSourceOnWin",
+          "value": {
+            "id": "${c}",
+            "generation": "${gen}"
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "scoreConflict",
+          "args": [
+            {
+              "$ref": "state.conflicts[0]"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[0].won",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${c}.zone",
+          "equals": "support"
+        }
+      ]
+    },
+    {
+      "name": "table politics resolution and lifetime > owner:252 successful challenge removes only the live source",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "table-politics-five-fixtures#setup",
+          "args": [
+            "owner:252"
+          ]
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.politics-support",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "printedAbilities": {
+              "military": 20
+            },
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.politics-support",
+          "zone": "innerCircle",
+          "as": "body"
+        },
+        {
+          "op": "bind",
+          "as": "gen",
+          "path": "state.instances.${c}.entryGeneration"
+        },
+        {
+          "op": "serial",
+          "as": "cs"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "military",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.military",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${body}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "oppose",
+                  "sourceAbility": "military",
+                  "asAbility": "military"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[0].commitments[0].role",
+          "value": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[0].commitments[0].sideSeat",
+          "value": "seat-human"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[0].automaticOpposition",
+          "value": 10
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[0].discardSourceOnWin",
+          "value": {
+            "id": "${c}",
+            "generation": "${gen}"
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "scoreConflict",
+          "args": [
+            {
+              "$ref": "state.conflicts[0]"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[0].won",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${c}.zone",
+          "equals": "discard"
+        }
+      ]
+    },
+    {
+      "name": "table politics resolution and lifetime > a global challenge cannot discard a reentered generation",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "table-politics-five-fixtures#setup",
+          "args": [
+            "owner:115"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "innerCircle",
+          "as": "body"
+        },
+        {
+          "op": "serial",
+          "as": "cs"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${body}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "oppose",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "gen",
+          "path": "state.instances.${c}.entryGeneration"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[0].commitments[0].role",
+          "value": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[0].discardSourceOnWin",
+          "value": {
+            "id": "${c}",
+            "generation": "${gen}"
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${c}.entryGeneration",
+          "value": {
+            "$add": [
+              "${gen}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "scoreConflict",
+          "args": [
+            {
+              "$ref": "state.conflicts[0]"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${c}.zone",
+          "equals": "support"
+        }
+      ]
+    },
+    {
+      "name": "table politics resolution and lifetime > Power Politics rewards another player's unique side",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "table-politics-five-fixtures#setup",
+          "args": [
+            "owner:1118"
+          ]
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.politics-support",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "printedAbilities": {
+              "diplomacy": 8
+            },
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.politics-support",
+          "zone": "innerCircle",
+          "as": "a"
+        },
+        {
+          "op": "serial",
+          "as": "cs"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${a}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[0].behaviorId",
+          "value": "conflict.power-politics-generated"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[0].multiSide",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[0].commitments[0].role",
+          "value": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[0].commitments[0].sideSeat",
+          "value": "seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "before",
+          "path": "state.factions[seatId=seat-narn].influenceRating"
+        },
+        {
+          "op": "invoke",
+          "method": "scoreConflict",
+          "args": [
+            {
+              "$ref": "state.conflicts[0]"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "equals": {
+            "$add": [
+              "${before}",
+              2
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "equals": 40
+        }
+      ]
+    },
+    {
+      "name": "table politics resolution and lifetime > Power Politics ties give nobody a reward",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "table-politics-five-fixtures#setup",
+          "args": [
+            "owner:1118"
+          ]
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.politics-support",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "printedAbilities": {
+              "diplomacy": 8
+            },
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.politics-support",
+          "zone": "innerCircle",
+          "as": "a"
+        },
+        {
+          "op": "serial",
+          "as": "cs"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${a}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[0].behaviorId",
+          "value": "conflict.power-politics-generated"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[0].multiSide",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[0].commitments[0].role",
+          "value": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[0].commitments[0].sideSeat",
+          "value": "seat-narn"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.politics-support",
+          "zone": "innerCircle",
+          "as": "b"
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts[0].commitments",
+          "value": {
+            "instanceId": "${b}",
+            "seatId": "seat-human",
+            "sideSeat": "seat-human",
+            "role": "support",
+            "sourceAbility": "diplomacy",
+            "asAbility": "diplomacy"
+          }
+        },
+        {
+          "op": "bind",
+          "as": "before",
+          "path": "state.factions[seatId=seat-narn].influenceRating"
+        },
+        {
+          "op": "invoke",
+          "method": "scoreConflict",
+          "args": [
+            {
+              "$ref": "state.conflicts[0]"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "equals": {
+            "$add": [
+              "${before}",
+              0
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "equals": 40
+        }
+      ]
+    },
+    {
+      "name": "table politics resolution and lifetime > Knowledge margin 9 draws complete tens and requests the same discard count",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "table-politics-five-fixtures#setup",
+          "args": [
+            "owner:1315"
+          ]
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.politics-support",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "printedAbilities": {
+              "diplomacy": 9
+            },
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.politics-support",
+          "zone": "innerCircle",
+          "as": "body"
+        },
+        {
+          "op": "serial",
+          "as": "cs"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${body}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "oppose",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[0].behaviorId",
+          "value": "conflict.printed-knowledge"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[0].commitments[0].role",
+          "value": "support"
+        },
+        {
+          "op": "bind",
+          "as": "gen",
+          "path": "state.instances.${c}.entryGeneration"
+        },
+        {
+          "op": "bind",
+          "as": "snap",
+          "path": "state.instances.${c}"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[0].printedSource",
+          "value": {
+            "id": "${c}",
+            "generation": "${gen}",
+            "kind": "knowledge",
+            "snapshot": "${snap}"
+          }
+        },
+        {
+          "op": "bind",
+          "as": "handBefore",
+          "path": "state.instances[*ownerSeat=seat-human&zone=hand].$size"
+        },
+        {
+          "op": "invoke",
+          "method": "scoreConflict",
+          "args": [
+            {
+              "$ref": "state.conflicts[0]"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[0].won",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[*ownerSeat=seat-human&zone=hand].$size",
+          "equals": {
+            "$add": [
+              "${handBefore}",
+              0
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "notEquals": "knowledge-discard"
+        }
+      ]
+    },
+    {
+      "name": "table politics resolution and lifetime > Knowledge margin 10 draws complete tens and requests the same discard count",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "table-politics-five-fixtures#setup",
+          "args": [
+            "owner:1315"
+          ]
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.politics-support",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "printedAbilities": {
+              "diplomacy": 10
+            },
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.politics-support",
+          "zone": "innerCircle",
+          "as": "body"
+        },
+        {
+          "op": "serial",
+          "as": "cs"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${body}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "oppose",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[0].behaviorId",
+          "value": "conflict.printed-knowledge"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[0].commitments[0].role",
+          "value": "support"
+        },
+        {
+          "op": "bind",
+          "as": "gen",
+          "path": "state.instances.${c}.entryGeneration"
+        },
+        {
+          "op": "bind",
+          "as": "snap",
+          "path": "state.instances.${c}"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[0].printedSource",
+          "value": {
+            "id": "${c}",
+            "generation": "${gen}",
+            "kind": "knowledge",
+            "snapshot": "${snap}"
+          }
+        },
+        {
+          "op": "bind",
+          "as": "handBefore",
+          "path": "state.instances[*ownerSeat=seat-human&zone=hand].$size"
+        },
+        {
+          "op": "invoke",
+          "method": "scoreConflict",
+          "args": [
+            {
+              "$ref": "state.conflicts[0]"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[0].won",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[*ownerSeat=seat-human&zone=hand].$size",
+          "equals": {
+            "$add": [
+              "${handBefore}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "knowledge-discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.min",
+          "equals": 1
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.max",
+          "equals": 1
+        }
+      ]
+    },
+    {
+      "name": "table politics resolution and lifetime > Knowledge margin 20 draws complete tens and requests the same discard count",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "table-politics-five-fixtures#setup",
+          "args": [
+            "owner:1315"
+          ]
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.politics-support",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "printedAbilities": {
+              "diplomacy": 20
+            },
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.politics-support",
+          "zone": "innerCircle",
+          "as": "body"
+        },
+        {
+          "op": "serial",
+          "as": "cs"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${body}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "oppose",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[0].behaviorId",
+          "value": "conflict.printed-knowledge"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[0].commitments[0].role",
+          "value": "support"
+        },
+        {
+          "op": "bind",
+          "as": "gen",
+          "path": "state.instances.${c}.entryGeneration"
+        },
+        {
+          "op": "bind",
+          "as": "snap",
+          "path": "state.instances.${c}"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[0].printedSource",
+          "value": {
+            "id": "${c}",
+            "generation": "${gen}",
+            "kind": "knowledge",
+            "snapshot": "${snap}"
+          }
+        },
+        {
+          "op": "bind",
+          "as": "handBefore",
+          "path": "state.instances[*ownerSeat=seat-human&zone=hand].$size"
+        },
+        {
+          "op": "invoke",
+          "method": "scoreConflict",
+          "args": [
+            {
+              "$ref": "state.conflicts[0]"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[0].won",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[*ownerSeat=seat-human&zone=hand].$size",
+          "equals": {
+            "$add": [
+              "${handBefore}",
+              2
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "knowledge-discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.min",
+          "equals": 2
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.max",
+          "equals": 2
+        }
+      ]
+    },
+    {
+      "name": "table politics resolution and lifetime > Knowledge snapshot preserves exact hand entries and selection count",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "table-politics-five-fixtures#setup",
+          "args": [
+            "owner:1315"
+          ]
+        },
+        {
+          "op": "serial",
+          "as": "cs"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${c}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "oppose",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "beginKnowledgeDiscard",
+          "args": [
+            {
+              "$ref": "state.conflicts[0]"
+            },
+            1
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "pendingBefore",
+          "path": "state.pending"
+        },
+        {
+          "op": "restart",
+          "as": "clone"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending",
+          "equals": "${pendingBefore}"
+        }
+      ]
+    },
+    {
+      "name": "table politics resolution and lifetime > Knowledge rejects a stale hand entry before discarding anything",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "table-politics-five-fixtures#setup",
+          "args": [
+            "owner:1315"
+          ]
+        },
+        {
+          "op": "serial",
+          "as": "cs"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${c}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "oppose",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "beginKnowledgeDiscard",
+          "args": [
+            {
+              "$ref": "state.conflicts[0]"
+            },
+            1
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "id",
+          "path": "state.pending.options[0].id"
+        },
+        {
+          "op": "bind",
+          "as": "gen",
+          "path": "state.instances.${id}.entryGeneration"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${id}.entryGeneration",
+          "value": {
+            "$add": [
+              "${gen}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${id}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${id}.zone",
+          "equals": "hand"
+        }
+      ]
+    },
+    {
+      "name": "table politics resolution and lifetime > a normal agenda declaration cannot replace an already used normal declaration",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "table-politics-five-fixtures#setup",
+          "args": [
+            "owner:1118"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": true
+        },
+        {
+          "op": "bind",
+          "as": "gen",
+          "path": "state.instances.${c}.entryGeneration"
+        },
+        {
+          "op": "invoke",
+          "method": "resolveDeclare",
+          "args": [
+            "seat-human",
+            "declare-table-agenda:${c}:${gen}"
+          ],
+          "throws": true
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "table politics resolution and lifetime > Seeking Knowledge cannot declare while at war",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "table-politics-five-fixtures#setup",
+          "args": [
+            "owner:1315"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "push",
+          "path": "state.relations",
+          "value": {
+            "id": "test-war",
+            "kind": "war",
+            "parties": [
+              "seat-human",
+              "seat-narn"
+            ]
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "canDeclarePrintedConflict",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${c}"
+            }
+          ],
+          "as": "can"
+        },
+        {
+          "op": "expect",
+          "path": "$can",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "table politics composition and saved choices > blanked global text suspends both its challenge and automatic Draw loss",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "table-politics-five-fixtures#setup",
+          "args": [
+            "owner:115"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${c}.suppressed",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.babylon5Influence",
+          "value": 8
+        },
+        {
+          "op": "invoke",
+          "method": "applyTableDrawLosses",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.babylon5Influence",
+          "equals": 8
+        },
+        {
+          "op": "invoke",
+          "method": "generatedDiscardTypes",
+          "args": [
+            "seat-narn",
+            {
+              "$ref": "state.instances.${c}"
+            }
+          ],
+          "as": "types"
+        },
+        {
+          "op": "expect",
+          "path": "$types",
+          "equals": []
+        }
+      ]
+    },
+    {
+      "name": "table politics composition and saved choices > Commerce blanking restores trade and removes only its own direct point",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "table-politics-five-fixtures#setup",
+          "args": [
+            "owner:252"
+          ]
+        },
+        {
+          "op": "push",
+          "path": "state.relations",
+          "value": {
+            "id": "trade",
+            "kind": "free-trade",
+            "parties": [
+              "seat-human",
+              "seat-narn"
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${c}.suppressed",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "reconcileDirectRating",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "equals": 40
+        },
+        {
+          "op": "call",
+          "function": "stats.activeFreeTrade",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.relations[id=trade]"
+            },
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "a1"
+        },
+        {
+          "op": "expect",
+          "path": "$a1",
+          "equals": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${c}.suppressed",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "reconcileDirectRating",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "equals": 41
+        },
+        {
+          "op": "call",
+          "function": "stats.activeFreeTrade",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.relations[id=trade]"
+            },
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "a2"
+        },
+        {
+          "op": "expect",
+          "path": "$a2",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "table politics composition and saved choices > Peace counts current station influence in complete thirds",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "table-politics-five-fixtures#setup",
+          "args": [
+            "owner:1075"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.babylon5Influence",
+          "value": 8
+        },
+        {
+          "op": "call",
+          "function": "stats.powerOf",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$ref": "state"
+            },
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "before"
+        },
+        {
+          "op": "set",
+          "path": "state.babylon5Influence",
+          "value": 9
+        },
+        {
+          "op": "call",
+          "function": "stats.powerOf",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$ref": "state"
+            },
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "after"
+        },
+        {
+          "op": "expect",
+          "path": "$after",
+          "equals": {
+            "$add": [
+              "${before}",
+              1
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "table politics composition and saved choices > Peace lowers only the selected directed edge",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "table-politics-five-fixtures#setup",
+          "args": [
+            "owner:1075"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "tensionTowardSeat",
+          "args": [
+            "seat-narn",
+            "seat-human"
+          ],
+          "as": "before"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${c}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "[\"Human\",\"Narn\"]"
+        },
+        {
+          "op": "invoke",
+          "method": "tensionTowardSeat",
+          "args": [
+            "seat-human",
+            "seat-narn"
+          ],
+          "as": "after1"
+        },
+        {
+          "op": "expect",
+          "path": "$after1",
+          "equals": 1
+        },
+        {
+          "op": "invoke",
+          "method": "tensionTowardSeat",
+          "args": [
+            "seat-narn",
+            "seat-human"
+          ],
+          "as": "after2"
+        },
+        {
+          "op": "expect",
+          "path": "$after2",
+          "equals": "${before}"
+        }
+      ]
+    },
+    {
+      "name": "table politics composition and saved choices > Peace source departure invalidates the unspent pending offer",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "table-politics-five-fixtures#setup",
+          "args": [
+            "owner:1075"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${c}"
+        },
+        {
+          "op": "bind",
+          "as": "opt",
+          "path": "state.pending.options[0].id"
+        },
+        {
+          "op": "invoke",
+          "method": "moveZone",
+          "args": [
+            {
+              "$ref": "state.instances.${c}"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${opt}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "table politics composition and saved choices > Peace race choice resumes after a serialized snapshot",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "table-politics-five-fixtures#setup",
+          "args": [
+            "owner:1075"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${c}"
+        },
+        {
+          "op": "bind",
+          "as": "opt",
+          "path": "state.pending.options[0].id"
+        },
+        {
+          "op": "restart",
+          "as": "clone"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${opt}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 10
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${c}.rotated",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "table politics composition and saved choices > Power Politics grants its actual ambassador one Diplomacy only while present",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "table-politics-five-fixtures#setup",
+          "args": [
+            "owner:1118"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "ambId",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId"
+        },
+        {
+          "op": "call",
+          "function": "currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${ambId}"
+            },
+            {
+              "$card": "fixture.human.ambassador"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "withAgenda"
+        },
+        {
+          "op": "invoke",
+          "method": "moveZone",
+          "args": [
+            {
+              "$ref": "state.instances.${c}"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "call",
+          "function": "currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${ambId}"
+            },
+            {
+              "$card": "fixture.human.ambassador"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "after"
+        },
+        {
+          "op": "expect",
+          "path": "$after",
+          "equals": {
+            "$add": [
+              "${withAgenda}",
+              -1
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "table politics composition and saved choices > Knowledge's chosen discard is actually removed from hand after snapshot resume",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "table-politics-five-fixtures#setup",
+          "args": [
+            "owner:1315"
+          ]
+        },
+        {
+          "op": "serial",
+          "as": "cs"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${c}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "oppose",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "beginKnowledgeDiscard",
+          "args": [
+            {
+              "$ref": "state.conflicts[0]"
+            },
+            1
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "id",
+          "path": "state.pending.options[0].id"
+        },
+        {
+          "op": "restart",
+          "as": "clone"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${id}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${id}.zone",
+          "equals": "discard"
+        }
+      ]
+    },
+    {
+      "name": "table politics composition and saved choices > Knowledge rewards survive departure of the initiating source",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "table-politics-five-fixtures#setup",
+          "args": [
+            "owner:1315"
+          ]
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.knowledge-body",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "printedAbilities": {
+              "diplomacy": 10
+            },
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.knowledge-body",
+          "zone": "innerCircle",
+          "as": "body"
+        },
+        {
+          "op": "serial",
+          "as": "cs"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${body}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "oppose",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[0].commitments[0].role",
+          "value": "support"
+        },
+        {
+          "op": "bind",
+          "as": "gen",
+          "path": "state.instances.${c}.entryGeneration"
+        },
+        {
+          "op": "bind",
+          "as": "snap",
+          "path": "state.instances.${c}"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[0].printedSource",
+          "value": {
+            "id": "${c}",
+            "generation": "${gen}",
+            "kind": "knowledge",
+            "snapshot": "${snap}"
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "moveZone",
+          "args": [
+            {
+              "$ref": "state.instances.${c}"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "scoreConflict",
+          "args": [
+            {
+              "$ref": "state.conflicts[0]"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "knowledge-discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.min",
+          "equals": 1
+        }
+      ]
+    },
+    {
+      "name": "actual Draw boundary > Babylon 5 Unrest loses influence when the engine enters Draw",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "table-politics-five-fixtures#setup",
+          "args": [
+            "owner:115"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "set",
+          "path": "state.babylon5Influence",
+          "value": 8
+        },
+        {
+          "op": "invoke",
+          "method": "beginDraw",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.babylon5Influence",
+          "equals": 7
+        }
+      ]
+    },
+    {
+      "name": "R1 Civil War tension targeting > Peace chooses one split faction as a race instead of altering every faction of its printed race",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "table-politics-five-fixtures#setup",
+          "args": [
+            "owner:1075"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].race",
+          "value": "Human"
+        },
+        {
+          "op": "push",
+          "path": "state.civilWarRaces",
+          "value": "Human"
+        },
+        {
+          "op": "set",
+          "path": "state.tensions.human-faction->narn-faction",
+          "value": 4
+        },
+        {
+          "op": "set",
+          "path": "state.tensions.narn-faction->human-faction",
+          "value": 5
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${c}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options",
+          "some": {
+            "id": "[\"human-faction\",\"narn-faction\"]"
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "[\"human-faction\",\"narn-faction\"]"
+        },
+        {
+          "op": "expect",
+          "path": "state.tensions.human-faction->narn-faction",
+          "equals": 3
+        },
+        {
+          "op": "expect",
+          "path": "state.tensions.narn-faction->human-faction",
+          "equals": 5
+        },
+        {
+          "op": "expect",
+          "path": "state.civilWarRaces",
+          "contains": "Human"
+        }
+      ]
+    }
+  ],
+  "outOfScope": []
+}

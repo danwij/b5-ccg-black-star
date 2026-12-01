@@ -1,0 +1,265 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/heuristic-agent.test.ts",
+  "tests": [
+    {
+      "name": "heuristic player > projects only the owner's frozen submitted composition, independent of draw order and restarts",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human.ownDeckList",
+          "as": "original"
+        },
+        {
+          "op": "expect",
+          "path": "$original.cards.length",
+          "greaterThan": 0
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn.ownDeckList.factionRace",
+          "equals": "Narn"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator.ownDeckList",
+          "absent": true
+        },
+        {
+          "op": "set",
+          "path": "state.deckOrder.seat-human",
+          "value": [
+            "inst-25",
+            "inst-81",
+            "inst-55",
+            "inst-79",
+            "inst-9",
+            "inst-69",
+            "inst-31",
+            "inst-87",
+            "inst-11",
+            "inst-71",
+            "inst-83",
+            "inst-39",
+            "inst-33",
+            "inst-67",
+            "inst-41",
+            "inst-49",
+            "inst-47",
+            "inst-27",
+            "inst-85",
+            "inst-45",
+            "inst-21",
+            "inst-89",
+            "inst-75",
+            "inst-65",
+            "inst-35",
+            "inst-17",
+            "inst-73",
+            "inst-43",
+            "inst-51",
+            "inst-63",
+            "inst-29",
+            "inst-77",
+            "inst-57",
+            "inst-15",
+            "inst-53",
+            "inst-5",
+            "inst-13",
+            "inst-59",
+            "inst-19",
+            "inst-23",
+            "inst-61"
+          ]
+        },
+        {
+          "op": "save",
+          "name": "snapshot"
+        },
+        {
+          "op": "restore",
+          "name": "snapshot"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.ownDeckList",
+          "equals": "${original}"
+        },
+        {
+          "op": "delete",
+          "path": "state.submittedDeckLists"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.ownDeckList",
+          "absent": true
+        }
+      ],
+      "notes": [
+        "expect(engine.project(HUMAN).ownDeckList!.cards[0].count).not.toBe(99) after mutating the returned original.cards[0].count: this checks that a projection is a copy (JavaScript copy-on-read). A bound copy would make it pass without reaching the engine, so it is not translated."
+      ]
+    }
+  ],
+  "outOfScope": [
+    {
+      "name": "heuristic player > defers income-development declarations below ten even with an income-rich submitted deck",
+      "reason": "computer-player test: asserts HeuristicAgent decisions and/or scores (decide/rank) on a legal observation; that is not an engine rule. No agent op exists and none is requested."
+    },
+    {
+      "name": "heuristic player > prepares a favorable war for a military deck and follows through on the target",
+      "reason": "computer-player test: asserts HeuristicAgent decisions and/or scores (decide/rank) on a legal observation; that is not an engine rule. No agent op exists and none is requested."
+    },
+    {
+      "name": "heuristic player > saves income conflicts below ten even with ample spending capacity and strength",
+      "reason": "computer-player test: asserts HeuristicAgent decisions and/or scores (decide/rank) on a legal observation; that is not an engine rule. No agent op exists and none is requested."
+    },
+    {
+      "name": "heuristic player > can spend an early income conflict for a plausible finish, but not merely to tie a rival",
+      "reason": "computer-player test: asserts HeuristicAgent decisions and/or scores (decide/rank) on a legal observation; that is not an engine rule. No agent op exists and none is requested."
+    },
+    {
+      "name": "heuristic player > allows early income for a new agenda power mark but not redundant marks",
+      "reason": "computer-player test: asserts HeuristicAgent decisions and/or scores (decide/rank) on a legal observation; that is not an engine rule. No agent op exists and none is requested."
+    },
+    {
+      "name": "heuristic player > keeps catalog-derived scores isolated from later caller mutations",
+      "reason": "computer-player test: asserts HeuristicAgent decisions and/or scores (decide/rank) on a legal observation; that is not an engine rule. No agent op exists and none is requested."
+    },
+    {
+      "name": "heuristic player > chooses a new Pawn and the stronger offered participation ability",
+      "reason": "computer-player test: asserts HeuristicAgent decisions and/or scores (decide/rank) on a legal observation; that is not an engine rule. No agent op exists and none is requested."
+    },
+    {
+      "name": "heuristic player > weighs conversion cost and refuses to sacrifice a near standard victory",
+      "reason": "computer-player test: asserts HeuristicAgent decisions and/or scores (decide/rank) on a legal observation; that is not an engine rule. No agent op exists and none is requested."
+    },
+    {
+      "name": "heuristic player > chooses only offered search identities and values a missing Drakh victory agenda",
+      "reason": "computer-player test: asserts HeuristicAgent decisions and/or scores (decide/rank) on a legal observation; that is not an engine rule. No agent op exists and none is requested."
+    },
+    {
+      "name": "heuristic player > holds an unsupported military conflict instead of counting a location's defensive Military",
+      "reason": "computer-player test: asserts HeuristicAgent decisions and/or scores (decide/rank) on a legal observation; that is not an engine rule. No agent op exists and none is requested."
+    },
+    {
+      "name": "heuristic player > recruits beyond three fleets against a larger force and stops paying for unnecessary strength",
+      "reason": "computer-player test: asserts HeuristicAgent decisions and/or scores (decide/rank) on a legal observation; that is not an engine rule. No agent op exists and none is requested."
+    },
+    {
+      "name": "heuristic player > values the fleet that crosses a bonus threshold and discounts rewards existing support can already reach",
+      "reason": "computer-player test: asserts HeuristicAgent decisions and/or scores (decide/rank) on a legal observation; that is not an engine rule. No agent op exists and none is requested."
+    },
+    {
+      "name": "heuristic player > weighs fleet spending against available influence and the opportunity to build",
+      "reason": "computer-player test: asserts HeuristicAgent decisions and/or scores (decide/rank) on a legal observation; that is not an engine rule. No agent op exists and none is requested."
+    },
+    {
+      "name": "heuristic player > values held conflict bonuses and ongoing agenda power without a fleet-count gate",
+      "reason": "computer-player test: asserts HeuristicAgent decisions and/or scores (decide/rank) on a legal observation; that is not an engine rule. No agent op exists and none is requested."
+    },
+    {
+      "name": "heuristic player > can prefer an urgent reward-reaching fleet over building, while otherwise developing influence",
+      "reason": "computer-player test: asserts HeuristicAgent decisions and/or scores (decide/rank) on a legal observation; that is not an engine rule. No agent op exists and none is requested."
+    },
+    {
+      "name": "heuristic player > recognizes military income outside simple onWin effects: conflict.border-raid",
+      "reason": "computer-player test: asserts HeuristicAgent decisions and/or scores (decide/rank) on a legal observation; that is not an engine rule. No agent op exists and none is requested."
+    },
+    {
+      "name": "heuristic player > recognizes military income outside simple onWin effects: conflict.show-the-colors",
+      "reason": "computer-player test: asserts HeuristicAgent decisions and/or scores (decide/rank) on a legal observation; that is not an engine rule. No agent op exists and none is requested."
+    },
+    {
+      "name": "heuristic player > recognizes military income outside simple onWin effects: conflict.saber-rattling",
+      "reason": "computer-player test: asserts HeuristicAgent decisions and/or scores (decide/rank) on a legal observation; that is not an engine rule. No agent op exists and none is requested."
+    },
+    {
+      "name": "heuristic player > considers favorable fleet attacks but prefers useful support and avoids unknown combat",
+      "reason": "computer-player test: asserts HeuristicAgent decisions and/or scores (decide/rank) on a legal observation; that is not an engine rule. No agent op exists and none is requested."
+    },
+    {
+      "name": "heuristic player > develops influence rather than spending an early action passing",
+      "reason": "computer-player test: asserts HeuristicAgent decisions and/or scores (decide/rank) on a legal observation; that is not an engine rule. No agent op exists and none is requested."
+    },
+    {
+      "name": "heuristic player > preserves a visible winning lead rather than rotating another character",
+      "reason": "computer-player test: asserts HeuristicAgent decisions and/or scores (decide/rank) on a legal observation; that is not an engine rule. No agent op exists and none is requested."
+    },
+    {
+      "name": "heuristic player > does not treat 20 power as a standard win during the Shadow War",
+      "reason": "computer-player test: asserts HeuristicAgent decisions and/or scores (decide/rank) on a legal observation; that is not an engine rule. No agent op exists and none is requested."
+    },
+    {
+      "name": "heuristic player > prefers useful affordable recruitment over an equally useful expensive body",
+      "reason": "computer-player test: asserts HeuristicAgent decisions and/or scores (decide/rank) on a legal observation; that is not an engine rule. No agent op exists and none is requested."
+    },
+    {
+      "name": "heuristic player > values Rise's outgoing tension and owned fleet bonuses",
+      "reason": "computer-player test: asserts HeuristicAgent decisions and/or scores (decide/rank) on a legal observation; that is not an engine rule. No agent op exists and none is requested."
+    },
+    {
+      "name": "heuristic player > prepares a held major agenda through recruitment without treating it as active or ignoring cost",
+      "reason": "computer-player test: asserts HeuristicAgent decisions and/or scores (decide/rank) on a legal observation; that is not an engine rule. No agent op exists and none is requested."
+    },
+    {
+      "name": "heuristic player > plays or holds the same major agenda according to development, standard-route cost and a possible finish",
+      "reason": "computer-player test: asserts HeuristicAgent decisions and/or scores (decide/rank) on a legal observation; that is not an engine rule. No agent op exists and none is requested."
+    },
+    {
+      "name": "heuristic player > weighs agenda power, readiness and replacement losses instead of treating all agendas alike",
+      "reason": "computer-player test: asserts HeuristicAgent decisions and/or scores (decide/rank) on a legal observation; that is not an engine rule. No agent op exists and none is requested."
+    },
+    {
+      "name": "heuristic player > does not replace an existing agenda just to use another card",
+      "reason": "computer-player test: asserts HeuristicAgent decisions and/or scores (decide/rank) on a legal observation; that is not an engine rule. No agent op exists and none is requested."
+    },
+    {
+      "name": "heuristic player > supports its own losing conflict, but preserves readiness once ahead",
+      "reason": "computer-player test: asserts HeuristicAgent decisions and/or scores (decide/rank) on a legal observation; that is not an engine rule. No agent op exists and none is requested."
+    },
+    {
+      "name": "heuristic player > does not spend participants helping a near-victory rival",
+      "reason": "computer-player test: asserts HeuristicAgent decisions and/or scores (decide/rank) on a legal observation; that is not an engine rule. No agent op exists and none is requested."
+    },
+    {
+      "name": "heuristic player > uses sufficient opposition, denies reachable bonuses, and preserves participants when neither reward can be stopped",
+      "reason": "computer-player test: asserts HeuristicAgent decisions and/or scores (decide/rank) on a legal observation; that is not an engine rule. No agent op exists and none is requested."
+    },
+    {
+      "name": "heuristic player > preserves a small remaining deck instead of buying to exhaustion",
+      "reason": "computer-player test: asserts HeuristicAgent decisions and/or scores (decide/rank) on a legal observation; that is not an engine rule. No agent op exists and none is requested."
+    },
+    {
+      "name": "heuristic player > retains required cardinality for unmodeled nested choices",
+      "reason": "computer-player test: asserts HeuristicAgent decisions and/or scores (decide/rank) on a legal observation; that is not an engine rule. No agent op exists and none is requested."
+    },
+    {
+      "name": "heuristic player > recognizes treaty rewards through behavior metadata without a deck-specific card list",
+      "reason": "computer-player test: asserts HeuristicAgent decisions and/or scores (decide/rank) on a legal observation; that is not an engine rule. No agent op exists and none is requested."
+    },
+    {
+      "name": "heuristic player > saves a temporary power boost until it can reach a visible winning total",
+      "reason": "computer-player test: asserts HeuristicAgent decisions and/or scores (decide/rank) on a legal observation; that is not an engine rule. No agent op exists and none is requested."
+    },
+    {
+      "name": "heuristic player > leaves the observation untouched when ranking and choosing",
+      "reason": "computer-player test: asserts HeuristicAgent decisions and/or scores (decide/rank) on a legal observation; that is not an engine rule. No agent op exists and none is requested."
+    },
+    {
+      "name": "heuristic player > has identical choices when actual opponent hand identities differ",
+      "reason": "pairs the engine's projection equality with HeuristicAgent decisions; the decision half is a computer-player check, so the test is left out."
+    },
+    {
+      "name": "heuristic player > rejects a rules profile for which it has no strategic support",
+      "reason": "computer-player test: asserts HeuristicAgent rejects an unsupported rules profile; a computer-player guard, not an engine rule."
+    },
+    {
+      "name": "heuristic player > uses normal commands to grow influence in a live engine",
+      "reason": "computer-player test: drives HeuristicAgent through runSeatAgents for a live engine; that is a computer-seat check, not an engine rule."
+    }
+  ]
+}

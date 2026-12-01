@@ -1,0 +1,3970 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/phase4-turn-event-policies.test.ts",
+  "tests": [
+    {
+      "name": "Turn event policies / exact five printings > owner:126 full command-path smoke",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "turn-event-fixtures#turnEventSetup",
+          "args": [
+            "owner:126"
+          ],
+          "as": "first"
+        },
+        {
+          "op": "expect",
+          "path": "catalog.owner:126.behaviorRefsByRuleset.published-original-v1",
+          "equals": "event.behind-the-curve"
+        },
+        {
+          "op": "base",
+          "fixture": "turn-event-fixtures#turnEventSetup",
+          "args": [
+            "owner:126"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture-turn-late",
+          "from": "fixture.human.ambassador",
+          "set": {
+            "name": "late",
+            "identityKey": "fixture-turn-late",
+            "identityClass": "multiple",
+            "startingAmbassador": false,
+            "printedCost": 3,
+            "printedMarks": {},
+            "boldTraits": [],
+            "behaviorRefsByRuleset": {},
+            "printedRace": "Human",
+            "primaryType": "character",
+            "printedAbilities": {
+              "diplomacy": 20,
+              "intrigue": 6,
+              "leadership": 0,
+              "psi": 0
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture-turn-late",
+          "zone": "support",
+          "as": "late",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "moveZone",
+          "args": [
+            {
+              "$ref": "state.instances.${late}"
+            },
+            "hand"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "enterPlay",
+          "args": [
+            {
+              "$ref": "state.instances.${late}"
+            },
+            "support",
+            "seat-human",
+            "sponsor"
+          ]
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${late}"
+            },
+            {
+              "$card": "fixture-turn-late"
+            },
+            "intrigue",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "ability"
+        },
+        {
+          "op": "expect",
+          "path": "$ability",
+          "equals": 3
+        }
+      ]
+    },
+    {
+      "name": "Turn event policies / exact five printings > owner:238 full command-path smoke",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "turn-event-fixtures#turnEventSetup",
+          "args": [
+            "owner:238"
+          ],
+          "as": "first"
+        },
+        {
+          "op": "expect",
+          "path": "catalog.owner:238.behaviorRefsByRuleset.published-original-v1",
+          "equals": "event.cloud-of-doom"
+        },
+        {
+          "op": "base",
+          "fixture": "turn-event-fixtures#turnEventSetup",
+          "args": [
+            "owner:238"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${attacker}.marks.doom",
+          "value": 2
+        },
+        {
+          "op": "serial",
+          "as": "cs"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "intrigue",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.intrigue",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${target}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "intrigue",
+                  "asAbility": "intrigue"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "attack:${attacker}:${target}:wave-conflict-${cs}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${attacker}.normalDamage",
+          "equals": 8
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.normalDamage",
+          "equals": 4
+        }
+      ]
+    },
+    {
+      "name": "Turn event policies / exact five printings > owner:931 full command-path smoke",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "turn-event-fixtures#turnEventSetup",
+          "args": [
+            "owner:931"
+          ],
+          "as": "first"
+        },
+        {
+          "op": "expect",
+          "path": "catalog.owner:931.behaviorRefsByRuleset.published-original-v1",
+          "equals": "event.mob-violence"
+        },
+        {
+          "op": "base",
+          "fixture": "turn-event-fixtures#turnEventSetup",
+          "args": [
+            "owner:931"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "serial",
+          "as": "cs"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "intrigue",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.intrigue",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${target}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "intrigue",
+                  "asAbility": "intrigue"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "attack:${attacker}:${target}:wave-conflict-${cs}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.normalDamage",
+          "equals": 9
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${attacker}.normalDamage",
+          "equals": 6
+        }
+      ]
+    },
+    {
+      "name": "Turn event policies / exact five printings > owner:1123 full command-path smoke",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "turn-event-fixtures#turnEventSetup",
+          "args": [
+            "owner:1123"
+          ],
+          "as": "first"
+        },
+        {
+          "op": "expect",
+          "path": "catalog.owner:1123.behaviorRefsByRuleset.published-original-v1",
+          "equals": "event.precise-targeting"
+        },
+        {
+          "op": "base",
+          "fixture": "turn-event-fixtures#turnEventSetup",
+          "args": [
+            "owner:1123"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.severeDamage",
+          "value": 2
+        },
+        {
+          "op": "serial",
+          "as": "cs"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "military",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.military",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${target}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "military",
+                  "asAbility": "military"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "attack:${attacker}:${target}:wave-conflict-${cs}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.severeDamage",
+          "equals": 8
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${leader}.severeDamage",
+          "equals": 6
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${leader}.neutralized",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "Turn event policies / exact five printings > owner:1500 full command-path smoke",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "turn-event-fixtures#turnEventSetup",
+          "args": [
+            "owner:1500"
+          ],
+          "as": "first"
+        },
+        {
+          "op": "expect",
+          "path": "catalog.owner:1500.behaviorRefsByRuleset.published-original-v1",
+          "equals": "event.the-opposition-rises"
+        },
+        {
+          "op": "base",
+          "fixture": "turn-event-fixtures#turnEventSetup",
+          "args": [
+            "owner:1500"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "bind",
+          "as": "ambH",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${ambH}"
+        },
+        {
+          "op": "bind",
+          "as": "unrestH",
+          "path": "state.factions[seatId=seat-human].unrest"
+        },
+        {
+          "op": "invoke",
+          "method": "eventInfluenceCost",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            null
+          ],
+          "as": "c1"
+        },
+        {
+          "op": "expect",
+          "path": "$c1",
+          "equals": {
+            "$add": [
+              "${unrestH}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "eventInfluenceCost",
+          "args": [
+            "seat-narn",
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            null
+          ],
+          "as": "c2"
+        },
+        {
+          "op": "expect",
+          "path": "$c2",
+          "equals": 1
+        }
+      ]
+    },
+    {
+      "name": "Turn event policies / exact five printings > owner:126 rejects unaffordable event without establishing a policy",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "turn-event-fixtures#turnEventSetup",
+          "args": [
+            "owner:126"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 0
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "expect",
+          "path": "state.turnRules",
+          "default": [],
+          "equals": []
+        }
+      ]
+    },
+    {
+      "name": "Turn event policies / exact five printings > owner:238 rejects unaffordable event without establishing a policy",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "turn-event-fixtures#turnEventSetup",
+          "args": [
+            "owner:238"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 0
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "expect",
+          "path": "state.turnRules",
+          "default": [],
+          "equals": []
+        }
+      ]
+    },
+    {
+      "name": "Turn event policies / exact five printings > owner:931 rejects unaffordable event without establishing a policy",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "turn-event-fixtures#turnEventSetup",
+          "args": [
+            "owner:931"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 0
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "expect",
+          "path": "state.turnRules",
+          "default": [],
+          "equals": []
+        }
+      ]
+    },
+    {
+      "name": "Turn event policies / exact five printings > owner:1123 rejects unaffordable event without establishing a policy",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "turn-event-fixtures#turnEventSetup",
+          "args": [
+            "owner:1123"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 0
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "expect",
+          "path": "state.turnRules",
+          "default": [],
+          "equals": []
+        }
+      ]
+    },
+    {
+      "name": "Turn event policies / exact five printings > owner:1500 rejects unaffordable event without establishing a policy",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "turn-event-fixtures#turnEventSetup",
+          "args": [
+            "owner:1500"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 0
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "expect",
+          "path": "state.turnRules",
+          "default": [],
+          "equals": []
+        }
+      ]
+    },
+    {
+      "name": "Turn event policies / exact five printings > Cloud damages a sponsorship payer on the native cost path",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "turn-event-fixtures#turnEventSetup",
+          "args": [
+            "owner:238"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.marks.doom",
+          "value": 1
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.printedDelta.diplomacy",
+          "value": 10
+        },
+        {
+          "op": "set",
+          "each": "state.instances[*zone=innerCircle&controllerSeat=seat-human].$map:id",
+          "path": "state.instances.${item}.rotated",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.rotated",
+          "value": false
+        },
+        {
+          "op": "bind",
+          "as": "before",
+          "path": "state.instances.${host}.normalDamage"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture-turn-attacker",
+          "zone": "hand",
+          "as": "payer"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${payer}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${payer}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${host}.rotated",
+          "equals": true
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${host}"
+            },
+            "doom"
+          ],
+          "as": "doomT"
+        },
+        {
+          "op": "expect",
+          "path": "$doomT",
+          "equals": 1
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${host}.normalDamage",
+          "equals": {
+            "$add": [
+              "${before}",
+              1
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Turn event policies / exact five printings > Cloud handles current marks on every fresh rotation, not repeated rotate requests",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "turn-event-fixtures#turnEventSetup",
+          "args": [
+            "owner:238"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${attacker}.marks.doom",
+          "value": 1
+        },
+        {
+          "op": "invoke",
+          "method": "rotateCard",
+          "args": [
+            {
+              "$ref": "state.instances.${attacker}"
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "rotateCard",
+          "args": [
+            {
+              "$ref": "state.instances.${attacker}"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${attacker}.normalDamage",
+          "equals": 1
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${attacker}.rotated",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${attacker}.marks.doom",
+          "value": 3
+        },
+        {
+          "op": "invoke",
+          "method": "rotateCard",
+          "args": [
+            {
+              "$ref": "state.instances.${attacker}"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${attacker}.normalDamage",
+          "equals": 4
+        }
+      ]
+    },
+    {
+      "name": "Turn event policies / exact five printings > Cloud does not treat fleet rotation as a character rotation",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "turn-event-fixtures#turnEventSetup",
+          "args": [
+            "owner:238"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture-turn-fleet",
+          "from": "fixture.human.ambassador",
+          "set": {
+            "name": "fleet",
+            "identityKey": "fixture-turn-fleet",
+            "identityClass": "multiple",
+            "startingAmbassador": false,
+            "printedCost": 3,
+            "printedMarks": {},
+            "boldTraits": [],
+            "behaviorRefsByRuleset": {},
+            "printedRace": "Human",
+            "primaryType": "fleet",
+            "printedAbilities": {
+              "military": 10
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture-turn-fleet",
+          "zone": "support",
+          "as": "fleet",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${fleet}.marks.doom",
+          "value": 4
+        },
+        {
+          "op": "invoke",
+          "method": "rotateCard",
+          "args": [
+            {
+              "$ref": "state.instances.${fleet}"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${fleet}.normalDamage",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "Turn event policies / exact five printings > Cloud uses the non-attack damage pipeline rather than armor",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "turn-event-fixtures#turnEventSetup",
+          "args": [
+            "owner:238"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${attacker}.marks.doom",
+          "value": 2
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${attacker}.attackDamageResistUntilEot",
+          "value": 10
+        },
+        {
+          "op": "invoke",
+          "method": "rotateCard",
+          "args": [
+            {
+              "$ref": "state.instances.${attacker}"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${attacker}.normalDamage",
+          "equals": 2
+        }
+      ]
+    },
+    {
+      "name": "Turn event policies / exact five printings > Mob Violence applies only to the initiating same-race character, using target controller unrest",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "turn-event-fixtures#turnEventSetup",
+          "args": [
+            "owner:931"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].unrest",
+          "value": 1
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].unrest",
+          "value": 4
+        },
+        {
+          "op": "serial",
+          "as": "cs"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "intrigue",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.intrigue",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${target}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "intrigue",
+                  "asAbility": "intrigue"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "attack:${attacker}:${target}:wave-conflict-${cs}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.normalDamage",
+          "equals": 10
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${attacker}.normalDamage",
+          "equals": 6
+        }
+      ]
+    },
+    {
+      "name": "Turn event policies / exact five printings > Mob Violence excludes a different current race",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "turn-event-fixtures#turnEventSetup",
+          "args": [
+            "owner:931"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.loyaltyRace",
+          "value": "Narn"
+        },
+        {
+          "op": "serial",
+          "as": "cs"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "intrigue",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.intrigue",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${target}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "intrigue",
+                  "asAbility": "intrigue"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "attack:${attacker}:${target}:wave-conflict-${cs}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.normalDamage",
+          "equals": 6
+        }
+      ]
+    },
+    {
+      "name": "Turn event policies / exact five printings > Mob Violence leaves return damage unchanged even when both participants share a race",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "turn-event-fixtures#turnEventSetup",
+          "args": [
+            "owner:931"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "serial",
+          "as": "cs"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "intrigue",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.intrigue",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${target}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "intrigue",
+                  "asAbility": "intrigue"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "attack:${attacker}:${target}:wave-conflict-${cs}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${attacker}.normalDamage",
+          "equals": 6
+        }
+      ]
+    },
+    {
+      "name": "Turn event policies / exact five printings > Precise Targeting copies newly generated overflow rather than historical severe damage",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "turn-event-fixtures#turnEventSetup",
+          "args": [
+            "owner:1123"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.severeDamage",
+          "value": 9
+        },
+        {
+          "op": "serial",
+          "as": "cs"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "military",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.military",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${target}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "military",
+                  "asAbility": "military"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "attack:${attacker}:${target}:wave-conflict-${cs}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.severeDamage",
+          "equals": 15
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${leader}.severeDamage",
+          "equals": 6
+        }
+      ]
+    },
+    {
+      "name": "Turn event policies / exact five printings > Precise Targeting works for return fire by the acting faction's fleet",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "turn-event-fixtures#turnEventSetup",
+          "args": [
+            "owner:1123"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${attacker}.controllerSeat",
+          "value": "seat-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.controllerSeat",
+          "value": "seat-human"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${leader}.leaderOf",
+          "value": "${attacker}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${attacker}.printedDelta.military",
+          "value": -8
+        },
+        {
+          "op": "serial",
+          "as": "cs"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "military",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.military",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${target}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "oppose",
+                  "sourceAbility": "military",
+                  "asAbility": "military"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "attack:${attacker}:${target}:wave-conflict-${cs}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${attacker}.neutralized",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${leader}.severeDamage",
+          "equals": 2
+        }
+      ]
+    },
+    {
+      "name": "Turn event policies / exact five printings > Precise Targeting does not copy another faction's fleet damage",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "turn-event-fixtures#turnEventSetup",
+          "args": [
+            "owner:1123"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${attacker}.controllerSeat",
+          "value": "seat-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.controllerSeat",
+          "value": "seat-human"
+        },
+        {
+          "op": "serial",
+          "as": "cs"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "military",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.military",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${target}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "oppose",
+                  "sourceAbility": "military",
+                  "asAbility": "military"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "attack:${attacker}:${target}:wave-conflict-${cs}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.neutralized",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${leader}.severeDamage",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "Turn event policies / exact five printings > Precise Targeting does not copy normal damage without overflow",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "turn-event-fixtures#turnEventSetup",
+          "args": [
+            "owner:1123"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${attacker}.printedDelta.military",
+          "value": -6
+        },
+        {
+          "op": "serial",
+          "as": "cs"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "military",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.military",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${target}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "military",
+                  "asAbility": "military"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "attack:${attacker}:${target}:wave-conflict-${cs}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.neutralized",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${leader}.severeDamage",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "Turn event policies / exact five printings > Precise Targeting routes new direct severe damage to leaders of an already neutralized fleet",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "turn-event-fixtures#turnEventSetup",
+          "args": [
+            "owner:1123"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.neutralized",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.severeDamage",
+          "value": 5
+        },
+        {
+          "op": "invoke",
+          "method": "addSevereDamage",
+          "args": [
+            {
+              "$ref": "state.instances.${target}"
+            },
+            2,
+            "${attacker}"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.severeDamage",
+          "equals": 7
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${leader}.severeDamage",
+          "equals": 2
+        }
+      ]
+    },
+    {
+      "name": "Turn event policies / exact five printings > Precise Targeting ignores departed leader relationships and non-fleet sources",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "turn-event-fixtures#turnEventSetup",
+          "args": [
+            "owner:1123"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${leader}.leaderOf",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.neutralized",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "addSevereDamage",
+          "args": [
+            {
+              "$ref": "state.instances.${target}"
+            },
+            2,
+            "${attacker}"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${leader}.severeDamage",
+          "equals": 0
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${leader}.leaderOf",
+          "value": "${target}"
+        },
+        {
+          "op": "invoke",
+          "method": "addSevereDamage",
+          "args": [
+            {
+              "$ref": "state.instances.${target}"
+            },
+            2,
+            "${host}"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${leader}.severeDamage",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "Turn event policies / exact five printings > Opposition targets another faction through a serialized choice and follows current unrest",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "turn-event-fixtures#turnEventSetup",
+          "args": [
+            "owner:1500"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "target"
+        },
+        {
+          "op": "save",
+          "name": "snapshot"
+        },
+        {
+          "op": "bind",
+          "as": "ambN",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${ambN}"
+        },
+        {
+          "op": "invoke",
+          "method": "eventInfluenceCost",
+          "args": [
+            "seat-narn",
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            null
+          ],
+          "as": "q1"
+        },
+        {
+          "op": "expect",
+          "path": "$q1",
+          "equals": 4
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].unrest",
+          "value": 5
+        },
+        {
+          "op": "invoke",
+          "method": "eventInfluenceCost",
+          "args": [
+            "seat-narn",
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            null
+          ],
+          "as": "q2"
+        },
+        {
+          "op": "expect",
+          "path": "$q2",
+          "equals": 6
+        },
+        {
+          "op": "restore",
+          "name": "snapshot"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${host}"
+        },
+        {
+          "op": "invoke",
+          "method": "eventInfluenceCost",
+          "args": [
+            "seat-narn",
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            null
+          ],
+          "as": "q3"
+        },
+        {
+          "op": "expect",
+          "path": "$q3",
+          "equals": 1
+        }
+      ]
+    },
+    {
+      "name": "Turn event policies / exact five printings > Opposition changes both real event payment and its quote",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "turn-event-fixtures#turnEventSetup",
+          "args": [
+            "owner:1500"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "bind",
+          "as": "ambN",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${ambN}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.event.gain-one",
+          "zone": "hand",
+          "as": "card"
+        },
+        {
+          "op": "invoke",
+          "method": "eventInfluenceCost",
+          "args": [
+            "seat-narn",
+            {
+              "$ref": "state.instances.${card}"
+            },
+            null
+          ],
+          "as": "quote"
+        },
+        {
+          "op": "expect",
+          "path": "$quote",
+          "equals": 3
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${card}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-narn].appliedInfluence",
+          "equals": "${quote}"
+        }
+      ]
+    },
+    {
+      "name": "Turn event policies / exact five printings > Opposition increases sponsorship costs but not promotion costs",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "turn-event-fixtures#turnEventSetup",
+          "args": [
+            "owner:1500"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].unrest",
+          "value": 2
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$card": "fixture-turn-attacker"
+            }
+          ],
+          "as": "base0"
+        },
+        {
+          "op": "invoke",
+          "method": "promotionCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$ref": "state.instances.${attacker}"
+            }
+          ],
+          "as": "promo"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].unrest",
+          "value": 2
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "bind",
+          "as": "ambH",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${ambH}"
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$card": "fixture-turn-attacker"
+            }
+          ],
+          "as": "sc"
+        },
+        {
+          "op": "expect",
+          "path": "$sc",
+          "equals": {
+            "$add": [
+              "${base0}",
+              2
+            ]
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "promotionCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$ref": "state.instances.${attacker}"
+            }
+          ],
+          "as": "pc"
+        },
+        {
+          "op": "expect",
+          "path": "$pc",
+          "equals": "${promo}"
+        }
+      ]
+    },
+    {
+      "name": "Turn event policies / exact five printings > owner:238 snapshots, reverses future policy and retains settled secondary consequences",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "turn-event-fixtures#turnEventSetup",
+          "args": [
+            "owner:238"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "serial",
+          "as": "cs"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "intrigue",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.intrigue",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${target}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "intrigue",
+                  "asAbility": "intrigue"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "attack:${attacker}:${target}:wave-conflict-${cs}"
+        },
+        {
+          "op": "bind",
+          "as": "damage",
+          "path": "state.instances.${target}.normalDamage"
+        },
+        {
+          "op": "bind",
+          "as": "severe",
+          "path": "state.instances.${leader}.severeDamage"
+        },
+        {
+          "op": "save",
+          "name": "snapshot"
+        },
+        {
+          "op": "restore",
+          "name": "snapshot"
+        },
+        {
+          "op": "expect",
+          "path": "state.turnRules",
+          "length": 1
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 30
+        },
+        {
+          "op": "set",
+          "path": "state.lastChanceSequence.seat-narn",
+          "value": -1
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "published.not-meant-to-be",
+          "zone": "hand",
+          "as": "rev"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${rev}"
+        },
+        {
+          "op": "expect",
+          "path": "state.turnRules",
+          "default": [],
+          "length": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.normalDamage",
+          "equals": "${damage}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${leader}.severeDamage",
+          "equals": "${severe}"
+        }
+      ]
+    },
+    {
+      "name": "Turn event policies / exact five printings > owner:931 snapshots, reverses future policy and retains settled secondary consequences",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "turn-event-fixtures#turnEventSetup",
+          "args": [
+            "owner:931"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "serial",
+          "as": "cs"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "intrigue",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.intrigue",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${target}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "intrigue",
+                  "asAbility": "intrigue"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "attack:${attacker}:${target}:wave-conflict-${cs}"
+        },
+        {
+          "op": "bind",
+          "as": "damage",
+          "path": "state.instances.${target}.normalDamage"
+        },
+        {
+          "op": "bind",
+          "as": "severe",
+          "path": "state.instances.${leader}.severeDamage"
+        },
+        {
+          "op": "save",
+          "name": "snapshot"
+        },
+        {
+          "op": "restore",
+          "name": "snapshot"
+        },
+        {
+          "op": "expect",
+          "path": "state.turnRules",
+          "length": 1
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 30
+        },
+        {
+          "op": "set",
+          "path": "state.lastChanceSequence.seat-narn",
+          "value": -1
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "published.not-meant-to-be",
+          "zone": "hand",
+          "as": "rev"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${rev}"
+        },
+        {
+          "op": "expect",
+          "path": "state.turnRules",
+          "default": [],
+          "length": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.normalDamage",
+          "equals": "${damage}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${leader}.severeDamage",
+          "equals": "${severe}"
+        }
+      ]
+    },
+    {
+      "name": "Turn event policies / exact five printings > owner:1123 snapshots, reverses future policy and retains settled secondary consequences",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "turn-event-fixtures#turnEventSetup",
+          "args": [
+            "owner:1123"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "serial",
+          "as": "cs"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "military",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.military",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${target}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "military",
+                  "asAbility": "military"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "attack:${attacker}:${target}:wave-conflict-${cs}"
+        },
+        {
+          "op": "bind",
+          "as": "damage",
+          "path": "state.instances.${target}.normalDamage"
+        },
+        {
+          "op": "bind",
+          "as": "severe",
+          "path": "state.instances.${leader}.severeDamage"
+        },
+        {
+          "op": "save",
+          "name": "snapshot"
+        },
+        {
+          "op": "restore",
+          "name": "snapshot"
+        },
+        {
+          "op": "expect",
+          "path": "state.turnRules",
+          "length": 1
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 30
+        },
+        {
+          "op": "set",
+          "path": "state.lastChanceSequence.seat-narn",
+          "value": -1
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "published.not-meant-to-be",
+          "zone": "hand",
+          "as": "rev"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${rev}"
+        },
+        {
+          "op": "expect",
+          "path": "state.turnRules",
+          "default": [],
+          "length": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.normalDamage",
+          "equals": "${damage}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${leader}.severeDamage",
+          "equals": "${severe}"
+        }
+      ]
+    },
+    {
+      "name": "Turn event policies / exact five printings > owner:1500 snapshots, reverses future policy and retains settled secondary consequences",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "turn-event-fixtures#turnEventSetup",
+          "args": [
+            "owner:1500"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "bind",
+          "as": "ambH",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${ambH}"
+        },
+        {
+          "op": "bind",
+          "as": "damage",
+          "path": "state.instances.${target}.normalDamage"
+        },
+        {
+          "op": "bind",
+          "as": "severe",
+          "path": "state.instances.${leader}.severeDamage"
+        },
+        {
+          "op": "save",
+          "name": "snapshot"
+        },
+        {
+          "op": "restore",
+          "name": "snapshot"
+        },
+        {
+          "op": "expect",
+          "path": "state.turnRules",
+          "length": 1
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 30
+        },
+        {
+          "op": "set",
+          "path": "state.lastChanceSequence.seat-narn",
+          "value": -1
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "published.not-meant-to-be",
+          "zone": "hand",
+          "as": "rev"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${rev}"
+        },
+        {
+          "op": "expect",
+          "path": "state.turnRules",
+          "default": [],
+          "length": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.normalDamage",
+          "equals": "${damage}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${leader}.severeDamage",
+          "equals": "${severe}"
+        }
+      ]
+    },
+    {
+      "name": "Turn event policies / exact five printings > owner:238 expires and does not require its discarded source in play",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "turn-event-fixtures#turnEventSetup",
+          "args": [
+            "owner:238"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "invoke",
+          "method": "removeInstance",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "removed"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "kind",
+          "path": "state.turnRules[0].kind"
+        },
+        {
+          "op": "invoke",
+          "method": "activeTurnRules",
+          "args": [
+            "${kind}"
+          ],
+          "as": "a1"
+        },
+        {
+          "op": "expect",
+          "path": "$a1",
+          "length": 1
+        },
+        {
+          "op": "bind",
+          "as": "turn",
+          "path": "state.turn"
+        },
+        {
+          "op": "set",
+          "path": "state.turn",
+          "value": {
+            "$add": [
+              "${turn}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "activeTurnRules",
+          "args": [
+            "${kind}"
+          ],
+          "as": "a2"
+        },
+        {
+          "op": "expect",
+          "path": "$a2",
+          "length": 0
+        }
+      ]
+    },
+    {
+      "name": "Turn event policies / exact five printings > owner:931 expires and does not require its discarded source in play",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "turn-event-fixtures#turnEventSetup",
+          "args": [
+            "owner:931"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "invoke",
+          "method": "removeInstance",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "removed"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "kind",
+          "path": "state.turnRules[0].kind"
+        },
+        {
+          "op": "invoke",
+          "method": "activeTurnRules",
+          "args": [
+            "${kind}"
+          ],
+          "as": "a1"
+        },
+        {
+          "op": "expect",
+          "path": "$a1",
+          "length": 1
+        },
+        {
+          "op": "bind",
+          "as": "turn",
+          "path": "state.turn"
+        },
+        {
+          "op": "set",
+          "path": "state.turn",
+          "value": {
+            "$add": [
+              "${turn}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "activeTurnRules",
+          "args": [
+            "${kind}"
+          ],
+          "as": "a2"
+        },
+        {
+          "op": "expect",
+          "path": "$a2",
+          "length": 0
+        }
+      ]
+    },
+    {
+      "name": "Turn event policies / exact five printings > owner:1123 expires and does not require its discarded source in play",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "turn-event-fixtures#turnEventSetup",
+          "args": [
+            "owner:1123"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "invoke",
+          "method": "removeInstance",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "removed"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "kind",
+          "path": "state.turnRules[0].kind"
+        },
+        {
+          "op": "invoke",
+          "method": "activeTurnRules",
+          "args": [
+            "${kind}"
+          ],
+          "as": "a1"
+        },
+        {
+          "op": "expect",
+          "path": "$a1",
+          "length": 1
+        },
+        {
+          "op": "bind",
+          "as": "turn",
+          "path": "state.turn"
+        },
+        {
+          "op": "set",
+          "path": "state.turn",
+          "value": {
+            "$add": [
+              "${turn}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "activeTurnRules",
+          "args": [
+            "${kind}"
+          ],
+          "as": "a2"
+        },
+        {
+          "op": "expect",
+          "path": "$a2",
+          "length": 0
+        }
+      ]
+    },
+    {
+      "name": "Turn event policies / exact five printings > owner:1500 expires and does not require its discarded source in play",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "turn-event-fixtures#turnEventSetup",
+          "args": [
+            "owner:1500"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "bind",
+          "as": "ambH",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${ambH}"
+        },
+        {
+          "op": "invoke",
+          "method": "removeInstance",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "removed"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "kind",
+          "path": "state.turnRules[0].kind"
+        },
+        {
+          "op": "invoke",
+          "method": "activeTurnRules",
+          "args": [
+            "${kind}"
+          ],
+          "as": "a1"
+        },
+        {
+          "op": "expect",
+          "path": "$a1",
+          "length": 1
+        },
+        {
+          "op": "bind",
+          "as": "turn",
+          "path": "state.turn"
+        },
+        {
+          "op": "set",
+          "path": "state.turn",
+          "value": {
+            "$add": [
+              "${turn}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "activeTurnRules",
+          "args": [
+            "${kind}"
+          ],
+          "as": "a2"
+        },
+        {
+          "op": "expect",
+          "path": "$a2",
+          "length": 0
+        }
+      ]
+    },
+    {
+      "name": "Turn event policies / exact five printings > Cloud's lethal sponsorship rotation neutralizes its payer without canceling the paid sponsorship",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "turn-event-fixtures#turnEventSetup",
+          "args": [
+            "owner:238"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.marks.doom",
+          "value": 1
+        },
+        {
+          "op": "bind",
+          "as": "hostRot",
+          "path": "state.instances.${host}.rotated"
+        },
+        {
+          "op": "set",
+          "each": "state.instances[*zone=innerCircle&controllerSeat=seat-human].$map:id",
+          "path": "state.instances.${item}.rotated",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.rotated",
+          "value": "${hostRot}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture-turn-attacker",
+          "zone": "hand",
+          "as": "card"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${card}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${host}.neutralized",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${card}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 4
+        }
+      ]
+    },
+    {
+      "name": "Turn event policies / exact five printings > Cloud's damage protection choice replays from a snapshot without paying the rotation twice",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "turn-event-fixtures#turnEventSetup",
+          "args": [
+            "owner:238"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${attacker}.loyaltyRace",
+          "value": "Narn"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${attacker}.marks.doom",
+          "value": 2
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:959",
+          "zone": "support",
+          "as": "guard"
+        },
+        {
+          "op": "command",
+          "actor": "seat-human",
+          "kind": "setPreference",
+          "args": {
+            "autoDeclineOptional": false
+          }
+        },
+        {
+          "op": "serial",
+          "as": "cs"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "intrigue",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.intrigue",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${target}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "intrigue",
+                  "asAbility": "intrigue"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "attack:${attacker}:${target}:wave-conflict-${cs}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "damage-command-protection"
+        },
+        {
+          "op": "save",
+          "name": "saved"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${guard}|${attacker}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${guard}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${attacker}.normalDamage",
+          "equals": 6
+        },
+        {
+          "op": "bind",
+          "as": "a1",
+          "path": "state.instances.${attacker}"
+        },
+        {
+          "op": "bind",
+          "as": "t1",
+          "path": "state.instances.${target}"
+        },
+        {
+          "op": "bind",
+          "as": "p1",
+          "path": "state.factions[seatId=seat-human].appliedInfluence"
+        },
+        {
+          "op": "bind",
+          "as": "x1",
+          "value": {
+            "attacker": "${a1}",
+            "target": "${t1}",
+            "applied": "${p1}"
+          }
+        },
+        {
+          "op": "restore",
+          "name": "saved"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${guard}|${attacker}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${guard}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${attacker}.normalDamage",
+          "equals": 6
+        },
+        {
+          "op": "bind",
+          "as": "a2",
+          "path": "state.instances.${attacker}"
+        },
+        {
+          "op": "bind",
+          "as": "t2",
+          "path": "state.instances.${target}"
+        },
+        {
+          "op": "bind",
+          "as": "p2",
+          "path": "state.factions[seatId=seat-human].appliedInfluence"
+        },
+        {
+          "op": "bind",
+          "as": "x2",
+          "value": {
+            "attacker": "${a2}",
+            "target": "${t2}",
+            "applied": "${p2}"
+          }
+        },
+        {
+          "op": "expect",
+          "path": "$x2",
+          "equals": "${x1}"
+        }
+      ]
+    },
+    {
+      "name": "Turn event policies / exact five printings > Precise Targeting does not copy prevented attack damage",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "turn-event-fixtures#turnEventSetup",
+          "args": [
+            "owner:1123"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.attackDamageResistUntilEot",
+          "value": 20
+        },
+        {
+          "op": "serial",
+          "as": "cs"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "military",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.military",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${target}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "military",
+                  "asAbility": "military"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "attack:${attacker}:${target}:wave-conflict-${cs}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.neutralized",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.severeDamage",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${leader}.severeDamage",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "Turn event policies / exact five printings > Precise Targeting follows the actual redirected packet recipient",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "turn-event-fixtures#turnEventSetup",
+          "args": [
+            "owner:1123"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture-turn-original",
+          "from": "fixture.human.ambassador",
+          "set": {
+            "name": "original",
+            "identityKey": "fixture-turn-original",
+            "identityClass": "multiple",
+            "startingAmbassador": false,
+            "printedCost": 3,
+            "printedMarks": {},
+            "boldTraits": [],
+            "behaviorRefsByRuleset": {},
+            "printedRace": "Human",
+            "primaryType": "fleet",
+            "printedAbilities": {
+              "military": 10
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture-turn-original",
+          "zone": "support",
+          "as": "original",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "serial",
+          "as": "cs"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "military",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.military",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${original}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "military",
+                  "asAbility": "military"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "attackDamageProposal",
+          "args": [
+            {
+              "$ref": "state.instances.${attacker}"
+            },
+            {
+              "$ref": "state.instances.${original}"
+            },
+            10,
+            "military",
+            true,
+            false
+          ],
+          "as": "packet",
+          "live": true
+        },
+        {
+          "op": "bind",
+          "as": "tgen",
+          "path": "state.instances.${target}.entryGeneration"
+        },
+        {
+          "op": "set",
+          "path": "$packet.recipientId",
+          "value": "${target}"
+        },
+        {
+          "op": "set",
+          "path": "$packet.recipientGeneration",
+          "value": "${tgen}"
+        },
+        {
+          "op": "set",
+          "path": "$packet.redirected",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.attackContext",
+          "value": {
+            "attackerId": "${attacker}",
+            "targetId": "${original}",
+            "conflictId": "wave-conflict-${cs}"
+          }
+        },
+        {
+          "op": "bind",
+          "as": "agen",
+          "path": "state.instances.${attacker}.entryGeneration"
+        },
+        {
+          "op": "bind",
+          "as": "ogen",
+          "path": "state.instances.${original}.entryGeneration"
+        },
+        {
+          "op": "set",
+          "path": "state.attackDamageBatch",
+          "value": {
+            "actor": "seat-human",
+            "option": "attack:${attacker}:${original}:wave-conflict-${cs}",
+            "forceHalfOnTarget": false,
+            "nextStage": "finish",
+            "attackerGeneration": "${agen}",
+            "targetGeneration": "${ogen}",
+            "proposals": [
+              "${packet}"
+            ],
+            "index": 0,
+            "rotations": []
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "continueAttackDamageBatch",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${original}.neutralized",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.severeDamage",
+          "equals": 6
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${leader}.severeDamage",
+          "equals": 6
+        }
+      ]
+    },
+    {
+      "name": "Turn event policies / exact five printings > Opposition rejects the final payment if a pending event target becomes unaffordable",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "turn-event-fixtures#turnEventSetup",
+          "args": [
+            "owner:1500"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "bind",
+          "as": "ambH",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${ambH}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1500",
+          "zone": "hand",
+          "as": "event"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${event}"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].unrest",
+          "value": 5
+        },
+        {
+          "op": "bind",
+          "as": "applied",
+          "path": "state.factions[seatId=seat-human].appliedInfluence"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": {
+            "$add": [
+              "${applied}",
+              2
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "as": "paid",
+          "path": "state.factions[seatId=seat-human].appliedInfluence"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${host}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${event}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": "${paid}"
+        },
+        {
+          "op": "expect",
+          "path": "state.turnRules",
+          "length": 1
+        }
+      ]
+    },
+    {
+      "name": "Turn event policies / exact five printings > Opposition also surcharges Not Meant to Be's variable reversal payment",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "turn-event-fixtures#turnEventSetup",
+          "args": [
+            "owner:1500"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].unrest",
+          "value": 2
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "bind",
+          "as": "ambH",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${ambH}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:931",
+          "zone": "hand",
+          "as": "event"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${event}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "published.not-meant-to-be",
+          "zone": "hand",
+          "as": "reversal"
+        },
+        {
+          "op": "bind",
+          "as": "tplay",
+          "path": "state.eventPlays[definitionId=owner:931].id"
+        },
+        {
+          "op": "invoke",
+          "method": "eventInfluenceCost",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${reversal}"
+            },
+            "${tplay}"
+          ],
+          "as": "rq"
+        },
+        {
+          "op": "expect",
+          "path": "$rq",
+          "equals": 3
+        },
+        {
+          "op": "bind",
+          "as": "before",
+          "path": "state.factions[seatId=seat-human].appliedInfluence"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${reversal}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${before}",
+              3
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Turn event policies / exact five printings > Precise Targeting's copied severe packet retains optional protection and survives continuation replay",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "turn-event-fixtures#turnEventSetup",
+          "args": [
+            "owner:1123"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${leader}.loyaltyRace",
+          "value": "Narn"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:959",
+          "zone": "support",
+          "as": "guard"
+        },
+        {
+          "op": "command",
+          "actor": "seat-narn",
+          "kind": "setPreference",
+          "args": {
+            "autoDeclineOptional": false
+          }
+        },
+        {
+          "op": "serial",
+          "as": "cs"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "military",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.military",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${target}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "military",
+                  "asAbility": "military"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "attack:${attacker}:${target}:wave-conflict-${cs}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "damage-command-protection"
+        },
+        {
+          "op": "save",
+          "name": "saved"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "${guard}|${leader}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${leader}.severeDamage",
+          "equals": 3
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.severeDamage",
+          "equals": 6
+        },
+        {
+          "op": "bind",
+          "as": "exp1",
+          "path": "state.instances"
+        },
+        {
+          "op": "restore",
+          "name": "saved"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "${guard}|${leader}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${leader}.severeDamage",
+          "equals": 3
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.severeDamage",
+          "equals": 6
+        },
+        {
+          "op": "bind",
+          "as": "exp2",
+          "path": "state.instances"
+        },
+        {
+          "op": "expect",
+          "path": "$exp2",
+          "equals": "${exp1}"
+        }
+      ]
+    },
+    {
+      "name": "Turn event policies / exact five printings > Mob Violence does not turn two Neutral characters into members of one race (R1 Neutral)",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "turn-event-fixtures#turnEventSetup",
+          "args": [
+            "owner:931"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${attacker}.loyaltyRace",
+          "value": "Neutral"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.loyaltyRace",
+          "value": "Neutral"
+        },
+        {
+          "op": "serial",
+          "as": "cs"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "intrigue",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.intrigue",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${target}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "intrigue",
+                  "asAbility": "intrigue"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "attack:${attacker}:${target}:wave-conflict-${cs}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.normalDamage",
+          "equals": 6
+        }
+      ]
+    },
+    {
+      "name": "Turn event policies / exact five printings > Cloud reversal removes its direct triggered normal damage but retains the independent attack and rotation (R2:p83:e8)",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "turn-event-fixtures#turnEventSetup",
+          "args": [
+            "owner:238"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${attacker}.marks.doom",
+          "value": 2
+        },
+        {
+          "op": "serial",
+          "as": "cs"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "intrigue",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.intrigue",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${target}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "intrigue",
+                  "asAbility": "intrigue"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "attack:${attacker}:${target}:wave-conflict-${cs}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${attacker}.normalDamage",
+          "equals": 8
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.normalDamage",
+          "equals": 4
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 30
+        },
+        {
+          "op": "set",
+          "path": "state.lastChanceSequence.seat-narn",
+          "value": -1
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "published.not-meant-to-be",
+          "zone": "hand",
+          "as": "rev"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${rev}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${attacker}.normalDamage",
+          "equals": 6
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.normalDamage",
+          "equals": 4
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${attacker}.rotated",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "Turn event policies / exact five printings > Cloud direct damage provenance is not adopted by a separate event that rotates its target",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "turn-event-fixtures#turnEventSetup",
+          "args": [
+            "owner:238"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.marks.doom",
+          "value": 2
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:494",
+          "zone": "hand",
+          "as": "event"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.marks.shadow",
+          "value": 1
+        },
+        {
+          "op": "bind",
+          "as": "start",
+          "path": "state.operations.$size"
+        },
+        {
+          "op": "engineFlag",
+          "name": "recordingEventEffects",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "applyOps",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${event}"
+            },
+            [
+              {
+                "op": "rotateTargetIfReady",
+                "record": true
+              }
+            ],
+            [
+              "${target}"
+            ]
+          ]
+        },
+        {
+          "op": "engineFlag",
+          "name": "recordingEventEffects",
+          "value": false
+        },
+        {
+          "op": "bind",
+          "as": "damage",
+          "path": "state.operations.$from:${start}[kind=damage]"
+        },
+        {
+          "op": "bind",
+          "as": "ruleId",
+          "path": "state.turnRules[0].id"
+        },
+        {
+          "op": "expect",
+          "path": "$damage.causalRuleId",
+          "equals": "${ruleId}"
+        },
+        {
+          "op": "bind",
+          "as": "damageId",
+          "path": "$damage.id"
+        },
+        {
+          "op": "expect",
+          "path": "state.eventPlays[definitionId=owner:238].operationIds",
+          "contains": "${damageId}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.normalDamage",
+          "equals": 2
+        }
+      ]
+    }
+  ],
+  "outOfScope": []
+}

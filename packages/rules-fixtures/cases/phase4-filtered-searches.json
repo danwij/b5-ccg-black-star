@@ -1,0 +1,3656 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/phase4-filtered-searches.test.ts",
+  "tests": [
+    {
+      "name": "filtered deck searches / R1 search and shuffle; REV01 > owner:209: command path selects matching cards and shuffles remaining deck",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "character-count-fixtures#characterCountSetup",
+          "args": [
+            {
+              "$card": "owner:209"
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "each": "state.instances[*ownerSeat=seat-human&zone=deck].$map:id",
+          "path": "state.instances.${item}.zone",
+          "value": "outside"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.event.gain-one",
+          "zone": "deck",
+          "as": "d0"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:163",
+          "zone": "deck",
+          "as": "d1"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:163",
+          "zone": "deck",
+          "as": "d2"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:163",
+          "zone": "deck",
+          "as": "d3"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:163",
+          "zone": "deck",
+          "as": "d4"
+        },
+        {
+          "op": "set",
+          "path": "state.deckOrder.seat-human",
+          "value": [
+            "${d0}",
+            "${d1}",
+            "${d2}",
+            "${d3}",
+            "${d4}"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${d0}.zone",
+          "equals": "deck"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${d1}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${d2}.zone",
+          "equals": "deck"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${d3}.zone",
+          "equals": "deck"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${d4}.zone",
+          "equals": "deck"
+        },
+        {
+          "op": "expect",
+          "path": "state.deckOrder.seat-human",
+          "notContains": "${d1}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "filtered deck searches / R1 search and shuffle; REV01 > owner:209: no match still pays costs and shuffles without taking a card",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "character-count-fixtures#characterCountSetup",
+          "args": [
+            {
+              "$card": "owner:209"
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "each": "state.instances[*ownerSeat=seat-human&zone=deck].$map:id",
+          "path": "state.instances.${item}.zone",
+          "value": "outside"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.event.gain-one",
+          "zone": "deck",
+          "as": "d0"
+        },
+        {
+          "op": "set",
+          "path": "state.deckOrder.seat-human",
+          "value": [
+            "${d0}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "as": "before"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${d0}.zone",
+          "equals": "deck"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "notEquals": "filtered-deck-search"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${before}",
+              5
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "filtered deck searches / R1 search and shuffle; REV01 > owner:209: rejects unavailable rotation or wrong source without payment",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "character-count-fixtures#characterCountSetup",
+          "args": [
+            {
+              "$card": "owner:209"
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.rotated",
+          "value": true
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "as": "before"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": "${before}"
+        }
+      ]
+    },
+    {
+      "name": "filtered deck searches / R1 search and shuffle; REV01 > owner:209: snapshot reproduces card movement and deterministic shuffle",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "character-count-fixtures#characterCountSetup",
+          "args": [
+            {
+              "$card": "owner:209"
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "each": "state.instances[*ownerSeat=seat-human&zone=deck].$map:id",
+          "path": "state.instances.${item}.zone",
+          "value": "outside"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:163",
+          "zone": "deck",
+          "as": "d0"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:163",
+          "zone": "deck",
+          "as": "d1"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:163",
+          "zone": "deck",
+          "as": "d2"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:163",
+          "zone": "deck",
+          "as": "d3"
+        },
+        {
+          "op": "set",
+          "path": "state.deckOrder.seat-human",
+          "value": [
+            "${d0}",
+            "${d1}",
+            "${d2}",
+            "${d3}"
+          ]
+        },
+        {
+          "op": "save",
+          "name": "snap"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "bind",
+          "value": [
+            "${d0}",
+            "${d1}",
+            "${d2}",
+            "${d3}"
+          ],
+          "as": "deckIds"
+        },
+        {
+          "op": "bind",
+          "path": "state.deckOrder.seat-human",
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances[*id in ${deckIds}].$map:zone",
+          "as": "zones"
+        },
+        {
+          "op": "restore",
+          "name": "snap"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.deckOrder.seat-human",
+          "equals": "${order}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[*id in ${deckIds}].$map:zone",
+          "equals": "${zones}"
+        }
+      ]
+    },
+    {
+      "name": "filtered deck searches / R1 search and shuffle; REV01 > owner:1381: command path selects matching cards and shuffles remaining deck",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "character-count-fixtures#characterCountSetup",
+          "args": [
+            {
+              "$card": "owner:1381"
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "each": "state.instances[*ownerSeat=seat-human&zone=deck].$map:id",
+          "path": "state.instances.${item}.zone",
+          "value": "outside"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.event.gain-one",
+          "zone": "deck",
+          "as": "d0"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1156",
+          "zone": "deck",
+          "as": "d1"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1156",
+          "zone": "deck",
+          "as": "d2"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1156",
+          "zone": "deck",
+          "as": "d3"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1156",
+          "zone": "deck",
+          "as": "d4"
+        },
+        {
+          "op": "set",
+          "path": "state.deckOrder.seat-human",
+          "value": [
+            "${d0}",
+            "${d1}",
+            "${d2}",
+            "${d3}",
+            "${d4}"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options.$map:id",
+          "equals": [
+            "${d1}",
+            "${d2}",
+            "${d3}",
+            "${d4}"
+          ]
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${d4}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${d0}.zone",
+          "equals": "deck"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${d1}.zone",
+          "equals": "deck"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${d2}.zone",
+          "equals": "deck"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${d3}.zone",
+          "equals": "deck"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${d4}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "expect",
+          "path": "state.deckOrder.seat-human",
+          "notContains": "${d4}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "filtered deck searches / R1 search and shuffle; REV01 > owner:1381: no match still pays costs and shuffles without taking a card",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "character-count-fixtures#characterCountSetup",
+          "args": [
+            {
+              "$card": "owner:1381"
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "each": "state.instances[*ownerSeat=seat-human&zone=deck].$map:id",
+          "path": "state.instances.${item}.zone",
+          "value": "outside"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.event.gain-one",
+          "zone": "deck",
+          "as": "d0"
+        },
+        {
+          "op": "set",
+          "path": "state.deckOrder.seat-human",
+          "value": [
+            "${d0}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "as": "before"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${d0}.zone",
+          "equals": "deck"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "notEquals": "filtered-deck-search"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${before}",
+              0
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "filtered deck searches / R1 search and shuffle; REV01 > owner:1381: rejects unavailable rotation or wrong source without payment",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "character-count-fixtures#characterCountSetup",
+          "args": [
+            {
+              "$card": "owner:1381"
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.rotated",
+          "value": true
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "as": "before"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": "${before}"
+        }
+      ]
+    },
+    {
+      "name": "filtered deck searches / R1 search and shuffle; REV01 > owner:1381: snapshot reproduces card movement and deterministic shuffle",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "character-count-fixtures#characterCountSetup",
+          "args": [
+            {
+              "$card": "owner:1381"
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "each": "state.instances[*ownerSeat=seat-human&zone=deck].$map:id",
+          "path": "state.instances.${item}.zone",
+          "value": "outside"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1156",
+          "zone": "deck",
+          "as": "d0"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1156",
+          "zone": "deck",
+          "as": "d1"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1156",
+          "zone": "deck",
+          "as": "d2"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1156",
+          "zone": "deck",
+          "as": "d3"
+        },
+        {
+          "op": "set",
+          "path": "state.deckOrder.seat-human",
+          "value": [
+            "${d0}",
+            "${d1}",
+            "${d2}",
+            "${d3}"
+          ]
+        },
+        {
+          "op": "save",
+          "name": "snap"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${d2}"
+        },
+        {
+          "op": "bind",
+          "value": [
+            "${d0}",
+            "${d1}",
+            "${d2}",
+            "${d3}"
+          ],
+          "as": "deckIds"
+        },
+        {
+          "op": "bind",
+          "path": "state.deckOrder.seat-human",
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances[*id in ${deckIds}].$map:zone",
+          "as": "zones"
+        },
+        {
+          "op": "restore",
+          "name": "snap"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${d2}"
+        },
+        {
+          "op": "expect",
+          "path": "state.deckOrder.seat-human",
+          "equals": "${order}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[*id in ${deckIds}].$map:zone",
+          "equals": "${zones}"
+        }
+      ]
+    },
+    {
+      "name": "filtered deck searches / R1 search and shuffle; REV01 > owner:1444: command path selects matching cards and shuffles remaining deck",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "character-count-fixtures#characterCountSetup",
+          "args": [
+            {
+              "$card": "owner:1444"
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "each": "state.instances[*ownerSeat=seat-human&zone=deck].$map:id",
+          "path": "state.instances.${item}.zone",
+          "value": "outside"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.event.gain-one",
+          "zone": "deck",
+          "as": "d0"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:309",
+          "zone": "deck",
+          "as": "d1"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:309",
+          "zone": "deck",
+          "as": "d2"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:309",
+          "zone": "deck",
+          "as": "d3"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:309",
+          "zone": "deck",
+          "as": "d4"
+        },
+        {
+          "op": "set",
+          "path": "state.deckOrder.seat-human",
+          "value": [
+            "${d0}",
+            "${d1}",
+            "${d2}",
+            "${d3}",
+            "${d4}"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${d0}.zone",
+          "equals": "deck"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${d1}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${d2}.zone",
+          "equals": "deck"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${d3}.zone",
+          "equals": "deck"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${d4}.zone",
+          "equals": "deck"
+        },
+        {
+          "op": "expect",
+          "path": "state.deckOrder.seat-human",
+          "notContains": "${d1}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "filtered deck searches / R1 search and shuffle; REV01 > owner:1444: no match still pays costs and shuffles without taking a card",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "character-count-fixtures#characterCountSetup",
+          "args": [
+            {
+              "$card": "owner:1444"
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "each": "state.instances[*ownerSeat=seat-human&zone=deck].$map:id",
+          "path": "state.instances.${item}.zone",
+          "value": "outside"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.event.gain-one",
+          "zone": "deck",
+          "as": "d0"
+        },
+        {
+          "op": "set",
+          "path": "state.deckOrder.seat-human",
+          "value": [
+            "${d0}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "as": "before"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${d0}.zone",
+          "equals": "deck"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "notEquals": "filtered-deck-search"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${before}",
+              3
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "filtered deck searches / R1 search and shuffle; REV01 > owner:1444: rejects unavailable rotation or wrong source without payment",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "character-count-fixtures#characterCountSetup",
+          "args": [
+            {
+              "$card": "owner:1444"
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.rotated",
+          "value": true
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "as": "before"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": "${before}"
+        }
+      ]
+    },
+    {
+      "name": "filtered deck searches / R1 search and shuffle; REV01 > owner:1444: snapshot reproduces card movement and deterministic shuffle",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "character-count-fixtures#characterCountSetup",
+          "args": [
+            {
+              "$card": "owner:1444"
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "each": "state.instances[*ownerSeat=seat-human&zone=deck].$map:id",
+          "path": "state.instances.${item}.zone",
+          "value": "outside"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:309",
+          "zone": "deck",
+          "as": "d0"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:309",
+          "zone": "deck",
+          "as": "d1"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:309",
+          "zone": "deck",
+          "as": "d2"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:309",
+          "zone": "deck",
+          "as": "d3"
+        },
+        {
+          "op": "set",
+          "path": "state.deckOrder.seat-human",
+          "value": [
+            "${d0}",
+            "${d1}",
+            "${d2}",
+            "${d3}"
+          ]
+        },
+        {
+          "op": "save",
+          "name": "snap"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "bind",
+          "value": [
+            "${d0}",
+            "${d1}",
+            "${d2}",
+            "${d3}"
+          ],
+          "as": "deckIds"
+        },
+        {
+          "op": "bind",
+          "path": "state.deckOrder.seat-human",
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances[*id in ${deckIds}].$map:zone",
+          "as": "zones"
+        },
+        {
+          "op": "restore",
+          "name": "snap"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.deckOrder.seat-human",
+          "equals": "${order}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[*id in ${deckIds}].$map:zone",
+          "equals": "${zones}"
+        }
+      ]
+    },
+    {
+      "name": "filtered deck searches / R1 search and shuffle; REV01 > owner:1710: command path selects matching cards and shuffles remaining deck",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "character-count-fixtures#characterCountSetup",
+          "args": [
+            {
+              "$card": "owner:1710"
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "each": "state.instances[*ownerSeat=seat-human&zone=deck].$map:id",
+          "path": "state.instances.${item}.zone",
+          "value": "outside"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.event.gain-one",
+          "zone": "deck",
+          "as": "d0"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:765",
+          "zone": "deck",
+          "as": "d1"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:765",
+          "zone": "deck",
+          "as": "d2"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:765",
+          "zone": "deck",
+          "as": "d3"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:765",
+          "zone": "deck",
+          "as": "d4"
+        },
+        {
+          "op": "set",
+          "path": "state.deckOrder.seat-human",
+          "value": [
+            "${d0}",
+            "${d1}",
+            "${d2}",
+            "${d3}",
+            "${d4}"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "ambassador"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options.$map:id",
+          "equals": [
+            "${d1}",
+            "${d2}",
+            "${d3}",
+            "${d4}"
+          ]
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${d4}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${d0}.zone",
+          "equals": "deck"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${d1}.zone",
+          "equals": "deck"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${d2}.zone",
+          "equals": "deck"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${d3}.zone",
+          "equals": "deck"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${d4}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "expect",
+          "path": "state.deckOrder.seat-human",
+          "notContains": "${d4}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "filtered deck searches / R1 search and shuffle; REV01 > owner:1710: no match still pays costs and shuffles without taking a card",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "character-count-fixtures#characterCountSetup",
+          "args": [
+            {
+              "$card": "owner:1710"
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "each": "state.instances[*ownerSeat=seat-human&zone=deck].$map:id",
+          "path": "state.instances.${item}.zone",
+          "value": "outside"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.event.gain-one",
+          "zone": "deck",
+          "as": "d0"
+        },
+        {
+          "op": "set",
+          "path": "state.deckOrder.seat-human",
+          "value": [
+            "${d0}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "as": "before"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "ambassador"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${d0}.zone",
+          "equals": "deck"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "notEquals": "filtered-deck-search"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${before}",
+              4
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "filtered deck searches / R1 search and shuffle; REV01 > owner:1710: rejects unavailable rotation or wrong source without payment",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "character-count-fixtures#characterCountSetup",
+          "args": [
+            {
+              "$card": "owner:1710"
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.rotated",
+          "value": true
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "as": "before"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": "${before}"
+        }
+      ]
+    },
+    {
+      "name": "filtered deck searches / R1 search and shuffle; REV01 > owner:1710: snapshot reproduces card movement and deterministic shuffle",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "character-count-fixtures#characterCountSetup",
+          "args": [
+            {
+              "$card": "owner:1710"
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "each": "state.instances[*ownerSeat=seat-human&zone=deck].$map:id",
+          "path": "state.instances.${item}.zone",
+          "value": "outside"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:765",
+          "zone": "deck",
+          "as": "d0"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:765",
+          "zone": "deck",
+          "as": "d1"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:765",
+          "zone": "deck",
+          "as": "d2"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:765",
+          "zone": "deck",
+          "as": "d3"
+        },
+        {
+          "op": "set",
+          "path": "state.deckOrder.seat-human",
+          "value": [
+            "${d0}",
+            "${d1}",
+            "${d2}",
+            "${d3}"
+          ]
+        },
+        {
+          "op": "save",
+          "name": "snap"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "ambassador"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${d2}"
+        },
+        {
+          "op": "bind",
+          "value": [
+            "${d0}",
+            "${d1}",
+            "${d2}",
+            "${d3}"
+          ],
+          "as": "deckIds"
+        },
+        {
+          "op": "bind",
+          "path": "state.deckOrder.seat-human",
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances[*id in ${deckIds}].$map:zone",
+          "as": "zones"
+        },
+        {
+          "op": "restore",
+          "name": "snap"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "ambassador"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${d2}"
+        },
+        {
+          "op": "expect",
+          "path": "state.deckOrder.seat-human",
+          "equals": "${order}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[*id in ${deckIds}].$map:zone",
+          "equals": "${zones}"
+        }
+      ]
+    },
+    {
+      "name": "filtered deck searches / R1 search and shuffle; REV01 > owner:490: command path selects matching cards and shuffles remaining deck",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 50
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:490",
+          "zone": "hand",
+          "as": "subject"
+        },
+        {
+          "op": "find",
+          "definition": "fixture.human.ambassador",
+          "seat": "seat-human",
+          "as": "sponsor"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${sponsor}.rotated",
+          "value": false
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:585",
+          "zone": "support",
+          "as": "mage"
+        },
+        {
+          "op": "set",
+          "each": "state.instances[*ownerSeat=seat-human&zone=deck].$map:id",
+          "path": "state.instances.${item}.zone",
+          "value": "outside"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.event.gain-one",
+          "zone": "deck",
+          "as": "d0"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:661",
+          "zone": "deck",
+          "as": "d1"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:661",
+          "zone": "deck",
+          "as": "d2"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:661",
+          "zone": "deck",
+          "as": "d3"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:661",
+          "zone": "deck",
+          "as": "d4"
+        },
+        {
+          "op": "set",
+          "path": "state.deckOrder.seat-human",
+          "value": [
+            "${d0}",
+            "${d1}",
+            "${d2}",
+            "${d3}",
+            "${d4}"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${d0}.zone",
+          "equals": "deck"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${d1}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${d2}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${d3}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${d4}.zone",
+          "equals": "deck"
+        },
+        {
+          "op": "expect",
+          "path": "state.deckOrder.seat-human",
+          "notContains": "${d1}"
+        },
+        {
+          "op": "expect",
+          "path": "state.deckOrder.seat-human",
+          "notContains": "${d2}"
+        },
+        {
+          "op": "expect",
+          "path": "state.deckOrder.seat-human",
+          "notContains": "${d3}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${sponsor}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${mage}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.eventPlays[-1].irreversibleReason",
+          "contains": "Search and shuffle"
+        }
+      ]
+    },
+    {
+      "name": "filtered deck searches / R1 search and shuffle; REV01 > owner:490: no match still pays costs and shuffles without taking a card",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 50
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:490",
+          "zone": "hand",
+          "as": "subject"
+        },
+        {
+          "op": "find",
+          "definition": "fixture.human.ambassador",
+          "seat": "seat-human",
+          "as": "sponsor"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${sponsor}.rotated",
+          "value": false
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:585",
+          "zone": "support",
+          "as": "mage"
+        },
+        {
+          "op": "set",
+          "each": "state.instances[*ownerSeat=seat-human&zone=deck].$map:id",
+          "path": "state.instances.${item}.zone",
+          "value": "outside"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.event.gain-one",
+          "zone": "deck",
+          "as": "d0"
+        },
+        {
+          "op": "set",
+          "path": "state.deckOrder.seat-human",
+          "value": [
+            "${d0}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "as": "before"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${d0}.zone",
+          "equals": "deck"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "notEquals": "filtered-deck-search"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${before}",
+              5
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "filtered deck searches / R1 search and shuffle; REV01 > owner:490: rejects unavailable rotation or wrong source without payment",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 50
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:490",
+          "zone": "hand",
+          "as": "subject"
+        },
+        {
+          "op": "find",
+          "definition": "fixture.human.ambassador",
+          "seat": "seat-human",
+          "as": "sponsor"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${sponsor}.rotated",
+          "value": false
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:585",
+          "zone": "support",
+          "as": "mage"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${mage}.rotated",
+          "value": true
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "as": "before"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": "${before}"
+        }
+      ]
+    },
+    {
+      "name": "filtered deck searches / R1 search and shuffle; REV01 > owner:490: snapshot reproduces card movement and deterministic shuffle",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 50
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:490",
+          "zone": "hand",
+          "as": "subject"
+        },
+        {
+          "op": "find",
+          "definition": "fixture.human.ambassador",
+          "seat": "seat-human",
+          "as": "sponsor"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${sponsor}.rotated",
+          "value": false
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:585",
+          "zone": "support",
+          "as": "mage"
+        },
+        {
+          "op": "set",
+          "each": "state.instances[*ownerSeat=seat-human&zone=deck].$map:id",
+          "path": "state.instances.${item}.zone",
+          "value": "outside"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:661",
+          "zone": "deck",
+          "as": "d0"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:661",
+          "zone": "deck",
+          "as": "d1"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:661",
+          "zone": "deck",
+          "as": "d2"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:661",
+          "zone": "deck",
+          "as": "d3"
+        },
+        {
+          "op": "set",
+          "path": "state.deckOrder.seat-human",
+          "value": [
+            "${d0}",
+            "${d1}",
+            "${d2}",
+            "${d3}"
+          ]
+        },
+        {
+          "op": "save",
+          "name": "snap"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "bind",
+          "value": [
+            "${d0}",
+            "${d1}",
+            "${d2}",
+            "${d3}"
+          ],
+          "as": "deckIds"
+        },
+        {
+          "op": "bind",
+          "path": "state.deckOrder.seat-human",
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances[*id in ${deckIds}].$map:zone",
+          "as": "zones"
+        },
+        {
+          "op": "restore",
+          "name": "snap"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.deckOrder.seat-human",
+          "equals": "${order}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[*id in ${deckIds}].$map:zone",
+          "equals": "${zones}"
+        }
+      ]
+    },
+    {
+      "name": "filtered deck searches / R1 search and shuffle; REV01 > owner:209: blanked, neutralized and departed sources cannot activate",
+      "steps": [
+        {
+          "op": "for",
+          "over": {
+            "pair": [
+              {
+                "field": "suppressed",
+                "value": true
+              },
+              {
+                "field": "neutralized",
+                "value": true
+              },
+              {
+                "field": "zone",
+                "value": "discard"
+              }
+            ]
+          },
+          "steps": [
+            {
+              "op": "base",
+              "fixture": "character-count-fixtures#characterCountSetup",
+              "args": [
+                {
+                  "$card": "owner:209"
+                }
+              ]
+            },
+            {
+              "op": "set",
+              "path": "state.instances.${subject}.${pair.field}",
+              "value": "${pair.value}"
+            },
+            {
+              "op": "action",
+              "actor": "seat-human",
+              "option": "activate:${subject}",
+              "allowError": true
+            },
+            {
+              "op": "expect",
+              "path": "result.ok",
+              "equals": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "filtered deck searches / R1 search and shuffle; REV01 > owner:1381: blanked, neutralized and departed sources cannot activate",
+      "steps": [
+        {
+          "op": "for",
+          "over": {
+            "pair": [
+              {
+                "field": "suppressed",
+                "value": true
+              },
+              {
+                "field": "neutralized",
+                "value": true
+              },
+              {
+                "field": "zone",
+                "value": "discard"
+              }
+            ]
+          },
+          "steps": [
+            {
+              "op": "base",
+              "fixture": "character-count-fixtures#characterCountSetup",
+              "args": [
+                {
+                  "$card": "owner:1381"
+                }
+              ]
+            },
+            {
+              "op": "set",
+              "path": "state.instances.${subject}.${pair.field}",
+              "value": "${pair.value}"
+            },
+            {
+              "op": "action",
+              "actor": "seat-human",
+              "option": "activate:${subject}",
+              "allowError": true
+            },
+            {
+              "op": "expect",
+              "path": "result.ok",
+              "equals": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "filtered deck searches / R1 search and shuffle; REV01 > owner:1444: blanked, neutralized and departed sources cannot activate",
+      "steps": [
+        {
+          "op": "for",
+          "over": {
+            "pair": [
+              {
+                "field": "suppressed",
+                "value": true
+              },
+              {
+                "field": "neutralized",
+                "value": true
+              },
+              {
+                "field": "zone",
+                "value": "discard"
+              }
+            ]
+          },
+          "steps": [
+            {
+              "op": "base",
+              "fixture": "character-count-fixtures#characterCountSetup",
+              "args": [
+                {
+                  "$card": "owner:1444"
+                }
+              ]
+            },
+            {
+              "op": "set",
+              "path": "state.instances.${subject}.${pair.field}",
+              "value": "${pair.value}"
+            },
+            {
+              "op": "action",
+              "actor": "seat-human",
+              "option": "activate:${subject}",
+              "allowError": true
+            },
+            {
+              "op": "expect",
+              "path": "result.ok",
+              "equals": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "filtered deck searches / R1 search and shuffle; REV01 > owner:1710: blanked, neutralized and departed sources cannot activate",
+      "steps": [
+        {
+          "op": "for",
+          "over": {
+            "pair": [
+              {
+                "field": "suppressed",
+                "value": true
+              },
+              {
+                "field": "neutralized",
+                "value": true
+              },
+              {
+                "field": "zone",
+                "value": "discard"
+              }
+            ]
+          },
+          "steps": [
+            {
+              "op": "base",
+              "fixture": "character-count-fixtures#characterCountSetup",
+              "args": [
+                {
+                  "$card": "owner:1710"
+                }
+              ]
+            },
+            {
+              "op": "set",
+              "path": "state.instances.${subject}.${pair.field}",
+              "value": "${pair.value}"
+            },
+            {
+              "op": "action",
+              "actor": "seat-human",
+              "option": "activate:${subject}",
+              "allowError": true
+            },
+            {
+              "op": "expect",
+              "path": "result.ok",
+              "equals": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "filtered deck searches / R1 search and shuffle; REV01 > owner:1381: choose any matching card, keep choices private, reject stale/nonmatching choices",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "character-count-fixtures#characterCountSetup",
+          "args": [
+            {
+              "$card": "owner:1381"
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "each": "state.instances[*ownerSeat=seat-human&zone=deck].$map:id",
+          "path": "state.instances.${item}.zone",
+          "value": "outside"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1156",
+          "zone": "deck",
+          "as": "d0"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.event.gain-one",
+          "zone": "deck",
+          "as": "d1"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1156",
+          "zone": "deck",
+          "as": "d2"
+        },
+        {
+          "op": "set",
+          "path": "state.deckOrder.seat-human",
+          "value": [
+            "${d0}",
+            "${d1}",
+            "${d2}"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "filtered-deck-search"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn.pending.decision",
+          "equals": null
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn.legalActions",
+          "equals": []
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.pending.decision.options.$map:id",
+          "equals": [
+            "${d0}",
+            "${d2}"
+          ]
+        },
+        {
+          "op": "save",
+          "name": "snap"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${d1}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "restore",
+          "name": "snap"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${d2}.zone",
+          "value": "discard"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${d2}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "restore",
+          "name": "snap"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.zone",
+          "value": "discard"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${d2}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${d2}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${d0}.zone",
+          "equals": "deck"
+        }
+      ]
+    },
+    {
+      "name": "filtered deck searches / R1 search and shuffle; REV01 > owner:1710: choose any matching card, keep choices private, reject stale/nonmatching choices",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "character-count-fixtures#characterCountSetup",
+          "args": [
+            {
+              "$card": "owner:1710"
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "each": "state.instances[*ownerSeat=seat-human&zone=deck].$map:id",
+          "path": "state.instances.${item}.zone",
+          "value": "outside"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:765",
+          "zone": "deck",
+          "as": "d0"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.event.gain-one",
+          "zone": "deck",
+          "as": "d1"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:765",
+          "zone": "deck",
+          "as": "d2"
+        },
+        {
+          "op": "set",
+          "path": "state.deckOrder.seat-human",
+          "value": [
+            "${d0}",
+            "${d1}",
+            "${d2}"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "ambassador"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "filtered-deck-search"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn.pending.decision",
+          "equals": null
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn.legalActions",
+          "equals": []
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.pending.decision.options.$map:id",
+          "equals": [
+            "${d0}",
+            "${d2}"
+          ]
+        },
+        {
+          "op": "save",
+          "name": "snap"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${d1}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "restore",
+          "name": "snap"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${d2}.zone",
+          "value": "discard"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${d2}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "restore",
+          "name": "snap"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.zone",
+          "value": "discard"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${d2}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${d2}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${d0}.zone",
+          "equals": "deck"
+        }
+      ]
+    },
+    {
+      "name": "filtered deck searches / R1 search and shuffle; REV01 > Yabc: eight-influence mode accepts Brakiri characters/fleets but not locations or other species",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "character-count-fixtures#characterCountSetup",
+          "args": [
+            {
+              "$card": "owner:1710"
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "each": "state.instances[*ownerSeat=seat-human&zone=deck].$map:id",
+          "path": "state.instances.${item}.zone",
+          "value": "outside"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:163",
+          "zone": "deck",
+          "as": "d0"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:167",
+          "zone": "deck",
+          "as": "d1"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:305",
+          "zone": "deck",
+          "as": "d2"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:661",
+          "zone": "deck",
+          "as": "d3"
+        },
+        {
+          "op": "set",
+          "path": "state.deckOrder.seat-human",
+          "value": [
+            "${d0}",
+            "${d1}",
+            "${d2}",
+            "${d3}"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "character-or-fleet"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options.$map:id",
+          "equals": [
+            "${d1}",
+            "${d2}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "as": "before"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${d1}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${d1}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "expect",
+          "path": "$before",
+          "atLeast": 8
+        }
+      ]
+    },
+    {
+      "name": "filtered deck searches / R1 search and shuffle; REV01 > Kendarr: explicit requirement matches, generic mentions of others' requirements do not",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "character-count-fixtures#characterCountSetup",
+          "args": [
+            {
+              "$card": "owner:1381"
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "each": "state.instances[*ownerSeat=seat-human&zone=deck].$map:id",
+          "path": "state.instances.${item}.zone",
+          "value": "outside"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:812",
+          "zone": "deck",
+          "as": "d0"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1381",
+          "zone": "deck",
+          "as": "d1"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1531",
+          "zone": "deck",
+          "as": "d2"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1156",
+          "zone": "deck",
+          "as": "d3"
+        },
+        {
+          "op": "set",
+          "path": "state.deckOrder.seat-human",
+          "value": [
+            "${d0}",
+            "${d1}",
+            "${d2}",
+            "${d3}"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options.$map:id",
+          "equals": [
+            "${d2}",
+            "${d3}"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "filtered deck searches / R1 search and shuffle; REV01 > Faces in Stone: first three characters, not any three; fewer than three take all available",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 50
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:490",
+          "zone": "hand",
+          "as": "subject"
+        },
+        {
+          "op": "find",
+          "definition": "fixture.human.ambassador",
+          "seat": "seat-human",
+          "as": "sponsor"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${sponsor}.rotated",
+          "value": false
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:585",
+          "zone": "support",
+          "as": "mage"
+        },
+        {
+          "op": "set",
+          "each": "state.instances[*ownerSeat=seat-human&zone=deck].$map:id",
+          "path": "state.instances.${item}.zone",
+          "value": "outside"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:661",
+          "zone": "deck",
+          "as": "d0"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:163",
+          "zone": "deck",
+          "as": "d1"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:840",
+          "zone": "deck",
+          "as": "d2"
+        },
+        {
+          "op": "set",
+          "path": "state.deckOrder.seat-human",
+          "value": [
+            "${d0}",
+            "${d1}",
+            "${d2}"
+          ]
+        },
+        {
+          "op": "bind",
+          "value": [
+            "${d0}",
+            "${d1}",
+            "${d2}"
+          ],
+          "as": "deckIds"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[*id in ${deckIds}].$map:zone",
+          "equals": [
+            "hand",
+            "deck",
+            "hand"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.eventPlays[-1].irreversibleReason",
+          "contains": "Search and shuffle"
+        }
+      ]
+    },
+    {
+      "name": "filtered deck searches / R1 search and shuffle; REV01 > Faces in Stone: rotation chooser rechecks both cards and affordability after snapshot",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 50
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:490",
+          "zone": "hand",
+          "as": "subject"
+        },
+        {
+          "op": "find",
+          "definition": "fixture.human.ambassador",
+          "seat": "seat-human",
+          "as": "sponsor"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${sponsor}.rotated",
+          "value": false
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:585",
+          "zone": "support",
+          "as": "mage"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:66",
+          "zone": "support"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "event-rotation-cost"
+        },
+        {
+          "op": "save",
+          "name": "snap"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${mage}.rotated",
+          "value": true
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${mage}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "restore",
+          "name": "snap"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${sponsor}.rotated",
+          "value": true
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${mage}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "restore",
+          "name": "snap"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 4
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${mage}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${mage}.rotated",
+          "equals": false
+        },
+        {
+          "op": "restore",
+          "name": "snap"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${mage}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "discard"
+        }
+      ]
+    },
+    {
+      "name": "filtered deck searches / R1 search and shuffle; REV01 > owner:209: empty main deck is a completed search, not a draw or Crusade-pile search",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "character-count-fixtures#characterCountSetup",
+          "args": [
+            {
+              "$card": "owner:209"
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "each": "state.instances[*ownerSeat=seat-human&zone=deck].$map:id",
+          "path": "state.instances.${item}.zone",
+          "value": "outside"
+        },
+        {
+          "op": "set",
+          "path": "state.deckOrder.seat-human",
+          "value": []
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:163",
+          "zone": "outside",
+          "as": "outside"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.deckOrder.seat-human",
+          "equals": []
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${outside}.zone",
+          "equals": "outside"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "notEquals": "filtered-deck-search"
+        }
+      ]
+    },
+    {
+      "name": "filtered deck searches / R1 search and shuffle; REV01 > owner:1381: empty main deck is a completed search, not a draw or Crusade-pile search",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "character-count-fixtures#characterCountSetup",
+          "args": [
+            {
+              "$card": "owner:1381"
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "each": "state.instances[*ownerSeat=seat-human&zone=deck].$map:id",
+          "path": "state.instances.${item}.zone",
+          "value": "outside"
+        },
+        {
+          "op": "set",
+          "path": "state.deckOrder.seat-human",
+          "value": []
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1156",
+          "zone": "outside",
+          "as": "outside"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.deckOrder.seat-human",
+          "equals": []
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${outside}.zone",
+          "equals": "outside"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "notEquals": "filtered-deck-search"
+        }
+      ]
+    },
+    {
+      "name": "filtered deck searches / R1 search and shuffle; REV01 > owner:1444: empty main deck is a completed search, not a draw or Crusade-pile search",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "character-count-fixtures#characterCountSetup",
+          "args": [
+            {
+              "$card": "owner:1444"
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "each": "state.instances[*ownerSeat=seat-human&zone=deck].$map:id",
+          "path": "state.instances.${item}.zone",
+          "value": "outside"
+        },
+        {
+          "op": "set",
+          "path": "state.deckOrder.seat-human",
+          "value": []
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:309",
+          "zone": "outside",
+          "as": "outside"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.deckOrder.seat-human",
+          "equals": []
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${outside}.zone",
+          "equals": "outside"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "notEquals": "filtered-deck-search"
+        }
+      ]
+    },
+    {
+      "name": "filtered deck searches / R1 search and shuffle; REV01 > owner:1710: empty main deck is a completed search, not a draw or Crusade-pile search",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "character-count-fixtures#characterCountSetup",
+          "args": [
+            {
+              "$card": "owner:1710"
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "each": "state.instances[*ownerSeat=seat-human&zone=deck].$map:id",
+          "path": "state.instances.${item}.zone",
+          "value": "outside"
+        },
+        {
+          "op": "set",
+          "path": "state.deckOrder.seat-human",
+          "value": []
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:765",
+          "zone": "outside",
+          "as": "outside"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "ambassador"
+        },
+        {
+          "op": "expect",
+          "path": "state.deckOrder.seat-human",
+          "equals": []
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${outside}.zone",
+          "equals": "outside"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "notEquals": "filtered-deck-search"
+        }
+      ]
+    },
+    {
+      "name": "filtered deck searches / R1 search and shuffle; REV01 > owner:490: empty main deck is a completed search, not a draw or Crusade-pile search",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 50
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:490",
+          "zone": "hand",
+          "as": "subject"
+        },
+        {
+          "op": "find",
+          "definition": "fixture.human.ambassador",
+          "seat": "seat-human",
+          "as": "sponsor"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${sponsor}.rotated",
+          "value": false
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:585",
+          "zone": "support",
+          "as": "mage"
+        },
+        {
+          "op": "set",
+          "each": "state.instances[*ownerSeat=seat-human&zone=deck].$map:id",
+          "path": "state.instances.${item}.zone",
+          "value": "outside"
+        },
+        {
+          "op": "set",
+          "path": "state.deckOrder.seat-human",
+          "value": []
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:661",
+          "zone": "outside",
+          "as": "outside"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.deckOrder.seat-human",
+          "equals": []
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${outside}.zone",
+          "equals": "outside"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "notEquals": "filtered-deck-search"
+        }
+      ]
+    },
+    {
+      "name": "filtered deck searches / R1 search and shuffle; REV01 > Faces in Stone: search cannot be reversed by Not Meant to Be and Unique remains consumed",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 50
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:490",
+          "zone": "hand",
+          "as": "subject"
+        },
+        {
+          "op": "find",
+          "definition": "fixture.human.ambassador",
+          "seat": "seat-human",
+          "as": "sponsor"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${sponsor}.rotated",
+          "value": false
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:585",
+          "zone": "support",
+          "as": "mage"
+        },
+        {
+          "op": "set",
+          "each": "state.instances[*ownerSeat=seat-human&zone=deck].$map:id",
+          "path": "state.instances.${item}.zone",
+          "value": "outside"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:661",
+          "zone": "deck",
+          "as": "d0"
+        },
+        {
+          "op": "set",
+          "path": "state.deckOrder.seat-human",
+          "value": [
+            "${d0}"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "published.not-meant-to-be",
+          "zone": "hand",
+          "as": "reversal"
+        },
+        {
+          "op": "set",
+          "path": "state.lastChanceSequence.seat-narn",
+          "value": -1
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${reversal}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${d0}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "bind",
+          "path": "catalog.owner:490.identityKey",
+          "as": "key"
+        },
+        {
+          "op": "expect",
+          "path": "state.usedUnique",
+          "contains": "${key}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${reversal}.zone",
+          "equals": "hand"
+        }
+      ]
+    },
+    {
+      "name": "filtered deck searches / R1 search and shuffle; REV01 > Yabc: each mode pays its own cost, insufficient eight-influence mode leaves source ready",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "character-count-fixtures#characterCountSetup",
+          "args": [
+            {
+              "$card": "owner:1710"
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "each": "state.instances[*ownerSeat=seat-human&zone=deck].$map:id",
+          "path": "state.instances.${item}.zone",
+          "value": "outside"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:167",
+          "zone": "deck",
+          "as": "d0"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:305",
+          "zone": "deck",
+          "as": "d1"
+        },
+        {
+          "op": "set",
+          "path": "state.deckOrder.seat-human",
+          "value": [
+            "${d0}",
+            "${d1}"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 8
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 7
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "character-or-fleet",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "filtered deck searches / R1 search and shuffle; REV01 > Catherine: insufficient influence does not rotate, take a card or shuffle",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "character-count-fixtures#characterCountSetup",
+          "args": [
+            {
+              "$card": "owner:209"
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "each": "state.instances[*ownerSeat=seat-human&zone=deck].$map:id",
+          "path": "state.instances.${item}.zone",
+          "value": "outside"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:163",
+          "zone": "deck",
+          "as": "d0"
+        },
+        {
+          "op": "set",
+          "path": "state.deckOrder.seat-human",
+          "value": [
+            "${d0}"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 4
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${d0}.zone",
+          "equals": "deck"
+        },
+        {
+          "op": "expect",
+          "path": "state.deckOrder.seat-human",
+          "equals": [
+            "${d0}"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "filtered deck searches / R1 search and shuffle; REV01 > owner:209: actual legal-action menu offers no-target searches and hides blanked/unaffordable sources",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "character-count-fixtures#characterCountSetup",
+          "args": [
+            {
+              "$card": "owner:209"
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human"
+          ],
+          "as": "opts1"
+        },
+        {
+          "op": "expect",
+          "path": "$opts1.$map:id",
+          "contains": "activate:${subject}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human"
+          ],
+          "as": "opts2"
+        },
+        {
+          "op": "expect",
+          "path": "$opts2.$map:id",
+          "notContains": "activate:${subject}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human"
+          ],
+          "as": "opts3"
+        },
+        {
+          "op": "expect",
+          "path": "$opts3.$map:id",
+          "notContains": "activate:${subject}"
+        }
+      ]
+    },
+    {
+      "name": "filtered deck searches / R1 search and shuffle; REV01 > owner:1381: actual legal-action menu offers no-target searches and hides blanked/unaffordable sources",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "character-count-fixtures#characterCountSetup",
+          "args": [
+            {
+              "$card": "owner:1381"
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human"
+          ],
+          "as": "opts1"
+        },
+        {
+          "op": "expect",
+          "path": "$opts1.$map:id",
+          "contains": "activate:${subject}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human"
+          ],
+          "as": "opts2"
+        },
+        {
+          "op": "expect",
+          "path": "$opts2.$map:id",
+          "notContains": "activate:${subject}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": false
+        }
+      ]
+    },
+    {
+      "name": "filtered deck searches / R1 search and shuffle; REV01 > owner:1444: actual legal-action menu offers no-target searches and hides blanked/unaffordable sources",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "character-count-fixtures#characterCountSetup",
+          "args": [
+            {
+              "$card": "owner:1444"
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human"
+          ],
+          "as": "opts1"
+        },
+        {
+          "op": "expect",
+          "path": "$opts1.$map:id",
+          "contains": "activate:${subject}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human"
+          ],
+          "as": "opts2"
+        },
+        {
+          "op": "expect",
+          "path": "$opts2.$map:id",
+          "notContains": "activate:${subject}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human"
+          ],
+          "as": "opts3"
+        },
+        {
+          "op": "expect",
+          "path": "$opts3.$map:id",
+          "notContains": "activate:${subject}"
+        }
+      ]
+    },
+    {
+      "name": "filtered deck searches / R1 search and shuffle; REV01 > owner:1710: actual legal-action menu offers no-target searches and hides blanked/unaffordable sources",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "character-count-fixtures#characterCountSetup",
+          "args": [
+            {
+              "$card": "owner:1710"
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human"
+          ],
+          "as": "opts1"
+        },
+        {
+          "op": "expect",
+          "path": "$opts1.$map:id",
+          "contains": "activate:${subject}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human"
+          ],
+          "as": "opts2"
+        },
+        {
+          "op": "expect",
+          "path": "$opts2.$map:id",
+          "notContains": "activate:${subject}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human"
+          ],
+          "as": "opts3"
+        },
+        {
+          "op": "expect",
+          "path": "$opts3.$map:id",
+          "notContains": "activate:${subject}"
+        }
+      ]
+    },
+    {
+      "name": "filtered deck searches / R1 search and shuffle; REV01 > Faces in Stone: Unique blocks a later copy before rotation, payment or deck inspection",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 50
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:490",
+          "zone": "hand",
+          "as": "subject"
+        },
+        {
+          "op": "find",
+          "definition": "fixture.human.ambassador",
+          "seat": "seat-human",
+          "as": "sponsor"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${sponsor}.rotated",
+          "value": false
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:585",
+          "zone": "support",
+          "as": "mage"
+        },
+        {
+          "op": "set",
+          "each": "state.instances[*ownerSeat=seat-human&zone=deck].$map:id",
+          "path": "state.instances.${item}.zone",
+          "value": "outside"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:661",
+          "zone": "deck",
+          "as": "d0"
+        },
+        {
+          "op": "set",
+          "path": "state.deckOrder.seat-human",
+          "value": [
+            "${d0}"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${sponsor}.rotated",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${mage}.rotated",
+          "value": false
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:490",
+          "zone": "hand",
+          "as": "copy"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "as": "before"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${copy}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": "${before}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${sponsor}.rotated",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${copy}.zone",
+          "equals": "hand"
+        }
+      ]
+    }
+  ]
+}
