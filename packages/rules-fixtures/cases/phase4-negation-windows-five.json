@@ -1,0 +1,5847 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/phase4-negation-windows-five.test.ts",
+  "tests": [
+    {
+      "name": "R2 p57 e7 Ja'Doc prevents the event before effects, retaining payment and not adding a successful event",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "negation-windows-five-fixtures#setup"
+        },
+        {
+          "op": "bind",
+          "as": "otherAmb",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId"
+        },
+        {
+          "op": "bind",
+          "as": "before",
+          "path": "state.factions[seatId=seat-narn].influenceRating"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.event.gain-one",
+          "zone": "hand",
+          "as": "card"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${card}"
+        },
+        {
+          "op": "bind",
+          "as": "pH",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "pN",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "pL",
+          "path": "view.seat-league"
+        },
+        {
+          "op": "bind",
+          "as": "pS",
+          "path": "view.spectator"
+        },
+        {
+          "op": "restart",
+          "as": "snap"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${pH}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${pN}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-league",
+          "equals": "${pL}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${pS}"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "card-play-negation"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${subject}|jadoc"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${card}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "equals": "${before}"
+        },
+        {
+          "op": "expect",
+          "path": "state.eventPlays",
+          "none": {
+            "sourceInstanceId": "${card}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Declining a declared event resumes its effects exactly once after a snapshot",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "negation-windows-five-fixtures#setup"
+        },
+        {
+          "op": "bind",
+          "as": "otherAmb",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId"
+        },
+        {
+          "op": "bind",
+          "as": "before",
+          "path": "state.factions[seatId=seat-narn].influenceRating"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.event.gain-one",
+          "zone": "hand",
+          "as": "card"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${card}"
+        },
+        {
+          "op": "bind",
+          "as": "pH",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "pN",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "pL",
+          "path": "view.seat-league"
+        },
+        {
+          "op": "bind",
+          "as": "pS",
+          "path": "view.spectator"
+        },
+        {
+          "op": "restart",
+          "as": "e"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${pH}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${pN}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-league",
+          "equals": "${pL}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${pS}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "decline"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${card}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "equals": {
+            "$add": [
+              "${before}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.eventPlays[*sourceInstanceId=${card}]",
+          "length": 1
+        },
+        {
+          "op": "expect",
+          "path": "state.cardPlayWindow",
+          "absent": true
+        }
+      ]
+    },
+    {
+      "name": "Ja'Doc excludes rotated",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "negation-windows-five-fixtures#setup"
+        },
+        {
+          "op": "bind",
+          "as": "otherAmb",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.rotated",
+          "value": true
+        },
+        {
+          "op": "bind",
+          "as": "before",
+          "path": "state.factions[seatId=seat-narn].influenceRating"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.event.gain-one",
+          "zone": "hand",
+          "as": "card"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${card}"
+        },
+        {
+          "op": "expect",
+          "path": "state.cardPlayWindow",
+          "absent": true
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "equals": {
+            "$add": [
+              "${before}",
+              1
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Ja'Doc excludes neutralized",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "negation-windows-five-fixtures#setup"
+        },
+        {
+          "op": "bind",
+          "as": "otherAmb",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.neutralized",
+          "value": true
+        },
+        {
+          "op": "bind",
+          "as": "before",
+          "path": "state.factions[seatId=seat-narn].influenceRating"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.event.gain-one",
+          "zone": "hand",
+          "as": "card"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${card}"
+        },
+        {
+          "op": "expect",
+          "path": "state.cardPlayWindow",
+          "absent": true
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "equals": {
+            "$add": [
+              "${before}",
+              1
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Ja'Doc excludes suppressed",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "negation-windows-five-fixtures#setup"
+        },
+        {
+          "op": "bind",
+          "as": "otherAmb",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": true
+        },
+        {
+          "op": "bind",
+          "as": "before",
+          "path": "state.factions[seatId=seat-narn].influenceRating"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.event.gain-one",
+          "zone": "hand",
+          "as": "card"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${card}"
+        },
+        {
+          "op": "expect",
+          "path": "state.cardPlayWindow",
+          "absent": true
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "equals": {
+            "$add": [
+              "${before}",
+              1
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Ja'Doc excludes discard",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "negation-windows-five-fixtures#setup"
+        },
+        {
+          "op": "bind",
+          "as": "otherAmb",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId"
+        },
+        {
+          "op": "invoke",
+          "method": "removeInstance",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "before",
+          "path": "state.factions[seatId=seat-narn].influenceRating"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.event.gain-one",
+          "zone": "hand",
+          "as": "card"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${card}"
+        },
+        {
+          "op": "expect",
+          "path": "state.cardPlayWindow",
+          "absent": true
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "equals": {
+            "$add": [
+              "${before}",
+              1
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Sharrukin ready is a real optional payment",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "negation-windows-five-fixtures#setup",
+          "args": [
+            "owner:1349"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "otherAmb",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.rotated",
+          "value": false
+        },
+        {
+          "op": "bind",
+          "as": "rating",
+          "path": "state.factions[seatId=seat-human].influenceRating"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.event.gain-one",
+          "zone": "hand",
+          "as": "card"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${card}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "card-play-negation"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${subject}|sharrukin"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${card}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "equals": "${rating}"
+        }
+      ]
+    },
+    {
+      "name": "Sharrukin lose is a real optional payment",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "negation-windows-five-fixtures#setup",
+          "args": [
+            "owner:1349"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "otherAmb",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.rotated",
+          "value": true
+        },
+        {
+          "op": "bind",
+          "as": "rating",
+          "path": "state.factions[seatId=seat-human].influenceRating"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.event.gain-one",
+          "zone": "hand",
+          "as": "card"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${card}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "card-play-negation"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${subject}|sharrukin-lose"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${card}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "equals": {
+            "$add": [
+              "${rating}",
+              -2
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Sharrukin apply is a real optional payment",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "negation-windows-five-fixtures#setup",
+          "args": [
+            "owner:1349"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "otherAmb",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.rotated",
+          "value": true
+        },
+        {
+          "op": "bind",
+          "as": "rating",
+          "path": "state.factions[seatId=seat-human].influenceRating"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.event.gain-one",
+          "zone": "hand",
+          "as": "card"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${card}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "card-play-negation"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${subject}|sharrukin-apply"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${card}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "equals": "${rating}"
+        }
+      ]
+    },
+    {
+      "name": "Contingencies are placed on the actual ambassador",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "negation-windows-five-fixtures#setup",
+          "args": [
+            "owner:863",
+            "hand"
+          ],
+          "as": "first"
+        },
+        {
+          "op": "invoke",
+          "method": "moveZone",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "hand"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.faceDown",
+          "value": true
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "place:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.faceDown",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 0
+        },
+        {
+          "op": "base",
+          "fixture": "negation-windows-five-fixtures#setup",
+          "args": [
+            "owner:1591",
+            "hand"
+          ],
+          "as": "second"
+        },
+        {
+          "op": "invoke",
+          "method": "moveZone",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "hand"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.faceDown",
+          "value": true
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "place:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.faceDown",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "owner:1320 negates a Shadow requirement targeting a faction",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "negation-windows-five-fixtures#setup",
+          "args": [
+            "owner:1320"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "otherAmb",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.marks.shadow",
+          "value": 1
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${otherAmb}.marks.shadow",
+          "value": 1
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:539",
+          "zone": "hand",
+          "as": "card"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${card}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "${host}"
+        },
+        {
+          "op": "bind",
+          "as": "pH",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "pN",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "pL",
+          "path": "view.seat-league"
+        },
+        {
+          "op": "bind",
+          "as": "pS",
+          "path": "view.spectator"
+        },
+        {
+          "op": "restart",
+          "as": "snap"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${pH}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${pN}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-league",
+          "equals": "${pL}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${pS}"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "card-play-negation"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${subject}|senator"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${card}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-narn].appliedInfluence",
+          "equals": 6
+        },
+        {
+          "op": "expect",
+          "path": "state.eventPlays",
+          "none": {
+            "sourceInstanceId": "${card}"
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.marks.shadow",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "owner:863 negates a Shadow requirement targeting a faction",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "negation-windows-five-fixtures#setup",
+          "args": [
+            "owner:863"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "otherAmb",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId"
+        },
+        {
+          "op": "invoke",
+          "method": "moveZone",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "hand"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.faceDown",
+          "value": true
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "place:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.faceDown",
+          "equals": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.marks.conspiracy",
+          "value": 3
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${otherAmb}.marks.shadow",
+          "value": 1
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:539",
+          "zone": "hand",
+          "as": "card"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${card}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "${host}"
+        },
+        {
+          "op": "bind",
+          "as": "pH",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "pN",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "pL",
+          "path": "view.seat-league"
+        },
+        {
+          "op": "bind",
+          "as": "pS",
+          "path": "view.spectator"
+        },
+        {
+          "op": "restart",
+          "as": "snap1"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${pH}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${pN}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-league",
+          "equals": "${pL}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${pS}"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "card-play-negation"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${subject}|masters"
+        },
+        {
+          "op": "bind",
+          "as": "qH",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "qN",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "qL",
+          "path": "view.seat-league"
+        },
+        {
+          "op": "bind",
+          "as": "qS",
+          "path": "view.spectator"
+        },
+        {
+          "op": "restart",
+          "as": "snap2"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${qH}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${qN}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-league",
+          "equals": "${qL}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${qS}"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "negate"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${card}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-narn].appliedInfluence",
+          "equals": 6
+        },
+        {
+          "op": "expect",
+          "path": "state.eventPlays",
+          "none": {
+            "sourceInstanceId": "${card}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Masters may reveal below the threshold, but cannot negate",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "negation-windows-five-fixtures#setup",
+          "args": [
+            "owner:863"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "otherAmb",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId"
+        },
+        {
+          "op": "invoke",
+          "method": "moveZone",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "hand"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.faceDown",
+          "value": true
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "place:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.faceDown",
+          "equals": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.marks.conspiracy",
+          "value": 2
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${otherAmb}.marks.shadow",
+          "value": 1
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:539",
+          "zone": "hand",
+          "as": "card"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${card}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "${host}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "card-play-negation"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${subject}|masters"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options.$map:id",
+          "equals": [
+            "decline"
+          ]
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "decline"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.eventPlays[-1].definitionId",
+          "equals": "owner:539"
+        }
+      ]
+    },
+    {
+      "name": "Rumors negates an aftermath then bars the same printing name only for that recipient and turn",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "negation-windows-five-fixtures#setup",
+          "args": [
+            "owner:1591"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "otherAmb",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId"
+        },
+        {
+          "op": "invoke",
+          "method": "moveZone",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "hand"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.faceDown",
+          "value": true
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "place:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.faceDown",
+          "equals": true
+        },
+        {
+          "op": "serial",
+          "as": "cs"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "military",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "status": "resolved",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${host}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "oppose",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy"
+                }
+              ],
+              "won": false,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "cid",
+          "path": "state.conflicts[0].id"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "set",
+          "path": "state.resolvingConflictId",
+          "value": "${cid}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:1048",
+          "zone": "hand",
+          "as": "a"
+        },
+        {
+          "op": "invoke",
+          "method": "finishAftermathPlay",
+          "args": [
+            "seat-narn",
+            {
+              "$ref": "state.instances.${a}"
+            },
+            {
+              "$ref": "state.conflicts[id=${cid}]"
+            },
+            [
+              "seat:seat-human"
+            ]
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "pH",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "pN",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "pL",
+          "path": "view.seat-league"
+        },
+        {
+          "op": "bind",
+          "as": "pS",
+          "path": "view.spectator"
+        },
+        {
+          "op": "restart",
+          "as": "snap"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${pH}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${pN}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-league",
+          "equals": "${pL}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${pS}"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "card-play-negation"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${subject}|rumors"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${a}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.aftermathPlays",
+          "none": {
+            "definitionId": "owner:1048"
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "aftermathNameBanned",
+          "args": [
+            "Ostracized",
+            "seat-human"
+          ],
+          "as": "b1"
+        },
+        {
+          "op": "expect",
+          "path": "$b1",
+          "equals": true
+        },
+        {
+          "op": "invoke",
+          "method": "aftermathNameBanned",
+          "args": [
+            "Ostracized",
+            "seat-narn"
+          ],
+          "as": "b2"
+        },
+        {
+          "op": "expect",
+          "path": "$b2",
+          "equals": false
+        },
+        {
+          "op": "bind",
+          "as": "turn",
+          "path": "state.turn"
+        },
+        {
+          "op": "set",
+          "path": "state.turn",
+          "value": {
+            "$add": [
+              "${turn}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "aftermathNameBanned",
+          "args": [
+            "Ostracized",
+            "seat-human"
+          ],
+          "as": "b3"
+        },
+        {
+          "op": "expect",
+          "path": "$b3",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Unready Sharrukin lose retains the original six-influence application",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "negation-windows-five-fixtures#setup",
+          "args": [
+            "owner:1349"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "otherAmb",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.rotated",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${otherAmb}.marks.shadow",
+          "value": 1
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:539",
+          "zone": "hand",
+          "as": "card"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${card}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "${host}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "card-play-negation"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${subject}|sharrukin-lose"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-narn].appliedInfluence",
+          "equals": 6
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "equals": 48
+        }
+      ]
+    },
+    {
+      "name": "Unready Sharrukin apply retains the original six-influence application",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "negation-windows-five-fixtures#setup",
+          "args": [
+            "owner:1349"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "otherAmb",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.rotated",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${otherAmb}.marks.shadow",
+          "value": 1
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:539",
+          "zone": "hand",
+          "as": "card"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${card}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "${host}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options[id$=|sharrukin-apply].label",
+          "contains": "6 influence"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "card-play-negation"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${subject}|sharrukin-apply"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-narn].appliedInfluence",
+          "equals": 6
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 6
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "equals": 50
+        }
+      ]
+    },
+    {
+      "name": "An unready Sharrukin cannot offer unaffordable application or a two-influence loss below the floor",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "negation-windows-five-fixtures#setup",
+          "args": [
+            "owner:1349"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "otherAmb",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.rotated",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 3
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 3
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${otherAmb}.marks.shadow",
+          "value": 1
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:539",
+          "zone": "hand",
+          "as": "card"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${card}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "${host}"
+        },
+        {
+          "op": "expect",
+          "path": "state.cardPlayWindow",
+          "absent": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-narn].appliedInfluence",
+          "equals": 6
+        }
+      ]
+    },
+    {
+      "name": "Ja'Doc negation retains the actual variable payment without granting the elder bonus",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "negation-windows-five-fixtures#setup"
+        },
+        {
+          "op": "bind",
+          "as": "otherAmb",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${otherAmb}.marks.shadow",
+          "value": 1
+        },
+        {
+          "op": "bind",
+          "as": "shadow",
+          "path": "state.shadowInfluence"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:49",
+          "zone": "hand",
+          "as": "card"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${card}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "7"
+        },
+        {
+          "op": "expect",
+          "path": "state.cardPlayWindow.influence",
+          "equals": 7
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "card-play-negation"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${subject}|jadoc"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-narn].appliedInfluence",
+          "equals": 7
+        },
+        {
+          "op": "expect",
+          "path": "state.shadowInfluence",
+          "equals": "${shadow}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${card}.zone",
+          "equals": "discard"
+        }
+      ]
+    },
+    {
+      "name": "R2 p57 e6 a negated Unique event can be played again, with a fresh normal cost",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "negation-windows-five-fixtures#setup"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.narn.cruiser",
+          "zone": "support",
+          "as": "fleet"
+        },
+        {
+          "op": "bind",
+          "as": "uk",
+          "path": "catalog.owner:480.identityKey"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:480",
+          "zone": "hand",
+          "as": "card"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${card}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "card-play-negation"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${subject}|jadoc"
+        },
+        {
+          "op": "expect",
+          "path": "state.usedUnique",
+          "notContains": "${uk}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${fleet}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:480",
+          "zone": "hand",
+          "as": "copy"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${copy}"
+        },
+        {
+          "op": "expect",
+          "path": "state.usedUnique",
+          "contains": "${uk}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${fleet}.zone",
+          "equals": "discard"
+        }
+      ]
+    },
+    {
+      "name": "A stale source entry rejects the reaction without spending its costs",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "negation-windows-five-fixtures#setup"
+        },
+        {
+          "op": "bind",
+          "as": "otherAmb",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${otherAmb}.marks.shadow",
+          "value": 1
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:539",
+          "zone": "hand",
+          "as": "card"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${card}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "${host}"
+        },
+        {
+          "op": "bind",
+          "as": "eg",
+          "path": "state.instances.${subject}.entryGeneration"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.entryGeneration",
+          "value": {
+            "$add": [
+              "${eg}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "as": "bInst",
+          "path": "state.instances"
+        },
+        {
+          "op": "bind",
+          "as": "bFac",
+          "path": "state.factions"
+        },
+        {
+          "op": "bind",
+          "as": "bOps",
+          "path": "state.operations"
+        },
+        {
+          "op": "bind",
+          "as": "bPend",
+          "path": "state.pending"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${subject}|jadoc",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances",
+          "equals": "${bInst}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions",
+          "equals": "${bFac}"
+        },
+        {
+          "op": "expect",
+          "path": "state.operations",
+          "equals": "${bOps}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending",
+          "equals": "${bPend}"
+        }
+      ]
+    },
+    {
+      "name": "A stale declared entry rejects the reaction without spending its costs",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "negation-windows-five-fixtures#setup"
+        },
+        {
+          "op": "bind",
+          "as": "otherAmb",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${otherAmb}.marks.shadow",
+          "value": 1
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:539",
+          "zone": "hand",
+          "as": "card"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${card}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "${host}"
+        },
+        {
+          "op": "bind",
+          "as": "eg",
+          "path": "state.instances.${card}.entryGeneration"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${card}.entryGeneration",
+          "value": {
+            "$add": [
+              "${eg}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "as": "bInst",
+          "path": "state.instances"
+        },
+        {
+          "op": "bind",
+          "as": "bFac",
+          "path": "state.factions"
+        },
+        {
+          "op": "bind",
+          "as": "bOps",
+          "path": "state.operations"
+        },
+        {
+          "op": "bind",
+          "as": "bPend",
+          "path": "state.pending"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${subject}|jadoc",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances",
+          "equals": "${bInst}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions",
+          "equals": "${bFac}"
+        },
+        {
+          "op": "expect",
+          "path": "state.operations",
+          "equals": "${bOps}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending",
+          "equals": "${bPend}"
+        }
+      ]
+    },
+    {
+      "name": "A stale target entry rejects the reaction without spending its costs",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "negation-windows-five-fixtures#setup"
+        },
+        {
+          "op": "bind",
+          "as": "otherAmb",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${otherAmb}.marks.shadow",
+          "value": 1
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:539",
+          "zone": "hand",
+          "as": "card"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${card}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "${host}"
+        },
+        {
+          "op": "bind",
+          "as": "eg",
+          "path": "state.instances.${host}.entryGeneration"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.entryGeneration",
+          "value": {
+            "$add": [
+              "${eg}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "as": "bInst",
+          "path": "state.instances"
+        },
+        {
+          "op": "bind",
+          "as": "bFac",
+          "path": "state.factions"
+        },
+        {
+          "op": "bind",
+          "as": "bOps",
+          "path": "state.operations"
+        },
+        {
+          "op": "bind",
+          "as": "bPend",
+          "path": "state.pending"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${subject}|jadoc",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances",
+          "equals": "${bInst}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions",
+          "equals": "${bFac}"
+        },
+        {
+          "op": "expect",
+          "path": "state.operations",
+          "equals": "${bOps}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending",
+          "equals": "${bPend}"
+        }
+      ]
+    },
+    {
+      "name": "The declared hand event is public while the reacting player's unrelated hand remains private",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "negation-windows-five-fixtures#setup"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:49",
+          "zone": "hand",
+          "as": "hidden"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.event.gain-one",
+          "zone": "hand",
+          "as": "card"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${card}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator.$json",
+          "contains": "fixture.event.gain-one"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator.$json",
+          "notContains": "${hidden}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator.$json",
+          "notContains": "|jadoc"
+        }
+      ]
+    },
+    {
+      "name": "A nonmatching facedown contingency gets the same private opportunity without leaking eligibility",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "negation-windows-five-fixtures#setup",
+          "args": [
+            "owner:863"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "moveZone",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "hand"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.faceDown",
+          "value": true
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "place:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.faceDown",
+          "equals": true
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.event.gain-one",
+          "zone": "hand",
+          "as": "card"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${card}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "card-play-negation"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options.$map:id",
+          "equals": [
+            "decline"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn.$json",
+          "notContains": "Manipulate the Masters"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "decline"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.faceDown",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "Senator Young cannot negate an ordinary event without a Shadow requirement",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "negation-windows-five-fixtures#setup",
+          "args": [
+            "owner:1320"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.marks.shadow",
+          "value": 1
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.event.gain-one",
+          "zone": "hand",
+          "as": "card"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${card}"
+        },
+        {
+          "op": "expect",
+          "path": "state.cardPlayWindow",
+          "absent": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.marks.shadow",
+          "equals": 1
+        }
+      ]
+    },
+    {
+      "name": "A requirement to provide Shadow Marks and an event's gift of Shadow Marks are distinct",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "negation-windows-five-fixtures#setup",
+          "args": [
+            "owner:863"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "moveZone",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "hand"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.faceDown",
+          "value": true
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "place:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.faceDown",
+          "equals": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.marks.conspiracy",
+          "value": 20
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.event.shadow-grant",
+          "zone": "hand",
+          "as": "card"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${card}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options",
+          "none": {
+            "id": {
+              "$matches": "\\|masters$"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "owner:725 full native command path and snapshot",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "negation-windows-five-fixtures#setup",
+          "args": [
+            "owner:725"
+          ],
+          "as": "discard"
+        },
+        {
+          "op": "base",
+          "fixture": "negation-windows-five-fixtures#setup",
+          "args": [
+            "owner:725"
+          ],
+          "as": "probe"
+        },
+        {
+          "op": "bind",
+          "as": "otherAmb",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${otherAmb}.marks.shadow",
+          "value": 1
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.event.gain-one",
+          "zone": "hand",
+          "as": "card"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${card}"
+        },
+        {
+          "op": "bind",
+          "as": "pAH",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "pAN",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "pAL",
+          "path": "view.seat-league"
+        },
+        {
+          "op": "bind",
+          "as": "pAS",
+          "path": "view.spectator"
+        },
+        {
+          "op": "restart",
+          "as": "snapA"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${pAH}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${pAN}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-league",
+          "equals": "${pAL}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${pAS}"
+        },
+        {
+          "op": "use",
+          "engine": "probe"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "card-play-negation"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${subject}|jadoc"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${card}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.cardPlayWindow",
+          "absent": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "bind",
+          "as": "pBH",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "pBN",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "pBL",
+          "path": "view.seat-league"
+        },
+        {
+          "op": "bind",
+          "as": "pBS",
+          "path": "view.spectator"
+        },
+        {
+          "op": "restart",
+          "as": "snapB"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${pBH}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${pBN}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-league",
+          "equals": "${pBL}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${pBS}"
+        }
+      ]
+    },
+    {
+      "name": "owner:863 full native command path and snapshot",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "negation-windows-five-fixtures#setup",
+          "args": [
+            "owner:863"
+          ],
+          "as": "discard"
+        },
+        {
+          "op": "base",
+          "fixture": "negation-windows-five-fixtures#setup",
+          "args": [
+            "owner:863"
+          ],
+          "as": "probe"
+        },
+        {
+          "op": "bind",
+          "as": "otherAmb",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId"
+        },
+        {
+          "op": "invoke",
+          "method": "moveZone",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "hand"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.faceDown",
+          "value": true
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "place:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.faceDown",
+          "equals": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.marks.conspiracy",
+          "value": 3
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${otherAmb}.marks.shadow",
+          "value": 1
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:539",
+          "zone": "hand",
+          "as": "card"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${card}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "${host}"
+        },
+        {
+          "op": "bind",
+          "as": "pAH",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "pAN",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "pAL",
+          "path": "view.seat-league"
+        },
+        {
+          "op": "bind",
+          "as": "pAS",
+          "path": "view.spectator"
+        },
+        {
+          "op": "restart",
+          "as": "snapA"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${pAH}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${pAN}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-league",
+          "equals": "${pAL}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${pAS}"
+        },
+        {
+          "op": "use",
+          "engine": "probe"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "card-play-negation"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${subject}|masters"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "negate"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${card}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.cardPlayWindow",
+          "absent": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.attachedTo",
+          "equals": null
+        },
+        {
+          "op": "bind",
+          "as": "pBH",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "pBN",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "pBL",
+          "path": "view.seat-league"
+        },
+        {
+          "op": "bind",
+          "as": "pBS",
+          "path": "view.spectator"
+        },
+        {
+          "op": "restart",
+          "as": "snapB"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${pBH}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${pBN}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-league",
+          "equals": "${pBL}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${pBS}"
+        }
+      ]
+    },
+    {
+      "name": "owner:1320 full native command path and snapshot",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "negation-windows-five-fixtures#setup",
+          "args": [
+            "owner:1320"
+          ],
+          "as": "discard"
+        },
+        {
+          "op": "base",
+          "fixture": "negation-windows-five-fixtures#setup",
+          "args": [
+            "owner:1320"
+          ],
+          "as": "probe"
+        },
+        {
+          "op": "bind",
+          "as": "otherAmb",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.marks.shadow",
+          "value": 1
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${otherAmb}.marks.shadow",
+          "value": 1
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:539",
+          "zone": "hand",
+          "as": "card"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${card}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "${host}"
+        },
+        {
+          "op": "bind",
+          "as": "pAH",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "pAN",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "pAL",
+          "path": "view.seat-league"
+        },
+        {
+          "op": "bind",
+          "as": "pAS",
+          "path": "view.spectator"
+        },
+        {
+          "op": "restart",
+          "as": "snapA"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${pAH}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${pAN}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-league",
+          "equals": "${pAL}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${pAS}"
+        },
+        {
+          "op": "use",
+          "engine": "probe"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "card-play-negation"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${subject}|senator"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${card}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.cardPlayWindow",
+          "absent": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.marks.shadow",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "bind",
+          "as": "pBH",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "pBN",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "pBL",
+          "path": "view.seat-league"
+        },
+        {
+          "op": "bind",
+          "as": "pBS",
+          "path": "view.spectator"
+        },
+        {
+          "op": "restart",
+          "as": "snapB"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${pBH}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${pBN}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-league",
+          "equals": "${pBL}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${pBS}"
+        }
+      ]
+    },
+    {
+      "name": "owner:1349 full native command path and snapshot",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "negation-windows-five-fixtures#setup",
+          "args": [
+            "owner:1349"
+          ],
+          "as": "discard"
+        },
+        {
+          "op": "base",
+          "fixture": "negation-windows-five-fixtures#setup",
+          "args": [
+            "owner:1349"
+          ],
+          "as": "probe"
+        },
+        {
+          "op": "bind",
+          "as": "otherAmb",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${otherAmb}.marks.shadow",
+          "value": 1
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.event.gain-one",
+          "zone": "hand",
+          "as": "card"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${card}"
+        },
+        {
+          "op": "bind",
+          "as": "pAH",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "pAN",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "pAL",
+          "path": "view.seat-league"
+        },
+        {
+          "op": "bind",
+          "as": "pAS",
+          "path": "view.spectator"
+        },
+        {
+          "op": "restart",
+          "as": "snapA"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${pAH}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${pAN}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-league",
+          "equals": "${pAL}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${pAS}"
+        },
+        {
+          "op": "use",
+          "engine": "probe"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "card-play-negation"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${subject}|sharrukin"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${card}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.cardPlayWindow",
+          "absent": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "bind",
+          "as": "pBH",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "pBN",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "pBL",
+          "path": "view.seat-league"
+        },
+        {
+          "op": "bind",
+          "as": "pBS",
+          "path": "view.spectator"
+        },
+        {
+          "op": "restart",
+          "as": "snapB"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${pBH}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${pBN}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-league",
+          "equals": "${pBL}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${pBS}"
+        }
+      ]
+    },
+    {
+      "name": "owner:1591 full native command path and snapshot",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "negation-windows-five-fixtures#setup",
+          "args": [
+            "owner:1591"
+          ],
+          "as": "discard"
+        },
+        {
+          "op": "base",
+          "fixture": "negation-windows-five-fixtures#setup",
+          "args": [
+            "owner:1591"
+          ],
+          "as": "probe"
+        },
+        {
+          "op": "bind",
+          "as": "otherAmb",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId"
+        },
+        {
+          "op": "invoke",
+          "method": "moveZone",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "hand"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.faceDown",
+          "value": true
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "place:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.faceDown",
+          "equals": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${otherAmb}.marks.shadow",
+          "value": 1
+        },
+        {
+          "op": "serial",
+          "as": "cs"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs}",
+              "origin": "card",
+              "initiatorSeat": "seat-narn",
+              "type": "military",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "status": "resolved",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${host}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "oppose",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy"
+                }
+              ],
+              "won": false,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "cid",
+          "path": "state.conflicts[0].id"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "set",
+          "path": "state.resolvingConflictId",
+          "value": "${cid}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:1048",
+          "zone": "hand",
+          "as": "a"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "negation-aftermath",
+            "chooserSeat": "seat-narn",
+            "kind": "aftermath",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Choose aftermath",
+            "publicPrompt": "Choose aftermath",
+            "min": 1,
+            "max": 1,
+            "options": [
+              {
+                "id": "aftermath:${a}",
+                "label": "Ostracized"
+              }
+            ],
+            "resume": {
+              "flow": "aftermath"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "aftermath:${a}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "seat:seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "pAH",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "pAN",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "pAL",
+          "path": "view.seat-league"
+        },
+        {
+          "op": "bind",
+          "as": "pAS",
+          "path": "view.spectator"
+        },
+        {
+          "op": "restart",
+          "as": "snapA"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${pAH}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${pAN}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-league",
+          "equals": "${pAL}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${pAS}"
+        },
+        {
+          "op": "use",
+          "engine": "probe"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "card-play-negation"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${subject}|rumors"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${a}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.cardPlayWindow",
+          "absent": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.attachedTo",
+          "equals": null
+        },
+        {
+          "op": "bind",
+          "as": "pBH",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "pBN",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "pBL",
+          "path": "view.seat-league"
+        },
+        {
+          "op": "bind",
+          "as": "pBS",
+          "path": "view.spectator"
+        },
+        {
+          "op": "restart",
+          "as": "snapB"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${pBH}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${pBN}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-league",
+          "equals": "${pBL}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${pBS}"
+        }
+      ]
+    },
+    {
+      "name": "R2 p55 e10 Irrevocable never offers Ja'Doc or hidden contingency negation",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "negation-windows-five-fixtures#setup"
+        },
+        {
+          "op": "bind",
+          "as": "otherAmb",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${otherAmb}.marks.conspiracy",
+          "value": 1
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:1156",
+          "zone": "hand",
+          "as": "card"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${card}"
+        },
+        {
+          "op": "expect",
+          "path": "state.cardPlayWindow",
+          "absent": true
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-narn].psiCorps",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${card}.zone",
+          "equals": "discard"
+        }
+      ]
+    },
+    {
+      "name": "R2 p82 e7 negating Not Meant to Be prevents the reversal itself",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "negation-windows-five-fixtures#setup"
+        },
+        {
+          "op": "set",
+          "path": "state.preferences.seat-human",
+          "value": {
+            "autoDeclineOptional": true
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.event.gain-one",
+          "zone": "hand",
+          "as": "card"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${card}"
+        },
+        {
+          "op": "bind",
+          "as": "recId",
+          "path": "state.eventPlays[sourceInstanceId=${card}].id"
+        },
+        {
+          "op": "set",
+          "path": "state.preferences.seat-human",
+          "value": {
+            "autoDeclineOptional": false
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-league",
+          "definition": "published.not-meant-to-be",
+          "zone": "hand",
+          "as": "counter"
+        },
+        {
+          "op": "action",
+          "actor": "seat-league",
+          "option": "play:${counter}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "card-play-negation"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${subject}|jadoc"
+        },
+        {
+          "op": "expect",
+          "path": "state.eventPlays[id=${recId}].reversed",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "equals": 51
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${counter}.zone",
+          "equals": "discard"
+        }
+      ]
+    },
+    {
+      "name": "Hindsight is negated before its sponsorship permission or readying exists",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "negation-windows-five-fixtures#setup"
+        },
+        {
+          "op": "bind",
+          "as": "otherAmb",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId"
+        },
+        {
+          "op": "bind",
+          "as": "turn",
+          "path": "state.turn"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${otherAmb}.rotated",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${otherAmb}.rotationPurpose",
+          "value": {
+            "action": "sponsor",
+            "turn": "${turn}"
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:643",
+          "zone": "hand",
+          "as": "card"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${card}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "card-play-negation"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${subject}|jadoc"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${otherAmb}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-narn].sponsorActionGrants",
+          "default": [],
+          "length": 0
+        }
+      ]
+    },
+    {
+      "name": "Arms Race exposes its declaration before fleet entry, retaining its ambassador rotation",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "negation-windows-five-fixtures#setup"
+        },
+        {
+          "op": "bind",
+          "as": "otherAmb",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${otherAmb}.rotated",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.tensions.Narn->Human",
+          "value": 4
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.narn.cruiser",
+          "zone": "hand",
+          "as": "fleet"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:88",
+          "zone": "hand",
+          "as": "card"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${card}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "Human:${fleet}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "card-play-negation"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${subject}|jadoc"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${fleet}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${otherAmb}.rotated",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "Crawling Chaos is negated before its token discount or private draw, retaining declared influence",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "negation-windows-five-fixtures#setup"
+        },
+        {
+          "op": "bind",
+          "as": "otherAmb",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].drakh",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${otherAmb}.chaos",
+          "value": 1
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:294",
+          "zone": "hand",
+          "as": "card"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${card}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "1"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "draw"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "card-play-negation"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${subject}|jadoc"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${otherAmb}.chaos",
+          "equals": 1
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-narn].sponsorActionGrants",
+          "default": [],
+          "length": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-narn].appliedInfluence",
+          "equals": 3
+        }
+      ]
+    },
+    {
+      "name": "A sponsorship event is negated before its target enters play",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "negation-windows-five-fixtures#setup"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.narn.diplomat",
+          "zone": "hand",
+          "as": "body"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:37",
+          "zone": "hand",
+          "as": "card"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${card}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options[id~=${body}]",
+          "defined": true
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "sponsor:${body}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "card-play-negation"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${subject}|jadoc"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${body}.zone",
+          "equals": "hand"
+        }
+      ]
+    },
+    {
+      "name": "owner:725 is sponsored through the normal paid character entry",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "negation-windows-five-fixtures#setup",
+          "args": [
+            "owner:725",
+            "hand"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "cost",
+          "path": "catalog.owner:725.printedCost"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.faceDown",
+          "value": true
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": {
+            "$mul": [
+              "${cost}",
+              2
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "owner:1320 is sponsored through the normal paid character entry",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "negation-windows-five-fixtures#setup",
+          "args": [
+            "owner:1320",
+            "hand"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "cost",
+          "path": "catalog.owner:1320.printedCost"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.faceDown",
+          "value": true
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": "${cost}"
+        }
+      ]
+    },
+    {
+      "name": "owner:1349 is sponsored through the normal paid character entry",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "negation-windows-five-fixtures#setup",
+          "args": [
+            "owner:1349",
+            "hand"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "cost",
+          "path": "catalog.owner:1349.printedCost"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.faceDown",
+          "value": true
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": "${cost}"
+        }
+      ]
+    },
+    {
+      "name": "Manipulate the Masters cannot move to a non-ambassador host",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "negation-windows-five-fixtures#setup",
+          "args": [
+            "owner:863",
+            "hand"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "as": "body"
+        },
+        {
+          "op": "invoke",
+          "method": "contingencyHosts",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            {
+              "$invoke": {
+                "method": "behavior",
+                "args": [
+                  {
+                    "$ref": "state.instances.${subject}"
+                  }
+                ],
+                "path": "contingency"
+              }
+            }
+          ],
+          "as": "hosts"
+        },
+        {
+          "op": "expect",
+          "path": "$hosts.$map:id",
+          "equals": [
+            "${host}"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$hosts",
+          "none": {
+            "id": "${body}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Two same-name Masters may reveal at most once for one declaration",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "negation-windows-five-fixtures#setup",
+          "args": [
+            "owner:863"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "otherAmb",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId"
+        },
+        {
+          "op": "invoke",
+          "method": "moveZone",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "hand"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.faceDown",
+          "value": true
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "place:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.faceDown",
+          "equals": true
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:863",
+          "zone": "hand",
+          "as": "extra"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "place:${extra}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${otherAmb}.marks.shadow",
+          "value": 1
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:539",
+          "zone": "hand",
+          "as": "card"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${card}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "${host}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "card-play-negation"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${subject}|masters"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "decline"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options",
+          "none": {
+            "id": {
+              "$matches": "\\|masters$"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "decline"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${extra}.faceDown",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "Rumors removes banned recipients from the actual aftermath target menu and rechecks the commit",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "negation-windows-five-fixtures#setup",
+          "args": [
+            "owner:1591"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "moveZone",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "hand"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.faceDown",
+          "value": true
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "place:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.faceDown",
+          "equals": true
+        },
+        {
+          "op": "serial",
+          "as": "cs"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "military",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "status": "resolved",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${host}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "oppose",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy"
+                }
+              ],
+              "won": false,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "cid",
+          "path": "state.conflicts[0].id"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "set",
+          "path": "state.resolvingConflictId",
+          "value": "${cid}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:1048",
+          "zone": "hand",
+          "as": "a"
+        },
+        {
+          "op": "invoke",
+          "method": "finishAftermathPlay",
+          "args": [
+            "seat-narn",
+            {
+              "$ref": "state.instances.${a}"
+            },
+            {
+              "$ref": "state.conflicts[id=${cid}]"
+            },
+            [
+              "seat:seat-human"
+            ]
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "card-play-negation"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${subject}|rumors"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:1048",
+          "zone": "hand",
+          "as": "copy"
+        },
+        {
+          "op": "invoke",
+          "method": "aftermathTargets",
+          "args": [
+            "seat-narn",
+            {
+              "$ref": "state.conflicts[id=${cid}]"
+            },
+            {
+              "$invoke": {
+                "method": "behavior",
+                "args": [
+                  {
+                    "$ref": "state.instances.${copy}"
+                  }
+                ],
+                "path": "aftermath.target"
+              }
+            },
+            null,
+            {
+              "$invoke": {
+                "method": "behavior",
+                "args": [
+                  {
+                    "$ref": "state.instances.${copy}"
+                  }
+                ],
+                "path": "aftermath"
+              }
+            }
+          ],
+          "as": "tgA"
+        },
+        {
+          "op": "expect",
+          "path": "$tgA",
+          "notContains": "seat:seat-human"
+        },
+        {
+          "op": "invoke",
+          "method": "aftermathTargets",
+          "args": [
+            "seat-narn",
+            {
+              "$ref": "state.conflicts[id=${cid}]"
+            },
+            {
+              "$invoke": {
+                "method": "behavior",
+                "args": [
+                  {
+                    "$ref": "state.instances.${copy}"
+                  }
+                ],
+                "path": "aftermath.target"
+              }
+            },
+            null,
+            {
+              "$invoke": {
+                "method": "behavior",
+                "args": [
+                  {
+                    "$ref": "state.instances.${copy}"
+                  }
+                ],
+                "path": "aftermath"
+              }
+            }
+          ],
+          "as": "tgB"
+        },
+        {
+          "op": "expect",
+          "path": "$tgB",
+          "contains": "seat:seat-league"
+        },
+        {
+          "op": "invoke",
+          "method": "finishAftermathPlay",
+          "args": [
+            "seat-narn",
+            {
+              "$ref": "state.instances.${copy}"
+            },
+            {
+              "$ref": "state.conflicts[id=${cid}]"
+            },
+            [
+              "seat:seat-human"
+            ]
+          ],
+          "throws": true
+        },
+        {
+          "op": "invoke",
+          "method": "removeInstance",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "removed"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "aftermathNameBanned",
+          "args": [
+            "Ostracized",
+            "seat-human"
+          ],
+          "as": "ban"
+        },
+        {
+          "op": "expect",
+          "path": "$ban",
+          "equals": true
+        },
+        {
+          "op": "bind",
+          "as": "turn",
+          "path": "state.turn"
+        },
+        {
+          "op": "set",
+          "path": "state.turn",
+          "value": {
+            "$add": [
+              "${turn}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "aftermathTargets",
+          "args": [
+            "seat-narn",
+            {
+              "$ref": "state.conflicts[id=${cid}]"
+            },
+            {
+              "$invoke": {
+                "method": "behavior",
+                "args": [
+                  {
+                    "$ref": "state.instances.${copy}"
+                  }
+                ],
+                "path": "aftermath.target"
+              }
+            },
+            null,
+            {
+              "$invoke": {
+                "method": "behavior",
+                "args": [
+                  {
+                    "$ref": "state.instances.${copy}"
+                  }
+                ],
+                "path": "aftermath"
+              }
+            }
+          ],
+          "as": "tgC"
+        },
+        {
+          "op": "expect",
+          "path": "$tgC",
+          "contains": "seat:seat-human"
+        }
+      ]
+    },
+    {
+      "name": "A different aftermath title sharing a behavior is not prohibited by Rumors",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "negation-windows-five-fixtures#setup",
+          "args": [
+            "owner:1591"
+          ]
+        },
+        {
+          "op": "defineCard",
+          "id": "rumors-other-title",
+          "from": "owner:1048",
+          "set": {
+            "identityKey": "rumors-other-title",
+            "name": "Another printed title"
+          }
+        },
+        {
+          "op": "serial",
+          "as": "cs"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "military",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "status": "resolved",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${host}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "oppose",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy"
+                }
+              ],
+              "won": false,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "cid",
+          "path": "state.conflicts[0].id"
+        },
+        {
+          "op": "bind",
+          "as": "turn",
+          "path": "state.turn"
+        },
+        {
+          "op": "set",
+          "path": "state.aftermathNegationBans",
+          "value": [
+            {
+              "name": "Ostracized",
+              "seat": "seat-human",
+              "turn": "${turn}"
+            }
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "rumors-other-title",
+          "zone": "hand",
+          "as": "card"
+        },
+        {
+          "op": "invoke",
+          "method": "aftermathTargets",
+          "args": [
+            "seat-narn",
+            {
+              "$ref": "state.conflicts[id=${cid}]"
+            },
+            {
+              "$invoke": {
+                "method": "behavior",
+                "args": [
+                  {
+                    "$ref": "state.instances.${card}"
+                  }
+                ],
+                "path": "aftermath.target"
+              }
+            },
+            null,
+            {
+              "$invoke": {
+                "method": "behavior",
+                "args": [
+                  {
+                    "$ref": "state.instances.${card}"
+                  }
+                ],
+                "path": "aftermath"
+              }
+            }
+          ],
+          "as": "tgD"
+        },
+        {
+          "op": "expect",
+          "path": "$tgD",
+          "contains": "seat:seat-human"
+        }
+      ]
+    },
+    {
+      "name": "Sharrukin reserves the original player's own declared payment before quoting self-negation",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "negation-windows-five-fixtures#setup",
+          "args": [
+            "owner:1349"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.rotated",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 10
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.marks.shadow",
+          "value": 1
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:539",
+          "zone": "hand",
+          "as": "card"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${card}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${host}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options",
+          "none": {
+            "id": {
+              "$matches": "\\|sharrukin-apply$"
+            }
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options",
+          "some": {
+            "id": {
+              "$matches": "\\|sharrukin-lose$"
+            }
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "card-play-negation"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${subject}|sharrukin-lose"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 4
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "equals": 8
+        }
+      ]
+    },
+    {
+      "name": "Ja'Doc cannot use readiness already committed as the incoming event's rotation cost",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "negation-windows-five-fixtures#setup"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.printedDelta.intrigue",
+          "value": 3
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.narn.cruiser",
+          "zone": "support",
+          "as": "fleet"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:644",
+          "zone": "hand",
+          "as": "card"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${card}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "1"
+        },
+        {
+          "op": "expect",
+          "path": "state.cardPlayWindow",
+          "absent": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "Senator Young does not expand a card-targeted event into a faction-targeted event",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "negation-windows-five-fixtures#setup",
+          "args": [
+            "owner:1320"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "otherAmb",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.marks.shadow",
+          "value": 1
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.marks.vorlon",
+          "value": 1
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${otherAmb}.marks.shadow",
+          "value": 1
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:1341",
+          "zone": "hand",
+          "as": "card"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${card}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "${host}"
+        },
+        {
+          "op": "expect",
+          "path": "state.cardPlayWindow",
+          "absent": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.marks.shadow",
+          "equals": 1
+        }
+      ]
+    },
+    {
+      "name": "Senator Young may react while rotated because his text requires only the purged mark",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "negation-windows-five-fixtures#setup",
+          "args": [
+            "owner:1320"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "otherAmb",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.rotated",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.marks.shadow",
+          "value": 1
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${otherAmb}.marks.shadow",
+          "value": 1
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:539",
+          "zone": "hand",
+          "as": "card"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${card}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "${host}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "card-play-negation"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${subject}|senator"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.marks.shadow",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "Negating an event retains its declared mark cost without running its body",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "negation-windows-five-fixtures#setup"
+        },
+        {
+          "op": "bind",
+          "as": "otherAmb",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${otherAmb}.marks.shadow",
+          "value": 1
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.marks.vorlon",
+          "value": 1
+        },
+        {
+          "op": "bind",
+          "as": "before",
+          "path": "state.shadowInfluence"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:1341",
+          "zone": "hand",
+          "as": "card"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${card}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "${host}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "card-play-negation"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${subject}|jadoc"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${otherAmb}.marks.shadow",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${host}.marks.vorlon",
+          "equals": 1
+        },
+        {
+          "op": "expect",
+          "path": "state.shadowInfluence",
+          "equals": "${before}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-narn].appliedInfluence",
+          "equals": 3
+        }
+      ]
+    },
+    {
+      "name": "A serialized Masters confirmation retains the actual source and refuses a duplicate decision",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "negation-windows-five-fixtures#setup",
+          "args": [
+            "owner:863"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "otherAmb",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId"
+        },
+        {
+          "op": "invoke",
+          "method": "moveZone",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "hand"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.faceDown",
+          "value": true
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "place:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.faceDown",
+          "equals": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.marks.conspiracy",
+          "value": 3
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${otherAmb}.marks.shadow",
+          "value": 1
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:539",
+          "zone": "hand",
+          "as": "card"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${card}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "${host}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "card-play-negation"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${subject}|masters"
+        },
+        {
+          "op": "bind",
+          "as": "pEH",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "pEN",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "pEL",
+          "path": "view.seat-league"
+        },
+        {
+          "op": "bind",
+          "as": "pES",
+          "path": "view.spectator"
+        },
+        {
+          "op": "restart",
+          "as": "e"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${pEH}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${pEN}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-league",
+          "equals": "${pEL}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${pES}"
+        },
+        {
+          "op": "bind",
+          "as": "decisionId",
+          "path": "state.pending.decisionId"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "negate"
+        },
+        {
+          "op": "bind",
+          "as": "version",
+          "path": "state.version"
+        },
+        {
+          "op": "command",
+          "actor": "seat-human",
+          "kind": "submitChoice",
+          "args": {
+            "decisionId": "${decisionId}",
+            "optionIds": [
+              "negate"
+            ]
+          },
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.version",
+          "equals": "${version}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-narn].appliedInfluence",
+          "equals": 6
+        }
+      ]
+    },
+    {
+      "name": "Printed Irrevocable protects an incoming aftermath while it is still in hand",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "negation-windows-five-fixtures#setup",
+          "args": [
+            "owner:1591"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "moveZone",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "hand"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.faceDown",
+          "value": true
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "place:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.faceDown",
+          "equals": true
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:1048",
+          "zone": "hand",
+          "as": "card"
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1048",
+          "set": {
+            "irrevocable": true
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "offerCardPlayNegation",
+          "args": [
+            "seat-narn",
+            {
+              "$ref": "state.instances.${card}"
+            },
+            "aftermath",
+            "aftermath",
+            [],
+            [
+              "seat:seat-human"
+            ],
+            0
+          ],
+          "as": "offered"
+        },
+        {
+          "op": "expect",
+          "path": "$offered",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.faceDown",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "A changed ambassador entry invalidates a revealed Masters confirmation",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "negation-windows-five-fixtures#setup",
+          "args": [
+            "owner:863"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "otherAmb",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId"
+        },
+        {
+          "op": "invoke",
+          "method": "moveZone",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "hand"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.faceDown",
+          "value": true
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "place:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.faceDown",
+          "equals": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.marks.conspiracy",
+          "value": 3
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${otherAmb}.marks.shadow",
+          "value": 1
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:49",
+          "zone": "hand",
+          "as": "card"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${card}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "7"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "card-play-negation"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${subject}|masters"
+        },
+        {
+          "op": "bind",
+          "as": "eg",
+          "path": "state.instances.${host}.entryGeneration"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.entryGeneration",
+          "value": {
+            "$add": [
+              "${eg}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "negate",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-narn].appliedInfluence",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "A declared event leaving hand without a replacement entry still invalidates negation",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "negation-windows-five-fixtures#setup"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.event.gain-one",
+          "zone": "hand",
+          "as": "card"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${card}"
+        },
+        {
+          "op": "invoke",
+          "method": "moveZone",
+          "args": [
+            {
+              "$ref": "state.instances.${card}"
+            },
+            "removed"
+          ]
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${subject}|jadoc",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        }
+      ]
+    },
+    {
+      "name": "Unfounded Rumors protects an actual card target before an aftermath attaches",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "negation-windows-five-fixtures#setup",
+          "args": [
+            "owner:1591"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "moveZone",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "hand"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.faceDown",
+          "value": true
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "place:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.faceDown",
+          "equals": true
+        },
+        {
+          "op": "serial",
+          "as": "cs"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs}",
+              "origin": "card",
+              "initiatorSeat": "seat-narn",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "status": "resolved",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${host}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "oppose",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy"
+                }
+              ],
+              "won": false,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "cid",
+          "path": "state.conflicts[0].id"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "set",
+          "path": "state.resolvingConflictId",
+          "value": "${cid}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:1084",
+          "zone": "hand",
+          "as": "a"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "rumors-card-target",
+            "chooserSeat": "seat-narn",
+            "kind": "aftermath",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Play aftermath",
+            "publicPrompt": "Play aftermath",
+            "min": 1,
+            "max": 1,
+            "options": [
+              {
+                "id": "aftermath:${a}",
+                "label": "Personal Enemies"
+              }
+            ],
+            "resume": {
+              "flow": "aftermath"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "aftermath:${a}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "${host}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "card-play-negation"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${subject}|rumors"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${a}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${a}.attachedTo",
+          "equals": null
+        },
+        {
+          "op": "invoke",
+          "method": "hostRotateInfluenceCost",
+          "args": [
+            {
+              "$ref": "state.instances.${host}"
+            }
+          ],
+          "as": "rc"
+        },
+        {
+          "op": "expect",
+          "path": "$rc",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "Sharrukin matches the incoming player's actual extra rotation application",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "negation-windows-five-fixtures#setup",
+          "args": [
+            "owner:1349"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "otherAmb",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.rotated",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.tensions.Narn->Human",
+          "value": 4
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${otherAmb}.rotated",
+          "value": false
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:1084",
+          "zone": "support",
+          "as": "tax"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${tax}.attachedTo",
+          "value": "${otherAmb}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.narn.cruiser",
+          "zone": "hand",
+          "as": "fleet"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:88",
+          "zone": "hand",
+          "as": "card"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${card}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "Human:${fleet}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "card-play-negation"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${subject}|sharrukin-apply"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-narn].appliedInfluence",
+          "equals": 1
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 1
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${otherAmb}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${fleet}.zone",
+          "equals": "hand"
+        }
+      ]
+    },
+    {
+      "name": "Hidden matching and nonmatching contingencies have identical opponent/spectator observations",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "negation-windows-five-fixtures#setup",
+          "args": [
+            "owner:863"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "otherAmb",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId"
+        },
+        {
+          "op": "invoke",
+          "method": "moveZone",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "hand"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.faceDown",
+          "value": true
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "place:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.faceDown",
+          "equals": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.marks.conspiracy",
+          "value": 3
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${otherAmb}.marks.shadow",
+          "value": 1
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:539",
+          "zone": "hand",
+          "as": "incoming"
+        },
+        {
+          "op": "bind",
+          "as": "pOH",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "pON",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "pOL",
+          "path": "view.seat-league"
+        },
+        {
+          "op": "bind",
+          "as": "pOS",
+          "path": "view.spectator"
+        },
+        {
+          "op": "restart",
+          "as": "other"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${pOH}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${pON}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-league",
+          "equals": "${pOL}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${pOS}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.definitionId",
+          "value": "owner:1591"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${incoming}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "${host}"
+        },
+        {
+          "op": "bind",
+          "as": "mN",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "mL",
+          "path": "view.seat-league"
+        },
+        {
+          "op": "bind",
+          "as": "mS",
+          "path": "view.spectator"
+        },
+        {
+          "op": "use",
+          "engine": "other"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${incoming}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "${host}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${mN}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-league",
+          "equals": "${mL}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${mS}"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options",
+          "some": {
+            "id": {
+              "$matches": "\\|masters$"
+            }
+          }
+        },
+        {
+          "op": "use",
+          "engine": "other"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options.$map:id",
+          "equals": [
+            "decline"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Masters also negates a Vorlon-requiring event without granting its temporary elder benefit",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "negation-windows-five-fixtures#setup",
+          "args": [
+            "owner:863"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "otherAmb",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId"
+        },
+        {
+          "op": "invoke",
+          "method": "moveZone",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "hand"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.faceDown",
+          "value": true
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "place:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.faceDown",
+          "equals": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.marks.conspiracy",
+          "value": 3
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${otherAmb}.marks.vorlon",
+          "value": 1
+        },
+        {
+          "op": "bind",
+          "as": "vb",
+          "path": "state.vorlonInfluence"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:50",
+          "zone": "hand",
+          "as": "card"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${card}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "8"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "card-play-negation"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${subject}|masters"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "negate"
+        },
+        {
+          "op": "expect",
+          "path": "state.vorlonInfluence",
+          "equals": "${vb}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-narn].appliedInfluence",
+          "equals": 8
+        }
+      ]
+    },
+    {
+      "name": "Senator Young does not protect another faction from a Shadow-requiring event",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "negation-windows-five-fixtures#setup",
+          "args": [
+            "owner:1320"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "otherAmb",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.marks.shadow",
+          "value": 1
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${otherAmb}.marks.shadow",
+          "value": 1
+        },
+        {
+          "op": "bind",
+          "as": "target",
+          "path": "state.factions[seatId=seat-league].ambassadorInstanceId"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:539",
+          "zone": "hand",
+          "as": "card"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${card}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "${target}"
+        },
+        {
+          "op": "expect",
+          "path": "state.cardPlayWindow",
+          "absent": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.marks.shadow",
+          "equals": 1
+        }
+      ]
+    }
+  ]
+}

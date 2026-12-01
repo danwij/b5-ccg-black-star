@@ -1,0 +1,2197 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/monitored-psi-peer.test.ts",
+  "tests": [
+    {
+      "name": "Psi Arbitrators actual native peer foundation > owner:1148 native sponsor, initial ready, ordered recovery and unrelated rotation restart=false",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "monitored-deal-native-fixtures#monitoredSetup",
+          "args": [
+            "owner:1148"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "as": "paid"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human",
+            false
+          ],
+          "as": "opts"
+        },
+        {
+          "op": "expect",
+          "path": "$opts",
+          "some": {
+            "id": "sponsor:${subjectId}"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subjectId}",
+          "prefix": "service-action"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "decline"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "decline"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subjectId}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${paid}",
+              8
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subjectId}.rotated",
+          "equals": false
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-narn",
+            false
+          ],
+          "as": "opts"
+        },
+        {
+          "op": "expect",
+          "path": "$opts",
+          "some": {
+            "id": "pass"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "pass",
+          "prefix": "service-action"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:936",
+          "zone": "discard",
+          "as": "older",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:846",
+          "zone": "support",
+          "as": "monitor",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:936",
+          "zone": "hand",
+          "as": "source",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human",
+            false
+          ],
+          "as": "opts"
+        },
+        {
+          "op": "expect",
+          "path": "$opts",
+          "some": {
+            "id": "play:${source}"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${source}",
+          "prefix": "service-action"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "ready"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "monitored-deal-start"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${monitor}.rotated",
+          "equals": false
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "yes"
+        },
+        {
+          "op": "bind",
+          "path": "state.monitoredDeals.contexts[-1].id",
+          "as": "contextId"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${monitor}.rotated",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subjectId}.rotated",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.services.psi-discard-interleaving",
+          "from": "fixture.human.officer",
+          "set": {
+            "name": "psi-discard-interleaving",
+            "primaryType": "event",
+            "subtypes": [],
+            "printedRace": "Human",
+            "printedAbilities": {},
+            "printedMarks": {},
+            "boldTraits": [],
+            "normalizedTraits": [],
+            "printedCost": 2,
+            "personalityKey": null,
+            "identityKey": "fixture.services.psi-discard-interleaving",
+            "identityClass": "multiple",
+            "raceRestricted": false,
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.services.psi-discard-interleaving",
+          "zone": "discard",
+          "as": "unrelated",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-narn",
+            false
+          ],
+          "as": "opts"
+        },
+        {
+          "op": "expect",
+          "path": "$opts",
+          "some": {
+            "id": "pass"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "pass",
+          "prefix": "service-action"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human",
+            false
+          ],
+          "as": "opts"
+        },
+        {
+          "op": "expect",
+          "path": "$opts",
+          "some": {
+            "id": "activate:${subjectId}"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subjectId}",
+          "prefix": "service-action"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "decline"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "decline"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subjectId}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${older}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${unrelated}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-narn",
+            false
+          ],
+          "as": "opts"
+        },
+        {
+          "op": "expect",
+          "path": "$opts",
+          "some": {
+            "id": "pass"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "pass",
+          "prefix": "service-action"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${monitor}.normalDamage",
+          "value": 1
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human",
+            false
+          ],
+          "as": "opts"
+        },
+        {
+          "op": "expect",
+          "path": "$opts",
+          "some": {
+            "id": "heal:${monitor}"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "heal:${monitor}",
+          "prefix": "service-action"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${monitor}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${monitor}.normalDamage",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "notEquals": "monitored-psi"
+        },
+        {
+          "op": "expect",
+          "path": "state.monitoredDeals.contexts[id=${contextId}].status",
+          "equals": "available"
+        }
+      ]
+    },
+    {
+      "name": "Psi Arbitrators actual native peer foundation > owner:1148 native sponsor, initial ready, ordered recovery and unrelated rotation restart=true",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "monitored-deal-native-fixtures#monitoredSetup",
+          "args": [
+            "owner:1148"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "as": "paid"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human",
+            false
+          ],
+          "as": "opts"
+        },
+        {
+          "op": "expect",
+          "path": "$opts",
+          "some": {
+            "id": "sponsor:${subjectId}"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subjectId}",
+          "prefix": "service-action"
+        },
+        {
+          "op": "restart"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "decline"
+        },
+        {
+          "op": "restart"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "decline"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subjectId}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${paid}",
+              8
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subjectId}.rotated",
+          "equals": false
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-narn",
+            false
+          ],
+          "as": "opts"
+        },
+        {
+          "op": "expect",
+          "path": "$opts",
+          "some": {
+            "id": "pass"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "pass",
+          "prefix": "service-action"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:936",
+          "zone": "discard",
+          "as": "older",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:846",
+          "zone": "support",
+          "as": "monitor",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:936",
+          "zone": "hand",
+          "as": "source",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human",
+            false
+          ],
+          "as": "opts"
+        },
+        {
+          "op": "expect",
+          "path": "$opts",
+          "some": {
+            "id": "play:${source}"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${source}",
+          "prefix": "service-action"
+        },
+        {
+          "op": "restart"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "ready"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "monitored-deal-start"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${monitor}.rotated",
+          "equals": false
+        },
+        {
+          "op": "restart"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "yes"
+        },
+        {
+          "op": "bind",
+          "path": "state.monitoredDeals.contexts[-1].id",
+          "as": "contextId"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${monitor}.rotated",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subjectId}.rotated",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.services.psi-discard-interleaving",
+          "from": "fixture.human.officer",
+          "set": {
+            "name": "psi-discard-interleaving",
+            "primaryType": "event",
+            "subtypes": [],
+            "printedRace": "Human",
+            "printedAbilities": {},
+            "printedMarks": {},
+            "boldTraits": [],
+            "normalizedTraits": [],
+            "printedCost": 2,
+            "personalityKey": null,
+            "identityKey": "fixture.services.psi-discard-interleaving",
+            "identityClass": "multiple",
+            "raceRestricted": false,
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.services.psi-discard-interleaving",
+          "zone": "discard",
+          "as": "unrelated",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-narn",
+            false
+          ],
+          "as": "opts"
+        },
+        {
+          "op": "expect",
+          "path": "$opts",
+          "some": {
+            "id": "pass"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "pass",
+          "prefix": "service-action"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human",
+            false
+          ],
+          "as": "opts"
+        },
+        {
+          "op": "expect",
+          "path": "$opts",
+          "some": {
+            "id": "activate:${subjectId}"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subjectId}",
+          "prefix": "service-action"
+        },
+        {
+          "op": "restart"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "decline"
+        },
+        {
+          "op": "restart"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "decline"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subjectId}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${older}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${unrelated}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-narn",
+            false
+          ],
+          "as": "opts"
+        },
+        {
+          "op": "expect",
+          "path": "$opts",
+          "some": {
+            "id": "pass"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "pass",
+          "prefix": "service-action"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${monitor}.normalDamage",
+          "value": 1
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human",
+            false
+          ],
+          "as": "opts"
+        },
+        {
+          "op": "expect",
+          "path": "$opts",
+          "some": {
+            "id": "heal:${monitor}"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "heal:${monitor}",
+          "prefix": "service-action"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${monitor}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${monitor}.normalDamage",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "notEquals": "monitored-psi"
+        },
+        {
+          "op": "expect",
+          "path": "state.monitoredDeals.contexts[id=${contextId}].status",
+          "equals": "available"
+        }
+      ]
+    },
+    {
+      "name": "Psi Arbitrators actual native peer foundation > rotated Psi group readies sequential exact commitments without erasing action credit restart=false",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "monitored-deal-native-fixtures#monitoredSetup",
+          "args": [
+            "owner:1148"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "as": "paid"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human",
+            false
+          ],
+          "as": "opts"
+        },
+        {
+          "op": "expect",
+          "path": "$opts",
+          "some": {
+            "id": "sponsor:${subjectId}"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subjectId}",
+          "prefix": "service-action"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "decline"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "decline"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subjectId}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${paid}",
+              8
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subjectId}.rotated",
+          "equals": false
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-narn",
+            false
+          ],
+          "as": "opts"
+        },
+        {
+          "op": "expect",
+          "path": "$opts",
+          "some": {
+            "id": "pass"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "pass",
+          "prefix": "service-action"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:936",
+          "zone": "discard",
+          "as": "older",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:846",
+          "zone": "support",
+          "as": "monitor",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:936",
+          "zone": "hand",
+          "as": "source",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human",
+            false
+          ],
+          "as": "opts"
+        },
+        {
+          "op": "expect",
+          "path": "$opts",
+          "some": {
+            "id": "play:${source}"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${source}",
+          "prefix": "service-action"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "ready"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "monitored-deal-start"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${monitor}.rotated",
+          "equals": false
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "yes"
+        },
+        {
+          "op": "bind",
+          "path": "state.monitoredDeals.contexts[-1].id",
+          "as": "contextId"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${monitor}.rotated",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subjectId}.rotated",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.services.psi-discard-interleaving",
+          "from": "fixture.human.officer",
+          "set": {
+            "name": "psi-discard-interleaving",
+            "primaryType": "event",
+            "subtypes": [],
+            "printedRace": "Human",
+            "printedAbilities": {},
+            "printedMarks": {},
+            "boldTraits": [],
+            "normalizedTraits": [],
+            "printedCost": 2,
+            "personalityKey": null,
+            "identityKey": "fixture.services.psi-discard-interleaving",
+            "identityClass": "multiple",
+            "raceRestricted": false,
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.services.psi-discard-interleaving",
+          "zone": "discard",
+          "as": "unrelated",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-narn",
+            false
+          ],
+          "as": "opts"
+        },
+        {
+          "op": "expect",
+          "path": "$opts",
+          "some": {
+            "id": "pass"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "pass",
+          "prefix": "service-action"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human",
+            false
+          ],
+          "as": "opts"
+        },
+        {
+          "op": "expect",
+          "path": "$opts",
+          "some": {
+            "id": "activate:${subjectId}"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subjectId}",
+          "prefix": "service-action"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "decline"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "decline"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subjectId}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${older}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${unrelated}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-narn",
+            false
+          ],
+          "as": "opts"
+        },
+        {
+          "op": "expect",
+          "path": "$opts",
+          "some": {
+            "id": "pass"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "pass",
+          "prefix": "service-action"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${monitor}.normalDamage",
+          "value": 1
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human",
+            false
+          ],
+          "as": "opts"
+        },
+        {
+          "op": "expect",
+          "path": "$opts",
+          "some": {
+            "id": "heal:${monitor}"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "heal:${monitor}",
+          "prefix": "service-action"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${monitor}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${monitor}.normalDamage",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "notEquals": "monitored-psi"
+        },
+        {
+          "op": "expect",
+          "path": "state.monitoredDeals.contexts[id=${contextId}].status",
+          "equals": "available"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.conflict.diplomacy",
+          "zone": "support",
+          "as": "firstCard"
+        },
+        {
+          "op": "invoke",
+          "method": "addConflict",
+          "as": "first",
+          "args": [
+            {
+              "origin": "card",
+              "cardInstanceId": "${firstCard}",
+              "behaviorId": "fixture.conflict.diplomacy",
+              "type": "diplomacy",
+              "initiatorSeat": "seat-narn",
+              "war": false,
+              "multiSide": false,
+              "automaticOpposition": 0,
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "faceDown": false
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${first.id}].status",
+          "value": "initiated"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${first.id}].targetFactionSeat",
+          "value": "seat-human"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.conflict.diplomacy",
+          "zone": "support",
+          "as": "secondCard"
+        },
+        {
+          "op": "invoke",
+          "method": "addConflict",
+          "as": "second",
+          "args": [
+            {
+              "origin": "card",
+              "cardInstanceId": "${secondCard}",
+              "behaviorId": "fixture.conflict.diplomacy",
+              "type": "diplomacy",
+              "initiatorSeat": "seat-narn",
+              "war": false,
+              "multiSide": false,
+              "automaticOpposition": 0,
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "faceDown": false
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${second.id}].status",
+          "value": "initiated"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${second.id}].targetFactionSeat",
+          "value": "seat-human"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.services.psi-exact-commit-diplomat",
+          "from": "fixture.human.officer",
+          "set": {
+            "name": "psi-exact-commit-diplomat",
+            "primaryType": "character",
+            "subtypes": [],
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 6
+            },
+            "printedMarks": {},
+            "boldTraits": [],
+            "normalizedTraits": [],
+            "printedCost": 2,
+            "personalityKey": null,
+            "identityKey": "fixture.services.psi-exact-commit-diplomat",
+            "identityClass": "multiple",
+            "raceRestricted": false,
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.services.psi-exact-commit-diplomat",
+          "zone": "support",
+          "as": "member",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-narn",
+            false
+          ],
+          "as": "opts"
+        },
+        {
+          "op": "expect",
+          "path": "$opts",
+          "some": {
+            "id": "pass"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "pass",
+          "prefix": "service-action"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${member}.entryGeneration",
+          "as": "generation"
+        },
+        {
+          "op": "bind",
+          "path": "state.turn",
+          "as": "turn"
+        },
+        {
+          "op": "command",
+          "actor": "seat-human",
+          "kind": "monitoredDeal",
+          "allowError": true,
+          "args": {
+            "op": "propose",
+            "contextId": "${contextId}",
+            "terms": {
+              "parties": [
+                "seat-human",
+                "seat-narn"
+              ],
+              "clauses": [
+                {
+                  "id": "commit-0",
+                  "kind": "commit",
+                  "obligatedSeat": "seat-human",
+                  "beneficiarySeat": "seat-narn",
+                  "until": {
+                    "kind": "turn",
+                    "turn": "${turn}"
+                  },
+                  "conflict": {
+                    "kind": "exact",
+                    "conflictId": "${first.id}"
+                  },
+                  "entry": {
+                    "id": "${member}",
+                    "generation": "${generation}"
+                  }
+                },
+                {
+                  "id": "commit-1",
+                  "kind": "commit",
+                  "obligatedSeat": "seat-human",
+                  "beneficiarySeat": "seat-narn",
+                  "until": {
+                    "kind": "turn",
+                    "turn": "${turn}"
+                  },
+                  "conflict": {
+                    "kind": "exact",
+                    "conflictId": "${second.id}"
+                  },
+                  "entry": {
+                    "id": "${member}",
+                    "generation": "${generation}"
+                  }
+                }
+              ]
+            }
+          }
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": true
+        },
+        {
+          "op": "bind",
+          "path": "state.monitoredDeals.drafts[-1]",
+          "as": "draft"
+        },
+        {
+          "op": "for",
+          "over": {
+            "actor": [
+              "seat-human",
+              "seat-narn"
+            ]
+          },
+          "steps": [
+            {
+              "op": "command",
+              "actor": "${actor}",
+              "kind": "monitoredDeal",
+              "allowError": true,
+              "args": {
+                "op": "accept",
+                "contextId": "${draft.contextId}",
+                "revision": "${draft.revision}",
+                "fingerprint": "${draft.fingerprint}"
+              }
+            },
+            {
+              "op": "expect",
+              "path": "result.ok",
+              "equals": true
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.monitoredDeals.contracts[-1].id",
+          "as": "contractId"
+        },
+        {
+          "op": "command",
+          "actor": "seat-human",
+          "kind": "monitoredDeal",
+          "allowError": true,
+          "args": {
+            "op": "fulfill",
+            "contractId": "${contractId}",
+            "clauseId": "commit-0",
+            "actionId": "support:${member}:${first.id}"
+          }
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "monitored-psi"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subjectId}.rotated",
+          "equals": true
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "ready"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${member}.rotated",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${member}.entryGeneration",
+          "equals": "${generation}"
+        },
+        {
+          "op": "expect",
+          "path": "state.monitoredDeals.contracts[id=${contractId}].progress[0].status",
+          "equals": "fulfilled"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-narn",
+            false
+          ],
+          "as": "opts"
+        },
+        {
+          "op": "expect",
+          "path": "$opts",
+          "some": {
+            "id": "pass"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "pass",
+          "prefix": "service-action"
+        },
+        {
+          "op": "command",
+          "actor": "seat-human",
+          "kind": "monitoredDeal",
+          "allowError": true,
+          "args": {
+            "op": "fulfill",
+            "contractId": "${contractId}",
+            "clauseId": "commit-1",
+            "actionId": "support:${member}:${second.id}"
+          }
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "monitored-psi"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subjectId}.rotated",
+          "equals": true
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "ready"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${member}.rotated",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${member}.entryGeneration",
+          "equals": "${generation}"
+        },
+        {
+          "op": "expect",
+          "path": "state.monitoredDeals.contracts[id=${contractId}].progress[1].status",
+          "equals": "fulfilled"
+        },
+        {
+          "op": "expect",
+          "path": "state.monitoredDeals.contracts[id=${contractId}].fulfillments.$map:clauseId",
+          "equals": [
+            "commit-0",
+            "commit-1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Psi Arbitrators actual native peer foundation > rotated Psi group readies sequential exact commitments without erasing action credit restart=true",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "monitored-deal-native-fixtures#monitoredSetup",
+          "args": [
+            "owner:1148"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "as": "paid"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human",
+            false
+          ],
+          "as": "opts"
+        },
+        {
+          "op": "expect",
+          "path": "$opts",
+          "some": {
+            "id": "sponsor:${subjectId}"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subjectId}",
+          "prefix": "service-action"
+        },
+        {
+          "op": "restart"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "decline"
+        },
+        {
+          "op": "restart"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "decline"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subjectId}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${paid}",
+              8
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subjectId}.rotated",
+          "equals": false
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-narn",
+            false
+          ],
+          "as": "opts"
+        },
+        {
+          "op": "expect",
+          "path": "$opts",
+          "some": {
+            "id": "pass"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "pass",
+          "prefix": "service-action"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:936",
+          "zone": "discard",
+          "as": "older",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:846",
+          "zone": "support",
+          "as": "monitor",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:936",
+          "zone": "hand",
+          "as": "source",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human",
+            false
+          ],
+          "as": "opts"
+        },
+        {
+          "op": "expect",
+          "path": "$opts",
+          "some": {
+            "id": "play:${source}"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${source}",
+          "prefix": "service-action"
+        },
+        {
+          "op": "restart"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "ready"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "monitored-deal-start"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${monitor}.rotated",
+          "equals": false
+        },
+        {
+          "op": "restart"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "yes"
+        },
+        {
+          "op": "bind",
+          "path": "state.monitoredDeals.contexts[-1].id",
+          "as": "contextId"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${monitor}.rotated",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subjectId}.rotated",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.services.psi-discard-interleaving",
+          "from": "fixture.human.officer",
+          "set": {
+            "name": "psi-discard-interleaving",
+            "primaryType": "event",
+            "subtypes": [],
+            "printedRace": "Human",
+            "printedAbilities": {},
+            "printedMarks": {},
+            "boldTraits": [],
+            "normalizedTraits": [],
+            "printedCost": 2,
+            "personalityKey": null,
+            "identityKey": "fixture.services.psi-discard-interleaving",
+            "identityClass": "multiple",
+            "raceRestricted": false,
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.services.psi-discard-interleaving",
+          "zone": "discard",
+          "as": "unrelated",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-narn",
+            false
+          ],
+          "as": "opts"
+        },
+        {
+          "op": "expect",
+          "path": "$opts",
+          "some": {
+            "id": "pass"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "pass",
+          "prefix": "service-action"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human",
+            false
+          ],
+          "as": "opts"
+        },
+        {
+          "op": "expect",
+          "path": "$opts",
+          "some": {
+            "id": "activate:${subjectId}"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subjectId}",
+          "prefix": "service-action"
+        },
+        {
+          "op": "restart"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "decline"
+        },
+        {
+          "op": "restart"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "decline"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subjectId}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${older}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${unrelated}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-narn",
+            false
+          ],
+          "as": "opts"
+        },
+        {
+          "op": "expect",
+          "path": "$opts",
+          "some": {
+            "id": "pass"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "pass",
+          "prefix": "service-action"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${monitor}.normalDamage",
+          "value": 1
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human",
+            false
+          ],
+          "as": "opts"
+        },
+        {
+          "op": "expect",
+          "path": "$opts",
+          "some": {
+            "id": "heal:${monitor}"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "heal:${monitor}",
+          "prefix": "service-action"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${monitor}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${monitor}.normalDamage",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "notEquals": "monitored-psi"
+        },
+        {
+          "op": "expect",
+          "path": "state.monitoredDeals.contexts[id=${contextId}].status",
+          "equals": "available"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.conflict.diplomacy",
+          "zone": "support",
+          "as": "firstCard"
+        },
+        {
+          "op": "invoke",
+          "method": "addConflict",
+          "as": "first",
+          "args": [
+            {
+              "origin": "card",
+              "cardInstanceId": "${firstCard}",
+              "behaviorId": "fixture.conflict.diplomacy",
+              "type": "diplomacy",
+              "initiatorSeat": "seat-narn",
+              "war": false,
+              "multiSide": false,
+              "automaticOpposition": 0,
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "faceDown": false
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${first.id}].status",
+          "value": "initiated"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${first.id}].targetFactionSeat",
+          "value": "seat-human"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.conflict.diplomacy",
+          "zone": "support",
+          "as": "secondCard"
+        },
+        {
+          "op": "invoke",
+          "method": "addConflict",
+          "as": "second",
+          "args": [
+            {
+              "origin": "card",
+              "cardInstanceId": "${secondCard}",
+              "behaviorId": "fixture.conflict.diplomacy",
+              "type": "diplomacy",
+              "initiatorSeat": "seat-narn",
+              "war": false,
+              "multiSide": false,
+              "automaticOpposition": 0,
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "faceDown": false
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${second.id}].status",
+          "value": "initiated"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${second.id}].targetFactionSeat",
+          "value": "seat-human"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.services.psi-exact-commit-diplomat",
+          "from": "fixture.human.officer",
+          "set": {
+            "name": "psi-exact-commit-diplomat",
+            "primaryType": "character",
+            "subtypes": [],
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 6
+            },
+            "printedMarks": {},
+            "boldTraits": [],
+            "normalizedTraits": [],
+            "printedCost": 2,
+            "personalityKey": null,
+            "identityKey": "fixture.services.psi-exact-commit-diplomat",
+            "identityClass": "multiple",
+            "raceRestricted": false,
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.services.psi-exact-commit-diplomat",
+          "zone": "support",
+          "as": "member",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-narn",
+            false
+          ],
+          "as": "opts"
+        },
+        {
+          "op": "expect",
+          "path": "$opts",
+          "some": {
+            "id": "pass"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "pass",
+          "prefix": "service-action"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${member}.entryGeneration",
+          "as": "generation"
+        },
+        {
+          "op": "bind",
+          "path": "state.turn",
+          "as": "turn"
+        },
+        {
+          "op": "command",
+          "actor": "seat-human",
+          "kind": "monitoredDeal",
+          "allowError": true,
+          "args": {
+            "op": "propose",
+            "contextId": "${contextId}",
+            "terms": {
+              "parties": [
+                "seat-human",
+                "seat-narn"
+              ],
+              "clauses": [
+                {
+                  "id": "commit-0",
+                  "kind": "commit",
+                  "obligatedSeat": "seat-human",
+                  "beneficiarySeat": "seat-narn",
+                  "until": {
+                    "kind": "turn",
+                    "turn": "${turn}"
+                  },
+                  "conflict": {
+                    "kind": "exact",
+                    "conflictId": "${first.id}"
+                  },
+                  "entry": {
+                    "id": "${member}",
+                    "generation": "${generation}"
+                  }
+                },
+                {
+                  "id": "commit-1",
+                  "kind": "commit",
+                  "obligatedSeat": "seat-human",
+                  "beneficiarySeat": "seat-narn",
+                  "until": {
+                    "kind": "turn",
+                    "turn": "${turn}"
+                  },
+                  "conflict": {
+                    "kind": "exact",
+                    "conflictId": "${second.id}"
+                  },
+                  "entry": {
+                    "id": "${member}",
+                    "generation": "${generation}"
+                  }
+                }
+              ]
+            }
+          }
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": true
+        },
+        {
+          "op": "bind",
+          "path": "state.monitoredDeals.drafts[-1]",
+          "as": "draft"
+        },
+        {
+          "op": "for",
+          "over": {
+            "actor": [
+              "seat-human",
+              "seat-narn"
+            ]
+          },
+          "steps": [
+            {
+              "op": "command",
+              "actor": "${actor}",
+              "kind": "monitoredDeal",
+              "allowError": true,
+              "args": {
+                "op": "accept",
+                "contextId": "${draft.contextId}",
+                "revision": "${draft.revision}",
+                "fingerprint": "${draft.fingerprint}"
+              }
+            },
+            {
+              "op": "expect",
+              "path": "result.ok",
+              "equals": true
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.monitoredDeals.contracts[-1].id",
+          "as": "contractId"
+        },
+        {
+          "op": "command",
+          "actor": "seat-human",
+          "kind": "monitoredDeal",
+          "allowError": true,
+          "args": {
+            "op": "fulfill",
+            "contractId": "${contractId}",
+            "clauseId": "commit-0",
+            "actionId": "support:${member}:${first.id}"
+          }
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "monitored-psi"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subjectId}.rotated",
+          "equals": true
+        },
+        {
+          "op": "restart"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "ready"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${member}.rotated",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${member}.entryGeneration",
+          "equals": "${generation}"
+        },
+        {
+          "op": "expect",
+          "path": "state.monitoredDeals.contracts[id=${contractId}].progress[0].status",
+          "equals": "fulfilled"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-narn",
+            false
+          ],
+          "as": "opts"
+        },
+        {
+          "op": "expect",
+          "path": "$opts",
+          "some": {
+            "id": "pass"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "pass",
+          "prefix": "service-action"
+        },
+        {
+          "op": "command",
+          "actor": "seat-human",
+          "kind": "monitoredDeal",
+          "allowError": true,
+          "args": {
+            "op": "fulfill",
+            "contractId": "${contractId}",
+            "clauseId": "commit-1",
+            "actionId": "support:${member}:${second.id}"
+          }
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "monitored-psi"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subjectId}.rotated",
+          "equals": true
+        },
+        {
+          "op": "restart"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "ready"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${member}.rotated",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${member}.entryGeneration",
+          "equals": "${generation}"
+        },
+        {
+          "op": "expect",
+          "path": "state.monitoredDeals.contracts[id=${contractId}].progress[1].status",
+          "equals": "fulfilled"
+        },
+        {
+          "op": "expect",
+          "path": "state.monitoredDeals.contracts[id=${contractId}].fulfillments.$map:clauseId",
+          "equals": [
+            "commit-0",
+            "commit-1"
+          ]
+        }
+      ]
+    }
+  ],
+  "outOfScope": []
+}

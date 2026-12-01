@@ -1,0 +1,618 @@
+{
+ "schema": "b5.engine-case.v1",
+ "source": "packages/rules-fixtures/src/phase4-monitored-initial-cost.test.ts",
+ "tests": [
+  {
+   "name": "Monitored initial cost occurrence lifetime > monitor neutralized by paid rotation may leave before authorization settles restart=false",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "monitored-deal-native-fixtures#monitoredSetup"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:846",
+     "zone": "support",
+     "set": {
+      "marks": {}
+     },
+     "as": "monitor"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${monitor}.entryGeneration",
+     "as": "generation"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:302",
+     "zone": "hand",
+     "set": {
+      "marks": {}
+     },
+     "as": "cyborg"
+    },
+    {
+     "op": "invoke",
+     "method": "actionOptions",
+     "args": [
+      "seat-human",
+      false
+     ],
+     "as": "opts"
+    },
+    {
+     "op": "expect",
+     "path": "$opts",
+     "some": {
+      "id": "sponsor:${cyborg}"
+     }
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${cyborg}",
+     "prefix": "service-action"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "decline"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "decline"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "decline"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${cyborg}.attachedTo",
+     "equals": "${monitor}"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:238",
+     "zone": "hand",
+     "set": {
+      "marks": {}
+     },
+     "as": "event"
+    },
+    {
+     "op": "invoke",
+     "method": "actionOptions",
+     "args": [
+      "seat-human",
+      false
+     ],
+     "as": "opts"
+    },
+    {
+     "op": "expect",
+     "path": "$opts",
+     "some": {
+      "id": "play:${event}"
+     }
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${event}",
+     "prefix": "service-action"
+    },
+    {
+     "op": "invoke",
+     "method": "activeTurnRules",
+     "args": [
+      "doom-rotation-damage"
+     ],
+     "as": "rules"
+    },
+    {
+     "op": "expect",
+     "path": "$rules",
+     "length": 1
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${monitor}.marks.doom",
+     "value": 30
+    },
+    {
+     "op": "invoke",
+     "method": "actionOptions",
+     "args": [
+      "seat-human",
+      false
+     ],
+     "as": "opts"
+    },
+    {
+     "op": "expect",
+     "path": "$opts",
+     "some": {
+      "id": "play:${subjectId}"
+     }
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subjectId}",
+     "prefix": "service-action"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "monitored-deal-start"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${monitor}.neutralized",
+     "equals": true
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "yes"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${monitor}.zone",
+     "equals": "removed"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${monitor}.entryGeneration",
+     "greaterThan": "${generation}"
+    },
+    {
+     "op": "bind",
+     "path": "state.monitoredDeals.contexts[-1].id",
+     "as": "context"
+    },
+    {
+     "op": "command",
+     "actor": "seat-human",
+     "kind": "monitoredDeal",
+     "args": {
+      "op": "propose",
+      "contextId": "${context}",
+      "terms": {
+       "parties": [
+        "seat-human",
+        "seat-narn"
+       ],
+       "clauses": [
+        {
+         "id": "peace",
+         "kind": "no-war",
+         "obligatedSeat": "seat-human",
+         "beneficiarySeat": "seat-narn",
+         "until": {
+          "kind": "match"
+         }
+        }
+       ]
+      }
+     }
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": true
+    },
+    {
+     "op": "bind",
+     "path": "state.monitoredDeals.drafts[-1]",
+     "as": "draft"
+    },
+    {
+     "op": "for",
+     "over": {
+      "actor": "$draft.terms.parties"
+     },
+     "steps": [
+      {
+       "op": "command",
+       "actor": "${actor}",
+       "kind": "monitoredDeal",
+       "args": {
+        "op": "accept",
+        "contextId": "${draft.contextId}",
+        "revision": "${draft.revision}",
+        "fingerprint": "${draft.fingerprint}"
+       }
+      },
+      {
+       "op": "expect",
+       "path": "result.ok",
+       "equals": true
+      }
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.monitoredDeals.contracts[-1]",
+     "as": "contract"
+    },
+    {
+     "op": "expect",
+     "path": "$contract.source.monitor",
+     "equals": {
+      "id": "${monitor}",
+      "generation": "${generation}"
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "published.not-meant-to-be",
+     "zone": "hand",
+     "set": {
+      "marks": {}
+     },
+     "as": "reverseEvent"
+    },
+    {
+     "op": "invoke",
+     "method": "actionOptions",
+     "args": [
+      "seat-narn",
+      false
+     ],
+     "as": "narnOpts"
+    },
+    {
+     "op": "expect",
+     "path": "$narnOpts",
+     "some": {
+      "id": "play:${reverseEvent}"
+     }
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "play:${reverseEvent}",
+     "prefix": "service-action"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "${contract.source.sourcePlayId}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${monitor}.zone",
+     "equals": "removed"
+    },
+    {
+     "op": "expect",
+     "path": "state.monitoredDeals.contracts[0].reversed",
+     "equals": true
+    }
+   ]
+  },
+  {
+   "name": "Monitored initial cost occurrence lifetime > monitor neutralized by paid rotation may leave before authorization settles restart=true",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "monitored-deal-native-fixtures#monitoredSetup"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:846",
+     "zone": "support",
+     "set": {
+      "marks": {}
+     },
+     "as": "monitor"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${monitor}.entryGeneration",
+     "as": "generation"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:302",
+     "zone": "hand",
+     "set": {
+      "marks": {}
+     },
+     "as": "cyborg"
+    },
+    {
+     "op": "invoke",
+     "method": "actionOptions",
+     "args": [
+      "seat-human",
+      false
+     ],
+     "as": "opts"
+    },
+    {
+     "op": "expect",
+     "path": "$opts",
+     "some": {
+      "id": "sponsor:${cyborg}"
+     }
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${cyborg}",
+     "prefix": "service-action"
+    },
+    {
+     "op": "restart"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "decline"
+    },
+    {
+     "op": "restart"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "decline"
+    },
+    {
+     "op": "restart"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "decline"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${cyborg}.attachedTo",
+     "equals": "${monitor}"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:238",
+     "zone": "hand",
+     "set": {
+      "marks": {}
+     },
+     "as": "event"
+    },
+    {
+     "op": "invoke",
+     "method": "actionOptions",
+     "args": [
+      "seat-human",
+      false
+     ],
+     "as": "opts"
+    },
+    {
+     "op": "expect",
+     "path": "$opts",
+     "some": {
+      "id": "play:${event}"
+     }
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${event}",
+     "prefix": "service-action"
+    },
+    {
+     "op": "invoke",
+     "method": "activeTurnRules",
+     "args": [
+      "doom-rotation-damage"
+     ],
+     "as": "rules"
+    },
+    {
+     "op": "expect",
+     "path": "$rules",
+     "length": 1
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${monitor}.marks.doom",
+     "value": 30
+    },
+    {
+     "op": "invoke",
+     "method": "actionOptions",
+     "args": [
+      "seat-human",
+      false
+     ],
+     "as": "opts"
+    },
+    {
+     "op": "expect",
+     "path": "$opts",
+     "some": {
+      "id": "play:${subjectId}"
+     }
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subjectId}",
+     "prefix": "service-action"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "monitored-deal-start"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${monitor}.neutralized",
+     "equals": true
+    },
+    {
+     "op": "restart"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "yes"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${monitor}.zone",
+     "equals": "removed"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${monitor}.entryGeneration",
+     "greaterThan": "${generation}"
+    },
+    {
+     "op": "bind",
+     "path": "state.monitoredDeals.contexts[-1].id",
+     "as": "context"
+    },
+    {
+     "op": "command",
+     "actor": "seat-human",
+     "kind": "monitoredDeal",
+     "args": {
+      "op": "propose",
+      "contextId": "${context}",
+      "terms": {
+       "parties": [
+        "seat-human",
+        "seat-narn"
+       ],
+       "clauses": [
+        {
+         "id": "peace",
+         "kind": "no-war",
+         "obligatedSeat": "seat-human",
+         "beneficiarySeat": "seat-narn",
+         "until": {
+          "kind": "match"
+         }
+        }
+       ]
+      }
+     }
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": true
+    },
+    {
+     "op": "bind",
+     "path": "state.monitoredDeals.drafts[-1]",
+     "as": "draft"
+    },
+    {
+     "op": "for",
+     "over": {
+      "actor": "$draft.terms.parties"
+     },
+     "steps": [
+      {
+       "op": "command",
+       "actor": "${actor}",
+       "kind": "monitoredDeal",
+       "args": {
+        "op": "accept",
+        "contextId": "${draft.contextId}",
+        "revision": "${draft.revision}",
+        "fingerprint": "${draft.fingerprint}"
+       }
+      },
+      {
+       "op": "expect",
+       "path": "result.ok",
+       "equals": true
+      }
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.monitoredDeals.contracts[-1]",
+     "as": "contract"
+    },
+    {
+     "op": "expect",
+     "path": "$contract.source.monitor",
+     "equals": {
+      "id": "${monitor}",
+      "generation": "${generation}"
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "published.not-meant-to-be",
+     "zone": "hand",
+     "set": {
+      "marks": {}
+     },
+     "as": "reverseEvent"
+    },
+    {
+     "op": "invoke",
+     "method": "actionOptions",
+     "args": [
+      "seat-narn",
+      false
+     ],
+     "as": "narnOpts"
+    },
+    {
+     "op": "expect",
+     "path": "$narnOpts",
+     "some": {
+      "id": "play:${reverseEvent}"
+     }
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "play:${reverseEvent}",
+     "prefix": "service-action"
+    },
+    {
+     "op": "restart"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "${contract.source.sourcePlayId}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${monitor}.zone",
+     "equals": "removed"
+    },
+    {
+     "op": "expect",
+     "path": "state.monitoredDeals.contracts[0].reversed",
+     "equals": true
+    }
+   ]
+  }
+ ],
+ "outOfScope": []
+}

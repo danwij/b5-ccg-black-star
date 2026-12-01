@@ -1,0 +1,5631 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/phase4-council-host-five.test.ts",
+  "tests": [
+    {
+      "name": "Council host five > A self-targeted Political Pull still records its player's faction",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "council-host-five-fixtures#hostSetup",
+          "args": [
+            "owner:1048"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1109",
+          "zone": "hand",
+          "as": "source"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict.id}].type",
+          "value": "diplomacy"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict.id}].won",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "set",
+          "path": "state.resolvingConflictId",
+          "value": "${conflict.id}"
+        },
+        {
+          "op": "serial",
+          "as": "sn"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "self-af-${sn}",
+            "chooserSeat": "seat-human",
+            "kind": "aftermath",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Aftermath",
+            "publicPrompt": "Aftermath",
+            "options": [
+              {
+                "id": "aftermath:${source}",
+                "label": "Political Pull"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "aftermath"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${source}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.enhancedFactionSeat",
+          "equals": "seat-human"
+        }
+      ]
+    },
+    {
+      "name": "Council host five > A pending Machiavellian restriction waits through an ISA vote",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "council-host-five-fixtures#hostSetup",
+          "args": [
+            "owner:851"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].voteWeight",
+          "value": 1
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "seat-human"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "yes"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "no"
+        },
+        {
+          "op": "expect",
+          "path": "state.councilVoteEffect",
+          "absent": true
+        },
+        {
+          "op": "bind",
+          "path": "state.councilAbstentions",
+          "as": "original"
+        },
+        {
+          "op": "set",
+          "path": "state.isa.exists",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.isa.founderSeat",
+          "value": "seat-human"
+        },
+        {
+          "op": "set",
+          "path": "state.isa.members",
+          "value": [
+            "seat-human",
+            "seat-narn"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1385",
+          "zone": "hand",
+          "as": "ev1"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${ev1}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "seat-human"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "yes"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "no"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "options": [
+            "inst-3",
+            "inst-7"
+          ]
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "options": [
+            "inst-7"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.councilVoteEffect",
+          "absent": true
+        },
+        {
+          "op": "expect",
+          "path": "state.councilAbstentions",
+          "equals": "${original}"
+        }
+      ]
+    },
+    {
+      "name": "Council host five > A Non-Aligned race restriction applies to the League collective ballot",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "council-host-five-fixtures#hostSetup",
+          "args": [
+            "owner:1048",
+            true
+          ]
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.host-species",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "printedRace": "Non-Aligned",
+            "boldTraits": [
+              "Species Ambassador"
+            ]
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-league",
+          "definition": "fixture.host-species",
+          "zone": "innerCircle",
+          "as": "species"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].voteWeight",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].voteWeight",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "set",
+          "path": "state.resolvingConflictId",
+          "value": "${conflict.id}"
+        },
+        {
+          "op": "serial",
+          "as": "hn"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "host-aftermath-${hn}",
+            "chooserSeat": "seat-human",
+            "kind": "aftermath",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Aftermath",
+            "publicPrompt": "Aftermath",
+            "options": [
+              {
+                "id": "aftermath:${subject}",
+                "label": "${definition.name}"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "aftermath"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "seat:seat-league"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": true
+        },
+        {
+          "op": "bind",
+          "path": "state.turn",
+          "as": "t0"
+        },
+        {
+          "op": "set",
+          "path": "state.turn",
+          "value": {
+            "$add": [
+              "${t0}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "for",
+          "over": {
+            "seat": "state.factions.$map:seatId"
+          },
+          "steps": [
+            {
+              "op": "set",
+              "path": "state.factions[seatId=${seat}].appliedInfluence",
+              "value": 0
+            }
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1385",
+          "zone": "hand",
+          "as": "ev1"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${ev1}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "seat-human"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "yes"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "no"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "inst-181"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-league",
+          "option": "yes"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-league",
+          "option": "yes"
+        },
+        {
+          "op": "expect",
+          "path": "state.councilVoteEffect",
+          "absent": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${host}.marks.destiny",
+          "equals": 1
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": false
+        },
+        {
+          "op": "bind",
+          "path": "state.turn",
+          "as": "t0"
+        },
+        {
+          "op": "set",
+          "path": "state.turn",
+          "value": {
+            "$add": [
+              "${t0}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "for",
+          "over": {
+            "seat": "state.factions.$map:seatId"
+          },
+          "steps": [
+            {
+              "op": "set",
+              "path": "state.factions[seatId=${seat}].appliedInfluence",
+              "value": 0
+            }
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1385",
+          "zone": "hand",
+          "as": "ev2"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${ev2}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "seat-human"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "yes"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "no"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "inst-181"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "options": [
+            "inst-3",
+            "inst-7"
+          ]
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "options": [
+            "inst-7"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.councilVoteEffect",
+          "absent": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${host}.marks.destiny",
+          "equals": 1
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "discard"
+        }
+      ]
+    },
+    {
+      "name": "Council host five > Faction-aftermath targeting preserves Despair's selected opponent",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "obligation-five-fixtures#obligationSetup",
+          "args": [
+            "owner:351",
+            true
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "recordConflictTurnObligations",
+          "args": [
+            {
+              "$ref": "state.conflicts[id=${conflict.id}]"
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "set",
+          "path": "state.resolvingConflictId",
+          "value": "${conflict.id}"
+        },
+        {
+          "op": "serial",
+          "as": "on"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "obligation-${on}",
+            "chooserSeat": "seat-human",
+            "kind": "aftermath",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Aftermath",
+            "publicPrompt": "Aftermath",
+            "options": [
+              {
+                "id": "aftermath:${subject}",
+                "label": "${definition.name}"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "aftermath"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.enhancedFactionSeat",
+          "equals": "seat-narn"
+        }
+      ]
+    },
+    {
+      "name": "Council host five > A targeted source is removed after a genuinely canceled next vote",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "council-host-five-fixtures#hostSetup",
+          "args": [
+            "owner:1048"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "set",
+          "path": "state.resolvingConflictId",
+          "value": "${conflict.id}"
+        },
+        {
+          "op": "serial",
+          "as": "hn"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "host-aftermath-${hn}",
+            "chooserSeat": "seat-human",
+            "kind": "aftermath",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Aftermath",
+            "publicPrompt": "Aftermath",
+            "options": [
+              {
+                "id": "aftermath:${subject}",
+                "label": "${definition.name}"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "aftermath"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "seat:seat-narn"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:1109",
+          "zone": "support",
+          "as": "pull"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${pull}.enhancedFactionSeat",
+          "value": "seat-narn"
+        },
+        {
+          "op": "bind",
+          "path": "state.turn",
+          "as": "t0"
+        },
+        {
+          "op": "set",
+          "path": "state.turn",
+          "value": {
+            "$add": [
+              "${t0}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "for",
+          "over": {
+            "seat": "state.factions.$map:seatId"
+          },
+          "steps": [
+            {
+              "op": "set",
+              "path": "state.factions[seatId=${seat}].appliedInfluence",
+              "value": 0
+            }
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1385",
+          "zone": "hand",
+          "as": "ev1"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${ev1}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "seat-narn"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options.$map:id",
+          "equals": [
+            "abstain",
+            "cancel-vote:${pull}"
+          ]
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "cancel-vote:${pull}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${host}.marks.destiny",
+          "equals": 0,
+          "default": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.voteRound",
+          "absent": true
+        }
+      ]
+    },
+    {
+      "name": "Council host five > A failed or canceled sponsorship vote never activates a host penalty",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "council-host-five-fixtures#hostSetup",
+          "args": [
+            "owner:720"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:1109",
+          "zone": "support",
+          "as": "pull"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${pull}.enhancedFactionSeat",
+          "value": "seat-narn"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${target}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "seat-narn"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "cancel-vote:${pull}"
+        },
+        {
+          "op": "expect",
+          "path": "state.babylon5Influence",
+          "equals": 4
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.councilPenaltyActive",
+          "notEquals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        }
+      ]
+    },
+    {
+      "name": "Council host five > A forced race cannot submit Yes or No while the cancellation option remains available",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "council-host-five-fixtures#hostSetup",
+          "args": [
+            "owner:1048"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "set",
+          "path": "state.resolvingConflictId",
+          "value": "${conflict.id}"
+        },
+        {
+          "op": "serial",
+          "as": "hn"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "host-aftermath-${hn}",
+            "chooserSeat": "seat-human",
+            "kind": "aftermath",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Aftermath",
+            "publicPrompt": "Aftermath",
+            "options": [
+              {
+                "id": "aftermath:${subject}",
+                "label": "${definition.name}"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "aftermath"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "seat:seat-narn"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:1109",
+          "zone": "support",
+          "as": "pull"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${pull}.enhancedFactionSeat",
+          "value": "seat-narn"
+        },
+        {
+          "op": "bind",
+          "path": "state.turn",
+          "as": "t0"
+        },
+        {
+          "op": "set",
+          "path": "state.turn",
+          "value": {
+            "$add": [
+              "${t0}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "for",
+          "over": {
+            "seat": "state.factions.$map:seatId"
+          },
+          "steps": [
+            {
+              "op": "set",
+              "path": "state.factions[seatId=${seat}].appliedInfluence",
+              "value": 0
+            }
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1385",
+          "zone": "hand",
+          "as": "ev1"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${ev1}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "seat-narn"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.decisionId",
+          "as": "dec"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "yes",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "no",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.decisionId",
+          "equals": "${dec}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "abstain"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "yes"
+        },
+        {
+          "op": "expect",
+          "path": "state.councilVoteEffect",
+          "absent": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "discard"
+        }
+      ]
+    },
+    {
+      "name": "Council host five > The vote-scoped race restriction and cancellation option survive restart",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "council-host-five-fixtures#hostSetup",
+          "args": [
+            "owner:1048"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "set",
+          "path": "state.resolvingConflictId",
+          "value": "${conflict.id}"
+        },
+        {
+          "op": "serial",
+          "as": "hn"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "host-aftermath-${hn}",
+            "chooserSeat": "seat-human",
+            "kind": "aftermath",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Aftermath",
+            "publicPrompt": "Aftermath",
+            "options": [
+              {
+                "id": "aftermath:${subject}",
+                "label": "${definition.name}"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "aftermath"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "seat:seat-narn"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:1109",
+          "zone": "support",
+          "as": "pull"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${pull}.enhancedFactionSeat",
+          "value": "seat-narn"
+        },
+        {
+          "op": "bind",
+          "path": "state.turn",
+          "as": "t0"
+        },
+        {
+          "op": "set",
+          "path": "state.turn",
+          "value": {
+            "$add": [
+              "${t0}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "for",
+          "over": {
+            "seat": "state.factions.$map:seatId"
+          },
+          "steps": [
+            {
+              "op": "set",
+              "path": "state.factions[seatId=${seat}].appliedInfluence",
+              "value": 0
+            }
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1385",
+          "zone": "hand",
+          "as": "ev1"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${ev1}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "seat-narn"
+        },
+        {
+          "op": "restart",
+          "as": "restored"
+        },
+        {
+          "op": "for",
+          "over": {
+            "seat": [
+              "seat-human",
+              "seat-narn",
+              "spectator"
+            ]
+          },
+          "steps": [
+            {
+              "op": "use",
+              "engine": "main"
+            },
+            {
+              "op": "bind",
+              "path": "view.${seat}",
+              "as": "mv"
+            },
+            {
+              "op": "use",
+              "engine": "restored"
+            },
+            {
+              "op": "expect",
+              "path": "view.${seat}",
+              "equals": "${mv}"
+            }
+          ]
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "use",
+          "engine": "restored"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "abstain"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "abstain"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "yes"
+        },
+        {
+          "op": "expect",
+          "path": "state.councilVoteEffect",
+          "absent": true
+        },
+        {
+          "op": "use",
+          "engine": "restored"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "yes"
+        },
+        {
+          "op": "expect",
+          "path": "state.councilVoteEffect",
+          "absent": true
+        },
+        {
+          "op": "for",
+          "over": {
+            "seat": [
+              "seat-human",
+              "seat-narn",
+              "spectator"
+            ]
+          },
+          "steps": [
+            {
+              "op": "use",
+              "engine": "main"
+            },
+            {
+              "op": "bind",
+              "path": "view.${seat}",
+              "as": "mv"
+            },
+            {
+              "op": "use",
+              "engine": "restored"
+            },
+            {
+              "op": "expect",
+              "path": "view.${seat}",
+              "equals": "${mv}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Council host five > Multiple Ostracized sources use the native simultaneous discard ordering",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "council-host-five-fixtures#hostSetup",
+          "args": [
+            "owner:1048"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "set",
+          "path": "state.resolvingConflictId",
+          "value": "${conflict.id}"
+        },
+        {
+          "op": "serial",
+          "as": "hn"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "host-aftermath-${hn}",
+            "chooserSeat": "seat-human",
+            "kind": "aftermath",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Aftermath",
+            "publicPrompt": "Aftermath",
+            "options": [
+              {
+                "id": "aftermath:${subject}",
+                "label": "${definition.name}"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "aftermath"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "seat:seat-narn"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1048",
+          "zone": "support",
+          "as": "copy"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${copy}.enhancedFactionSeat",
+          "value": "seat-narn"
+        },
+        {
+          "op": "bind",
+          "path": "state.turn",
+          "as": "t0"
+        },
+        {
+          "op": "set",
+          "path": "state.turn",
+          "value": {
+            "$add": [
+              "${t0}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "for",
+          "over": {
+            "seat": "state.factions.$map:seatId"
+          },
+          "steps": [
+            {
+              "op": "set",
+              "path": "state.factions[seatId=${seat}].appliedInfluence",
+              "value": 0
+            }
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1385",
+          "zone": "hand",
+          "as": "ev1"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${ev1}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "seat-human"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "yes"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${copy}"
+        },
+        {
+          "op": "expect",
+          "path": "state.councilVoteEffect",
+          "absent": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${copy}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.voteRound",
+          "absent": true
+        }
+      ]
+    },
+    {
+      "name": "Council host five > A player's unrelated vote does not consume a council restriction",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "council-host-five-fixtures#hostSetup",
+          "args": [
+            "owner:1048"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "set",
+          "path": "state.resolvingConflictId",
+          "value": "${conflict.id}"
+        },
+        {
+          "op": "serial",
+          "as": "hn"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "host-aftermath-${hn}",
+            "chooserSeat": "seat-human",
+            "kind": "aftermath",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Aftermath",
+            "publicPrompt": "Aftermath",
+            "options": [
+              {
+                "id": "aftermath:${subject}",
+                "label": "${definition.name}"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "aftermath"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "seat:seat-narn"
+        },
+        {
+          "op": "invoke",
+          "method": "openPlayerVote",
+          "args": [
+            "seat-human"
+          ]
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "yes"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "yes"
+        },
+        {
+          "op": "expect",
+          "path": "state.councilVoteEffect",
+          "absent": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        }
+      ]
+    },
+    {
+      "name": "Council host five > A new Babylon value rechecks damage neutralization on a Censure host",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "council-host-five-fixtures#hostSetup",
+          "args": [
+            "owner:211"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "seat-human"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "yes"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "yes"
+        },
+        {
+          "op": "expect",
+          "path": "state.councilVoteEffect",
+          "absent": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.normalDamage",
+          "value": 5
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.neutralized",
+          "equals": false
+        },
+        {
+          "op": "set",
+          "path": "state.babylon5Influence",
+          "value": 12
+        },
+        {
+          "op": "invoke",
+          "method": "pump",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.neutralized",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "Council host five > Reversing removal restores an accepted enhancement without restoring its separate Babylon gain",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "council-host-five-fixtures#hostSetup",
+          "args": [
+            "owner:720"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${target}.definitionId",
+          "as": "targetDef"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${target}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "seat-human"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "yes"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "yes"
+        },
+        {
+          "op": "expect",
+          "path": "state.councilVoteEffect",
+          "absent": true
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:436",
+          "zone": "hand",
+          "as": "removal"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${removal}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "call",
+          "function": "currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            },
+            {
+              "$card": "${targetDef}"
+            },
+            "${ability}",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "v"
+        },
+        {
+          "op": "expect",
+          "path": "$v",
+          "equals": 10
+        },
+        {
+          "op": "expect",
+          "path": "state.babylon5Influence",
+          "equals": 5
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "published.not-meant-to-be",
+          "zone": "hand",
+          "as": "counter"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${counter}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.councilPenaltyActive",
+          "equals": true
+        },
+        {
+          "op": "call",
+          "function": "currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            },
+            {
+              "$card": "${targetDef}"
+            },
+            "${ability}",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "v"
+        },
+        {
+          "op": "expect",
+          "path": "$v",
+          "equals": 7
+        },
+        {
+          "op": "expect",
+          "path": "state.babylon5Influence",
+          "equals": 5
+        }
+      ]
+    },
+    {
+      "name": "Council host five > owner:211 implements its complete text",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "council-host-five-fixtures#hostSetup",
+          "args": [
+            "owner:211"
+          ]
+        },
+        {
+          "op": "base",
+          "fixture": "council-host-five-fixtures#hostSetup",
+          "args": [
+            "owner:211"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${target}.definitionId",
+          "as": "targetDef"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${host}.rotated",
+          "equals": true
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "seat-human"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "yes"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "yes"
+        },
+        {
+          "op": "expect",
+          "path": "state.councilVoteEffect",
+          "absent": true
+        },
+        {
+          "op": "expect",
+          "path": "state.babylon5Influence",
+          "equals": 5
+        },
+        {
+          "op": "call",
+          "function": "currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            },
+            {
+              "$card": "${targetDef}"
+            },
+            "${ability}",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "v"
+        },
+        {
+          "op": "expect",
+          "path": "$v",
+          "equals": 7
+        },
+        {
+          "op": "set",
+          "path": "state.babylon5Influence",
+          "value": 8
+        },
+        {
+          "op": "call",
+          "function": "currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            },
+            {
+              "$card": "${targetDef}"
+            },
+            "${ability}",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "v"
+        },
+        {
+          "op": "expect",
+          "path": "$v",
+          "equals": 6
+        },
+        {
+          "op": "restart",
+          "as": "restored"
+        },
+        {
+          "op": "for",
+          "over": {
+            "seat": [
+              "seat-human",
+              "seat-narn",
+              "spectator"
+            ]
+          },
+          "steps": [
+            {
+              "op": "use",
+              "engine": "main"
+            },
+            {
+              "op": "bind",
+              "path": "view.${seat}",
+              "as": "mv"
+            },
+            {
+              "op": "use",
+              "engine": "restored"
+            },
+            {
+              "op": "expect",
+              "path": "view.${seat}",
+              "equals": "${mv}"
+            }
+          ]
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        }
+      ]
+    },
+    {
+      "name": "Council host five > owner:720 implements its complete text",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "council-host-five-fixtures#hostSetup",
+          "args": [
+            "owner:720"
+          ]
+        },
+        {
+          "op": "base",
+          "fixture": "council-host-five-fixtures#hostSetup",
+          "args": [
+            "owner:720"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${target}.definitionId",
+          "as": "targetDef"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${target}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${host}.rotated",
+          "equals": true
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "seat-human"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "yes"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "yes"
+        },
+        {
+          "op": "expect",
+          "path": "state.councilVoteEffect",
+          "absent": true
+        },
+        {
+          "op": "expect",
+          "path": "state.babylon5Influence",
+          "equals": 5
+        },
+        {
+          "op": "call",
+          "function": "currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            },
+            {
+              "$card": "${targetDef}"
+            },
+            "${ability}",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "v"
+        },
+        {
+          "op": "expect",
+          "path": "$v",
+          "equals": 7
+        },
+        {
+          "op": "set",
+          "path": "state.babylon5Influence",
+          "value": 8
+        },
+        {
+          "op": "call",
+          "function": "currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            },
+            {
+              "$card": "${targetDef}"
+            },
+            "${ability}",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "v"
+        },
+        {
+          "op": "expect",
+          "path": "$v",
+          "equals": 6
+        },
+        {
+          "op": "restart",
+          "as": "restored"
+        },
+        {
+          "op": "for",
+          "over": {
+            "seat": [
+              "seat-human",
+              "seat-narn",
+              "spectator"
+            ]
+          },
+          "steps": [
+            {
+              "op": "use",
+              "engine": "main"
+            },
+            {
+              "op": "bind",
+              "path": "view.${seat}",
+              "as": "mv"
+            },
+            {
+              "op": "use",
+              "engine": "restored"
+            },
+            {
+              "op": "expect",
+              "path": "view.${seat}",
+              "equals": "${mv}"
+            }
+          ]
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        }
+      ]
+    },
+    {
+      "name": "Council host five > owner:1359 implements its complete text",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "council-host-five-fixtures#hostSetup",
+          "args": [
+            "owner:1359"
+          ]
+        },
+        {
+          "op": "base",
+          "fixture": "council-host-five-fixtures#hostSetup",
+          "args": [
+            "owner:1359"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${target}.definitionId",
+          "as": "targetDef"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${target}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${host}.rotated",
+          "equals": true
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "seat-human"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "yes"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "yes"
+        },
+        {
+          "op": "expect",
+          "path": "state.councilVoteEffect",
+          "absent": true
+        },
+        {
+          "op": "expect",
+          "path": "state.babylon5Influence",
+          "equals": 5
+        },
+        {
+          "op": "call",
+          "function": "currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            },
+            {
+              "$card": "${targetDef}"
+            },
+            "${ability}",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "v"
+        },
+        {
+          "op": "expect",
+          "path": "$v",
+          "equals": 7
+        },
+        {
+          "op": "set",
+          "path": "state.babylon5Influence",
+          "value": 8
+        },
+        {
+          "op": "call",
+          "function": "currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            },
+            {
+              "$card": "${targetDef}"
+            },
+            "${ability}",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "v"
+        },
+        {
+          "op": "expect",
+          "path": "$v",
+          "equals": 6
+        },
+        {
+          "op": "restart",
+          "as": "restored"
+        },
+        {
+          "op": "for",
+          "over": {
+            "seat": [
+              "seat-human",
+              "seat-narn",
+              "spectator"
+            ]
+          },
+          "steps": [
+            {
+              "op": "use",
+              "engine": "main"
+            },
+            {
+              "op": "bind",
+              "path": "view.${seat}",
+              "as": "mv"
+            },
+            {
+              "op": "use",
+              "engine": "restored"
+            },
+            {
+              "op": "expect",
+              "path": "view.${seat}",
+              "equals": "${mv}"
+            }
+          ]
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        }
+      ]
+    },
+    {
+      "name": "Council host five > owner:851 implements its complete text",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "council-host-five-fixtures#hostSetup",
+          "args": [
+            "owner:851"
+          ]
+        },
+        {
+          "op": "base",
+          "fixture": "council-host-five-fixtures#hostSetup",
+          "args": [
+            "owner:851"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${target}.definitionId",
+          "as": "targetDef"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].voteWeight",
+          "value": 1
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "seat-human"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "yes"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "no"
+        },
+        {
+          "op": "expect",
+          "path": "state.councilVoteEffect",
+          "absent": true
+        },
+        {
+          "op": "expect",
+          "path": "state.councilAbstentions",
+          "length": 1
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].voteWeight",
+          "value": 0
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1385",
+          "zone": "hand",
+          "as": "ev1"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${ev1}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "seat-human"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "yes"
+        },
+        {
+          "op": "expect",
+          "path": "state.councilVoteEffect",
+          "absent": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${host}.marks.destiny",
+          "equals": 1
+        },
+        {
+          "op": "expect",
+          "path": "state.councilAbstentions",
+          "equals": []
+        },
+        {
+          "op": "restart",
+          "as": "restored"
+        },
+        {
+          "op": "for",
+          "over": {
+            "seat": [
+              "seat-human",
+              "seat-narn",
+              "spectator"
+            ]
+          },
+          "steps": [
+            {
+              "op": "use",
+              "engine": "main"
+            },
+            {
+              "op": "bind",
+              "path": "view.${seat}",
+              "as": "mv"
+            },
+            {
+              "op": "use",
+              "engine": "restored"
+            },
+            {
+              "op": "expect",
+              "path": "view.${seat}",
+              "equals": "${mv}"
+            }
+          ]
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        }
+      ]
+    },
+    {
+      "name": "Council host five > owner:1048 implements its complete text",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "council-host-five-fixtures#hostSetup",
+          "args": [
+            "owner:1048"
+          ]
+        },
+        {
+          "op": "base",
+          "fixture": "council-host-five-fixtures#hostSetup",
+          "args": [
+            "owner:1048"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${target}.definitionId",
+          "as": "targetDef"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "set",
+          "path": "state.resolvingConflictId",
+          "value": "${conflict.id}"
+        },
+        {
+          "op": "serial",
+          "as": "hn"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "host-aftermath-${hn}",
+            "chooserSeat": "seat-human",
+            "kind": "aftermath",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Aftermath",
+            "publicPrompt": "Aftermath",
+            "options": [
+              {
+                "id": "aftermath:${subject}",
+                "label": "${definition.name}"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "aftermath"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "seat:seat-narn"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.enhancedFactionSeat",
+          "equals": "seat-narn"
+        },
+        {
+          "op": "bind",
+          "path": "state.turn",
+          "as": "t0"
+        },
+        {
+          "op": "set",
+          "path": "state.turn",
+          "value": {
+            "$add": [
+              "${t0}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "for",
+          "over": {
+            "seat": "state.factions.$map:seatId"
+          },
+          "steps": [
+            {
+              "op": "set",
+              "path": "state.factions[seatId=${seat}].appliedInfluence",
+              "value": 0
+            }
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1385",
+          "zone": "hand",
+          "as": "ev1"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${ev1}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "seat-human"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "yes"
+        },
+        {
+          "op": "expect",
+          "path": "state.councilVoteEffect",
+          "absent": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${host}.marks.destiny",
+          "equals": 1
+        },
+        {
+          "op": "restart",
+          "as": "restored"
+        },
+        {
+          "op": "for",
+          "over": {
+            "seat": [
+              "seat-human",
+              "seat-narn",
+              "spectator"
+            ]
+          },
+          "steps": [
+            {
+              "op": "use",
+              "engine": "main"
+            },
+            {
+              "op": "bind",
+              "path": "view.${seat}",
+              "as": "mv"
+            },
+            {
+              "op": "use",
+              "engine": "restored"
+            },
+            {
+              "op": "expect",
+              "path": "view.${seat}",
+              "equals": "${mv}"
+            }
+          ]
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        }
+      ]
+    },
+    {
+      "name": "Council host five > owner:211 uses its ambassador and real cost then a source-bound penalty / R2:p57:e1",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "council-host-five-fixtures#hostSetup",
+          "args": [
+            "owner:211"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${target}.definitionId",
+          "as": "targetDef"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 1
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${host}.rotated",
+          "equals": true
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "seat-human"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "yes"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "yes"
+        },
+        {
+          "op": "expect",
+          "path": "state.councilVoteEffect",
+          "absent": true
+        },
+        {
+          "op": "call",
+          "function": "currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            },
+            {
+              "$card": "${targetDef}"
+            },
+            "${ability}",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "v"
+        },
+        {
+          "op": "expect",
+          "path": "$v",
+          "equals": 7
+        },
+        {
+          "op": "set",
+          "path": "state.babylon5Influence",
+          "value": 2
+        },
+        {
+          "op": "call",
+          "function": "currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            },
+            {
+              "$card": "${targetDef}"
+            },
+            "${ability}",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "v"
+        },
+        {
+          "op": "expect",
+          "path": "$v",
+          "equals": 9
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": true
+        },
+        {
+          "op": "call",
+          "function": "currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            },
+            {
+              "$card": "${targetDef}"
+            },
+            "${ability}",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "v"
+        },
+        {
+          "op": "expect",
+          "path": "$v",
+          "equals": 10
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": false
+        },
+        {
+          "op": "call",
+          "function": "currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            },
+            {
+              "$card": "${targetDef}"
+            },
+            "${ability}",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "v"
+        },
+        {
+          "op": "expect",
+          "path": "$v",
+          "equals": 9
+        },
+        {
+          "op": "invoke",
+          "method": "removeInstance",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "call",
+          "function": "currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            },
+            {
+              "$card": "${targetDef}"
+            },
+            "${ability}",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "v"
+        },
+        {
+          "op": "expect",
+          "path": "$v",
+          "equals": 10
+        },
+        {
+          "op": "expect",
+          "path": "state.babylon5Influence",
+          "equals": 2
+        }
+      ]
+    },
+    {
+      "name": "Council host five > owner:211 cannot substitute a different Inner Circle sponsor",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "council-host-five-fixtures#hostSetup",
+          "args": [
+            "owner:211"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "innerCircle",
+          "as": "substitute"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.rotated",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "enhancementSponsorLegal",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            {
+              "$ref": "state.instances.${substitute}"
+            }
+          ],
+          "as": "legal"
+        },
+        {
+          "op": "expect",
+          "path": "$legal",
+          "equals": false
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "Council host five > owner:211 fails without activating a penalty or Babylon gain",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "council-host-five-fixtures#hostSetup",
+          "args": [
+            "owner:211"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${target}.definitionId",
+          "as": "targetDef"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "seat-human"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "no"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "no"
+        },
+        {
+          "op": "expect",
+          "path": "state.councilVoteEffect",
+          "absent": true
+        },
+        {
+          "op": "expect",
+          "path": "state.babylon5Influence",
+          "equals": 4
+        },
+        {
+          "op": "call",
+          "function": "currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            },
+            {
+              "$card": "${targetDef}"
+            },
+            "${ability}",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "v"
+        },
+        {
+          "op": "expect",
+          "path": "$v",
+          "equals": 10
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.councilPenaltyActive",
+          "notEquals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        }
+      ]
+    },
+    {
+      "name": "Council host five > owner:211 minimum one does not prevent damage or raise an existing zero",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "council-host-five-fixtures#hostSetup",
+          "args": [
+            "owner:211"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${target}.definitionId",
+          "as": "targetDef"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "seat-human"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "yes"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "yes"
+        },
+        {
+          "op": "expect",
+          "path": "state.councilVoteEffect",
+          "absent": true
+        },
+        {
+          "op": "set",
+          "path": "state.babylon5Influence",
+          "value": 40
+        },
+        {
+          "op": "call",
+          "function": "currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            },
+            {
+              "$card": "${targetDef}"
+            },
+            "${ability}",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "v"
+        },
+        {
+          "op": "expect",
+          "path": "$v",
+          "equals": 1
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.normalDamage",
+          "value": 1
+        },
+        {
+          "op": "call",
+          "function": "currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            },
+            {
+              "$card": "${targetDef}"
+            },
+            "${ability}",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "v"
+        },
+        {
+          "op": "expect",
+          "path": "$v",
+          "equals": 0
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.normalDamage",
+          "value": 0
+        },
+        {
+          "op": "bind",
+          "path": "catalog[id=${targetDef}].printedAbilities.${ability}",
+          "as": "pa",
+          "default": 0
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.printedDelta.${ability}",
+          "value": {
+            "$mul": [
+              -1,
+              "${pa}"
+            ]
+          }
+        },
+        {
+          "op": "call",
+          "function": "currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            },
+            {
+              "$card": "${targetDef}"
+            },
+            "${ability}",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "v"
+        },
+        {
+          "op": "expect",
+          "path": "$v",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "Council host five > owner:720 uses its ambassador and real cost then a source-bound penalty / R2:p57:e1",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "council-host-five-fixtures#hostSetup",
+          "args": [
+            "owner:720"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${target}.definitionId",
+          "as": "targetDef"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${target}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 1
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${host}.rotated",
+          "equals": true
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "seat-human"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "yes"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "yes"
+        },
+        {
+          "op": "expect",
+          "path": "state.councilVoteEffect",
+          "absent": true
+        },
+        {
+          "op": "call",
+          "function": "currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            },
+            {
+              "$card": "${targetDef}"
+            },
+            "${ability}",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "v"
+        },
+        {
+          "op": "expect",
+          "path": "$v",
+          "equals": 7
+        },
+        {
+          "op": "set",
+          "path": "state.babylon5Influence",
+          "value": 2
+        },
+        {
+          "op": "call",
+          "function": "currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            },
+            {
+              "$card": "${targetDef}"
+            },
+            "${ability}",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "v"
+        },
+        {
+          "op": "expect",
+          "path": "$v",
+          "equals": 9
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": true
+        },
+        {
+          "op": "call",
+          "function": "currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            },
+            {
+              "$card": "${targetDef}"
+            },
+            "${ability}",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "v"
+        },
+        {
+          "op": "expect",
+          "path": "$v",
+          "equals": 10
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": false
+        },
+        {
+          "op": "call",
+          "function": "currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            },
+            {
+              "$card": "${targetDef}"
+            },
+            "${ability}",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "v"
+        },
+        {
+          "op": "expect",
+          "path": "$v",
+          "equals": 9
+        },
+        {
+          "op": "invoke",
+          "method": "removeInstance",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "call",
+          "function": "currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            },
+            {
+              "$card": "${targetDef}"
+            },
+            "${ability}",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "v"
+        },
+        {
+          "op": "expect",
+          "path": "$v",
+          "equals": 10
+        },
+        {
+          "op": "expect",
+          "path": "state.babylon5Influence",
+          "equals": 2
+        }
+      ]
+    },
+    {
+      "name": "Council host five > owner:720 cannot substitute a different Inner Circle sponsor",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "council-host-five-fixtures#hostSetup",
+          "args": [
+            "owner:720"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "innerCircle",
+          "as": "substitute"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.rotated",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "enhancementSponsorLegal",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            {
+              "$ref": "state.instances.${substitute}"
+            }
+          ],
+          "as": "legal"
+        },
+        {
+          "op": "expect",
+          "path": "$legal",
+          "equals": false
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "Council host five > owner:720 fails without activating a penalty or Babylon gain",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "council-host-five-fixtures#hostSetup",
+          "args": [
+            "owner:720"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${target}.definitionId",
+          "as": "targetDef"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${target}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "seat-human"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "no"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "no"
+        },
+        {
+          "op": "expect",
+          "path": "state.councilVoteEffect",
+          "absent": true
+        },
+        {
+          "op": "expect",
+          "path": "state.babylon5Influence",
+          "equals": 4
+        },
+        {
+          "op": "call",
+          "function": "currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            },
+            {
+              "$card": "${targetDef}"
+            },
+            "${ability}",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "v"
+        },
+        {
+          "op": "expect",
+          "path": "$v",
+          "equals": 10
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.councilPenaltyActive",
+          "notEquals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        }
+      ]
+    },
+    {
+      "name": "Council host five > owner:720 minimum one does not prevent damage or raise an existing zero",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "council-host-five-fixtures#hostSetup",
+          "args": [
+            "owner:720"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${target}.definitionId",
+          "as": "targetDef"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${target}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "seat-human"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "yes"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "yes"
+        },
+        {
+          "op": "expect",
+          "path": "state.councilVoteEffect",
+          "absent": true
+        },
+        {
+          "op": "set",
+          "path": "state.babylon5Influence",
+          "value": 40
+        },
+        {
+          "op": "call",
+          "function": "currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            },
+            {
+              "$card": "${targetDef}"
+            },
+            "${ability}",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "v"
+        },
+        {
+          "op": "expect",
+          "path": "$v",
+          "equals": 1
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.normalDamage",
+          "value": 1
+        },
+        {
+          "op": "call",
+          "function": "currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            },
+            {
+              "$card": "${targetDef}"
+            },
+            "${ability}",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "v"
+        },
+        {
+          "op": "expect",
+          "path": "$v",
+          "equals": 0
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.normalDamage",
+          "value": 0
+        },
+        {
+          "op": "bind",
+          "path": "catalog[id=${targetDef}].printedAbilities.${ability}",
+          "as": "pa",
+          "default": 0
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.printedDelta.${ability}",
+          "value": {
+            "$mul": [
+              -1,
+              "${pa}"
+            ]
+          }
+        },
+        {
+          "op": "call",
+          "function": "currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            },
+            {
+              "$card": "${targetDef}"
+            },
+            "${ability}",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "v"
+        },
+        {
+          "op": "expect",
+          "path": "$v",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "Council host five > owner:1359 uses its ambassador and real cost then a source-bound penalty / R2:p57:e1",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "council-host-five-fixtures#hostSetup",
+          "args": [
+            "owner:1359"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${target}.definitionId",
+          "as": "targetDef"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${target}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 1
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${host}.rotated",
+          "equals": true
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "seat-human"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "yes"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "yes"
+        },
+        {
+          "op": "expect",
+          "path": "state.councilVoteEffect",
+          "absent": true
+        },
+        {
+          "op": "call",
+          "function": "currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            },
+            {
+              "$card": "${targetDef}"
+            },
+            "${ability}",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "v"
+        },
+        {
+          "op": "expect",
+          "path": "$v",
+          "equals": 7
+        },
+        {
+          "op": "set",
+          "path": "state.babylon5Influence",
+          "value": 2
+        },
+        {
+          "op": "call",
+          "function": "currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            },
+            {
+              "$card": "${targetDef}"
+            },
+            "${ability}",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "v"
+        },
+        {
+          "op": "expect",
+          "path": "$v",
+          "equals": 9
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": true
+        },
+        {
+          "op": "call",
+          "function": "currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            },
+            {
+              "$card": "${targetDef}"
+            },
+            "${ability}",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "v"
+        },
+        {
+          "op": "expect",
+          "path": "$v",
+          "equals": 10
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": false
+        },
+        {
+          "op": "call",
+          "function": "currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            },
+            {
+              "$card": "${targetDef}"
+            },
+            "${ability}",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "v"
+        },
+        {
+          "op": "expect",
+          "path": "$v",
+          "equals": 9
+        },
+        {
+          "op": "invoke",
+          "method": "removeInstance",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "call",
+          "function": "currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            },
+            {
+              "$card": "${targetDef}"
+            },
+            "${ability}",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "v"
+        },
+        {
+          "op": "expect",
+          "path": "$v",
+          "equals": 10
+        },
+        {
+          "op": "expect",
+          "path": "state.babylon5Influence",
+          "equals": 2
+        }
+      ]
+    },
+    {
+      "name": "Council host five > owner:1359 cannot substitute a different Inner Circle sponsor",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "council-host-five-fixtures#hostSetup",
+          "args": [
+            "owner:1359"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "innerCircle",
+          "as": "substitute"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.rotated",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "enhancementSponsorLegal",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            {
+              "$ref": "state.instances.${substitute}"
+            }
+          ],
+          "as": "legal"
+        },
+        {
+          "op": "expect",
+          "path": "$legal",
+          "equals": false
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "Council host five > owner:1359 fails without activating a penalty or Babylon gain",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "council-host-five-fixtures#hostSetup",
+          "args": [
+            "owner:1359"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${target}.definitionId",
+          "as": "targetDef"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${target}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "seat-human"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "no"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "no"
+        },
+        {
+          "op": "expect",
+          "path": "state.councilVoteEffect",
+          "absent": true
+        },
+        {
+          "op": "expect",
+          "path": "state.babylon5Influence",
+          "equals": 4
+        },
+        {
+          "op": "call",
+          "function": "currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            },
+            {
+              "$card": "${targetDef}"
+            },
+            "${ability}",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "v"
+        },
+        {
+          "op": "expect",
+          "path": "$v",
+          "equals": 10
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.councilPenaltyActive",
+          "notEquals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        }
+      ]
+    },
+    {
+      "name": "Council host five > owner:1359 minimum one does not prevent damage or raise an existing zero",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "council-host-five-fixtures#hostSetup",
+          "args": [
+            "owner:1359"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${target}.definitionId",
+          "as": "targetDef"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${target}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "seat-human"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "yes"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "yes"
+        },
+        {
+          "op": "expect",
+          "path": "state.councilVoteEffect",
+          "absent": true
+        },
+        {
+          "op": "set",
+          "path": "state.babylon5Influence",
+          "value": 40
+        },
+        {
+          "op": "call",
+          "function": "currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            },
+            {
+              "$card": "${targetDef}"
+            },
+            "${ability}",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "v"
+        },
+        {
+          "op": "expect",
+          "path": "$v",
+          "equals": 1
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.normalDamage",
+          "value": 1
+        },
+        {
+          "op": "call",
+          "function": "currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            },
+            {
+              "$card": "${targetDef}"
+            },
+            "${ability}",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "v"
+        },
+        {
+          "op": "expect",
+          "path": "$v",
+          "equals": 0
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.normalDamage",
+          "value": 0
+        },
+        {
+          "op": "bind",
+          "path": "catalog[id=${targetDef}].printedAbilities.${ability}",
+          "as": "pa",
+          "default": 0
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.printedDelta.${ability}",
+          "value": {
+            "$mul": [
+              -1,
+              "${pa}"
+            ]
+          }
+        },
+        {
+          "op": "call",
+          "function": "currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            },
+            {
+              "$card": "${targetDef}"
+            },
+            "${ability}",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "v"
+        },
+        {
+          "op": "expect",
+          "path": "$v",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "Council host five > A sponsorship vote and its parent continuation survive snapshot/restart",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "council-host-five-fixtures#hostSetup",
+          "args": [
+            "owner:720"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${target}"
+        },
+        {
+          "op": "restart",
+          "as": "restored"
+        },
+        {
+          "op": "for",
+          "over": {
+            "seat": [
+              "seat-human",
+              "seat-narn",
+              "spectator"
+            ]
+          },
+          "steps": [
+            {
+              "op": "use",
+              "engine": "main"
+            },
+            {
+              "op": "bind",
+              "path": "view.${seat}",
+              "as": "mv"
+            },
+            {
+              "op": "use",
+              "engine": "restored"
+            },
+            {
+              "op": "expect",
+              "path": "view.${seat}",
+              "equals": "${mv}"
+            }
+          ]
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "seat-human"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "yes"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "yes"
+        },
+        {
+          "op": "expect",
+          "path": "state.councilVoteEffect",
+          "absent": true
+        },
+        {
+          "op": "use",
+          "engine": "restored"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "seat-human"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "yes"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "yes"
+        },
+        {
+          "op": "expect",
+          "path": "state.councilVoteEffect",
+          "absent": true
+        },
+        {
+          "op": "for",
+          "over": {
+            "seat": [
+              "seat-human",
+              "seat-narn",
+              "spectator"
+            ]
+          },
+          "steps": [
+            {
+              "op": "use",
+              "engine": "main"
+            },
+            {
+              "op": "bind",
+              "path": "view.${seat}",
+              "as": "mv"
+            },
+            {
+              "op": "use",
+              "engine": "restored"
+            },
+            {
+              "op": "expect",
+              "path": "view.${seat}",
+              "equals": "${mv}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Council host five > A changed host entry does not receive the accepted vote's penalty",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "council-host-five-fixtures#hostSetup",
+          "args": [
+            "owner:720"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${target}"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${target}.entryGeneration",
+          "as": "eg"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.entryGeneration",
+          "value": {
+            "$add": [
+              "${eg}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "seat-human"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "yes"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "yes"
+        },
+        {
+          "op": "expect",
+          "path": "state.councilVoteEffect",
+          "absent": true
+        },
+        {
+          "op": "expect",
+          "path": "state.babylon5Influence",
+          "equals": 5
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.councilPenaltyActive",
+          "notEquals": true
+        }
+      ]
+    },
+    {
+      "name": "Council host five > Blanking and unblanking never reruns the sponsorship vote",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "council-host-five-fixtures#hostSetup",
+          "args": [
+            "owner:720"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${target}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "seat-human"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "yes"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "yes"
+        },
+        {
+          "op": "expect",
+          "path": "state.councilVoteEffect",
+          "absent": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "pump",
+          "args": []
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "pump",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.babylon5Influence",
+          "equals": 5
+        },
+        {
+          "op": "expect",
+          "path": "state.councilVoteEffect",
+          "absent": true
+        }
+      ]
+    },
+    {
+      "name": "Council host five > Machiavellian fail with no ballots creates no future restrictions",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "council-host-five-fixtures#hostSetup",
+          "args": [
+            "owner:851"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "seat-human"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "no"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "no"
+        },
+        {
+          "op": "expect",
+          "path": "state.councilVoteEffect",
+          "absent": true
+        },
+        {
+          "op": "expect",
+          "path": "state.babylon5Influence",
+          "equals": 4
+        },
+        {
+          "op": "expect",
+          "path": "state.councilAbstentions",
+          "equals": [],
+          "default": []
+        }
+      ]
+    },
+    {
+      "name": "Council host five > Machiavellian fail with abstain ballots creates no future restrictions",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "council-host-five-fixtures#hostSetup",
+          "args": [
+            "owner:851"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "seat-human"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "abstain"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "abstain"
+        },
+        {
+          "op": "expect",
+          "path": "state.councilVoteEffect",
+          "absent": true
+        },
+        {
+          "op": "expect",
+          "path": "state.babylon5Influence",
+          "equals": 4
+        },
+        {
+          "op": "expect",
+          "path": "state.councilAbstentions",
+          "equals": [],
+          "default": []
+        }
+      ]
+    },
+    {
+      "name": "Council host five > Machiavellian targets only actual No ambassadors, not Yes or abstentions",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "council-host-five-fixtures#hostSetup",
+          "args": [
+            "owner:851"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].voteWeight",
+          "value": 1
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "seat-human"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "yes"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "no"
+        },
+        {
+          "op": "expect",
+          "path": "state.councilVoteEffect",
+          "absent": true
+        },
+        {
+          "op": "expect",
+          "path": "state.babylon5Influence",
+          "equals": 6
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+          "as": "otherAmb"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${otherAmb}.entryGeneration",
+          "as": "otherGen"
+        },
+        {
+          "op": "expect",
+          "path": "state.councilAbstentions",
+          "partial": [
+            {
+              "ambassadorId": "${otherAmb}",
+              "generation": "${otherGen}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Council host five > A real event reversal restores Babylon and removes the unused abstention",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "council-host-five-fixtures#hostSetup",
+          "args": [
+            "owner:851"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].voteWeight",
+          "value": 1
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "seat-human"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "yes"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "no"
+        },
+        {
+          "op": "expect",
+          "path": "state.councilVoteEffect",
+          "absent": true
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "published.not-meant-to-be",
+          "zone": "hand",
+          "as": "counter"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${counter}"
+        },
+        {
+          "op": "expect",
+          "path": "state.eventPlays[sourceInstanceId=${subject}].reversed",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.babylon5Influence",
+          "equals": 4
+        },
+        {
+          "op": "expect",
+          "path": "state.councilAbstentions",
+          "equals": []
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 1
+        }
+      ]
+    },
+    {
+      "name": "Council host five > A replacement ambassador entry is not the one that voted No",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "council-host-five-fixtures#hostSetup",
+          "args": [
+            "owner:851"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].voteWeight",
+          "value": 1
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "seat-human"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "yes"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "no"
+        },
+        {
+          "op": "expect",
+          "path": "state.councilVoteEffect",
+          "absent": true
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+          "as": "otherAmb"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${otherAmb}.entryGeneration",
+          "as": "otherGen"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${otherAmb}.entryGeneration",
+          "value": {
+            "$add": [
+              "${otherGen}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].voteWeight",
+          "value": 0
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1385",
+          "zone": "hand",
+          "as": "ev1"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${ev1}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "seat-human"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "yes"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "no"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "options": [
+            "inst-3",
+            "inst-7"
+          ]
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "options": [
+            "inst-7"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.councilVoteEffect",
+          "absent": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${host}.marks.destiny",
+          "equals": 0,
+          "default": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.councilAbstentions",
+          "equals": []
+        }
+      ]
+    },
+    {
+      "name": "Council host five > The next vote's assigned abstention survives snapshot/restart",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "council-host-five-fixtures#hostSetup",
+          "args": [
+            "owner:851"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].voteWeight",
+          "value": 1
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "seat-human"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "yes"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "no"
+        },
+        {
+          "op": "expect",
+          "path": "state.councilVoteEffect",
+          "absent": true
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].voteWeight",
+          "value": 0
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1385",
+          "zone": "hand",
+          "as": "ev1"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${ev1}"
+        },
+        {
+          "op": "restart",
+          "as": "restored"
+        },
+        {
+          "op": "for",
+          "over": {
+            "seat": [
+              "seat-human",
+              "seat-narn",
+              "spectator"
+            ]
+          },
+          "steps": [
+            {
+              "op": "use",
+              "engine": "main"
+            },
+            {
+              "op": "bind",
+              "path": "view.${seat}",
+              "as": "mv"
+            },
+            {
+              "op": "use",
+              "engine": "restored"
+            },
+            {
+              "op": "expect",
+              "path": "view.${seat}",
+              "equals": "${mv}"
+            }
+          ]
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "seat-human"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "yes"
+        },
+        {
+          "op": "expect",
+          "path": "state.councilVoteEffect",
+          "absent": true
+        },
+        {
+          "op": "use",
+          "engine": "restored"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "seat-human"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "yes"
+        },
+        {
+          "op": "expect",
+          "path": "state.councilVoteEffect",
+          "absent": true
+        },
+        {
+          "op": "for",
+          "over": {
+            "seat": [
+              "seat-human",
+              "seat-narn",
+              "spectator"
+            ]
+          },
+          "steps": [
+            {
+              "op": "use",
+              "engine": "main"
+            },
+            {
+              "op": "bind",
+              "path": "view.${seat}",
+              "as": "mv"
+            },
+            {
+              "op": "use",
+              "engine": "restored"
+            },
+            {
+              "op": "expect",
+              "path": "view.${seat}",
+              "equals": "${mv}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Council host five > Ostracized admission for Won military / R2:p85:e6",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "council-host-five-fixtures#hostSetup",
+          "args": [
+            "owner:1048"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict.id}].type",
+          "value": "military"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict.id}].won",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "aftermathLegal",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            {
+              "$ref": "state.conflicts[id=${conflict.id}]"
+            }
+          ],
+          "as": "legal"
+        },
+        {
+          "op": "expect",
+          "path": "$legal",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "Council host five > Ostracized admission for Lost military / R2:p85:e6",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "council-host-five-fixtures#hostSetup",
+          "args": [
+            "owner:1048"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict.id}].type",
+          "value": "military"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict.id}].won",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "aftermathLegal",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            {
+              "$ref": "state.conflicts[id=${conflict.id}]"
+            }
+          ],
+          "as": "legal"
+        },
+        {
+          "op": "expect",
+          "path": "$legal",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "Council host five > Ostracized admission for Won intrigue / R2:p85:e6",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "council-host-five-fixtures#hostSetup",
+          "args": [
+            "owner:1048"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict.id}].type",
+          "value": "intrigue"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict.id}].won",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "aftermathLegal",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            {
+              "$ref": "state.conflicts[id=${conflict.id}]"
+            }
+          ],
+          "as": "legal"
+        },
+        {
+          "op": "expect",
+          "path": "$legal",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Council host five > Ostracized admission for Lost intrigue / R2:p85:e6",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "council-host-five-fixtures#hostSetup",
+          "args": [
+            "owner:1048"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict.id}].type",
+          "value": "intrigue"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict.id}].won",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "aftermathLegal",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            {
+              "$ref": "state.conflicts[id=${conflict.id}]"
+            }
+          ],
+          "as": "legal"
+        },
+        {
+          "op": "expect",
+          "path": "$legal",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "Council host five > Ostracized admission for Won diplomacy / R2:p85:e6",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "council-host-five-fixtures#hostSetup",
+          "args": [
+            "owner:1048"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict.id}].type",
+          "value": "diplomacy"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict.id}].won",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "aftermathLegal",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            {
+              "$ref": "state.conflicts[id=${conflict.id}]"
+            }
+          ],
+          "as": "legal"
+        },
+        {
+          "op": "expect",
+          "path": "$legal",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Council host five > Ostracized admission for Lost diplomacy / R2:p85:e6",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "council-host-five-fixtures#hostSetup",
+          "args": [
+            "owner:1048"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict.id}].type",
+          "value": "diplomacy"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict.id}].won",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "aftermathLegal",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            {
+              "$ref": "state.conflicts[id=${conflict.id}]"
+            }
+          ],
+          "as": "legal"
+        },
+        {
+          "op": "expect",
+          "path": "$legal",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Council host five > Ostracized played on Won Military records the actual Lost classification",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "council-host-five-fixtures#hostSetup",
+          "args": [
+            "owner:1048"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict.id}].won",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "set",
+          "path": "state.resolvingConflictId",
+          "value": "${conflict.id}"
+        },
+        {
+          "op": "serial",
+          "as": "hn"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "host-aftermath-${hn}",
+            "chooserSeat": "seat-human",
+            "kind": "aftermath",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Aftermath",
+            "publicPrompt": "Aftermath",
+            "options": [
+              {
+                "id": "aftermath:${subject}",
+                "label": "${definition.name}"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "aftermath"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "seat:seat-narn"
+        },
+        {
+          "op": "invoke",
+          "method": "isLostAftermath",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            }
+          ],
+          "as": "lost"
+        },
+        {
+          "op": "expect",
+          "path": "$lost",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.enhancedFactionSeat",
+          "equals": "seat-narn"
+        }
+      ]
+    },
+    {
+      "name": "Council host five > Ostracized played on Lost Military records the actual Lost classification",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "council-host-five-fixtures#hostSetup",
+          "args": [
+            "owner:1048"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict.id}].won",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "set",
+          "path": "state.resolvingConflictId",
+          "value": "${conflict.id}"
+        },
+        {
+          "op": "serial",
+          "as": "hn"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "host-aftermath-${hn}",
+            "chooserSeat": "seat-human",
+            "kind": "aftermath",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Aftermath",
+            "publicPrompt": "Aftermath",
+            "options": [
+              {
+                "id": "aftermath:${subject}",
+                "label": "${definition.name}"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "aftermath"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "seat:seat-narn"
+        },
+        {
+          "op": "invoke",
+          "method": "isLostAftermath",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            }
+          ],
+          "as": "lost"
+        },
+        {
+          "op": "expect",
+          "path": "$lost",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.enhancedFactionSeat",
+          "equals": "seat-narn"
+        }
+      ]
+    },
+    {
+      "name": "Council host five > Ostracized before vote opening is source-blankable and removal tears it down",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "council-host-five-fixtures#hostSetup",
+          "args": [
+            "owner:1048"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "set",
+          "path": "state.resolvingConflictId",
+          "value": "${conflict.id}"
+        },
+        {
+          "op": "serial",
+          "as": "hn"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "host-aftermath-${hn}",
+            "chooserSeat": "seat-human",
+            "kind": "aftermath",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Aftermath",
+            "publicPrompt": "Aftermath",
+            "options": [
+              {
+                "id": "aftermath:${subject}",
+                "label": "${definition.name}"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "aftermath"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "seat:seat-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": true
+        },
+        {
+          "op": "bind",
+          "path": "state.turn",
+          "as": "t0"
+        },
+        {
+          "op": "set",
+          "path": "state.turn",
+          "value": {
+            "$add": [
+              "${t0}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "for",
+          "over": {
+            "seat": "state.factions.$map:seatId"
+          },
+          "steps": [
+            {
+              "op": "set",
+              "path": "state.factions[seatId=${seat}].appliedInfluence",
+              "value": 0
+            }
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1385",
+          "zone": "hand",
+          "as": "ev1"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${ev1}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "seat-human"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "yes"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "no"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "options": [
+            "inst-3",
+            "inst-7"
+          ]
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "options": [
+            "inst-7"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.councilVoteEffect",
+          "absent": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${host}.marks.destiny",
+          "equals": 0,
+          "default": 0
+        },
+        {
+          "op": "invoke",
+          "method": "removeInstance",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.turn",
+          "as": "t0"
+        },
+        {
+          "op": "set",
+          "path": "state.turn",
+          "value": {
+            "$add": [
+              "${t0}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "for",
+          "over": {
+            "seat": "state.factions.$map:seatId"
+          },
+          "steps": [
+            {
+              "op": "set",
+              "path": "state.factions[seatId=${seat}].appliedInfluence",
+              "value": 0
+            }
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1385",
+          "zone": "hand",
+          "as": "ev2"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${ev2}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "seat-human"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "yes"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "no"
+        },
+        {
+          "op": "expect",
+          "path": "state.councilVoteEffect",
+          "absent": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${host}.marks.destiny",
+          "equals": 0,
+          "default": 0
+        }
+      ]
+    },
+    {
+      "name": "Council host five > Ostracized follows the faction race across a new ambassador entry",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "council-host-five-fixtures#hostSetup",
+          "args": [
+            "owner:1048"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "set",
+          "path": "state.resolvingConflictId",
+          "value": "${conflict.id}"
+        },
+        {
+          "op": "serial",
+          "as": "hn"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "host-aftermath-${hn}",
+            "chooserSeat": "seat-human",
+            "kind": "aftermath",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Aftermath",
+            "publicPrompt": "Aftermath",
+            "options": [
+              {
+                "id": "aftermath:${subject}",
+                "label": "${definition.name}"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "aftermath"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "seat:seat-narn"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+          "as": "otherAmb"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${otherAmb}.entryGeneration",
+          "as": "otherGen"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${otherAmb}.entryGeneration",
+          "value": {
+            "$add": [
+              "${otherGen}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.turn",
+          "as": "t0"
+        },
+        {
+          "op": "set",
+          "path": "state.turn",
+          "value": {
+            "$add": [
+              "${t0}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "for",
+          "over": {
+            "seat": "state.factions.$map:seatId"
+          },
+          "steps": [
+            {
+              "op": "set",
+              "path": "state.factions[seatId=${seat}].appliedInfluence",
+              "value": 0
+            }
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1385",
+          "zone": "hand",
+          "as": "ev1"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${ev1}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "seat-human"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "yes"
+        },
+        {
+          "op": "expect",
+          "path": "state.councilVoteEffect",
+          "absent": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${host}.marks.destiny",
+          "equals": 1
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "discard"
+        }
+      ]
+    },
+    {
+      "name": "Council host five > ISA votes do not consume council-only abstentions",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "council-host-five-fixtures#hostSetup",
+          "args": [
+            "owner:1048"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "set",
+          "path": "state.resolvingConflictId",
+          "value": "${conflict.id}"
+        },
+        {
+          "op": "serial",
+          "as": "hn"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "host-aftermath-${hn}",
+            "chooserSeat": "seat-human",
+            "kind": "aftermath",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Aftermath",
+            "publicPrompt": "Aftermath",
+            "options": [
+              {
+                "id": "aftermath:${subject}",
+                "label": "${definition.name}"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "aftermath"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "seat:seat-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.isa.exists",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.isa.founderSeat",
+          "value": "seat-human"
+        },
+        {
+          "op": "set",
+          "path": "state.isa.members",
+          "value": [
+            "seat-human",
+            "seat-narn"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.turn",
+          "as": "t0"
+        },
+        {
+          "op": "set",
+          "path": "state.turn",
+          "value": {
+            "$add": [
+              "${t0}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "for",
+          "over": {
+            "seat": "state.factions.$map:seatId"
+          },
+          "steps": [
+            {
+              "op": "set",
+              "path": "state.factions[seatId=${seat}].appliedInfluence",
+              "value": 0
+            }
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1385",
+          "zone": "hand",
+          "as": "ev1"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${ev1}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "seat-human"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "yes"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "no"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "options": [
+            "inst-3",
+            "inst-7"
+          ]
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "options": [
+            "inst-7"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.councilVoteEffect",
+          "absent": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${host}.marks.destiny",
+          "equals": 0,
+          "default": 0
+        }
+      ]
+    }
+  ],
+  "outOfScope": []
+}
