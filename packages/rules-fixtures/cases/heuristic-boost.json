@@ -1,0 +1,43 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/heuristic-boost.test.ts",
+  "tests": [],
+  "outOfScope": [
+    {
+      "name": "temporary boost tactics > plays and legally targets Popular Support to close a visible deficit",
+      "reason": "computer-player test: every command is chosen by HeuristicAgent.decide and the test asserts those decisions alongside engine projections; the case vocabulary has no agent op"
+    },
+    {
+      "name": "temporary boost tactics > uses a boost to reach an achievable bonus reward margin",
+      "reason": "computer-player test: asserts HeuristicAgent.decide and HeuristicAgent.rank scores on a hand-edited observation; the agent's ranking is the subject, not an engine behaviour"
+    },
+    {
+      "name": "temporary boost tactics > withholds play when no legal ready target can close the gap",
+      "reason": "computer-player test: edits a legal option's targetRefs and asserts a HeuristicAgent.rank score; the agent's valuation is the subject, not an engine behaviour"
+    },
+    {
+      "name": "temporary boost tactics > does not spend the boost with ahead targets or strength",
+      "reason": "computer-player test: asserts a HeuristicAgent.rank score on a modified observation; the agent's valuation is the subject, not an engine behaviour"
+    },
+    {
+      "name": "temporary boost tactics > does not spend the boost with unknown targets or strength",
+      "reason": "computer-player test: asserts a HeuristicAgent.rank score on a modified observation; the agent's valuation is the subject, not an engine behaviour"
+    },
+    {
+      "name": "temporary boost tactics > does not spend the boost with no-marks targets or strength",
+      "reason": "computer-player test: asserts a HeuristicAgent.rank score on a modified observation; the agent's valuation is the subject, not an engine behaviour"
+    },
+    {
+      "name": "temporary boost tactics > does not spend the boost with enemy targets or strength",
+      "reason": "computer-player test: asserts a HeuristicAgent.rank score on a modified observation; the agent's valuation is the subject, not an engine behaviour"
+    },
+    {
+      "name": "temporary boost tactics > does not spend the boost with rotated targets or strength",
+      "reason": "computer-player test: asserts a HeuristicAgent.rank score on a modified observation; the agent's valuation is the subject, not an engine behaviour"
+    },
+    {
+      "name": "temporary boost tactics > keeps previews invariant under hidden opponent hand and deck changes",
+      "reason": "computer-player test: compares HeuristicAgent.rank outputs before and after hidden-state changes; the agent's ranking is the subject, and the engine preview reads sit beside it"
+    }
+  ]
+}

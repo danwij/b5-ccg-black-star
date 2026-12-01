@@ -1,0 +1,1727 @@
+{
+ "schema": "b5.engine-case.v1",
+ "source": "packages/rules-fixtures/src/phase4-acquired-traits-foundation.test.ts",
+ "tests": [
+  {
+   "name": "Acquired bold-trait foundation / R1 Boldface; R2:p79:e11,p80:e2 > a native event grants a real trait consumed by existing Deep Agent queries",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "power-basis-card-fixtures#powerSetup",
+     "args": [
+      "owner:326",
+      "support"
+     ]
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.trait-event",
+     "from": "owner:1709",
+     "set": {
+      "name": "Trait foundation event",
+      "printedText": "Target your character. It gains Nightwatch.",
+      "printedCost": 0,
+      "identityKey": "fixture.trait-event",
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "fixture.event.grant-nightwatch"
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.trait-event",
+     "zone": "hand",
+     "as": "event"
+    },
+    {
+     "op": "call",
+     "function": "stats.effectiveTraits",
+     "as": "t0",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      {
+       "$card": "owner:326"
+      },
+      {
+       "$catalog": true
+      }
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "$t0",
+     "notContains": "Nightwatch"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${event}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${subject}"
+    },
+    {
+     "op": "call",
+     "function": "stats.effectiveTraits",
+     "as": "t1",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      {
+       "$card": "owner:326"
+      },
+      {
+       "$catalog": true
+      }
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "$t1",
+     "contains": "Nightwatch"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "as": "ab",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      {
+       "$card": "owner:326"
+      },
+      "intrigue",
+      {
+       "$catalog": true
+      }
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "$ab",
+     "equals": 4
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${event}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.operations",
+     "some": {
+      "kind": "traitGrant"
+     }
+    }
+   ]
+  },
+  {
+   "name": "Acquired bold-trait foundation / R1 Boldface; R2:p79:e11,p80:e2 > a forged fleet target is rejected without payment or an acquired trait",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "power-basis-card-fixtures#powerSetup",
+     "args": [
+      "owner:326",
+      "support"
+     ]
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.trait-event",
+     "from": "owner:1709",
+     "set": {
+      "name": "Trait foundation event",
+      "printedText": "Target your character. It gains Nightwatch.",
+      "printedCost": 0,
+      "identityKey": "fixture.trait-event",
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "fixture.event.grant-nightwatch"
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.trait-event",
+     "zone": "hand",
+     "as": "event"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.human.cruiser",
+     "zone": "support",
+     "as": "fleet"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${event}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${fleet}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${event}.zone",
+     "equals": "hand"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${fleet}.acquiredTraits",
+     "absent": true
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 0
+    }
+   ]
+  },
+  {
+   "name": "Acquired bold-trait foundation / R1 Boldface; R2:p79:e11,p80:e2 > grants leave printing text and catalog traits untouched",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "power-basis-card-fixtures#powerSetup",
+     "args": [
+      "owner:326",
+      "support"
+     ]
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.trait-event",
+     "from": "owner:1709",
+     "set": {
+      "name": "Trait foundation event",
+      "printedText": "Target your character. It gains Nightwatch.",
+      "printedCost": 0,
+      "identityKey": "fixture.trait-event",
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "fixture.event.grant-nightwatch"
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.trait-event",
+     "zone": "hand",
+     "as": "event"
+    },
+    {
+     "op": "bind",
+     "path": "catalog.owner:326.$json",
+     "as": "before"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${event}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "catalog.owner:326.$json",
+     "equals": "${before}"
+    },
+    {
+     "op": "expect",
+     "path": "catalog.owner:326.boldTraits",
+     "notContains": "Nightwatch"
+    }
+   ]
+  },
+  {
+   "name": "Acquired bold-trait foundation / R1 Boldface; R2:p79:e11,p80:e2 > an acquired bold trait survives blanking while a conditional ability bonus does not",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "power-basis-card-fixtures#powerSetup",
+     "args": [
+      "owner:326",
+      "support"
+     ]
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.trait-event",
+     "from": "owner:1709",
+     "set": {
+      "name": "Trait foundation event",
+      "printedText": "Target your character. It gains Nightwatch.",
+      "printedCost": 0,
+      "identityKey": "fixture.trait-event",
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "fixture.event.grant-nightwatch"
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.trait-event",
+     "zone": "hand",
+     "as": "event"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${event}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${subject}"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": true
+    },
+    {
+     "op": "call",
+     "function": "stats.effectiveTraits",
+     "as": "t0",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      {
+       "$card": "owner:326"
+      },
+      {
+       "$catalog": true
+      }
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "$t0",
+     "contains": "Nightwatch"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "as": "ab",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      {
+       "$card": "owner:326"
+      },
+      "intrigue",
+      {
+       "$catalog": true
+      }
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "$ab",
+     "equals": 2
+    }
+   ]
+  },
+  {
+   "name": "Acquired bold-trait foundation / R1 Boldface; R2:p79:e11,p80:e2 > neutralization does not remove acquired bold text",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "power-basis-card-fixtures#powerSetup",
+     "args": [
+      "owner:326",
+      "support"
+     ]
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.trait-event",
+     "from": "owner:1709",
+     "set": {
+      "name": "Trait foundation event",
+      "printedText": "Target your character. It gains Nightwatch.",
+      "printedCost": 0,
+      "identityKey": "fixture.trait-event",
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "fixture.event.grant-nightwatch"
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.trait-event",
+     "zone": "hand",
+     "as": "event"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${event}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${subject}"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.neutralized",
+     "value": true
+    },
+    {
+     "op": "call",
+     "function": "stats.effectiveTraits",
+     "as": "t0",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      {
+       "$card": "owner:326"
+      },
+      {
+       "$catalog": true
+      }
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "$t0",
+     "contains": "Nightwatch"
+    },
+    {
+     "op": "call",
+     "function": "stats.hasCharacterTrait",
+     "as": "hct",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      {
+       "$card": "owner:326"
+      },
+      "Nightwatch",
+      {
+       "$ref": "state"
+      },
+      {
+       "$catalog": true
+      }
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "$hct",
+     "equals": true
+    }
+   ]
+  },
+  {
+   "name": "Acquired bold-trait foundation / R1 Boldface; R2:p79:e11,p80:e2 > a completed grant survives its source leaving and being blanked",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "power-basis-card-fixtures#powerSetup",
+     "args": [
+      "owner:326",
+      "support"
+     ]
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.trait-event",
+     "from": "owner:1709",
+     "set": {
+      "name": "Trait foundation event",
+      "printedText": "Target your character. It gains Nightwatch.",
+      "printedCost": 0,
+      "identityKey": "fixture.trait-event",
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "fixture.event.grant-nightwatch"
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.trait-event",
+     "zone": "hand",
+     "as": "event"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${event}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${subject}"
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.${event}"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${event}.suppressed",
+     "value": true
+    },
+    {
+     "op": "call",
+     "function": "stats.effectiveTraits",
+     "as": "t0",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      {
+       "$card": "owner:326"
+      },
+      {
+       "$catalog": true
+      }
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "$t0",
+     "contains": "Nightwatch"
+    }
+   ]
+  },
+  {
+   "name": "Acquired bold-trait foundation / R1 Boldface; R2:p79:e11,p80:e2 > changing control retains this card entry's acquired text",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "power-basis-card-fixtures#powerSetup",
+     "args": [
+      "owner:326",
+      "support"
+     ]
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.trait-event",
+     "from": "owner:1709",
+     "set": {
+      "name": "Trait foundation event",
+      "printedText": "Target your character. It gains Nightwatch.",
+      "printedCost": 0,
+      "identityKey": "fixture.trait-event",
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "fixture.event.grant-nightwatch"
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.trait-event",
+     "zone": "hand",
+     "as": "event"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${event}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${subject}"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.controllerSeat",
+     "value": "seat-narn"
+    },
+    {
+     "op": "call",
+     "function": "stats.effectiveTraits",
+     "as": "t0",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      {
+       "$card": "owner:326"
+      },
+      {
+       "$catalog": true
+      }
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "$t0",
+     "contains": "Nightwatch"
+    }
+   ]
+  },
+  {
+   "name": "Acquired bold-trait foundation / R1 Boldface; R2:p79:e11,p80:e2 > a recipient leaving play loses the grant and a new entry does not regain it",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "power-basis-card-fixtures#powerSetup",
+     "args": [
+      "owner:326",
+      "support"
+     ]
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.trait-event",
+     "from": "owner:1709",
+     "set": {
+      "name": "Trait foundation event",
+      "printedText": "Target your character. It gains Nightwatch.",
+      "printedCost": 0,
+      "identityKey": "fixture.trait-event",
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "fixture.event.grant-nightwatch"
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.trait-event",
+     "zone": "hand",
+     "as": "event"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${event}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${subject}"
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "discard"
+     ]
+    },
+    {
+     "op": "call",
+     "function": "stats.effectiveTraits",
+     "as": "t0",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      {
+       "$card": "owner:326"
+      },
+      {
+       "$catalog": true
+      }
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "$t0",
+     "notContains": "Nightwatch"
+    },
+    {
+     "op": "invoke",
+     "method": "enterPlay",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "support",
+      "seat-human",
+      "returnToPlay"
+     ]
+    },
+    {
+     "op": "call",
+     "function": "stats.effectiveTraits",
+     "as": "t1",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      {
+       "$card": "owner:326"
+      },
+      {
+       "$catalog": true
+      }
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "$t1",
+     "notContains": "Nightwatch"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.acquiredTraits",
+     "absent": true
+    }
+   ]
+  },
+  {
+   "name": "Acquired bold-trait foundation / R1 Boldface; R2:p79:e11,p80:e2 > generation mismatch cannot expose a stale grant",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "power-basis-card-fixtures#powerSetup",
+     "args": [
+      "owner:326",
+      "support"
+     ]
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.trait-event",
+     "from": "owner:1709",
+     "set": {
+      "name": "Trait foundation event",
+      "printedText": "Target your character. It gains Nightwatch.",
+      "printedCost": 0,
+      "identityKey": "fixture.trait-event",
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "fixture.event.grant-nightwatch"
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.trait-event",
+     "zone": "hand",
+     "as": "event"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${event}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${subject}"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${subject}.entryGeneration",
+     "as": "gen"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.entryGeneration",
+     "value": {
+      "$add": [
+       "${gen}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "call",
+     "function": "stats.effectiveTraits",
+     "as": "t0",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      {
+       "$card": "owner:326"
+      },
+      {
+       "$catalog": true
+      }
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "$t0",
+     "notContains": "Nightwatch"
+    }
+   ]
+  },
+  {
+   "name": "Acquired bold-trait foundation / R1 Boldface; R2:p79:e11,p80:e2 > saved grants retain their identity, source attribution and derived behavior",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "power-basis-card-fixtures#powerSetup",
+     "args": [
+      "owner:326",
+      "support"
+     ]
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.trait-event",
+     "from": "owner:1709",
+     "set": {
+      "name": "Trait foundation event",
+      "printedText": "Target your character. It gains Nightwatch.",
+      "printedCost": 0,
+      "identityKey": "fixture.trait-event",
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "fixture.event.grant-nightwatch"
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.trait-event",
+     "zone": "hand",
+     "as": "event"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${event}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${subject}"
+    },
+    {
+     "op": "call",
+     "function": "stats.effectiveTraits",
+     "as": "before",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      {
+       "$card": "owner:326"
+      },
+      {
+       "$catalog": true
+      }
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${subject}.acquiredTraits",
+     "as": "grant"
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "as": "snapshot"
+    },
+    {
+     "op": "invoke",
+     "method": "restore",
+     "args": [
+      "${snapshot}"
+     ]
+    },
+    {
+     "op": "call",
+     "function": "stats.effectiveTraits",
+     "as": "after",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      {
+       "$card": "owner:326"
+      },
+      {
+       "$catalog": true
+      }
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "$after",
+     "equals": "${before}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.acquiredTraits",
+     "equals": "${grant}"
+    }
+   ]
+  },
+  {
+   "name": "Acquired bold-trait foundation / R1 Boldface; R2:p79:e11,p80:e2 > reversal removes exactly the event's acquired trait",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "power-basis-card-fixtures#powerSetup",
+     "args": [
+      "owner:326",
+      "support"
+     ]
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.trait-event",
+     "from": "owner:1709",
+     "set": {
+      "name": "Trait foundation event",
+      "printedText": "Target your character. It gains Nightwatch.",
+      "printedCost": 0,
+      "identityKey": "fixture.trait-event",
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "fixture.event.grant-nightwatch"
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.trait-event",
+     "zone": "hand",
+     "as": "event"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${event}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${subject}"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${subject}.entryGeneration",
+     "as": "gen"
+    },
+    {
+     "op": "push",
+     "path": "state.instances.${subject}.acquiredTraits",
+     "value": {
+      "id": "independent",
+      "trait": "Corporate",
+      "generation": "${gen}",
+      "sourceId": "${subject}",
+      "sourceGeneration": "${gen}"
+     }
+    },
+    {
+     "op": "bind",
+     "path": "state.eventPlays[-1].id",
+     "as": "playId"
+    },
+    {
+     "op": "invoke",
+     "method": "reverseEventPlay",
+     "args": [
+      "seat-narn",
+      "${playId}"
+     ]
+    },
+    {
+     "op": "call",
+     "function": "stats.effectiveTraits",
+     "as": "t0",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      {
+       "$card": "owner:326"
+      },
+      {
+       "$catalog": true
+      }
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "$t0",
+     "notContains": "Nightwatch"
+    },
+    {
+     "op": "expect",
+     "path": "$t0",
+     "contains": "Corporate"
+    }
+   ]
+  },
+  {
+   "name": "Acquired bold-trait foundation / R1 Boldface; R2:p79:e11,p80:e2 > reversing an old grant cannot affect a later recipient entry",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "power-basis-card-fixtures#powerSetup",
+     "args": [
+      "owner:326",
+      "support"
+     ]
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.trait-event",
+     "from": "owner:1709",
+     "set": {
+      "name": "Trait foundation event",
+      "printedText": "Target your character. It gains Nightwatch.",
+      "printedCost": 0,
+      "identityKey": "fixture.trait-event",
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "fixture.event.grant-nightwatch"
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.trait-event",
+     "zone": "hand",
+     "as": "event"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${event}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${subject}"
+    },
+    {
+     "op": "bind",
+     "path": "state.eventPlays[-1].id",
+     "as": "recordId"
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "discard"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "enterPlay",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "support",
+      "seat-human",
+      "returnToPlay"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "applyOps",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.instances.${event}"
+      },
+      [
+       {
+        "op": "grantTrait",
+        "trait": "Nightwatch"
+       }
+      ],
+      [
+       "${subject}"
+      ]
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "reverseEventPlay",
+     "args": [
+      "seat-narn",
+      "${recordId}"
+     ]
+    },
+    {
+     "op": "call",
+     "function": "stats.effectiveTraits",
+     "as": "t0",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      {
+       "$card": "owner:326"
+      },
+      {
+       "$catalog": true
+      }
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "$t0",
+     "contains": "Nightwatch"
+    }
+   ]
+  },
+  {
+   "name": "Acquired bold-trait foundation / R1 Boldface; R2:p79:e11,p80:e2 > already Nightwatch is not a new grant or a second benefit",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "power-basis-card-fixtures#powerSetup",
+     "args": [
+      "owner:326",
+      "support"
+     ]
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.trait-event",
+     "from": "owner:1709",
+     "set": {
+      "name": "Trait foundation event",
+      "printedText": "Target your character. It gains Nightwatch.",
+      "printedCost": 0,
+      "identityKey": "fixture.trait-event",
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "fixture.event.grant-nightwatch"
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.trait-event",
+     "zone": "hand",
+     "as": "event"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${event}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${subject}"
+    },
+    {
+     "op": "bind",
+     "path": "state.eventPlays[-1].id",
+     "as": "firstId"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.trait-event",
+     "zone": "hand",
+     "as": "second"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${second}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.acquiredTraits",
+     "length": 1
+    },
+    {
+     "op": "expect",
+     "path": "state.eventPlays[-1].operationIds",
+     "equals": []
+    },
+    {
+     "op": "bind",
+     "path": "state.eventPlays[-1].id",
+     "as": "lastId"
+    },
+    {
+     "op": "invoke",
+     "method": "reverseEventPlay",
+     "args": [
+      "seat-narn",
+      "${lastId}"
+     ]
+    },
+    {
+     "op": "call",
+     "function": "stats.effectiveTraits",
+     "as": "t0",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      {
+       "$card": "owner:326"
+      },
+      {
+       "$catalog": true
+      }
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "$t0",
+     "contains": "Nightwatch"
+    },
+    {
+     "op": "invoke",
+     "method": "reverseEventPlay",
+     "args": [
+      "seat-narn",
+      "${firstId}"
+     ]
+    },
+    {
+     "op": "call",
+     "function": "stats.effectiveTraits",
+     "as": "t1",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      {
+       "$card": "owner:326"
+      },
+      {
+       "$catalog": true
+      }
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "$t1",
+     "notContains": "Nightwatch"
+    }
+   ]
+  },
+  {
+   "name": "Acquired bold-trait foundation / R1 Boldface; R2:p79:e11,p80:e2 > printed Nightwatch does not create an acquired grant",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "power-basis-card-fixtures#powerSetup",
+     "args": [
+      "owner:326",
+      "support"
+     ]
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.trait-event",
+     "from": "owner:1709",
+     "set": {
+      "name": "Trait foundation event",
+      "printedText": "Target your character. It gains Nightwatch.",
+      "printedCost": 0,
+      "identityKey": "fixture.trait-event",
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "fixture.event.grant-nightwatch"
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.trait-event",
+     "zone": "hand",
+     "as": "event"
+    },
+    {
+     "op": "patchCard",
+     "id": "owner:326",
+     "set": {
+      "boldTraits": [
+       "Nightwatch"
+      ]
+     }
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${event}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.acquiredTraits",
+     "absent": true
+    },
+    {
+     "op": "expect",
+     "path": "state.eventPlays[-1].operationIds",
+     "equals": []
+    }
+   ]
+  },
+  {
+   "name": "Acquired bold-trait foundation / R1 Boldface; R2:p79:e11,p80:e2 > printed Nightwatch. does not create an acquired grant",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "power-basis-card-fixtures#powerSetup",
+     "args": [
+      "owner:326",
+      "support"
+     ]
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.trait-event",
+     "from": "owner:1709",
+     "set": {
+      "name": "Trait foundation event",
+      "printedText": "Target your character. It gains Nightwatch.",
+      "printedCost": 0,
+      "identityKey": "fixture.trait-event",
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "fixture.event.grant-nightwatch"
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.trait-event",
+     "zone": "hand",
+     "as": "event"
+    },
+    {
+     "op": "patchCard",
+     "id": "owner:326",
+     "set": {
+      "boldTraits": [
+       "Nightwatch."
+      ]
+     }
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${event}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.acquiredTraits",
+     "absent": true
+    },
+    {
+     "op": "expect",
+     "path": "state.eventPlays[-1].operationIds",
+     "equals": []
+    }
+   ]
+  },
+  {
+   "name": "Acquired bold-trait foundation / R1 Boldface; R2:p79:e11,p80:e2 > printed Nightwatch. Media. does not create an acquired grant",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "power-basis-card-fixtures#powerSetup",
+     "args": [
+      "owner:326",
+      "support"
+     ]
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.trait-event",
+     "from": "owner:1709",
+     "set": {
+      "name": "Trait foundation event",
+      "printedText": "Target your character. It gains Nightwatch.",
+      "printedCost": 0,
+      "identityKey": "fixture.trait-event",
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "fixture.event.grant-nightwatch"
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.trait-event",
+     "zone": "hand",
+     "as": "event"
+    },
+    {
+     "op": "patchCard",
+     "id": "owner:326",
+     "set": {
+      "boldTraits": [
+       "Nightwatch. Media."
+      ]
+     }
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${event}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.acquiredTraits",
+     "absent": true
+    },
+    {
+     "op": "expect",
+     "path": "state.eventPlays[-1].operationIds",
+     "equals": []
+    }
+   ]
+  },
+  {
+   "name": "Acquired bold-trait foundation / R1 Boldface; R2:p79:e11,p80:e2 > legacy snapshots without acquired traits remain usable",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "power-basis-card-fixtures#powerSetup",
+     "args": [
+      "owner:326",
+      "support"
+     ]
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.trait-event",
+     "from": "owner:1709",
+     "set": {
+      "name": "Trait foundation event",
+      "printedText": "Target your character. It gains Nightwatch.",
+      "printedCost": 0,
+      "identityKey": "fixture.trait-event",
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "fixture.event.grant-nightwatch"
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.trait-event",
+     "zone": "hand",
+     "as": "event"
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "as": "snap"
+    },
+    {
+     "op": "delete",
+     "path": "$snap.instances.${item}.acquiredTraits",
+     "each": "$snap.instances.$keys"
+    },
+    {
+     "op": "invoke",
+     "method": "restore",
+     "args": [
+      "${snap}"
+     ]
+    },
+    {
+     "op": "call",
+     "function": "stats.effectiveTraits",
+     "as": "t0",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      {
+       "$card": "owner:326"
+      },
+      {
+       "$catalog": true
+      }
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "$t0",
+     "notContains": "Nightwatch"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${event}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${subject}"
+    },
+    {
+     "op": "call",
+     "function": "stats.effectiveTraits",
+     "as": "t1",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      {
+       "$card": "owner:326"
+      },
+      {
+       "$catalog": true
+      }
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "$t1",
+     "contains": "Nightwatch"
+    }
+   ]
+  },
+  {
+   "name": "Acquired bold-trait foundation / R1 Boldface; R2:p79:e11,p80:e2 > public acquired text is projected without internal grant provenance",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "power-basis-card-fixtures#powerSetup",
+     "args": [
+      "owner:326",
+      "support"
+     ]
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.trait-event",
+     "from": "owner:1709",
+     "set": {
+      "name": "Trait foundation event",
+      "printedText": "Target your character. It gains Nightwatch.",
+      "printedCost": 0,
+      "identityKey": "fixture.trait-event",
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "fixture.event.grant-nightwatch"
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.trait-event",
+     "zone": "hand",
+     "as": "event"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${event}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${subject}"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${subject}.acquiredTraits[0].id",
+     "as": "grantId"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn.cards[viewRef=${subject}].acquiredTraits",
+     "equals": [
+      "Nightwatch"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn.cards[viewRef=${subject}].$json",
+     "notContains": "${grantId}"
+    }
+   ]
+  },
+  {
+   "name": "Acquired bold-trait foundation / R1 Boldface; R2:p79:e11,p80:e2 > a hidden opponent card does not reveal acquired text",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "power-basis-card-fixtures#powerSetup",
+     "args": [
+      "owner:326",
+      "support"
+     ]
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.trait-event",
+     "from": "owner:1709",
+     "set": {
+      "name": "Trait foundation event",
+      "printedText": "Target your character. It gains Nightwatch.",
+      "printedCost": 0,
+      "identityKey": "fixture.trait-event",
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "fixture.event.grant-nightwatch"
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.trait-event",
+     "zone": "hand",
+     "as": "event"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${event}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${subject}"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.faceDown",
+     "value": true
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${subject}.secretKey",
+     "as": "secret"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn.cards[viewRef=${secret}]",
+     "defined": true
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn.cards[viewRef=${secret}].acquiredTraits",
+     "absent": true
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn.cards[viewRef=${secret}].definitionId",
+     "absent": true
+    }
+   ]
+  }
+ ],
+ "outOfScope": []
+}

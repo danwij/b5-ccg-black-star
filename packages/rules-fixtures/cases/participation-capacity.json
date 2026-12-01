@@ -1,0 +1,1146 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/participation-capacity.test.ts",
+  "tests": [
+    {
+      "name": "internal participation capacity probes > preserves native option IDs and strengths for a ready card",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "as": "subject"
+        },
+        {
+          "op": "find",
+          "definition": "fixture.narn.ambassador",
+          "seat": "seat-narn",
+          "as": "target"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${target}.controllerSeat",
+          "as": "targetSeat"
+        },
+        {
+          "op": "serial",
+          "as": "wave"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${wave}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "faceDown": false,
+              "behaviorId": "conflict.diplomacy",
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${target}",
+                  "seatId": "${targetSeat}",
+                  "sideSeat": "${targetSeat}",
+                  "role": "oppose",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state",
+          "as": "before"
+        },
+        {
+          "op": "invoke",
+          "method": "participationOptions",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.conflicts[0]"
+            }
+          ],
+          "as": "liveHuman"
+        },
+        {
+          "op": "invoke",
+          "method": "participationOptions",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.conflicts[0]"
+            },
+            false
+          ],
+          "as": "capHuman"
+        },
+        {
+          "op": "bind",
+          "path": "$liveHuman",
+          "as": "strippedLiveHuman"
+        },
+        {
+          "op": "bind",
+          "path": "$capHuman",
+          "as": "strippedCapHuman"
+        },
+        {
+          "op": "set",
+          "each": "$strippedLiveHuman.$map:id",
+          "path": "$strippedLiveHuman[id=${item}].label",
+          "value": ""
+        },
+        {
+          "op": "set",
+          "each": "$strippedCapHuman.$map:id",
+          "path": "$strippedCapHuman[id=${item}].label",
+          "value": ""
+        },
+        {
+          "op": "expect",
+          "path": "$strippedCapHuman",
+          "equals": "${strippedLiveHuman}"
+        },
+        {
+          "op": "expect",
+          "path": "$liveHuman",
+          "every": {
+            "label": {
+              "$matches": "^[\\s\\S]+$"
+            }
+          }
+        },
+        {
+          "op": "expect",
+          "path": "$capHuman",
+          "every": {
+            "label": ""
+          }
+        },
+        {
+          "op": "expect",
+          "path": "$liveHuman",
+          "some": {
+            "id": {
+              "$matches": "^support:${subject}:"
+            }
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "participationOptions",
+          "args": [
+            "seat-narn",
+            {
+              "$ref": "state.conflicts[0]"
+            }
+          ],
+          "as": "liveNarn"
+        },
+        {
+          "op": "invoke",
+          "method": "participationOptions",
+          "args": [
+            "seat-narn",
+            {
+              "$ref": "state.conflicts[0]"
+            },
+            false
+          ],
+          "as": "capNarn"
+        },
+        {
+          "op": "bind",
+          "path": "$liveNarn",
+          "as": "strippedLiveNarn"
+        },
+        {
+          "op": "bind",
+          "path": "$capNarn",
+          "as": "strippedCapNarn"
+        },
+        {
+          "op": "set",
+          "each": "$strippedLiveNarn.$map:id",
+          "path": "$strippedLiveNarn[id=${item}].label",
+          "value": ""
+        },
+        {
+          "op": "set",
+          "each": "$strippedCapNarn.$map:id",
+          "path": "$strippedCapNarn[id=${item}].label",
+          "value": ""
+        },
+        {
+          "op": "expect",
+          "path": "$strippedCapNarn",
+          "equals": "${strippedLiveNarn}"
+        },
+        {
+          "op": "expect",
+          "path": "$liveNarn",
+          "every": {
+            "label": {
+              "$matches": "^[\\s\\S]+$"
+            }
+          }
+        },
+        {
+          "op": "expect",
+          "path": "$capNarn",
+          "every": {
+            "label": ""
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state",
+          "equals": "${before}"
+        }
+      ]
+    },
+    {
+      "name": "internal participation capacity probes > preserves native option IDs and strengths for a rotated card",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "as": "subject"
+        },
+        {
+          "op": "find",
+          "definition": "fixture.narn.ambassador",
+          "seat": "seat-narn",
+          "as": "target"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${target}.controllerSeat",
+          "as": "targetSeat"
+        },
+        {
+          "op": "serial",
+          "as": "wave"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${wave}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "faceDown": false,
+              "behaviorId": "conflict.diplomacy",
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${target}",
+                  "seatId": "${targetSeat}",
+                  "sideSeat": "${targetSeat}",
+                  "role": "oppose",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.rotated",
+          "value": true
+        },
+        {
+          "op": "bind",
+          "path": "state",
+          "as": "before"
+        },
+        {
+          "op": "invoke",
+          "method": "participationOptions",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.conflicts[0]"
+            }
+          ],
+          "as": "liveHuman"
+        },
+        {
+          "op": "invoke",
+          "method": "participationOptions",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.conflicts[0]"
+            },
+            false
+          ],
+          "as": "capHuman"
+        },
+        {
+          "op": "bind",
+          "path": "$liveHuman",
+          "as": "strippedLiveHuman"
+        },
+        {
+          "op": "bind",
+          "path": "$capHuman",
+          "as": "strippedCapHuman"
+        },
+        {
+          "op": "set",
+          "each": "$strippedLiveHuman.$map:id",
+          "path": "$strippedLiveHuman[id=${item}].label",
+          "value": ""
+        },
+        {
+          "op": "set",
+          "each": "$strippedCapHuman.$map:id",
+          "path": "$strippedCapHuman[id=${item}].label",
+          "value": ""
+        },
+        {
+          "op": "expect",
+          "path": "$strippedCapHuman",
+          "equals": "${strippedLiveHuman}"
+        },
+        {
+          "op": "expect",
+          "path": "$liveHuman",
+          "every": {
+            "label": {
+              "$matches": "^[\\s\\S]+$"
+            }
+          }
+        },
+        {
+          "op": "expect",
+          "path": "$capHuman",
+          "every": {
+            "label": ""
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "participationOptions",
+          "args": [
+            "seat-narn",
+            {
+              "$ref": "state.conflicts[0]"
+            }
+          ],
+          "as": "liveNarn"
+        },
+        {
+          "op": "invoke",
+          "method": "participationOptions",
+          "args": [
+            "seat-narn",
+            {
+              "$ref": "state.conflicts[0]"
+            },
+            false
+          ],
+          "as": "capNarn"
+        },
+        {
+          "op": "bind",
+          "path": "$liveNarn",
+          "as": "strippedLiveNarn"
+        },
+        {
+          "op": "bind",
+          "path": "$capNarn",
+          "as": "strippedCapNarn"
+        },
+        {
+          "op": "set",
+          "each": "$strippedLiveNarn.$map:id",
+          "path": "$strippedLiveNarn[id=${item}].label",
+          "value": ""
+        },
+        {
+          "op": "set",
+          "each": "$strippedCapNarn.$map:id",
+          "path": "$strippedCapNarn[id=${item}].label",
+          "value": ""
+        },
+        {
+          "op": "expect",
+          "path": "$strippedCapNarn",
+          "equals": "${strippedLiveNarn}"
+        },
+        {
+          "op": "expect",
+          "path": "$liveNarn",
+          "every": {
+            "label": {
+              "$matches": "^[\\s\\S]+$"
+            }
+          }
+        },
+        {
+          "op": "expect",
+          "path": "$capNarn",
+          "every": {
+            "label": ""
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state",
+          "equals": "${before}"
+        }
+      ]
+    },
+    {
+      "name": "internal participation capacity probes > preserves native option IDs and strengths for a damaged card",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "as": "subject"
+        },
+        {
+          "op": "find",
+          "definition": "fixture.narn.ambassador",
+          "seat": "seat-narn",
+          "as": "target"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${target}.controllerSeat",
+          "as": "targetSeat"
+        },
+        {
+          "op": "serial",
+          "as": "wave"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${wave}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "faceDown": false,
+              "behaviorId": "conflict.diplomacy",
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${target}",
+                  "seatId": "${targetSeat}",
+                  "sideSeat": "${targetSeat}",
+                  "role": "oppose",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.normalDamage",
+          "value": 1
+        },
+        {
+          "op": "bind",
+          "path": "state",
+          "as": "before"
+        },
+        {
+          "op": "invoke",
+          "method": "participationOptions",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.conflicts[0]"
+            }
+          ],
+          "as": "liveHuman"
+        },
+        {
+          "op": "invoke",
+          "method": "participationOptions",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.conflicts[0]"
+            },
+            false
+          ],
+          "as": "capHuman"
+        },
+        {
+          "op": "bind",
+          "path": "$liveHuman",
+          "as": "strippedLiveHuman"
+        },
+        {
+          "op": "bind",
+          "path": "$capHuman",
+          "as": "strippedCapHuman"
+        },
+        {
+          "op": "set",
+          "each": "$strippedLiveHuman.$map:id",
+          "path": "$strippedLiveHuman[id=${item}].label",
+          "value": ""
+        },
+        {
+          "op": "set",
+          "each": "$strippedCapHuman.$map:id",
+          "path": "$strippedCapHuman[id=${item}].label",
+          "value": ""
+        },
+        {
+          "op": "expect",
+          "path": "$strippedCapHuman",
+          "equals": "${strippedLiveHuman}"
+        },
+        {
+          "op": "expect",
+          "path": "$liveHuman",
+          "every": {
+            "label": {
+              "$matches": "^[\\s\\S]+$"
+            }
+          }
+        },
+        {
+          "op": "expect",
+          "path": "$capHuman",
+          "every": {
+            "label": ""
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "participationOptions",
+          "args": [
+            "seat-narn",
+            {
+              "$ref": "state.conflicts[0]"
+            }
+          ],
+          "as": "liveNarn"
+        },
+        {
+          "op": "invoke",
+          "method": "participationOptions",
+          "args": [
+            "seat-narn",
+            {
+              "$ref": "state.conflicts[0]"
+            },
+            false
+          ],
+          "as": "capNarn"
+        },
+        {
+          "op": "bind",
+          "path": "$liveNarn",
+          "as": "strippedLiveNarn"
+        },
+        {
+          "op": "bind",
+          "path": "$capNarn",
+          "as": "strippedCapNarn"
+        },
+        {
+          "op": "set",
+          "each": "$strippedLiveNarn.$map:id",
+          "path": "$strippedLiveNarn[id=${item}].label",
+          "value": ""
+        },
+        {
+          "op": "set",
+          "each": "$strippedCapNarn.$map:id",
+          "path": "$strippedCapNarn[id=${item}].label",
+          "value": ""
+        },
+        {
+          "op": "expect",
+          "path": "$strippedCapNarn",
+          "equals": "${strippedLiveNarn}"
+        },
+        {
+          "op": "expect",
+          "path": "$liveNarn",
+          "every": {
+            "label": {
+              "$matches": "^[\\s\\S]+$"
+            }
+          }
+        },
+        {
+          "op": "expect",
+          "path": "$capNarn",
+          "every": {
+            "label": ""
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state",
+          "equals": "${before}"
+        }
+      ]
+    },
+    {
+      "name": "internal participation capacity probes > preserves native option IDs and strengths for a neutralized card",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "as": "subject"
+        },
+        {
+          "op": "find",
+          "definition": "fixture.narn.ambassador",
+          "seat": "seat-narn",
+          "as": "target"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${target}.controllerSeat",
+          "as": "targetSeat"
+        },
+        {
+          "op": "serial",
+          "as": "wave"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${wave}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "faceDown": false,
+              "behaviorId": "conflict.diplomacy",
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${target}",
+                  "seatId": "${targetSeat}",
+                  "sideSeat": "${targetSeat}",
+                  "role": "oppose",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.neutralized",
+          "value": true
+        },
+        {
+          "op": "bind",
+          "path": "state",
+          "as": "before"
+        },
+        {
+          "op": "invoke",
+          "method": "participationOptions",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.conflicts[0]"
+            }
+          ],
+          "as": "liveHuman"
+        },
+        {
+          "op": "invoke",
+          "method": "participationOptions",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.conflicts[0]"
+            },
+            false
+          ],
+          "as": "capHuman"
+        },
+        {
+          "op": "bind",
+          "path": "$liveHuman",
+          "as": "strippedLiveHuman"
+        },
+        {
+          "op": "bind",
+          "path": "$capHuman",
+          "as": "strippedCapHuman"
+        },
+        {
+          "op": "set",
+          "each": "$strippedLiveHuman.$map:id",
+          "path": "$strippedLiveHuman[id=${item}].label",
+          "value": ""
+        },
+        {
+          "op": "set",
+          "each": "$strippedCapHuman.$map:id",
+          "path": "$strippedCapHuman[id=${item}].label",
+          "value": ""
+        },
+        {
+          "op": "expect",
+          "path": "$strippedCapHuman",
+          "equals": "${strippedLiveHuman}"
+        },
+        {
+          "op": "expect",
+          "path": "$liveHuman",
+          "every": {
+            "label": {
+              "$matches": "^[\\s\\S]+$"
+            }
+          }
+        },
+        {
+          "op": "expect",
+          "path": "$capHuman",
+          "every": {
+            "label": ""
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "participationOptions",
+          "args": [
+            "seat-narn",
+            {
+              "$ref": "state.conflicts[0]"
+            }
+          ],
+          "as": "liveNarn"
+        },
+        {
+          "op": "invoke",
+          "method": "participationOptions",
+          "args": [
+            "seat-narn",
+            {
+              "$ref": "state.conflicts[0]"
+            },
+            false
+          ],
+          "as": "capNarn"
+        },
+        {
+          "op": "bind",
+          "path": "$liveNarn",
+          "as": "strippedLiveNarn"
+        },
+        {
+          "op": "bind",
+          "path": "$capNarn",
+          "as": "strippedCapNarn"
+        },
+        {
+          "op": "set",
+          "each": "$strippedLiveNarn.$map:id",
+          "path": "$strippedLiveNarn[id=${item}].label",
+          "value": ""
+        },
+        {
+          "op": "set",
+          "each": "$strippedCapNarn.$map:id",
+          "path": "$strippedCapNarn[id=${item}].label",
+          "value": ""
+        },
+        {
+          "op": "expect",
+          "path": "$strippedCapNarn",
+          "equals": "${strippedLiveNarn}"
+        },
+        {
+          "op": "expect",
+          "path": "$liveNarn",
+          "every": {
+            "label": {
+              "$matches": "^[\\s\\S]+$"
+            }
+          }
+        },
+        {
+          "op": "expect",
+          "path": "$capNarn",
+          "every": {
+            "label": ""
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state",
+          "equals": "${before}"
+        }
+      ]
+    },
+    {
+      "name": "internal participation capacity probes > preserves native option IDs and strengths for a concealed card",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "as": "subject"
+        },
+        {
+          "op": "find",
+          "definition": "fixture.narn.ambassador",
+          "seat": "seat-narn",
+          "as": "target"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${target}.controllerSeat",
+          "as": "targetSeat"
+        },
+        {
+          "op": "serial",
+          "as": "wave"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${wave}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "faceDown": false,
+              "behaviorId": "conflict.diplomacy",
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${target}",
+                  "seatId": "${targetSeat}",
+                  "sideSeat": "${targetSeat}",
+                  "role": "oppose",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.faceDown",
+          "value": true
+        },
+        {
+          "op": "bind",
+          "path": "state",
+          "as": "before"
+        },
+        {
+          "op": "invoke",
+          "method": "participationOptions",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.conflicts[0]"
+            }
+          ],
+          "as": "liveHuman"
+        },
+        {
+          "op": "invoke",
+          "method": "participationOptions",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.conflicts[0]"
+            },
+            false
+          ],
+          "as": "capHuman"
+        },
+        {
+          "op": "bind",
+          "path": "$liveHuman",
+          "as": "strippedLiveHuman"
+        },
+        {
+          "op": "bind",
+          "path": "$capHuman",
+          "as": "strippedCapHuman"
+        },
+        {
+          "op": "set",
+          "each": "$strippedLiveHuman.$map:id",
+          "path": "$strippedLiveHuman[id=${item}].label",
+          "value": ""
+        },
+        {
+          "op": "set",
+          "each": "$strippedCapHuman.$map:id",
+          "path": "$strippedCapHuman[id=${item}].label",
+          "value": ""
+        },
+        {
+          "op": "expect",
+          "path": "$strippedCapHuman",
+          "equals": "${strippedLiveHuman}"
+        },
+        {
+          "op": "expect",
+          "path": "$liveHuman",
+          "every": {
+            "label": {
+              "$matches": "^[\\s\\S]+$"
+            }
+          }
+        },
+        {
+          "op": "expect",
+          "path": "$capHuman",
+          "every": {
+            "label": ""
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "participationOptions",
+          "args": [
+            "seat-narn",
+            {
+              "$ref": "state.conflicts[0]"
+            }
+          ],
+          "as": "liveNarn"
+        },
+        {
+          "op": "invoke",
+          "method": "participationOptions",
+          "args": [
+            "seat-narn",
+            {
+              "$ref": "state.conflicts[0]"
+            },
+            false
+          ],
+          "as": "capNarn"
+        },
+        {
+          "op": "bind",
+          "path": "$liveNarn",
+          "as": "strippedLiveNarn"
+        },
+        {
+          "op": "bind",
+          "path": "$capNarn",
+          "as": "strippedCapNarn"
+        },
+        {
+          "op": "set",
+          "each": "$strippedLiveNarn.$map:id",
+          "path": "$strippedLiveNarn[id=${item}].label",
+          "value": ""
+        },
+        {
+          "op": "set",
+          "each": "$strippedCapNarn.$map:id",
+          "path": "$strippedCapNarn[id=${item}].label",
+          "value": ""
+        },
+        {
+          "op": "expect",
+          "path": "$strippedCapNarn",
+          "equals": "${strippedLiveNarn}"
+        },
+        {
+          "op": "expect",
+          "path": "$liveNarn",
+          "every": {
+            "label": {
+              "$matches": "^[\\s\\S]+$"
+            }
+          }
+        },
+        {
+          "op": "expect",
+          "path": "$capNarn",
+          "every": {
+            "label": ""
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state",
+          "equals": "${before}"
+        }
+      ]
+    }
+  ],
+  "outOfScope": [
+    {
+      "name": "internal participation capacity probes > keeps control measurements identical without formatting human-facing labels",
+      "reason": "The test wraps and replaces engine methods with vi.spyOn (participationOptions pass-through, participationLabel throwing); its assertions are about the stub, not the engine."
+    }
+  ]
+}

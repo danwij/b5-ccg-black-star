@@ -1,0 +1,1004 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/phase4-deck-inspection-foundation.test.ts",
+  "tests": [
+    {
+      "name": "Next inspection batch foundation: ordered private deck ends > inspects the target's bottom ten without changing order or revealing to the target",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "power-basis-card-fixtures#powerSetup"
+        },
+        {
+          "op": "invoke",
+          "each": "state.instances[*zone=deck].$map:id",
+          "method": "removeInstance",
+          "args": [
+            {
+              "$ref": "state.instances.${item}"
+            },
+            "removed"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.deckOrder.seat-narn",
+          "value": []
+        },
+        {
+          "op": "set",
+          "path": "state.deckOrder.seat-human",
+          "value": []
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.narn.diplomat",
+          "zone": "deck",
+          "as": "d0"
+        },
+        {
+          "op": "push",
+          "path": "state.deckOrder.seat-narn",
+          "value": "${d0}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.narn.diplomat",
+          "zone": "deck",
+          "as": "d1"
+        },
+        {
+          "op": "push",
+          "path": "state.deckOrder.seat-narn",
+          "value": "${d1}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.narn.diplomat",
+          "zone": "deck",
+          "as": "d2"
+        },
+        {
+          "op": "push",
+          "path": "state.deckOrder.seat-narn",
+          "value": "${d2}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.narn.diplomat",
+          "zone": "deck",
+          "as": "d3"
+        },
+        {
+          "op": "push",
+          "path": "state.deckOrder.seat-narn",
+          "value": "${d3}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.narn.diplomat",
+          "zone": "deck",
+          "as": "d4"
+        },
+        {
+          "op": "push",
+          "path": "state.deckOrder.seat-narn",
+          "value": "${d4}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.narn.diplomat",
+          "zone": "deck",
+          "as": "d5"
+        },
+        {
+          "op": "push",
+          "path": "state.deckOrder.seat-narn",
+          "value": "${d5}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.narn.diplomat",
+          "zone": "deck",
+          "as": "d6"
+        },
+        {
+          "op": "push",
+          "path": "state.deckOrder.seat-narn",
+          "value": "${d6}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.narn.diplomat",
+          "zone": "deck",
+          "as": "d7"
+        },
+        {
+          "op": "push",
+          "path": "state.deckOrder.seat-narn",
+          "value": "${d7}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.narn.diplomat",
+          "zone": "deck",
+          "as": "d8"
+        },
+        {
+          "op": "push",
+          "path": "state.deckOrder.seat-narn",
+          "value": "${d8}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.narn.diplomat",
+          "zone": "deck",
+          "as": "d9"
+        },
+        {
+          "op": "push",
+          "path": "state.deckOrder.seat-narn",
+          "value": "${d9}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.narn.diplomat",
+          "zone": "deck",
+          "as": "d10"
+        },
+        {
+          "op": "push",
+          "path": "state.deckOrder.seat-narn",
+          "value": "${d10}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.narn.diplomat",
+          "zone": "deck",
+          "as": "d11"
+        },
+        {
+          "op": "push",
+          "path": "state.deckOrder.seat-narn",
+          "value": "${d11}"
+        },
+        {
+          "op": "bind",
+          "as": "order",
+          "path": "state.deckOrder.seat-narn"
+        },
+        {
+          "op": "invoke",
+          "method": "applyOps",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            [
+              {
+                "op": "inspectCards",
+                "zone": "deck",
+                "amount": 10,
+                "deckOwner": "target",
+                "deckEnd": "bottom"
+              }
+            ],
+            [
+              "seat:seat-narn"
+            ]
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.cards.$map:id",
+          "equals": [
+            "${d2}",
+            "${d3}",
+            "${d4}",
+            "${d5}",
+            "${d6}",
+            "${d7}",
+            "${d8}",
+            "${d9}",
+            "${d10}",
+            "${d11}"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.deckOrder.seat-narn",
+          "equals": "${order}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.cards[*zone=deck].$map:viewRef",
+          "equals": [
+            "${d2}",
+            "${d3}",
+            "${d4}"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn.cards[*zone=deck]",
+          "length": 0
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator.cards[*zone=deck]",
+          "length": 0
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn.pending.decision",
+          "equals": null
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.visibility",
+          "equals": "chooser"
+        },
+        {
+          "op": "bind",
+          "as": "mainHuman",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "mainNarn",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "restart",
+          "as": "restored"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${mainHuman}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${mainNarn}"
+        }
+      ]
+    },
+    {
+      "name": "Next inspection batch foundation: ordered private deck ends > handles a shorter deck and never reorders it",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "power-basis-card-fixtures#powerSetup"
+        },
+        {
+          "op": "invoke",
+          "each": "state.instances[*zone=deck].$map:id",
+          "method": "removeInstance",
+          "args": [
+            {
+              "$ref": "state.instances.${item}"
+            },
+            "removed"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.deckOrder.seat-narn",
+          "value": []
+        },
+        {
+          "op": "set",
+          "path": "state.deckOrder.seat-human",
+          "value": []
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.narn.diplomat",
+          "zone": "deck",
+          "as": "d0"
+        },
+        {
+          "op": "push",
+          "path": "state.deckOrder.seat-narn",
+          "value": "${d0}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.narn.diplomat",
+          "zone": "deck",
+          "as": "d1"
+        },
+        {
+          "op": "push",
+          "path": "state.deckOrder.seat-narn",
+          "value": "${d1}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.narn.diplomat",
+          "zone": "deck",
+          "as": "d2"
+        },
+        {
+          "op": "push",
+          "path": "state.deckOrder.seat-narn",
+          "value": "${d2}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.narn.diplomat",
+          "zone": "deck",
+          "as": "d3"
+        },
+        {
+          "op": "push",
+          "path": "state.deckOrder.seat-narn",
+          "value": "${d3}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.narn.diplomat",
+          "zone": "deck",
+          "as": "d4"
+        },
+        {
+          "op": "push",
+          "path": "state.deckOrder.seat-narn",
+          "value": "${d4}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.narn.diplomat",
+          "zone": "deck",
+          "as": "d5"
+        },
+        {
+          "op": "push",
+          "path": "state.deckOrder.seat-narn",
+          "value": "${d5}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.narn.diplomat",
+          "zone": "deck",
+          "as": "d6"
+        },
+        {
+          "op": "push",
+          "path": "state.deckOrder.seat-narn",
+          "value": "${d6}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.narn.diplomat",
+          "zone": "deck",
+          "as": "d7"
+        },
+        {
+          "op": "push",
+          "path": "state.deckOrder.seat-narn",
+          "value": "${d7}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.narn.diplomat",
+          "zone": "deck",
+          "as": "d8"
+        },
+        {
+          "op": "push",
+          "path": "state.deckOrder.seat-narn",
+          "value": "${d8}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.narn.diplomat",
+          "zone": "deck",
+          "as": "d9"
+        },
+        {
+          "op": "push",
+          "path": "state.deckOrder.seat-narn",
+          "value": "${d9}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.narn.diplomat",
+          "zone": "deck",
+          "as": "d10"
+        },
+        {
+          "op": "push",
+          "path": "state.deckOrder.seat-narn",
+          "value": "${d10}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.narn.diplomat",
+          "zone": "deck",
+          "as": "d11"
+        },
+        {
+          "op": "push",
+          "path": "state.deckOrder.seat-narn",
+          "value": "${d11}"
+        },
+        {
+          "op": "invoke",
+          "method": "removeInstance",
+          "args": [
+            {
+              "$ref": "state.instances.${d2}"
+            },
+            "removed"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "removeInstance",
+          "args": [
+            {
+              "$ref": "state.instances.${d3}"
+            },
+            "removed"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "removeInstance",
+          "args": [
+            {
+              "$ref": "state.instances.${d4}"
+            },
+            "removed"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "removeInstance",
+          "args": [
+            {
+              "$ref": "state.instances.${d5}"
+            },
+            "removed"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "removeInstance",
+          "args": [
+            {
+              "$ref": "state.instances.${d6}"
+            },
+            "removed"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "removeInstance",
+          "args": [
+            {
+              "$ref": "state.instances.${d7}"
+            },
+            "removed"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "removeInstance",
+          "args": [
+            {
+              "$ref": "state.instances.${d8}"
+            },
+            "removed"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "removeInstance",
+          "args": [
+            {
+              "$ref": "state.instances.${d9}"
+            },
+            "removed"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "removeInstance",
+          "args": [
+            {
+              "$ref": "state.instances.${d10}"
+            },
+            "removed"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "removeInstance",
+          "args": [
+            {
+              "$ref": "state.instances.${d11}"
+            },
+            "removed"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "order",
+          "path": "state.deckOrder.seat-narn"
+        },
+        {
+          "op": "invoke",
+          "method": "applyOps",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            [
+              {
+                "op": "inspectCards",
+                "zone": "deck",
+                "amount": 10,
+                "deckOwner": "target",
+                "deckEnd": "bottom"
+              }
+            ],
+            [
+              "seat:seat-narn"
+            ]
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.cards.$map:id",
+          "equals": [
+            "${d0}",
+            "${d1}"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.deckOrder.seat-narn",
+          "equals": "${order}"
+        }
+      ]
+    },
+    {
+      "name": "Next inspection batch foundation: ordered private deck ends > keeps existing top-deck inspection behavior",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "power-basis-card-fixtures#powerSetup"
+        },
+        {
+          "op": "invoke",
+          "each": "state.instances[*zone=deck].$map:id",
+          "method": "removeInstance",
+          "args": [
+            {
+              "$ref": "state.instances.${item}"
+            },
+            "removed"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.deckOrder.seat-narn",
+          "value": []
+        },
+        {
+          "op": "set",
+          "path": "state.deckOrder.seat-human",
+          "value": []
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.narn.diplomat",
+          "zone": "deck",
+          "as": "d0"
+        },
+        {
+          "op": "push",
+          "path": "state.deckOrder.seat-narn",
+          "value": "${d0}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.narn.diplomat",
+          "zone": "deck",
+          "as": "d1"
+        },
+        {
+          "op": "push",
+          "path": "state.deckOrder.seat-narn",
+          "value": "${d1}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.narn.diplomat",
+          "zone": "deck",
+          "as": "d2"
+        },
+        {
+          "op": "push",
+          "path": "state.deckOrder.seat-narn",
+          "value": "${d2}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.narn.diplomat",
+          "zone": "deck",
+          "as": "d3"
+        },
+        {
+          "op": "push",
+          "path": "state.deckOrder.seat-narn",
+          "value": "${d3}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.narn.diplomat",
+          "zone": "deck",
+          "as": "d4"
+        },
+        {
+          "op": "push",
+          "path": "state.deckOrder.seat-narn",
+          "value": "${d4}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.narn.diplomat",
+          "zone": "deck",
+          "as": "d5"
+        },
+        {
+          "op": "push",
+          "path": "state.deckOrder.seat-narn",
+          "value": "${d5}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.narn.diplomat",
+          "zone": "deck",
+          "as": "d6"
+        },
+        {
+          "op": "push",
+          "path": "state.deckOrder.seat-narn",
+          "value": "${d6}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.narn.diplomat",
+          "zone": "deck",
+          "as": "d7"
+        },
+        {
+          "op": "push",
+          "path": "state.deckOrder.seat-narn",
+          "value": "${d7}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.narn.diplomat",
+          "zone": "deck",
+          "as": "d8"
+        },
+        {
+          "op": "push",
+          "path": "state.deckOrder.seat-narn",
+          "value": "${d8}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.narn.diplomat",
+          "zone": "deck",
+          "as": "d9"
+        },
+        {
+          "op": "push",
+          "path": "state.deckOrder.seat-narn",
+          "value": "${d9}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.narn.diplomat",
+          "zone": "deck",
+          "as": "d10"
+        },
+        {
+          "op": "push",
+          "path": "state.deckOrder.seat-narn",
+          "value": "${d10}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.narn.diplomat",
+          "zone": "deck",
+          "as": "d11"
+        },
+        {
+          "op": "push",
+          "path": "state.deckOrder.seat-narn",
+          "value": "${d11}"
+        },
+        {
+          "op": "invoke",
+          "method": "applyOps",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            [
+              {
+                "op": "inspectCards",
+                "zone": "deck",
+                "amount": 2,
+                "deckOwner": "target"
+              }
+            ],
+            [
+              "seat:seat-narn"
+            ]
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.cards.$map:id",
+          "equals": [
+            "${d0}",
+            "${d1}"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Next inspection batch foundation: ordered private deck ends > zero cards means no inspection, not the entire bottom deck",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "power-basis-card-fixtures#powerSetup"
+        },
+        {
+          "op": "invoke",
+          "each": "state.instances[*zone=deck].$map:id",
+          "method": "removeInstance",
+          "args": [
+            {
+              "$ref": "state.instances.${item}"
+            },
+            "removed"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.deckOrder.seat-narn",
+          "value": []
+        },
+        {
+          "op": "set",
+          "path": "state.deckOrder.seat-human",
+          "value": []
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.narn.diplomat",
+          "zone": "deck",
+          "as": "d0"
+        },
+        {
+          "op": "push",
+          "path": "state.deckOrder.seat-narn",
+          "value": "${d0}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.narn.diplomat",
+          "zone": "deck",
+          "as": "d1"
+        },
+        {
+          "op": "push",
+          "path": "state.deckOrder.seat-narn",
+          "value": "${d1}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.narn.diplomat",
+          "zone": "deck",
+          "as": "d2"
+        },
+        {
+          "op": "push",
+          "path": "state.deckOrder.seat-narn",
+          "value": "${d2}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.narn.diplomat",
+          "zone": "deck",
+          "as": "d3"
+        },
+        {
+          "op": "push",
+          "path": "state.deckOrder.seat-narn",
+          "value": "${d3}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.narn.diplomat",
+          "zone": "deck",
+          "as": "d4"
+        },
+        {
+          "op": "push",
+          "path": "state.deckOrder.seat-narn",
+          "value": "${d4}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.narn.diplomat",
+          "zone": "deck",
+          "as": "d5"
+        },
+        {
+          "op": "push",
+          "path": "state.deckOrder.seat-narn",
+          "value": "${d5}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.narn.diplomat",
+          "zone": "deck",
+          "as": "d6"
+        },
+        {
+          "op": "push",
+          "path": "state.deckOrder.seat-narn",
+          "value": "${d6}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.narn.diplomat",
+          "zone": "deck",
+          "as": "d7"
+        },
+        {
+          "op": "push",
+          "path": "state.deckOrder.seat-narn",
+          "value": "${d7}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.narn.diplomat",
+          "zone": "deck",
+          "as": "d8"
+        },
+        {
+          "op": "push",
+          "path": "state.deckOrder.seat-narn",
+          "value": "${d8}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.narn.diplomat",
+          "zone": "deck",
+          "as": "d9"
+        },
+        {
+          "op": "push",
+          "path": "state.deckOrder.seat-narn",
+          "value": "${d9}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.narn.diplomat",
+          "zone": "deck",
+          "as": "d10"
+        },
+        {
+          "op": "push",
+          "path": "state.deckOrder.seat-narn",
+          "value": "${d10}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.narn.diplomat",
+          "zone": "deck",
+          "as": "d11"
+        },
+        {
+          "op": "push",
+          "path": "state.deckOrder.seat-narn",
+          "value": "${d11}"
+        },
+        {
+          "op": "bind",
+          "as": "before",
+          "path": "state.pending"
+        },
+        {
+          "op": "invoke",
+          "method": "applyOps",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            [
+              {
+                "op": "inspectCards",
+                "zone": "deck",
+                "amount": 0,
+                "deckOwner": "target",
+                "deckEnd": "bottom"
+              }
+            ],
+            [
+              "seat:seat-narn"
+            ]
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.pending",
+          "equals": "${before}"
+        }
+      ]
+    }
+  ]
+}

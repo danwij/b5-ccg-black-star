@@ -1,0 +1,1642 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/heuristic-inspection-protection-draw.test.ts",
+  "tests": [
+    {
+      "name": "inspection and protection policy > shares protection reads without retaining them across readiness, control or generation changes",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 30
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 40
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1088",
+          "zone": "hand",
+          "as": "subject"
+        },
+        {
+          "op": "bind",
+          "as": "host",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:982",
+          "zone": "innerCircle",
+          "as": "guardian"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:900",
+          "zone": "innerCircle"
+        },
+        {
+          "op": "bind",
+          "as": "hostGen",
+          "path": "state.instances.${host}.entryGeneration"
+        },
+        {
+          "op": "serial",
+          "as": "cs"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${host}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "support",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy",
+                  "entryGeneration": "${hostGen}"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.rotated",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "beforeA"
+        },
+        {
+          "op": "invoke",
+          "method": "calculatePersonalProtectionPreviews",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${subject}"
+            }
+          ],
+          "as": "exp1A"
+        },
+        {
+          "op": "invoke",
+          "method": "personalProtectionPreviews",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${subject}"
+            }
+          ],
+          "as": "act1A"
+        },
+        {
+          "op": "expect",
+          "path": "$act1A",
+          "equals": "${exp1A}"
+        },
+        {
+          "op": "invoke",
+          "method": "personalProtectionPreviews",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "${guardian}",
+            true
+          ],
+          "as": "act2A"
+        },
+        {
+          "op": "invoke",
+          "method": "calculatePersonalProtectionPreviews",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "${guardian}",
+            true
+          ],
+          "as": "exp2A"
+        },
+        {
+          "op": "expect",
+          "path": "$act2A",
+          "equals": "${exp2A}"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "afterA"
+        },
+        {
+          "op": "expect",
+          "path": "$afterA",
+          "equals": "${beforeA}"
+        },
+        {
+          "op": "expect",
+          "path": "$exp1A",
+          "some": {
+            "hostRef": "${guardian}"
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${guardian}.rotated",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "beforeB"
+        },
+        {
+          "op": "invoke",
+          "method": "calculatePersonalProtectionPreviews",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${subject}"
+            }
+          ],
+          "as": "exp1B"
+        },
+        {
+          "op": "invoke",
+          "method": "personalProtectionPreviews",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${subject}"
+            }
+          ],
+          "as": "act1B"
+        },
+        {
+          "op": "expect",
+          "path": "$act1B",
+          "equals": "${exp1B}"
+        },
+        {
+          "op": "invoke",
+          "method": "personalProtectionPreviews",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "${guardian}",
+            true
+          ],
+          "as": "act2B"
+        },
+        {
+          "op": "invoke",
+          "method": "calculatePersonalProtectionPreviews",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "${guardian}",
+            true
+          ],
+          "as": "exp2B"
+        },
+        {
+          "op": "expect",
+          "path": "$act2B",
+          "equals": "${exp2B}"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "afterB"
+        },
+        {
+          "op": "expect",
+          "path": "$afterB",
+          "equals": "${beforeB}"
+        },
+        {
+          "op": "expect",
+          "path": "$exp1B",
+          "none": {
+            "hostRef": "${guardian}"
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${guardian}.rotated",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${guardian}.controllerSeat",
+          "value": "seat-narn"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "beforeC"
+        },
+        {
+          "op": "invoke",
+          "method": "calculatePersonalProtectionPreviews",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${subject}"
+            }
+          ],
+          "as": "exp1C"
+        },
+        {
+          "op": "invoke",
+          "method": "personalProtectionPreviews",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${subject}"
+            }
+          ],
+          "as": "act1C"
+        },
+        {
+          "op": "expect",
+          "path": "$act1C",
+          "equals": "${exp1C}"
+        },
+        {
+          "op": "invoke",
+          "method": "personalProtectionPreviews",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "${guardian}",
+            true
+          ],
+          "as": "act2C"
+        },
+        {
+          "op": "invoke",
+          "method": "calculatePersonalProtectionPreviews",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "${guardian}",
+            true
+          ],
+          "as": "exp2C"
+        },
+        {
+          "op": "expect",
+          "path": "$act2C",
+          "equals": "${exp2C}"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "afterC"
+        },
+        {
+          "op": "expect",
+          "path": "$afterC",
+          "equals": "${beforeC}"
+        },
+        {
+          "op": "expect",
+          "path": "$exp1C",
+          "none": {
+            "hostRef": "${guardian}"
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${guardian}.controllerSeat",
+          "value": "seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "hostGen2",
+          "path": "state.instances.${host}.entryGeneration"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.entryGeneration",
+          "value": {
+            "$add": [
+              "${hostGen2}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "beforeD"
+        },
+        {
+          "op": "invoke",
+          "method": "calculatePersonalProtectionPreviews",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${subject}"
+            }
+          ],
+          "as": "exp1D"
+        },
+        {
+          "op": "invoke",
+          "method": "personalProtectionPreviews",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${subject}"
+            }
+          ],
+          "as": "act1D"
+        },
+        {
+          "op": "expect",
+          "path": "$act1D",
+          "equals": "${exp1D}"
+        },
+        {
+          "op": "invoke",
+          "method": "personalProtectionPreviews",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "${guardian}",
+            true
+          ],
+          "as": "act2D"
+        },
+        {
+          "op": "invoke",
+          "method": "calculatePersonalProtectionPreviews",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "${guardian}",
+            true
+          ],
+          "as": "exp2D"
+        },
+        {
+          "op": "expect",
+          "path": "$act2D",
+          "equals": "${exp2D}"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "afterD"
+        },
+        {
+          "op": "expect",
+          "path": "$afterD",
+          "equals": "${beforeD}"
+        },
+        {
+          "op": "expect",
+          "path": "$exp1D",
+          "equals": []
+        }
+      ]
+    },
+    {
+      "name": "inspection and protection policy > keeps restricted attack queries identical to filtering the complete native targets",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 30
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 40
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1088",
+          "zone": "hand",
+          "as": "subject"
+        },
+        {
+          "op": "bind",
+          "as": "host",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId"
+        },
+        {
+          "op": "bind",
+          "as": "hostGen",
+          "path": "state.instances.${host}.entryGeneration"
+        },
+        {
+          "op": "bind",
+          "as": "rival",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId"
+        },
+        {
+          "op": "bind",
+          "as": "rivalGen",
+          "path": "state.instances.${rival}.entryGeneration"
+        },
+        {
+          "op": "serial",
+          "as": "cs"
+        },
+        {
+          "op": "bind",
+          "as": "cid",
+          "value": "wave-conflict-${cs}"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${host}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "support",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy",
+                  "entryGeneration": "${hostGen}"
+                },
+                {
+                  "instanceId": "${rival}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "support",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy",
+                  "entryGeneration": "${rivalGen}"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "ids",
+          "value": [
+            "${host}"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "attackTargets",
+          "args": [
+            {
+              "$ref": "state.instances.${rival}"
+            },
+            {
+              "$ref": "state.conflicts[id=${cid}]"
+            }
+          ],
+          "as": "atRival"
+        },
+        {
+          "op": "expect",
+          "path": "$atRival",
+          "some": {
+            "id": "${host}"
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "before1"
+        },
+        {
+          "op": "for",
+          "over": {
+            "attacker": "state.instances.$values",
+            "paid": [
+              false,
+              true
+            ]
+          },
+          "steps": [
+            {
+              "op": "invoke",
+              "method": "attackTargets",
+              "args": [
+                {
+                  "$ref": "state.instances.${attacker.id}"
+                },
+                {
+                  "$ref": "state.conflicts[id=${cid}]"
+                },
+                "${attacker.controllerSeat}",
+                "${paid}",
+                {
+                  "$set": "${ids}"
+                }
+              ],
+              "as": "restricted"
+            },
+            {
+              "op": "invoke",
+              "method": "attackTargets",
+              "args": [
+                {
+                  "$ref": "state.instances.${attacker.id}"
+                },
+                {
+                  "$ref": "state.conflicts[id=${cid}]"
+                },
+                "${attacker.controllerSeat}",
+                "${paid}"
+              ],
+              "as": "full"
+            },
+            {
+              "op": "bind",
+              "as": "filtered",
+              "path": "$full[*id in ${ids}]"
+            },
+            {
+              "op": "expect",
+              "path": "$restricted",
+              "equals": "${filtered}"
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "after1"
+        },
+        {
+          "op": "expect",
+          "path": "$after1",
+          "equals": "${before1}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${rival}.rotated",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "before2"
+        },
+        {
+          "op": "for",
+          "over": {
+            "attacker": "state.instances.$values",
+            "paid": [
+              false,
+              true
+            ]
+          },
+          "steps": [
+            {
+              "op": "invoke",
+              "method": "attackTargets",
+              "args": [
+                {
+                  "$ref": "state.instances.${attacker.id}"
+                },
+                {
+                  "$ref": "state.conflicts[id=${cid}]"
+                },
+                "${attacker.controllerSeat}",
+                "${paid}",
+                {
+                  "$set": "${ids}"
+                }
+              ],
+              "as": "restricted"
+            },
+            {
+              "op": "invoke",
+              "method": "attackTargets",
+              "args": [
+                {
+                  "$ref": "state.instances.${attacker.id}"
+                },
+                {
+                  "$ref": "state.conflicts[id=${cid}]"
+                },
+                "${attacker.controllerSeat}",
+                "${paid}"
+              ],
+              "as": "full"
+            },
+            {
+              "op": "bind",
+              "as": "filtered",
+              "path": "$full[*id in ${ids}]"
+            },
+            {
+              "op": "expect",
+              "path": "$restricted",
+              "equals": "${filtered}"
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "after2"
+        },
+        {
+          "op": "expect",
+          "path": "$after2",
+          "equals": "${before2}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${rival}.rotated",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${rival}.neutralized",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "before3"
+        },
+        {
+          "op": "for",
+          "over": {
+            "attacker": "state.instances.$values",
+            "paid": [
+              false,
+              true
+            ]
+          },
+          "steps": [
+            {
+              "op": "invoke",
+              "method": "attackTargets",
+              "args": [
+                {
+                  "$ref": "state.instances.${attacker.id}"
+                },
+                {
+                  "$ref": "state.conflicts[id=${cid}]"
+                },
+                "${attacker.controllerSeat}",
+                "${paid}",
+                {
+                  "$set": "${ids}"
+                }
+              ],
+              "as": "restricted"
+            },
+            {
+              "op": "invoke",
+              "method": "attackTargets",
+              "args": [
+                {
+                  "$ref": "state.instances.${attacker.id}"
+                },
+                {
+                  "$ref": "state.conflicts[id=${cid}]"
+                },
+                "${attacker.controllerSeat}",
+                "${paid}"
+              ],
+              "as": "full"
+            },
+            {
+              "op": "bind",
+              "as": "filtered",
+              "path": "$full[*id in ${ids}]"
+            },
+            {
+              "op": "expect",
+              "path": "$restricted",
+              "equals": "${filtered}"
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "after3"
+        },
+        {
+          "op": "expect",
+          "path": "$after3",
+          "equals": "${before3}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${rival}.neutralized",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.entryGeneration",
+          "value": {
+            "$add": [
+              "${hostGen}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "before4"
+        },
+        {
+          "op": "for",
+          "over": {
+            "attacker": "state.instances.$values",
+            "paid": [
+              false,
+              true
+            ]
+          },
+          "steps": [
+            {
+              "op": "invoke",
+              "method": "attackTargets",
+              "args": [
+                {
+                  "$ref": "state.instances.${attacker.id}"
+                },
+                {
+                  "$ref": "state.conflicts[id=${cid}]"
+                },
+                "${attacker.controllerSeat}",
+                "${paid}",
+                {
+                  "$set": "${ids}"
+                }
+              ],
+              "as": "restricted"
+            },
+            {
+              "op": "invoke",
+              "method": "attackTargets",
+              "args": [
+                {
+                  "$ref": "state.instances.${attacker.id}"
+                },
+                {
+                  "$ref": "state.conflicts[id=${cid}]"
+                },
+                "${attacker.controllerSeat}",
+                "${paid}"
+              ],
+              "as": "full"
+            },
+            {
+              "op": "bind",
+              "as": "filtered",
+              "path": "$full[*id in ${ids}]"
+            },
+            {
+              "op": "expect",
+              "path": "$restricted",
+              "equals": "${filtered}"
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "after4"
+        },
+        {
+          "op": "expect",
+          "path": "$after4",
+          "equals": "${before4}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.entryGeneration",
+          "value": "${hostGen}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.controllerSeat",
+          "value": "seat-narn"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "before5"
+        },
+        {
+          "op": "for",
+          "over": {
+            "attacker": "state.instances.$values",
+            "paid": [
+              false,
+              true
+            ]
+          },
+          "steps": [
+            {
+              "op": "invoke",
+              "method": "attackTargets",
+              "args": [
+                {
+                  "$ref": "state.instances.${attacker.id}"
+                },
+                {
+                  "$ref": "state.conflicts[id=${cid}]"
+                },
+                "${attacker.controllerSeat}",
+                "${paid}",
+                {
+                  "$set": "${ids}"
+                }
+              ],
+              "as": "restricted"
+            },
+            {
+              "op": "invoke",
+              "method": "attackTargets",
+              "args": [
+                {
+                  "$ref": "state.instances.${attacker.id}"
+                },
+                {
+                  "$ref": "state.conflicts[id=${cid}]"
+                },
+                "${attacker.controllerSeat}",
+                "${paid}"
+              ],
+              "as": "full"
+            },
+            {
+              "op": "bind",
+              "as": "filtered",
+              "path": "$full[*id in ${ids}]"
+            },
+            {
+              "op": "expect",
+              "path": "$restricted",
+              "equals": "${filtered}"
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "after5"
+        },
+        {
+          "op": "expect",
+          "path": "$after5",
+          "equals": "${before5}"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].status",
+          "value": "resolved"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "before6"
+        },
+        {
+          "op": "for",
+          "over": {
+            "attacker": "state.instances.$values",
+            "paid": [
+              false,
+              true
+            ]
+          },
+          "steps": [
+            {
+              "op": "invoke",
+              "method": "attackTargets",
+              "args": [
+                {
+                  "$ref": "state.instances.${attacker.id}"
+                },
+                {
+                  "$ref": "state.conflicts[id=${cid}]"
+                },
+                "${attacker.controllerSeat}",
+                "${paid}",
+                {
+                  "$set": "${ids}"
+                }
+              ],
+              "as": "restricted"
+            },
+            {
+              "op": "invoke",
+              "method": "attackTargets",
+              "args": [
+                {
+                  "$ref": "state.instances.${attacker.id}"
+                },
+                {
+                  "$ref": "state.conflicts[id=${cid}]"
+                },
+                "${attacker.controllerSeat}",
+                "${paid}"
+              ],
+              "as": "full"
+            },
+            {
+              "op": "bind",
+              "as": "filtered",
+              "path": "$full[*id in ${ids}]"
+            },
+            {
+              "op": "expect",
+              "path": "$restricted",
+              "equals": "${filtered}"
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "after6"
+        },
+        {
+          "op": "expect",
+          "path": "$after6",
+          "equals": "${before6}"
+        }
+      ]
+    },
+    {
+      "name": "Diplomatic Advantage native rules and policy > withholds the draw-gain preview when concealed sources are in play",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 30
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 40
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:362",
+          "zone": "hand",
+          "as": "subject"
+        },
+        {
+          "op": "bind",
+          "as": "host",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:1664",
+          "zone": "support",
+          "as": "warrior",
+          "set": {
+            "faceDown": true
+          }
+        },
+        {
+          "op": "serial",
+          "as": "cs"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "status": "resolved",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [],
+              "won": true,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 10,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "bind",
+          "as": "cid",
+          "value": "wave-conflict-${cs}"
+        },
+        {
+          "op": "set",
+          "path": "state.resolvingConflictId",
+          "value": "${cid}"
+        },
+        {
+          "op": "set",
+          "path": "state.aftermathMarks",
+          "value": []
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "args": [],
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "as": "humanIdx",
+          "path": "$order.$indexOf:seat-human"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${humanIdx}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAftermath",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.pending.decision.options[id=aftermath:${subject}]",
+          "defined": true
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.pending.decision.options[id=aftermath:${subject}].extraFreeDraw",
+          "absent": true
+        }
+      ]
+    },
+    {
+      "name": "Diplomatic Advantage native rules and policy > does not stack copies or Bester, and losing/blanking the attachment removes its draw benefit",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 30
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 40
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:362",
+          "zone": "support",
+          "as": "subject"
+        },
+        {
+          "op": "bind",
+          "as": "host",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.attachedTo",
+          "value": "${host}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:362",
+          "zone": "support",
+          "as": "second"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${second}.attachedTo",
+          "value": "${host}"
+        },
+        {
+          "op": "invoke",
+          "method": "freeDrawCounts",
+          "args": [
+            "seat-human"
+          ],
+          "as": "fd1"
+        },
+        {
+          "op": "expect",
+          "path": "$fd1",
+          "equals": {
+            "minimum": 1,
+            "maximum": 2
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.definitionId",
+          "value": "owner:127"
+        },
+        {
+          "op": "invoke",
+          "method": "freeDrawCounts",
+          "args": [
+            "seat-human"
+          ],
+          "as": "fd2"
+        },
+        {
+          "op": "expect",
+          "path": "$fd2",
+          "equals": {
+            "minimum": 2,
+            "maximum": 2
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.definitionId",
+          "value": "owner:731"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:543",
+          "zone": "support",
+          "as": "blank"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${blank}.attachedTo",
+          "value": "${subject}"
+        },
+        {
+          "op": "bind",
+          "as": "keep",
+          "value": [
+            "${subject}"
+          ]
+        },
+        {
+          "each": "state.instances[*attachedTo=${host}&definitionId=owner:362&id !in ${keep}].$map:id",
+          "op": "set",
+          "path": "state.instances.${item}.zone",
+          "value": "discard"
+        },
+        {
+          "op": "invoke",
+          "method": "freeDrawCounts",
+          "args": [
+            "seat-human"
+          ],
+          "as": "fd3"
+        },
+        {
+          "op": "expect",
+          "path": "$fd3",
+          "equals": {
+            "minimum": 1,
+            "maximum": 1
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${blank}.zone",
+          "value": "discard"
+        },
+        {
+          "op": "invoke",
+          "method": "freeDrawCounts",
+          "args": [
+            "seat-human"
+          ],
+          "as": "fd4"
+        },
+        {
+          "op": "expect",
+          "path": "$fd4",
+          "equals": {
+            "minimum": 1,
+            "maximum": 2
+          }
+        },
+        {
+          "each": "state.instances[*attachedTo=${host}&definitionId=owner:362].$map:id",
+          "op": "set",
+          "path": "state.instances.${item}.zone",
+          "value": "discard"
+        },
+        {
+          "op": "invoke",
+          "method": "freeDrawCounts",
+          "args": [
+            "seat-human"
+          ],
+          "as": "fd5"
+        },
+        {
+          "op": "expect",
+          "path": "$fd5",
+          "equals": {
+            "minimum": 1,
+            "maximum": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "Diplomatic Advantage native rules and policy > honors the one-card choice and retains exhaustion handling for the chosen two-card draw",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 30
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 40
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:362",
+          "zone": "support",
+          "as": "subject"
+        },
+        {
+          "op": "bind",
+          "as": "host",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.attachedTo",
+          "value": "${host}"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 8
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 8
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "draw"
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "args": [],
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "as": "humanIdx",
+          "path": "$order.$indexOf:seat-human"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${humanIdx}"
+        },
+        {
+          "op": "invoke",
+          "method": "requiredDraw",
+          "args": [
+            "seat-human"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "count",
+          "path": "view.seat-human.hand.length"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "free-draw:1"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.hand.length",
+          "equals": {
+            "$add": [
+              "${count}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:900",
+          "zone": "innerCircle",
+          "as": "spare"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1401",
+          "zone": "innerCircle"
+        },
+        {
+          "op": "bind",
+          "as": "top",
+          "path": "state.deckOrder.seat-human[0]"
+        },
+        {
+          "op": "bind",
+          "as": "keep",
+          "value": [
+            "${top}"
+          ]
+        },
+        {
+          "each": "state.instances[*ownerSeat=seat-human&zone=deck&id !in ${keep}].$map:id",
+          "op": "set",
+          "path": "state.instances.${item}.zone",
+          "value": "discard"
+        },
+        {
+          "op": "set",
+          "path": "state.deckOrder.seat-human",
+          "value": [
+            "${top}"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "draw"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${humanIdx}"
+        },
+        {
+          "op": "invoke",
+          "method": "requiredDraw",
+          "args": [
+            "seat-human"
+          ]
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "free-draw:2"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "forfeit-pick"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options",
+          "defined": true
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options",
+          "some": {
+            "id": "${spare}"
+          }
+        }
+      ]
+    }
+  ],
+  "outOfScope": [
+    {
+      "name": "inspection and protection policy > sponsors printing owner:1151 at its native quoted price and activates it",
+      "reason": "scores and decides through HeuristicAgent (rank, decide), so most assertions test the computer player"
+    },
+    {
+      "name": "inspection and protection policy > sponsors printing owner:1152 at its native quoted price and activates it",
+      "reason": "scores and decides through HeuristicAgent (rank, decide), so most assertions test the computer player"
+    },
+    {
+      "name": "inspection and protection policy > values PCI with a clogged large hand instead of suppressing its filtering benefit",
+      "reason": "pairs engine reads with HeuristicAgent scores (rank)"
+    },
+    {
+      "name": "inspection and protection policy > preserves the budget when several recruits are usable and no credible Psi inspection is available",
+      "reason": "pairs engine reads with HeuristicAgent scores (rank)"
+    },
+    {
+      "name": "inspection and protection policy > bottoms an authorized duplicate, retains useful cards, and hides inspection identities from other seats",
+      "reason": "asserts the HeuristicAgent decision (decide) for the bottom choice"
+    },
+    {
+      "name": "inspection and protection policy > declines empty-deck filtering and an unwinnable inspection declaration; supports a viable one",
+      "reason": "pairs engine reads with HeuristicAgent scores (rank)"
+    },
+    {
+      "name": "inspection and protection policy > follows a threatened character's legal protection plan and preserves the guardian's readiness",
+      "reason": "drives the play with HeuristicAgent decide()"
+    },
+    {
+      "name": "inspection and protection policy > declines protection without threats and withholds it on concealed boards",
+      "reason": "pairs engine reads with HeuristicAgent scores (rank)"
+    },
+    {
+      "name": "Diplomatic Advantage native rules and policy > requires an initiated, won Diplomacy conflict with margin at least ten and attaches without income",
+      "reason": "pairs engine reads with HeuristicAgent scores (rank)"
+    },
+    {
+      "name": "Diplomatic Advantage native rules and policy > offers one or two free draws, replays the choice, and uses the selected count",
+      "reason": "takes the choice from HeuristicAgent decide()"
+    },
+    {
+      "name": "Diplomatic Advantage native rules and policy > lets the computer decline extra draws with a full hand or insufficient deck reserves",
+      "reason": "asserts the HeuristicAgent decision (decide)"
+    }
+  ]
+}

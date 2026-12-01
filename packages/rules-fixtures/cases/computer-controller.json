@@ -1,0 +1,145 @@
+{
+ "schema": "b5.engine-case.v1",
+ "source": "packages/rules-fixtures/src/computer-controller.test.ts",
+ "tests": [
+  {
+   "name": "computer controller foundation > filters the fast event history exactly like each recipient's full view",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "for",
+     "over": {
+      "seatId": [
+       "seat-human",
+       "seat-narn"
+      ]
+     },
+     "steps": [
+      {
+       "op": "bind",
+       "path": "state.events[0]",
+       "as": "copy"
+      },
+      {
+       "op": "set",
+       "path": "$copy.seatId",
+       "value": "${seatId}"
+      },
+      {
+       "op": "set",
+       "path": "$copy.data",
+       "value": {
+        "visibility": "chooser",
+        "message": "private"
+       }
+      },
+      {
+       "op": "push",
+       "path": "state.events",
+       "value": "${copy}"
+      }
+     ]
+    },
+    {
+     "op": "for",
+     "over": {
+      "seat": [
+       "seat-human",
+       "seat-narn",
+       "spectator"
+      ]
+     },
+     "steps": [
+      {
+       "op": "invoke",
+       "method": "projectEvents",
+       "args": [
+        "${seat}"
+       ],
+       "as": "evs"
+      },
+      {
+       "op": "bind",
+       "path": "view.${seat}.log",
+       "as": "log"
+      },
+      {
+       "op": "expect",
+       "path": "$evs",
+       "equals": "${log}"
+      },
+      {
+       "op": "expect",
+       "path": "$evs[*data.visibility=chooser]",
+       "every": {
+        "seatId": "${seat}"
+       }
+      }
+     ]
+    }
+   ],
+   "notes": []
+  }
+ ],
+ "outOfScope": [
+  {
+   "name": "computer controller foundation > answers mandatory multi-card choices without inventing pass",
+   "reason": "tests the computer seat controller (LegalPassAgent.decide on a constructed decision), a computer player; no case op runs decision agents"
+  },
+  {
+   "name": "computer controller foundation > permits an empty optional subset and an empty mandatory zero-choice",
+   "reason": "tests the computer seat controller (LegalPassAgent.decide on constructed decisions), a computer player; no case op runs decision agents"
+  },
+  {
+   "name": "computer controller foundation > passes ordinary actions even when the decision is mandatory",
+   "reason": "tests the computer seat controller (LegalPassAgent.decide), a computer player; no case op runs decision agents"
+  },
+  {
+   "name": "computer controller foundation > supports explicit ordered scripted selections",
+   "reason": "tests the computer seat controller (ScriptedController.decide), a computer player; no case op runs decision agents"
+  },
+  {
+   "name": "computer controller foundation > reproduces random choices and never repeats an option in a subset",
+   "reason": "tests the computer seat controller (LegalRandomAgent seeded determinism and subset rules), a computer player; no case op runs decision agents"
+  },
+  {
+   "name": "computer controller foundation > rejects decisions belonging to another seat",
+   "reason": "tests the computer seat controller (LegalRandomAgent authorization check), a computer player; no case op runs decision agents"
+  },
+  {
+   "name": "computer controller foundation > reports no pending decision separately from game completion",
+   "reason": "tests the seat-controller driver runSeatAgents with a computer policy, not a rules-engine behaviour; no case op runs seat agents"
+  },
+  {
+   "name": "computer controller foundation > rejects duplicate selections before they reach the engine",
+   "reason": "tests the seat-controller driver runSeatAgents rejecting a computer policy's answer, a computer player; no case op runs seat agents"
+  },
+  {
+   "name": "computer controller foundation > discards stale answers without applying them to a new decision",
+   "reason": "tests the seat-controller driver runSeatAgents discarding a late computer policy answer, a computer player; no case op runs seat agents"
+  },
+  {
+   "name": "computer controller foundation > bounds a hanging asynchronous policy without changing the match",
+   "reason": "tests the seat-controller driver's deadline for a hanging computer policy, a computer player; no case op runs seat agents"
+  },
+  {
+   "name": "computer controller foundation > isolates the projection from a policy mutating its input",
+   "reason": "tests the seat-controller driver isolating a computer policy's projection copy, a computer player; no case op runs seat agents"
+  },
+  {
+   "name": "computer controller foundation > makes the same decision when unavailable opponent cards change",
+   "reason": "tests that the computer seat controller's random choice ignores hidden opponent cards, a computer player fairness check; no case op runs decision agents"
+  },
+  {
+   "name": "computer controller foundation > keeps complete controller inputs and settled state identical with the fast transport",
+   "reason": "tests the seat-controller driver's fast transport against its baseline for computer policies, a computer player; no case op runs seat agents"
+  },
+  {
+   "name": "computer controller foundation > drives the mandatory victory checkpoint and reports actual completion",
+   "reason": "tests the seat-controller driver reaching finish with computer pass policies, a computer player; no case op runs seat agents"
+  }
+ ]
+}

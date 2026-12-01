@@ -105,6 +105,590 @@
       ]
     },
     {
+      "name": "native contextual Coordinated Fire scoring > matches native timing for first-strike flags true",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "coordinated-fire-fixtures#coordinatedSetup",
+          "args": [
+            [
+              4,
+              3,
+              6
+            ],
+            [
+              true,
+              true,
+              false
+            ]
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "coordinatedFirePreviews",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${event}"
+            }
+          ],
+          "as": "q"
+        },
+        {
+          "op": "restart",
+          "as": "copy0"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${event}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "options": [
+            "${a}",
+            "${b}"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "coordinated-return"
+        },
+        {
+          "op": "bind",
+          "path": "$q[0].outcome.responses.options[0].optionId",
+          "as": "opt"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "${opt}"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${a}.normalDamage",
+          "as": "nd00"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${a}.severeDamage",
+          "as": "sv00"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${a}.neutralized",
+          "as": "nz00"
+        },
+        {
+          "op": "expect",
+          "path": "$q[0].outcome.responses.options[0].quote.losses[ref=${a}].damage",
+          "equals": {
+            "$add": [
+              "${nd00}",
+              "${sv00}"
+            ]
+          },
+          "default": 0
+        },
+        {
+          "op": "expect",
+          "path": "$q[0].outcome.responses.options[0].quote.losses[ref=${a}].neutralized",
+          "equals": "${nz00}",
+          "default": false
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${b}.normalDamage",
+          "as": "nd01"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${b}.severeDamage",
+          "as": "sv01"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${b}.neutralized",
+          "as": "nz01"
+        },
+        {
+          "op": "expect",
+          "path": "$q[0].outcome.responses.options[0].quote.losses[ref=${b}].damage",
+          "equals": {
+            "$add": [
+              "${nd01}",
+              "${sv01}"
+            ]
+          },
+          "default": 0
+        },
+        {
+          "op": "expect",
+          "path": "$q[0].outcome.responses.options[0].quote.losses[ref=${b}].neutralized",
+          "equals": "${nz01}",
+          "default": false
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${target}.normalDamage",
+          "as": "nd02"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${target}.severeDamage",
+          "as": "sv02"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${target}.neutralized",
+          "as": "nz02"
+        },
+        {
+          "op": "expect",
+          "path": "$q[0].outcome.responses.options[0].quote.losses[ref=${target}].damage",
+          "equals": {
+            "$add": [
+              "${nd02}",
+              "${sv02}"
+            ]
+          },
+          "default": 0
+        },
+        {
+          "op": "expect",
+          "path": "$q[0].outcome.responses.options[0].quote.losses[ref=${target}].neutralized",
+          "equals": "${nz02}",
+          "default": false
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "restart",
+          "as": "copy1"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${event}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "options": [
+            "${a}",
+            "${b}"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "coordinated-return"
+        },
+        {
+          "op": "bind",
+          "path": "$q[0].outcome.responses.options[1].optionId",
+          "as": "opt"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "${opt}"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${a}.normalDamage",
+          "as": "nd10"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${a}.severeDamage",
+          "as": "sv10"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${a}.neutralized",
+          "as": "nz10"
+        },
+        {
+          "op": "expect",
+          "path": "$q[0].outcome.responses.options[1].quote.losses[ref=${a}].damage",
+          "equals": {
+            "$add": [
+              "${nd10}",
+              "${sv10}"
+            ]
+          },
+          "default": 0
+        },
+        {
+          "op": "expect",
+          "path": "$q[0].outcome.responses.options[1].quote.losses[ref=${a}].neutralized",
+          "equals": "${nz10}",
+          "default": false
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${b}.normalDamage",
+          "as": "nd11"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${b}.severeDamage",
+          "as": "sv11"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${b}.neutralized",
+          "as": "nz11"
+        },
+        {
+          "op": "expect",
+          "path": "$q[0].outcome.responses.options[1].quote.losses[ref=${b}].damage",
+          "equals": {
+            "$add": [
+              "${nd11}",
+              "${sv11}"
+            ]
+          },
+          "default": 0
+        },
+        {
+          "op": "expect",
+          "path": "$q[0].outcome.responses.options[1].quote.losses[ref=${b}].neutralized",
+          "equals": "${nz11}",
+          "default": false
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${target}.normalDamage",
+          "as": "nd12"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${target}.severeDamage",
+          "as": "sv12"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${target}.neutralized",
+          "as": "nz12"
+        },
+        {
+          "op": "expect",
+          "path": "$q[0].outcome.responses.options[1].quote.losses[ref=${target}].damage",
+          "equals": {
+            "$add": [
+              "${nd12}",
+              "${sv12}"
+            ]
+          },
+          "default": 0
+        },
+        {
+          "op": "expect",
+          "path": "$q[0].outcome.responses.options[1].quote.losses[ref=${target}].neutralized",
+          "equals": "${nz12}",
+          "default": false
+        }
+      ]
+    },
+    {
+      "name": "native contextual Coordinated Fire scoring > matches native timing for first-strike flags true",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "coordinated-fire-fixtures#coordinatedSetup",
+          "args": [
+            [
+              4,
+              3,
+              6
+            ],
+            [
+              true,
+              false,
+              false
+            ]
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "coordinatedFirePreviews",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${event}"
+            }
+          ],
+          "as": "q"
+        },
+        {
+          "op": "restart",
+          "as": "copy0"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${event}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "options": [
+            "${a}",
+            "${b}"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "coordinated-return"
+        },
+        {
+          "op": "bind",
+          "path": "$q[0].outcome.responses.options[0].optionId",
+          "as": "opt"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "${opt}"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${a}.normalDamage",
+          "as": "nd00"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${a}.severeDamage",
+          "as": "sv00"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${a}.neutralized",
+          "as": "nz00"
+        },
+        {
+          "op": "expect",
+          "path": "$q[0].outcome.responses.options[0].quote.losses[ref=${a}].damage",
+          "equals": {
+            "$add": [
+              "${nd00}",
+              "${sv00}"
+            ]
+          },
+          "default": 0
+        },
+        {
+          "op": "expect",
+          "path": "$q[0].outcome.responses.options[0].quote.losses[ref=${a}].neutralized",
+          "equals": "${nz00}",
+          "default": false
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${b}.normalDamage",
+          "as": "nd01"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${b}.severeDamage",
+          "as": "sv01"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${b}.neutralized",
+          "as": "nz01"
+        },
+        {
+          "op": "expect",
+          "path": "$q[0].outcome.responses.options[0].quote.losses[ref=${b}].damage",
+          "equals": {
+            "$add": [
+              "${nd01}",
+              "${sv01}"
+            ]
+          },
+          "default": 0
+        },
+        {
+          "op": "expect",
+          "path": "$q[0].outcome.responses.options[0].quote.losses[ref=${b}].neutralized",
+          "equals": "${nz01}",
+          "default": false
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${target}.normalDamage",
+          "as": "nd02"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${target}.severeDamage",
+          "as": "sv02"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${target}.neutralized",
+          "as": "nz02"
+        },
+        {
+          "op": "expect",
+          "path": "$q[0].outcome.responses.options[0].quote.losses[ref=${target}].damage",
+          "equals": {
+            "$add": [
+              "${nd02}",
+              "${sv02}"
+            ]
+          },
+          "default": 0
+        },
+        {
+          "op": "expect",
+          "path": "$q[0].outcome.responses.options[0].quote.losses[ref=${target}].neutralized",
+          "equals": "${nz02}",
+          "default": false
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "restart",
+          "as": "copy1"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${event}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "options": [
+            "${a}",
+            "${b}"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "coordinated-return"
+        },
+        {
+          "op": "bind",
+          "path": "$q[0].outcome.responses.options[1].optionId",
+          "as": "opt"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "${opt}"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${a}.normalDamage",
+          "as": "nd10"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${a}.severeDamage",
+          "as": "sv10"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${a}.neutralized",
+          "as": "nz10"
+        },
+        {
+          "op": "expect",
+          "path": "$q[0].outcome.responses.options[1].quote.losses[ref=${a}].damage",
+          "equals": {
+            "$add": [
+              "${nd10}",
+              "${sv10}"
+            ]
+          },
+          "default": 0
+        },
+        {
+          "op": "expect",
+          "path": "$q[0].outcome.responses.options[1].quote.losses[ref=${a}].neutralized",
+          "equals": "${nz10}",
+          "default": false
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${b}.normalDamage",
+          "as": "nd11"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${b}.severeDamage",
+          "as": "sv11"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${b}.neutralized",
+          "as": "nz11"
+        },
+        {
+          "op": "expect",
+          "path": "$q[0].outcome.responses.options[1].quote.losses[ref=${b}].damage",
+          "equals": {
+            "$add": [
+              "${nd11}",
+              "${sv11}"
+            ]
+          },
+          "default": 0
+        },
+        {
+          "op": "expect",
+          "path": "$q[0].outcome.responses.options[1].quote.losses[ref=${b}].neutralized",
+          "equals": "${nz11}",
+          "default": false
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${target}.normalDamage",
+          "as": "nd12"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${target}.severeDamage",
+          "as": "sv12"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${target}.neutralized",
+          "as": "nz12"
+        },
+        {
+          "op": "expect",
+          "path": "$q[0].outcome.responses.options[1].quote.losses[ref=${target}].damage",
+          "equals": {
+            "$add": [
+              "${nd12}",
+              "${sv12}"
+            ]
+          },
+          "default": 0
+        },
+        {
+          "op": "expect",
+          "path": "$q[0].outcome.responses.options[1].quote.losses[ref=${target}].neutralized",
+          "equals": "${nz12}",
+          "default": false
+        }
+      ]
+    },
+    {
       "name": "native contextual Coordinated Fire scoring > matches native timing for first-strike flags false",
       "steps": [
         {
@@ -119,6 +703,298 @@
             [
               false,
               false,
+              true
+            ]
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "coordinatedFirePreviews",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${event}"
+            }
+          ],
+          "as": "q"
+        },
+        {
+          "op": "restart",
+          "as": "copy0"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${event}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "options": [
+            "${a}",
+            "${b}"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "coordinated-return"
+        },
+        {
+          "op": "bind",
+          "path": "$q[0].outcome.responses.options[0].optionId",
+          "as": "opt"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "${opt}"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${a}.normalDamage",
+          "as": "nd00"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${a}.severeDamage",
+          "as": "sv00"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${a}.neutralized",
+          "as": "nz00"
+        },
+        {
+          "op": "expect",
+          "path": "$q[0].outcome.responses.options[0].quote.losses[ref=${a}].damage",
+          "equals": {
+            "$add": [
+              "${nd00}",
+              "${sv00}"
+            ]
+          },
+          "default": 0
+        },
+        {
+          "op": "expect",
+          "path": "$q[0].outcome.responses.options[0].quote.losses[ref=${a}].neutralized",
+          "equals": "${nz00}",
+          "default": false
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${b}.normalDamage",
+          "as": "nd01"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${b}.severeDamage",
+          "as": "sv01"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${b}.neutralized",
+          "as": "nz01"
+        },
+        {
+          "op": "expect",
+          "path": "$q[0].outcome.responses.options[0].quote.losses[ref=${b}].damage",
+          "equals": {
+            "$add": [
+              "${nd01}",
+              "${sv01}"
+            ]
+          },
+          "default": 0
+        },
+        {
+          "op": "expect",
+          "path": "$q[0].outcome.responses.options[0].quote.losses[ref=${b}].neutralized",
+          "equals": "${nz01}",
+          "default": false
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${target}.normalDamage",
+          "as": "nd02"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${target}.severeDamage",
+          "as": "sv02"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${target}.neutralized",
+          "as": "nz02"
+        },
+        {
+          "op": "expect",
+          "path": "$q[0].outcome.responses.options[0].quote.losses[ref=${target}].damage",
+          "equals": {
+            "$add": [
+              "${nd02}",
+              "${sv02}"
+            ]
+          },
+          "default": 0
+        },
+        {
+          "op": "expect",
+          "path": "$q[0].outcome.responses.options[0].quote.losses[ref=${target}].neutralized",
+          "equals": "${nz02}",
+          "default": false
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "restart",
+          "as": "copy1"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${event}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "options": [
+            "${a}",
+            "${b}"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "coordinated-return"
+        },
+        {
+          "op": "bind",
+          "path": "$q[0].outcome.responses.options[1].optionId",
+          "as": "opt"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "${opt}"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${a}.normalDamage",
+          "as": "nd10"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${a}.severeDamage",
+          "as": "sv10"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${a}.neutralized",
+          "as": "nz10"
+        },
+        {
+          "op": "expect",
+          "path": "$q[0].outcome.responses.options[1].quote.losses[ref=${a}].damage",
+          "equals": {
+            "$add": [
+              "${nd10}",
+              "${sv10}"
+            ]
+          },
+          "default": 0
+        },
+        {
+          "op": "expect",
+          "path": "$q[0].outcome.responses.options[1].quote.losses[ref=${a}].neutralized",
+          "equals": "${nz10}",
+          "default": false
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${b}.normalDamage",
+          "as": "nd11"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${b}.severeDamage",
+          "as": "sv11"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${b}.neutralized",
+          "as": "nz11"
+        },
+        {
+          "op": "expect",
+          "path": "$q[0].outcome.responses.options[1].quote.losses[ref=${b}].damage",
+          "equals": {
+            "$add": [
+              "${nd11}",
+              "${sv11}"
+            ]
+          },
+          "default": 0
+        },
+        {
+          "op": "expect",
+          "path": "$q[0].outcome.responses.options[1].quote.losses[ref=${b}].neutralized",
+          "equals": "${nz11}",
+          "default": false
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${target}.normalDamage",
+          "as": "nd12"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${target}.severeDamage",
+          "as": "sv12"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${target}.neutralized",
+          "as": "nz12"
+        },
+        {
+          "op": "expect",
+          "path": "$q[0].outcome.responses.options[1].quote.losses[ref=${target}].damage",
+          "equals": {
+            "$add": [
+              "${nd12}",
+              "${sv12}"
+            ]
+          },
+          "default": 0
+        },
+        {
+          "op": "expect",
+          "path": "$q[0].outcome.responses.options[1].quote.losses[ref=${target}].neutralized",
+          "equals": "${nz12}",
+          "default": false
+        }
+      ]
+    },
+    {
+      "name": "native contextual Coordinated Fire scoring > matches native timing for first-strike flags true",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "coordinated-fire-fixtures#coordinatedSetup",
+          "args": [
+            [
+              4,
+              3,
+              6
+            ],
+            [
+              true,
+              true,
               true
             ]
           ]

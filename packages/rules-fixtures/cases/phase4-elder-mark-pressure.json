@@ -1,0 +1,2797 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/phase4-elder-mark-pressure.test.ts",
+  "tests": [
+    {
+      "name": "elder mark pressure > Competing Interests rotates ready marked characters, bans the actor, and purges half rounded up",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:256",
+          "merge": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.competing-interests"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:261",
+          "merge": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.conflicting-desires"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:108",
+          "merge": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "conflict.attack-the-shadows"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1242",
+          "merge": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "conflict.resist-the-vorlons"
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 30
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 30
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:256",
+          "zone": "hand",
+          "as": "card"
+        },
+        {
+          "op": "defineCard",
+          "id": "elder-mark-character-1",
+          "from": "owner:735",
+          "set": {
+            "printingIds": [
+              "elder-mark-character-1"
+            ],
+            "name": "elder-mark-character-1",
+            "primaryType": "character",
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 1
+            },
+            "printedMarks": {},
+            "identityKey": "elder-mark-character-1",
+            "identityClass": "multiple",
+            "boldTraits": [],
+            "behaviorRefsByRuleset": {},
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "elder-mark-character-1",
+          "zone": "support",
+          "as": "ready",
+          "set": {
+            "faceDown": false,
+            "marks": {
+              "vorlon": 1
+            }
+          }
+        },
+        {
+          "op": "defineCard",
+          "id": "elder-mark-character-2",
+          "from": "owner:735",
+          "set": {
+            "printingIds": [
+              "elder-mark-character-2"
+            ],
+            "name": "elder-mark-character-2",
+            "primaryType": "character",
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 1
+            },
+            "printedMarks": {},
+            "identityKey": "elder-mark-character-2",
+            "identityClass": "multiple",
+            "boldTraits": [],
+            "behaviorRefsByRuleset": {},
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "elder-mark-character-2",
+          "zone": "support",
+          "as": "already",
+          "set": {
+            "faceDown": false,
+            "marks": {
+              "vorlon": 1
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${already}.rotated",
+          "value": true
+        },
+        {
+          "op": "defineCard",
+          "id": "elder-mark-character-3",
+          "from": "owner:735",
+          "set": {
+            "printingIds": [
+              "elder-mark-character-3"
+            ],
+            "name": "elder-mark-character-3",
+            "primaryType": "character",
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 1
+            },
+            "printedMarks": {},
+            "identityKey": "elder-mark-character-3",
+            "identityClass": "multiple",
+            "boldTraits": [],
+            "behaviorRefsByRuleset": {},
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "elder-mark-character-3",
+          "zone": "support",
+          "as": "neutralized",
+          "set": {
+            "faceDown": false,
+            "marks": {
+              "vorlon": 1
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${neutralized}.neutralized",
+          "value": true
+        },
+        {
+          "op": "defineCard",
+          "id": "elder-mark-character-4",
+          "from": "owner:735",
+          "set": {
+            "printingIds": [
+              "elder-mark-character-4"
+            ],
+            "name": "elder-mark-character-4",
+            "primaryType": "character",
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 2
+            },
+            "printedMarks": {},
+            "identityKey": "elder-mark-character-4",
+            "identityClass": "multiple",
+            "boldTraits": [],
+            "behaviorRefsByRuleset": {},
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "elder-mark-character-4",
+          "zone": "support",
+          "as": "plain",
+          "set": {
+            "faceDown": false,
+            "marks": {
+              "vorlon": 0
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${plain}.marks",
+          "value": {}
+        },
+        {
+          "op": "defineCard",
+          "id": "elder-mark-character-5",
+          "from": "owner:735",
+          "set": {
+            "printingIds": [
+              "elder-mark-character-5"
+            ],
+            "name": "elder-mark-character-5",
+            "primaryType": "character",
+            "printedRace": "Narn",
+            "printedAbilities": {
+              "diplomacy": 1
+            },
+            "printedMarks": {},
+            "identityKey": "elder-mark-character-5",
+            "identityClass": "multiple",
+            "boldTraits": [],
+            "behaviorRefsByRuleset": {},
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "elder-mark-character-5",
+          "zone": "support",
+          "as": "foreign",
+          "set": {
+            "faceDown": false,
+            "marks": {
+              "vorlon": 1
+            }
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${card}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${ready}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${already}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${neutralized}.rotated",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${plain}.rotated",
+          "equals": false
+        },
+        {
+          "op": "invoke",
+          "method": "factionMarkTotal",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            "vorlon"
+          ],
+          "as": "markTotal"
+        },
+        {
+          "op": "expect",
+          "path": "$markTotal",
+          "equals": 1
+        },
+        {
+          "op": "invoke",
+          "method": "factionMarkTotal",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-narn]"
+            },
+            "vorlon"
+          ],
+          "as": "markTotal"
+        },
+        {
+          "op": "expect",
+          "path": "$markTotal",
+          "equals": 0
+        },
+        {
+          "op": "defineCard",
+          "id": "elder-required-vorlon",
+          "from": "owner:256",
+          "set": {
+            "printingIds": [
+              "elder-required-vorlon"
+            ],
+            "name": "elder-required-vorlon",
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.light-shines"
+            },
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            }
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "playDefinitionAllowed",
+          "args": [
+            {
+              "$card": "elder-required-vorlon"
+            },
+            "seat-human"
+          ],
+          "as": "allowed"
+        },
+        {
+          "op": "expect",
+          "path": "$allowed",
+          "equals": false
+        },
+        {
+          "op": "invoke",
+          "method": "playDefinitionAllowed",
+          "args": [
+            {
+              "$card": "elder-required-vorlon"
+            },
+            "seat-narn"
+          ],
+          "as": "allowed"
+        },
+        {
+          "op": "expect",
+          "path": "$allowed",
+          "equals": true
+        },
+        {
+          "op": "invoke",
+          "method": "playDefinitionAllowed",
+          "args": [
+            {
+              "$card": "owner:256"
+            },
+            "seat-human"
+          ],
+          "as": "allowed"
+        },
+        {
+          "op": "expect",
+          "path": "$allowed",
+          "equals": true
+        },
+        {
+          "op": "save",
+          "name": "saved"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${ready}.rotated",
+          "value": false
+        },
+        {
+          "op": "restore",
+          "name": "saved"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${ready}.rotated",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "elder mark pressure > Conflicting Desires uses the same pressure for Shadow Marks",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:256",
+          "merge": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.competing-interests"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:261",
+          "merge": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.conflicting-desires"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:108",
+          "merge": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "conflict.attack-the-shadows"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1242",
+          "merge": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "conflict.resist-the-vorlons"
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 30
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 30
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:261",
+          "zone": "hand",
+          "as": "card"
+        },
+        {
+          "op": "defineCard",
+          "id": "elder-mark-character-6",
+          "from": "owner:735",
+          "set": {
+            "printingIds": [
+              "elder-mark-character-6"
+            ],
+            "name": "elder-mark-character-6",
+            "primaryType": "character",
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 1
+            },
+            "printedMarks": {},
+            "identityKey": "elder-mark-character-6",
+            "identityClass": "multiple",
+            "boldTraits": [],
+            "behaviorRefsByRuleset": {},
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "elder-mark-character-6",
+          "zone": "support",
+          "as": "ready",
+          "set": {
+            "faceDown": false,
+            "marks": {
+              "shadow": 1
+            }
+          }
+        },
+        {
+          "op": "defineCard",
+          "id": "elder-mark-character-7",
+          "from": "owner:735",
+          "set": {
+            "printingIds": [
+              "elder-mark-character-7"
+            ],
+            "name": "elder-mark-character-7",
+            "primaryType": "character",
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 1
+            },
+            "printedMarks": {},
+            "identityKey": "elder-mark-character-7",
+            "identityClass": "multiple",
+            "boldTraits": [],
+            "behaviorRefsByRuleset": {},
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "elder-mark-character-7",
+          "zone": "support",
+          "as": "already",
+          "set": {
+            "faceDown": false,
+            "marks": {
+              "shadow": 1
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${already}.rotated",
+          "value": true
+        },
+        {
+          "op": "defineCard",
+          "id": "elder-mark-character-8",
+          "from": "owner:735",
+          "set": {
+            "printingIds": [
+              "elder-mark-character-8"
+            ],
+            "name": "elder-mark-character-8",
+            "primaryType": "character",
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 1
+            },
+            "printedMarks": {},
+            "identityKey": "elder-mark-character-8",
+            "identityClass": "multiple",
+            "boldTraits": [],
+            "behaviorRefsByRuleset": {},
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "elder-mark-character-8",
+          "zone": "support",
+          "as": "neutralized",
+          "set": {
+            "faceDown": false,
+            "marks": {
+              "shadow": 1
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${neutralized}.neutralized",
+          "value": true
+        },
+        {
+          "op": "defineCard",
+          "id": "elder-mark-character-9",
+          "from": "owner:735",
+          "set": {
+            "printingIds": [
+              "elder-mark-character-9"
+            ],
+            "name": "elder-mark-character-9",
+            "primaryType": "character",
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 2
+            },
+            "printedMarks": {},
+            "identityKey": "elder-mark-character-9",
+            "identityClass": "multiple",
+            "boldTraits": [],
+            "behaviorRefsByRuleset": {},
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "elder-mark-character-9",
+          "zone": "support",
+          "as": "plain",
+          "set": {
+            "faceDown": false,
+            "marks": {
+              "shadow": 0
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${plain}.marks",
+          "value": {}
+        },
+        {
+          "op": "defineCard",
+          "id": "elder-mark-character-10",
+          "from": "owner:735",
+          "set": {
+            "printingIds": [
+              "elder-mark-character-10"
+            ],
+            "name": "elder-mark-character-10",
+            "primaryType": "character",
+            "printedRace": "Narn",
+            "printedAbilities": {
+              "diplomacy": 1
+            },
+            "printedMarks": {},
+            "identityKey": "elder-mark-character-10",
+            "identityClass": "multiple",
+            "boldTraits": [],
+            "behaviorRefsByRuleset": {},
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "elder-mark-character-10",
+          "zone": "support",
+          "as": "foreign",
+          "set": {
+            "faceDown": false,
+            "marks": {
+              "shadow": 1
+            }
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${card}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${ready}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${neutralized}.rotated",
+          "equals": false
+        },
+        {
+          "op": "invoke",
+          "method": "factionMarkTotal",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            "shadow"
+          ],
+          "as": "markTotal"
+        },
+        {
+          "op": "expect",
+          "path": "$markTotal",
+          "equals": 1
+        },
+        {
+          "op": "invoke",
+          "method": "factionMarkTotal",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-narn]"
+            },
+            "shadow"
+          ],
+          "as": "markTotal"
+        },
+        {
+          "op": "expect",
+          "path": "$markTotal",
+          "equals": 0
+        },
+        {
+          "op": "defineCard",
+          "id": "elder-required-shadow",
+          "from": "owner:256",
+          "set": {
+            "printingIds": [
+              "elder-required-shadow"
+            ],
+            "name": "elder-required-shadow",
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.shadows-fall"
+            },
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            }
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "playDefinitionAllowed",
+          "args": [
+            {
+              "$card": "elder-required-shadow"
+            },
+            "seat-human"
+          ],
+          "as": "allowed"
+        },
+        {
+          "op": "expect",
+          "path": "$allowed",
+          "equals": false
+        },
+        {
+          "op": "invoke",
+          "method": "playDefinitionAllowed",
+          "args": [
+            {
+              "$card": "elder-required-shadow"
+            },
+            "seat-narn"
+          ],
+          "as": "allowed"
+        },
+        {
+          "op": "expect",
+          "path": "$allowed",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "elder mark pressure > reverses Competing Interests rotations, purges, and the seat ban",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:256",
+          "merge": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.competing-interests"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:261",
+          "merge": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.conflicting-desires"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:108",
+          "merge": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "conflict.attack-the-shadows"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1242",
+          "merge": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "conflict.resist-the-vorlons"
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 30
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 30
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:256",
+          "zone": "hand",
+          "as": "card"
+        },
+        {
+          "op": "defineCard",
+          "id": "elder-mark-character-11",
+          "from": "owner:735",
+          "set": {
+            "printingIds": [
+              "elder-mark-character-11"
+            ],
+            "name": "elder-mark-character-11",
+            "primaryType": "character",
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 1
+            },
+            "printedMarks": {},
+            "identityKey": "elder-mark-character-11",
+            "identityClass": "multiple",
+            "boldTraits": [],
+            "behaviorRefsByRuleset": {},
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "elder-mark-character-11",
+          "zone": "support",
+          "as": "ready",
+          "set": {
+            "faceDown": false,
+            "marks": {
+              "vorlon": 1
+            }
+          }
+        },
+        {
+          "op": "defineCard",
+          "id": "elder-mark-character-12",
+          "from": "owner:735",
+          "set": {
+            "printingIds": [
+              "elder-mark-character-12"
+            ],
+            "name": "elder-mark-character-12",
+            "primaryType": "character",
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 1
+            },
+            "printedMarks": {},
+            "identityKey": "elder-mark-character-12",
+            "identityClass": "multiple",
+            "boldTraits": [],
+            "behaviorRefsByRuleset": {},
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "elder-mark-character-12",
+          "zone": "support",
+          "as": "already",
+          "set": {
+            "faceDown": false,
+            "marks": {
+              "vorlon": 1
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${already}.rotated",
+          "value": true
+        },
+        {
+          "op": "defineCard",
+          "id": "elder-mark-character-13",
+          "from": "owner:735",
+          "set": {
+            "printingIds": [
+              "elder-mark-character-13"
+            ],
+            "name": "elder-mark-character-13",
+            "primaryType": "character",
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 1
+            },
+            "printedMarks": {},
+            "identityKey": "elder-mark-character-13",
+            "identityClass": "multiple",
+            "boldTraits": [],
+            "behaviorRefsByRuleset": {},
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "elder-mark-character-13",
+          "zone": "support",
+          "as": "neutralized",
+          "set": {
+            "faceDown": false,
+            "marks": {
+              "vorlon": 1
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${neutralized}.neutralized",
+          "value": true
+        },
+        {
+          "op": "defineCard",
+          "id": "elder-mark-character-14",
+          "from": "owner:735",
+          "set": {
+            "printingIds": [
+              "elder-mark-character-14"
+            ],
+            "name": "elder-mark-character-14",
+            "primaryType": "character",
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 2
+            },
+            "printedMarks": {},
+            "identityKey": "elder-mark-character-14",
+            "identityClass": "multiple",
+            "boldTraits": [],
+            "behaviorRefsByRuleset": {},
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "elder-mark-character-14",
+          "zone": "support",
+          "as": "plain",
+          "set": {
+            "faceDown": false,
+            "marks": {
+              "vorlon": 0
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${plain}.marks",
+          "value": {}
+        },
+        {
+          "op": "defineCard",
+          "id": "elder-mark-character-15",
+          "from": "owner:735",
+          "set": {
+            "printingIds": [
+              "elder-mark-character-15"
+            ],
+            "name": "elder-mark-character-15",
+            "primaryType": "character",
+            "printedRace": "Narn",
+            "printedAbilities": {
+              "diplomacy": 1
+            },
+            "printedMarks": {},
+            "identityKey": "elder-mark-character-15",
+            "identityClass": "multiple",
+            "boldTraits": [],
+            "behaviorRefsByRuleset": {},
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "elder-mark-character-15",
+          "zone": "support",
+          "as": "foreign",
+          "set": {
+            "faceDown": false,
+            "marks": {
+              "vorlon": 1
+            }
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${card}"
+        },
+        {
+          "op": "bind",
+          "path": "state.eventPlays[-1].id",
+          "as": "eventId"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[behaviorRefsByRuleset.published-original-v1=event.not-meant-to-be].id",
+          "as": "counterDef"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "${counterDef}",
+          "zone": "hand",
+          "as": "counter"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 50
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${counter}"
+        },
+        {
+          "op": "expect",
+          "path": "state.eventPlays[id=${eventId}].reversed",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${ready}.rotated",
+          "equals": false
+        },
+        {
+          "op": "invoke",
+          "method": "factionMarkTotal",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            "vorlon"
+          ],
+          "as": "markTotal"
+        },
+        {
+          "op": "expect",
+          "path": "$markTotal",
+          "equals": 3
+        },
+        {
+          "op": "invoke",
+          "method": "factionMarkTotal",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-narn]"
+            },
+            "vorlon"
+          ],
+          "as": "markTotal"
+        },
+        {
+          "op": "expect",
+          "path": "$markTotal",
+          "equals": 1
+        },
+        {
+          "op": "defineCard",
+          "id": "elder-required-vorlon",
+          "from": "owner:256",
+          "set": {
+            "printingIds": [
+              "elder-required-vorlon"
+            ],
+            "name": "elder-required-vorlon",
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.light-shines"
+            },
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            }
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "playDefinitionAllowed",
+          "args": [
+            {
+              "$card": "elder-required-vorlon"
+            },
+            "seat-human"
+          ],
+          "as": "allowed"
+        },
+        {
+          "op": "expect",
+          "path": "$allowed",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "elder mark pressure > Attack the Shadows is refused while the actor has Shadow Marks and won or lost on the printed results",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:256",
+          "merge": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.competing-interests"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:261",
+          "merge": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.conflicting-desires"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:108",
+          "merge": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "conflict.attack-the-shadows"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1242",
+          "merge": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "conflict.resist-the-vorlons"
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 30
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 30
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:108",
+          "zone": "hand",
+          "as": "blockedCard"
+        },
+        {
+          "op": "defineCard",
+          "id": "elder-mark-character-16",
+          "from": "owner:735",
+          "set": {
+            "printingIds": [
+              "elder-mark-character-16"
+            ],
+            "name": "elder-mark-character-16",
+            "primaryType": "character",
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 1
+            },
+            "printedMarks": {},
+            "identityKey": "elder-mark-character-16",
+            "identityClass": "multiple",
+            "boldTraits": [],
+            "behaviorRefsByRuleset": {},
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "elder-mark-character-16",
+          "zone": "support",
+          "as": "blockedHuman",
+          "set": {
+            "faceDown": false,
+            "marks": {
+              "shadow": 1
+            }
+          }
+        },
+        {
+          "op": "defineCard",
+          "id": "elder-mark-character-17",
+          "from": "owner:735",
+          "set": {
+            "printingIds": [
+              "elder-mark-character-17"
+            ],
+            "name": "elder-mark-character-17",
+            "primaryType": "character",
+            "printedRace": "Narn",
+            "printedAbilities": {
+              "diplomacy": 1
+            },
+            "printedMarks": {},
+            "identityKey": "elder-mark-character-17",
+            "identityClass": "multiple",
+            "boldTraits": [],
+            "behaviorRefsByRuleset": {},
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "elder-mark-character-17",
+          "zone": "support",
+          "as": "blockedNarn",
+          "set": {
+            "faceDown": false,
+            "marks": {
+              "shadow": 1
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "path": "$order.$indexOf:seat-human",
+          "as": "cursor"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": {
+            "$max": [
+              0,
+              "${cursor}"
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "invoke",
+          "method": "promptConflict"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options",
+          "none": {
+            "id": "declare:${blockedCard}"
+          }
+        },
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:256",
+          "merge": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.competing-interests"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:261",
+          "merge": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.conflicting-desires"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:108",
+          "merge": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "conflict.attack-the-shadows"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1242",
+          "merge": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "conflict.resist-the-vorlons"
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 30
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 30
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:108",
+          "zone": "hand",
+          "as": "wonCard"
+        },
+        {
+          "op": "defineCard",
+          "id": "elder-mark-character-18",
+          "from": "owner:735",
+          "set": {
+            "printingIds": [
+              "elder-mark-character-18"
+            ],
+            "name": "elder-mark-character-18",
+            "primaryType": "character",
+            "printedRace": "Narn",
+            "printedAbilities": {
+              "diplomacy": 1
+            },
+            "printedMarks": {},
+            "identityKey": "elder-mark-character-18",
+            "identityClass": "multiple",
+            "boldTraits": [],
+            "behaviorRefsByRuleset": {},
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "elder-mark-character-18",
+          "zone": "support",
+          "as": "target",
+          "set": {
+            "faceDown": false,
+            "marks": {
+              "shadow": 3
+            }
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "as": "before"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "as": "targetBefore"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "path": "$order.$indexOf:seat-human",
+          "as": "cursor"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": {
+            "$max": [
+              0,
+              "${cursor}"
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "invoke",
+          "method": "promptConflict"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "declare:${wonCard}"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[0].targetFactionSeat",
+          "equals": "seat-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${wonCard}].status",
+          "value": "initiated"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${wonCard}].faceDown",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${wonCard}].strengthAdjustments",
+          "value": [
+            {
+              "id": "elder-mark-${wonCard}",
+              "sourceInstanceId": "${wonCard}",
+              "amount": 6,
+              "role": "support"
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "invoke",
+          "method": "scoreConflict",
+          "args": [
+            {
+              "$ref": "state.conflicts[cardInstanceId=${wonCard}]"
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "cleanupConflict",
+          "args": [
+            {
+              "$ref": "state.conflicts[cardInstanceId=${wonCard}]"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${wonCard}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.marks.shadow",
+          "equals": 1
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "equals": {
+            "$add": [
+              "${before}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "equals": {
+            "$add": [
+              "${targetBefore}",
+              -1
+            ]
+          }
+        },
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:256",
+          "merge": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.competing-interests"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:261",
+          "merge": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.conflicting-desires"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:108",
+          "merge": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "conflict.attack-the-shadows"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1242",
+          "merge": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "conflict.resist-the-vorlons"
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 30
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 30
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:108",
+          "zone": "hand",
+          "as": "shortCard"
+        },
+        {
+          "op": "defineCard",
+          "id": "elder-mark-character-19",
+          "from": "owner:735",
+          "set": {
+            "printingIds": [
+              "elder-mark-character-19"
+            ],
+            "name": "elder-mark-character-19",
+            "primaryType": "character",
+            "printedRace": "Narn",
+            "printedAbilities": {
+              "diplomacy": 1
+            },
+            "printedMarks": {},
+            "identityKey": "elder-mark-character-19",
+            "identityClass": "multiple",
+            "boldTraits": [],
+            "behaviorRefsByRuleset": {},
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "elder-mark-character-19",
+          "zone": "support",
+          "as": "one",
+          "set": {
+            "faceDown": false,
+            "marks": {
+              "shadow": 1
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "path": "$order.$indexOf:seat-human",
+          "as": "cursor"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": {
+            "$max": [
+              0,
+              "${cursor}"
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "invoke",
+          "method": "promptConflict"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "declare:${shortCard}"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${shortCard}].status",
+          "value": "initiated"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${shortCard}].faceDown",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${shortCard}].strengthAdjustments",
+          "value": [
+            {
+              "id": "elder-mark-${shortCard}",
+              "sourceInstanceId": "${shortCard}",
+              "amount": 6,
+              "role": "support"
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "invoke",
+          "method": "scoreConflict",
+          "args": [
+            {
+              "$ref": "state.conflicts[cardInstanceId=${shortCard}]"
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "cleanupConflict",
+          "args": [
+            {
+              "$ref": "state.conflicts[cardInstanceId=${shortCard}]"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${one}.marks.shadow",
+          "equals": 0,
+          "default": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${shortCard}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:256",
+          "merge": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.competing-interests"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:261",
+          "merge": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.conflicting-desires"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:108",
+          "merge": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "conflict.attack-the-shadows"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1242",
+          "merge": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "conflict.resist-the-vorlons"
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 30
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 30
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:108",
+          "zone": "hand",
+          "as": "lostCard"
+        },
+        {
+          "op": "defineCard",
+          "id": "elder-mark-character-20",
+          "from": "owner:735",
+          "set": {
+            "printingIds": [
+              "elder-mark-character-20"
+            ],
+            "name": "elder-mark-character-20",
+            "primaryType": "character",
+            "printedRace": "Narn",
+            "printedAbilities": {
+              "diplomacy": 1
+            },
+            "printedMarks": {},
+            "identityKey": "elder-mark-character-20",
+            "identityClass": "multiple",
+            "boldTraits": [],
+            "behaviorRefsByRuleset": {},
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "elder-mark-character-20",
+          "zone": "support",
+          "as": "lostMarked",
+          "set": {
+            "faceDown": false,
+            "marks": {
+              "shadow": 2
+            }
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].powerBonus",
+          "as": "power"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "as": "influence"
+        },
+        {
+          "op": "bind",
+          "path": "state.shadowInfluence",
+          "as": "shadows"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "path": "$order.$indexOf:seat-human",
+          "as": "cursor"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": {
+            "$max": [
+              0,
+              "${cursor}"
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "invoke",
+          "method": "promptConflict"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "declare:${lostCard}"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${lostCard}].status",
+          "value": "initiated"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${lostCard}].faceDown",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${lostCard}].strengthAdjustments",
+          "value": [
+            {
+              "id": "elder-mark-${lostCard}",
+              "sourceInstanceId": "${lostCard}",
+              "amount": 6,
+              "role": "oppose"
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "invoke",
+          "method": "scoreConflict",
+          "args": [
+            {
+              "$ref": "state.conflicts[cardInstanceId=${lostCard}]"
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "cleanupConflict",
+          "args": [
+            {
+              "$ref": "state.conflicts[cardInstanceId=${lostCard}]"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${lostCard}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].powerBonus",
+          "equals": {
+            "$add": [
+              "${power}",
+              -1
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "equals": {
+            "$add": [
+              "${influence}",
+              -1
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.shadowInfluence",
+          "equals": {
+            "$add": [
+              "${shadows}",
+              1
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "elder mark pressure > lets any positive ability support Attack the Shadows and keeps location support closed",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:256",
+          "merge": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.competing-interests"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:261",
+          "merge": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.conflicting-desires"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:108",
+          "merge": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "conflict.attack-the-shadows"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1242",
+          "merge": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "conflict.resist-the-vorlons"
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 30
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 30
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:108",
+          "zone": "hand",
+          "as": "card"
+        },
+        {
+          "op": "defineCard",
+          "id": "elder-mark-character-21",
+          "from": "owner:735",
+          "set": {
+            "printingIds": [
+              "elder-mark-character-21"
+            ],
+            "name": "elder-mark-character-21",
+            "primaryType": "character",
+            "printedRace": "Narn",
+            "printedAbilities": {
+              "diplomacy": 1
+            },
+            "printedMarks": {},
+            "identityKey": "elder-mark-character-21",
+            "identityClass": "multiple",
+            "boldTraits": [],
+            "behaviorRefsByRuleset": {},
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "elder-mark-character-21",
+          "zone": "support",
+          "as": "npcMark",
+          "set": {
+            "faceDown": false,
+            "marks": {
+              "shadow": 1
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "path": "$order.$indexOf:seat-human",
+          "as": "cursor"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": {
+            "$max": [
+              0,
+              "${cursor}"
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "invoke",
+          "method": "promptConflict"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "declare:${card}"
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[cardInstanceId=${card}].id",
+          "as": "conflictId"
+        },
+        {
+          "op": "invoke",
+          "method": "revealConflicts"
+        },
+        {
+          "op": "defineCard",
+          "id": "elder-mark-character-22",
+          "from": "owner:735",
+          "set": {
+            "printingIds": [
+              "elder-mark-character-22"
+            ],
+            "name": "elder-mark-character-22",
+            "primaryType": "character",
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 2,
+              "leadership": 4
+            },
+            "printedMarks": {},
+            "identityKey": "elder-mark-character-22",
+            "identityClass": "multiple",
+            "boldTraits": [],
+            "behaviorRefsByRuleset": {},
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "elder-mark-character-22",
+          "zone": "support",
+          "as": "fighter",
+          "set": {
+            "faceDown": false,
+            "marks": {
+              "shadow": 0
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${fighter}.marks",
+          "value": {}
+        },
+        {
+          "op": "defineCard",
+          "id": "elder-mark-character-23",
+          "from": "owner:735",
+          "set": {
+            "printingIds": [
+              "elder-mark-character-23"
+            ],
+            "name": "elder-mark-character-23",
+            "primaryType": "character",
+            "printedRace": "Human",
+            "printedAbilities": {
+              "psi": 3
+            },
+            "printedMarks": {},
+            "identityKey": "elder-mark-character-23",
+            "identityClass": "multiple",
+            "boldTraits": [],
+            "behaviorRefsByRuleset": {},
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "elder-mark-character-23",
+          "zone": "support",
+          "as": "psi",
+          "set": {
+            "faceDown": false,
+            "marks": {
+              "shadow": 0
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${psi}.marks",
+          "value": {}
+        },
+        {
+          "op": "bind",
+          "path": "catalog[primaryType=location].id",
+          "as": "locationId"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1189",
+          "zone": "support",
+          "as": "fleet",
+          "set": {
+            "faceDown": false
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${locationId}",
+          "zone": "support",
+          "as": "location",
+          "set": {
+            "faceDown": false
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "canParticipate",
+          "args": [
+            {
+              "$ref": "state.instances.${fighter}"
+            },
+            {
+              "$ref": "state.conflicts[cardInstanceId=${card}]"
+            },
+            "support"
+          ],
+          "as": "can"
+        },
+        {
+          "op": "expect",
+          "path": "$can",
+          "equals": true
+        },
+        {
+          "op": "invoke",
+          "method": "canParticipate",
+          "args": [
+            {
+              "$ref": "state.instances.${psi}"
+            },
+            {
+              "$ref": "state.conflicts[cardInstanceId=${card}]"
+            },
+            "support"
+          ],
+          "as": "can"
+        },
+        {
+          "op": "expect",
+          "path": "$can",
+          "equals": true
+        },
+        {
+          "op": "invoke",
+          "method": "canParticipate",
+          "args": [
+            {
+              "$ref": "state.instances.${fleet}"
+            },
+            {
+              "$ref": "state.conflicts[cardInstanceId=${card}]"
+            },
+            "support"
+          ],
+          "as": "can"
+        },
+        {
+          "op": "expect",
+          "path": "$can",
+          "equals": true
+        },
+        {
+          "op": "invoke",
+          "method": "canParticipate",
+          "args": [
+            {
+              "$ref": "state.instances.${location}"
+            },
+            {
+              "$ref": "state.conflicts[cardInstanceId=${card}]"
+            },
+            "support"
+          ],
+          "as": "can"
+        },
+        {
+          "op": "expect",
+          "path": "$can",
+          "equals": false
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "support:${fighter}:${conflictId}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "participation-ability"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options[*id^=leadership:][0]",
+          "defined": true
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.options[*id^=leadership:][0].id",
+          "as": "leadershipId"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${leadershipId}"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[cardInstanceId=${card}].commitments[instanceId=${fighter}].sourceAbility",
+          "equals": "leadership"
+        }
+      ]
+    },
+    {
+      "name": "elder mark pressure > Resist the Vorlons mirrors the unsuccessful Vorlon result",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:256",
+          "merge": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.competing-interests"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:261",
+          "merge": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.conflicting-desires"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:108",
+          "merge": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "conflict.attack-the-shadows"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1242",
+          "merge": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "conflict.resist-the-vorlons"
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 30
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 30
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1242",
+          "zone": "hand",
+          "as": "card"
+        },
+        {
+          "op": "defineCard",
+          "id": "elder-mark-character-24",
+          "from": "owner:735",
+          "set": {
+            "printingIds": [
+              "elder-mark-character-24"
+            ],
+            "name": "elder-mark-character-24",
+            "primaryType": "character",
+            "printedRace": "Narn",
+            "printedAbilities": {
+              "diplomacy": 1
+            },
+            "printedMarks": {},
+            "identityKey": "elder-mark-character-24",
+            "identityClass": "multiple",
+            "boldTraits": [],
+            "behaviorRefsByRuleset": {},
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "elder-mark-character-24",
+          "zone": "support",
+          "as": "lostMark",
+          "set": {
+            "faceDown": false,
+            "marks": {
+              "vorlon": 2
+            }
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.vorlonInfluence",
+          "as": "vorlons"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "path": "$order.$indexOf:seat-human",
+          "as": "cursor"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": {
+            "$max": [
+              0,
+              "${cursor}"
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "invoke",
+          "method": "promptConflict"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "declare:${card}"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${card}].status",
+          "value": "initiated"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${card}].faceDown",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${card}].strengthAdjustments",
+          "value": [
+            {
+              "id": "elder-mark-${card}",
+              "sourceInstanceId": "${card}",
+              "amount": 6,
+              "role": "oppose"
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "invoke",
+          "method": "scoreConflict",
+          "args": [
+            {
+              "$ref": "state.conflicts[cardInstanceId=${card}]"
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "cleanupConflict",
+          "args": [
+            {
+              "$ref": "state.conflicts[cardInstanceId=${card}]"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${card}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.vorlonInfluence",
+          "equals": {
+            "$add": [
+              "${vorlons}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].powerBonus",
+          "equals": -1
+        }
+      ]
+    }
+  ],
+  "outOfScope": []
+}

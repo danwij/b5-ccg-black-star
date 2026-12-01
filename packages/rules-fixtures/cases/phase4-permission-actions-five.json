@@ -1,0 +1,792 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/phase4-permission-actions-five.test.ts",
+  "tests": [
+    {
+      "name": "Permission actions / R1 rotation and participation; R2 Blaylock p13, Soldier p111 > owner:726 native action",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "permission-actions-five-fixtures#permissionActionSetup",
+          "args": [
+            "owner:726"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${sourceId}",
+          "prefix": "modifier",
+          "phase": "action",
+          "opportunitySeat": true
+        },
+        {
+          "op": "choose",
+          "option": "${testTargetId}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${sourceId}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${senatorId}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${versionId}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "Permission actions / R1 rotation and participation; R2 Blaylock p13, Soldier p111 > owner:726 restart",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "permission-actions-five-fixtures#permissionActionSetup",
+          "args": [
+            "owner:726"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${sourceId}",
+          "prefix": "modifier",
+          "phase": "action",
+          "opportunitySeat": true
+        },
+        {
+          "op": "restart"
+        },
+        {
+          "op": "choose",
+          "option": "${testTargetId}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${sourceId}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${senatorId}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${versionId}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "Permission actions / R1 rotation and participation; R2 Blaylock p13, Soldier p111 > owner:144 native action",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "permission-actions-five-fixtures#permissionActionSetup",
+          "args": [
+            "owner:144"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "lead:${testMageId}:${testFleetId}",
+          "prefix": "modifier",
+          "phase": "action",
+          "opportunitySeat": true
+        },
+        {
+          "op": "choose",
+          "option": "${sourceId}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${testMageId}.rotated",
+          "equals": false
+        },
+        {
+          "op": "bind",
+          "path": "state.turn",
+          "as": "turn"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${sourceId}.effectCounters.mageReady",
+          "equals": "${turn}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${testMageId}.leaderOf",
+          "equals": "${testFleetId}"
+        }
+      ]
+    },
+    {
+      "name": "Permission actions / R1 rotation and participation; R2 Blaylock p13, Soldier p111 > owner:144 restart",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "permission-actions-five-fixtures#permissionActionSetup",
+          "args": [
+            "owner:144"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "lead:${testMageId}:${testFleetId}",
+          "prefix": "modifier",
+          "phase": "action",
+          "opportunitySeat": true
+        },
+        {
+          "op": "restart"
+        },
+        {
+          "op": "choose",
+          "option": "${sourceId}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${testMageId}.rotated",
+          "equals": false
+        },
+        {
+          "op": "bind",
+          "path": "state.turn",
+          "as": "turn"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${sourceId}.effectCounters.mageReady",
+          "equals": "${turn}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${testMageId}.leaderOf",
+          "equals": "${testFleetId}"
+        }
+      ]
+    },
+    {
+      "name": "Permission actions / R1 rotation and participation; R2 Blaylock p13, Soldier p111 > owner:305 native action",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "permission-actions-five-fixtures#permissionActionSetup",
+          "args": [
+            "owner:305"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "addConflict",
+          "args": [
+            {
+              "origin": "event",
+              "initiatorSeat": "seat-narn",
+              "type": "diplomacy",
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "rewardMargin": null,
+              "resolveFirst": false,
+              "faceDown": false,
+              "cardInstanceId": null,
+              "behaviorId": "fixture.conflict.diplomacy"
+            }
+          ],
+          "as": "old",
+          "live": true
+        },
+        {
+          "op": "bind",
+          "path": "$old",
+          "as": "copy"
+        },
+        {
+          "op": "set",
+          "path": "$copy.initiatorSeat",
+          "value": "seat-human"
+        },
+        {
+          "op": "invoke",
+          "method": "addConflict",
+          "args": [
+            "${copy}"
+          ],
+          "as": "next",
+          "live": true
+        },
+        {
+          "op": "set",
+          "path": "$old.status",
+          "value": "initiated"
+        },
+        {
+          "op": "set",
+          "path": "$next.status",
+          "value": "initiated"
+        },
+        {
+          "op": "bind",
+          "path": "$old.id",
+          "as": "oldId"
+        },
+        {
+          "op": "bind",
+          "path": "$next.id",
+          "as": "nextId"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "support:${testTargetId}:${oldId}",
+          "prefix": "modifier",
+          "phase": "action",
+          "opportunitySeat": true
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${sourceId}",
+          "prefix": "modifier",
+          "phase": "action",
+          "opportunitySeat": true
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${oldId}].commitments",
+          "defined": true
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${oldId}].commitments",
+          "none": {
+            "instanceId": "${testTargetId}"
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${nextId}].commitments",
+          "some": {
+            "instanceId": "${testTargetId}",
+            "role": "support",
+            "sideSeat": "seat-human"
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${testTargetId}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${sourceId}.rotated",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "Permission actions / R1 rotation and participation; R2 Blaylock p13, Soldier p111 > owner:305 restart",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "permission-actions-five-fixtures#permissionActionSetup",
+          "args": [
+            "owner:305"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "addConflict",
+          "args": [
+            {
+              "origin": "event",
+              "initiatorSeat": "seat-narn",
+              "type": "diplomacy",
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "rewardMargin": null,
+              "resolveFirst": false,
+              "faceDown": false,
+              "cardInstanceId": null,
+              "behaviorId": "fixture.conflict.diplomacy"
+            }
+          ],
+          "as": "old",
+          "live": true
+        },
+        {
+          "op": "bind",
+          "path": "$old",
+          "as": "copy"
+        },
+        {
+          "op": "set",
+          "path": "$copy.initiatorSeat",
+          "value": "seat-human"
+        },
+        {
+          "op": "invoke",
+          "method": "addConflict",
+          "args": [
+            "${copy}"
+          ],
+          "as": "next",
+          "live": true
+        },
+        {
+          "op": "set",
+          "path": "$old.status",
+          "value": "initiated"
+        },
+        {
+          "op": "set",
+          "path": "$next.status",
+          "value": "initiated"
+        },
+        {
+          "op": "bind",
+          "path": "$old.id",
+          "as": "oldId"
+        },
+        {
+          "op": "bind",
+          "path": "$next.id",
+          "as": "nextId"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "support:${testTargetId}:${oldId}",
+          "prefix": "modifier",
+          "phase": "action",
+          "opportunitySeat": true
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${sourceId}",
+          "prefix": "modifier",
+          "phase": "action",
+          "opportunitySeat": true
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${oldId}].commitments",
+          "defined": true
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${oldId}].commitments",
+          "none": {
+            "instanceId": "${testTargetId}"
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${nextId}].commitments",
+          "some": {
+            "instanceId": "${testTargetId}",
+            "role": "support",
+            "sideSeat": "seat-human"
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${testTargetId}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${sourceId}.rotated",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "Permission actions / R1 rotation and participation; R2 Blaylock p13, Soldier p111 > owner:1374 native action",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "permission-actions-five-fixtures#permissionActionSetup",
+          "args": [
+            "owner:1374"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.human.cruiser",
+          "zone": "support",
+          "as": "victim"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:91",
+          "zone": "hand"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:91",
+          "zone": "hand"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:91",
+          "zone": "hand"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances[*ownerSeat=seat-human&zone=hand].$size",
+          "as": "hand"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances[*ownerSeat=seat-human&zone=discard].$size",
+          "as": "discard"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "attack:${sourceId}:${victim}:special",
+          "prefix": "modifier",
+          "phase": "action",
+          "opportunitySeat": true
+        },
+        {
+          "op": "choose",
+          "options": [
+            "inst-3",
+            "inst-7",
+            "inst-37"
+          ]
+        },
+        {
+          "op": "choose",
+          "option": "inst-3"
+        },
+        {
+          "op": "choose",
+          "option": "inst-7"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${sourceId}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[*ownerSeat=seat-human&zone=hand].$size",
+          "equals": {
+            "$add": [
+              "${hand}",
+              -3
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[*ownerSeat=seat-human&zone=discard].$size",
+          "equals": {
+            "$add": [
+              "${discard}",
+              3
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.attackHistory",
+          "some": {
+            "attackerId": "${sourceId}",
+            "targetId": "${victim}"
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "Permission actions / R1 rotation and participation; R2 Blaylock p13, Soldier p111 > owner:1374 restart",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "permission-actions-five-fixtures#permissionActionSetup",
+          "args": [
+            "owner:1374"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.human.cruiser",
+          "zone": "support",
+          "as": "victim"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:91",
+          "zone": "hand"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:91",
+          "zone": "hand"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:91",
+          "zone": "hand"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances[*ownerSeat=seat-human&zone=hand].$size",
+          "as": "hand"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances[*ownerSeat=seat-human&zone=discard].$size",
+          "as": "discard"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "attack:${sourceId}:${victim}:special",
+          "prefix": "modifier",
+          "phase": "action",
+          "opportunitySeat": true
+        },
+        {
+          "op": "restart"
+        },
+        {
+          "op": "choose",
+          "options": [
+            "inst-3",
+            "inst-7",
+            "inst-37"
+          ]
+        },
+        {
+          "op": "restart"
+        },
+        {
+          "op": "choose",
+          "option": "inst-3"
+        },
+        {
+          "op": "restart"
+        },
+        {
+          "op": "choose",
+          "option": "inst-7"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${sourceId}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[*ownerSeat=seat-human&zone=hand].$size",
+          "equals": {
+            "$add": [
+              "${hand}",
+              -3
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[*ownerSeat=seat-human&zone=discard].$size",
+          "equals": {
+            "$add": [
+              "${discard}",
+              3
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.attackHistory",
+          "some": {
+            "attackerId": "${sourceId}",
+            "targetId": "${victim}"
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "Permission actions / R1 rotation and participation; R2 Blaylock p13, Soldier p111 > owner:398 native action",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "permission-actions-five-fixtures#permissionActionSetup",
+          "args": [
+            "owner:398"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${sourceId}",
+          "prefix": "modifier",
+          "phase": "action",
+          "opportunitySeat": true
+        },
+        {
+          "op": "choose",
+          "option": "decline"
+        },
+        {
+          "op": "choose",
+          "option": "decline"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${sourceId}.attachedTo",
+          "equals": "${psiHostId}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 12
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${sourceId}.entryGeneration",
+          "as": "gen"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "host-tool:${sourceId}:${gen}",
+          "prefix": "modifier",
+          "phase": "action",
+          "opportunitySeat": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${psiHostId}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${testTargetId}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${hostId}.rotated",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "Permission actions / R1 rotation and participation; R2 Blaylock p13, Soldier p111 > owner:398 restart",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "permission-actions-five-fixtures#permissionActionSetup",
+          "args": [
+            "owner:398"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${sourceId}",
+          "prefix": "modifier",
+          "phase": "action",
+          "opportunitySeat": true
+        },
+        {
+          "op": "restart"
+        },
+        {
+          "op": "choose",
+          "option": "decline"
+        },
+        {
+          "op": "restart"
+        },
+        {
+          "op": "choose",
+          "option": "decline"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${sourceId}.attachedTo",
+          "equals": "${psiHostId}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 12
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${sourceId}.entryGeneration",
+          "as": "gen"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "host-tool:${sourceId}:${gen}",
+          "prefix": "modifier",
+          "phase": "action",
+          "opportunitySeat": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${psiHostId}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${testTargetId}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${hostId}.rotated",
+          "equals": true
+        }
+      ]
+    }
+  ],
+  "outOfScope": []
+}

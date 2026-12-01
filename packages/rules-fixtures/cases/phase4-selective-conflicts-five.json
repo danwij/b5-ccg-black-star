@@ -10187,6 +10187,76 @@
       ]
     },
     {
+      "name": "Selective conflicts five > 1433 excludes a Major Agenda",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "selective-conflicts-five-fixtures#selectiveSetup",
+          "args": [
+            "owner:1433"
+          ]
+        },
+        {
+          "op": "push",
+          "path": "state.relations",
+          "value": {
+            "id": "selective-war",
+            "kind": "war",
+            "parties": [
+              "seat-human",
+              "seat-narn"
+            ],
+            "duringCivilWar": false
+          }
+        },
+        {
+          "op": "bind",
+          "as": "major",
+          "path": "catalog[*behaviorRefsByRuleset.published-original-v1=agenda.power-supreme||behaviorRefsByRuleset.published-original-v1=agenda.path-of-conquest||behaviorRefsByRuleset.published-original-v1=agenda.subvert-nexus||behaviorRefsByRuleset.published-original-v1=agenda.master-of-all||behaviorRefsByRuleset.published-original-v1=agenda.full-mobilization||behaviorRefsByRuleset.published-original-v1=agenda.defend-the-races||behaviorRefsByRuleset.published-original-v1=agenda.forced-evolution||behaviorRefsByRuleset.published-original-v1=agenda.order-above-all||behaviorRefsByRuleset.published-original-v1=agenda.force-majeure||behaviorRefsByRuleset.published-original-v1=agenda.transcendence||behaviorRefsByRuleset.published-original-v1=agenda.to-make-a-stand||behaviorRefsByRuleset.published-original-v1=agenda.terra-firma||behaviorRefsByRuleset.published-original-v1=agenda.vorlon-universe||behaviorRefsByRuleset.published-original-v1=agenda.as-it-was-meant-to-be||behaviorRefsByRuleset.published-original-v1=agenda.the-secret-masters||behaviorRefsByRuleset.published-original-v1=agenda.hidden-major][0]"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "${major.id}",
+          "zone": "agenda",
+          "as": "target",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "behavior",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            }
+          ],
+          "as": "beh",
+          "live": true
+        },
+        {
+          "op": "invoke",
+          "method": "conflictAssetLegal",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${target}"
+            },
+            {
+              "$ref": "$beh.conflict"
+            }
+          ],
+          "as": "legal"
+        },
+        {
+          "op": "expect",
+          "path": "$legal",
+          "equals": false
+        }
+      ]
+    },
+    {
       "name": "Selective conflicts five > 1433 failure neither discards target nor gives influence",
       "steps": [
         {

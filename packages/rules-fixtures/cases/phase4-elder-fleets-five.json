@@ -244,8 +244,14 @@
         },
         {
           "op": "expect",
-          "path": "state.conflicts.$json",
-          "notContains": "\"instanceId\":\"${subject}\""
+          "path": "state.conflicts",
+          "none": {
+            "commitments": {
+              "$some": {
+                "instanceId": "${subject}"
+              }
+            }
+          }
         }
       ]
     },
@@ -478,8 +484,14 @@
         },
         {
           "op": "expect",
-          "path": "state.conflicts.$json",
-          "notContains": "\"instanceId\":\"${subject}\""
+          "path": "state.conflicts",
+          "none": {
+            "commitments": {
+              "$some": {
+                "instanceId": "${subject}"
+              }
+            }
+          }
         }
       ]
     },

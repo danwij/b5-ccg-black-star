@@ -1,0 +1,71 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/turn-planning-progression.test.ts",
+  "tests": [],
+  "outOfScope": [
+    {
+      "name": "five-seat conflict progression > plans native promotion sponsors whose offered options omit influenceCost",
+      "reason": "computer-player test: asserts TurnPlanningAgent decisions, plans and inspectPlan() diagnostics, stubs HeuristicAgent.prototype.rank and performance.now (vi.spyOn), and checks the sponsor-pick options it is offered. It asserts no engine rule itself; no agent op exists and none is requested."
+    },
+    {
+      "name": "five-seat conflict progression > does not lose a supported conflict to seat-1's unchosen private-deck ability",
+      "reason": "computer-player test: compares TurnPlanningAgent decisions with the retired 0.68.1 createComputerPlayer, asserts planner supporters and declarations, and stubs performance.now (vi.spyOn). No agent op exists and none is requested."
+    },
+    {
+      "name": "five-seat conflict progression > does not lose a supported conflict to seat-2's unchosen private-deck ability",
+      "reason": "computer-player test: compares TurnPlanningAgent decisions with the retired 0.68.1 createComputerPlayer, asserts planner supporters and declarations, and stubs performance.now (vi.spyOn). No agent op exists and none is requested."
+    },
+    {
+      "name": "five-seat conflict progression > reuses the bound declaration menu instead of repeating unrelated target previews",
+      "reason": "computer-player test: replaces Engine.prototype.controlConflictTargetRefs with a throwing stub (vi.spyOn) and asserts the TurnPlanningAgent declaration. It asserts a stub and a planner decision, not engine behaviour; no agent op exists and none is requested."
+    },
+    {
+      "name": "five-seat conflict progression > plans the native multi-ability Drakh declaration without selecting private cards",
+      "reason": "computer-player test: asserts TurnPlanningAgent declaration and list-selection decisions and their diagnostics, and stubs performance.now (vi.spyOn). No agent op exists and none is requested."
+    },
+    {
+      "name": "five-seat conflict progression > allocates support before an unrelated hidden draw endpoint",
+      "reason": "computer-player test: asserts TurnPlanningAgent declaration and planner supporters on a legal observation; that is not an engine rule. No agent op exists and none is requested."
+    },
+    {
+      "name": "five-seat conflict progression > plans the native public target and support for Trade Pact",
+      "reason": "computer-player test: asserts TurnPlanningAgent declaration, target and plan steps on a legal observation; that is not an engine rule. No agent op exists and none is requested."
+    },
+    {
+      "name": "five-seat conflict progression > plans the native public target and support for Blackmail",
+      "reason": "computer-player test: asserts TurnPlanningAgent declaration, target and plan steps on a legal observation; that is not an engine rule. No agent op exists and none is requested."
+    },
+    {
+      "name": "five-seat conflict progression > plans the native public target and support for Telepathic Scan",
+      "reason": "computer-player test: asserts TurnPlanningAgent declaration, target and plan steps on a legal observation; that is not an engine rule. No agent op exists and none is requested."
+    },
+    {
+      "name": "five-seat conflict progression > plans the native public target and support for Test Their Mettle",
+      "reason": "computer-player test: asserts TurnPlanningAgent declaration, target and plan steps on a legal observation; that is not an engine rule. No agent op exists and none is requested."
+    },
+    {
+      "name": "five-seat conflict progression > explores every shortlisted useful conflict before alternate development schedules",
+      "reason": "computer-player test: asserts TurnPlanningAgent search attempts and expansion counts, and that a returned diagnostics copy is not aliased (JavaScript object identity), and stubs performance.now (vi.spyOn). No agent op exists and none is requested."
+    },
+    {
+      "name": "five-seat conflict progression > reaches native support after a local slice expires while preserving the global deadline",
+      "reason": "computer-player test: stubs HeuristicAgent.prototype.rank and performance.now (vi.spyOn) to move the planner's deadline clock, and asserts TurnPlanningAgent deadline diagnostics. No agent op exists and none is requested."
+    },
+    {
+      "name": "five-seat conflict progression > shares a schedule across equivalent copies without merging distinct card state",
+      "reason": "computer-player test: asserts TurnPlanningAgent shortlist and skip-reason diagnostics, and stubs performance.now (vi.spyOn). No agent op exists and none is requested."
+    },
+    {
+      "name": "five-seat conflict progression > keeps a proven support prefix when development would consume the declaration budget",
+      "reason": "computer-player test: compares TurnPlanningAgent decisions with the retired 0.67.2 createComputerPlayer and asserts search expansion counts, and stubs performance.now (vi.spyOn). No agent op exists and none is requested."
+    },
+    {
+      "name": "five-seat conflict progression > earns influence beyond ten through legal declaration, support and native resolution",
+      "reason": "computer-player test: drives seat-1 by TurnPlanningAgent and the other seats by LegalPassAgent, pairing an engine read (influenceRating) with planner decisions. The line is chosen by the computer player, so it is not an engine rule; no agent op exists and none is requested."
+    },
+    {
+      "name": "five-seat conflict progression > explains unavailable search input and never spends an unverified conflict",
+      "reason": "computer-player test: asserts TurnPlanningAgent decline decisions, planner status and lastDecision path diagnostics on a zero-budget and unknown-reference input. No agent op exists and none is requested."
+    }
+  ]
+}

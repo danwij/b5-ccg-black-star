@@ -1,0 +1,159 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/heuristic-caste-trade.test.ts",
+  "tests": [
+    {
+      "name": "caste aura and faction ability trade policy > withholds quotes on concealed boards and never consults hidden deck order",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 30
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 40
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1363",
+          "zone": "hand",
+          "as": "subject"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.passMarks",
+          "value": []
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [false]
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.pending.decision.options[id=play:${subject}]",
+          "defined": true
+        },
+        {
+          "op": "bind",
+          "as": "q",
+          "path": "view.seat-human.pending.decision.options[id=play:${subject}].boardDevelopment"
+        },
+        {
+          "op": "bind",
+          "as": "rev",
+          "path": "state.deckOrder.seat-human.$reversed"
+        },
+        {
+          "op": "set",
+          "path": "state.deckOrder.seat-human",
+          "value": "${rev}"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.passMarks",
+          "value": []
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [false]
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.pending.decision.options[id=play:${subject}].boardDevelopment",
+          "equals": "${q}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:1664",
+          "zone": "support",
+          "set": {
+            "faceDown": true
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.passMarks",
+          "value": []
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [false]
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.pending.decision.options[id=play:${subject}]",
+          "defined": true
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.pending.decision.options[id=play:${subject}].boardDevelopment",
+          "absent": true
+        }
+      ]
+    }
+  ],
+  "outOfScope": [
+    {
+      "name": "caste aura and faction ability trade policy > quotes Warrior Caste's native benefits, costs and penalties without mutating state",
+      "reason": "pairs engine quotes with HeuristicAgent decisions (agent.decide chooses the sponsorship and the prompts), so its assertions are about the agent's play as well as the engine"
+    },
+    {
+      "name": "caste aura and faction ability trade policy > prefers a developed Warrior board but declines a Religious board or no recipients",
+      "reason": "asserts only HeuristicAgent scores (agent.rank via score), not engine behaviour"
+    },
+    {
+      "name": "caste aura and faction ability trade policy > plays Silver Tongue only to cross a committed reward margin and pays for every qualifying character",
+      "reason": "drives the choice with HeuristicAgent decide and ranks a later play with score, so it pairs engine reads with agent decisions"
+    },
+    {
+      "name": "caste aura and faction ability trade policy > counts lost Intrigue rewards, blocked increases and neutralization risk",
+      "reason": "pairs engine quotes with HeuristicAgent score factors and swaps the engine's catalog Map in place (engine[\"deps\"].catalog), so the assertions test the stub and the agent"
+    }
+  ]
+}

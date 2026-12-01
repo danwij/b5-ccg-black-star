@@ -1,0 +1,11 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/turn-planning-bound-input.test.ts",
+  "tests": [],
+  "outOfScope": [
+    {
+      "name": "binds the first planned command to the authorized input without a reconstructed declaration projection",
+      "reason": "computer-player planning: planTurn runs HeuristicAgent over a sandbox, and the test wraps Engine.prototype.projectView with vi.spyOn to fail on a redundant projection, so its assertions concern the planner and the stub, not engine behaviour"
+    }
+  ]
+}

@@ -5891,7 +5891,7 @@
         {
           "op": "bind",
           "as": "firstPlay",
-          "path": "state.eventPlays[definitionId=owner:688].id"
+          "path": "state.eventPlays[definitionId=owner:688&!reversed].id"
         },
         {
           "op": "choose",

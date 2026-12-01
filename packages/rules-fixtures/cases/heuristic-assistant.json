@@ -1,0 +1,35 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/heuristic-assistant.test.ts",
+  "tests": [],
+  "outOfScope": [
+    {
+      "name": "assistant planning > uses Susan's discount and then chooses the cheaper ambassador over faction sponsorship",
+      "reason": "computer-player test: the choices are made by HeuristicAgent.decide (act/policy) and the test asserts those decisions alongside engine reads; the case vocabulary has no agent op"
+    },
+    {
+      "name": "assistant planning > prefers direct participation when ordinary assistance offers no greater strength",
+      "reason": "computer-player test: asserts HeuristicAgent.decide over a filtered decision request; the case vocabulary has no agent op"
+    },
+    {
+      "name": "assistant planning > uses improved assistance when it reaches a margin direct participation cannot",
+      "reason": "computer-player test: the chosen command comes from HeuristicAgent.decide (act) and the test pairs it with an assistant preview score; the case vocabulary has no agent op"
+    },
+    {
+      "name": "assistant planning > does not spend the assistant discount without an offered useful saving",
+      "reason": "computer-player test: asserts a HeuristicAgent.rank score for the discount option; the case vocabulary has no agent op"
+    },
+    {
+      "name": "assistant planning > retains both characters when they are needed for an unresolved conflict",
+      "reason": "computer-player test: asserts a HeuristicAgent.rank score for the discount option; the case vocabulary has no agent op"
+    },
+    {
+      "name": "assistant planning > preserves faction sponsorship on equal prices",
+      "reason": "computer-player test: asserts the HeuristicAgent.decide answer over a hand-built sponsor-pick request; the case vocabulary has no agent op"
+    },
+    {
+      "name": "assistant planning > is invariant under hidden opponent hand and deck order changes",
+      "reason": "computer-player test: compares HeuristicAgent.rank output before and after a hidden-information change; the case vocabulary has no agent op"
+    }
+  ]
+}

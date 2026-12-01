@@ -1,0 +1,954 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/test-their-mettle-participation.test.ts",
+  "tests": [
+    {
+      "name": "two-player Test Their Mettle permits a diplomat to support, Military allowed=false",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "as": "character"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1473",
+          "zone": "hand",
+          "as": "source"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.preferences.seat-narn",
+          "value": {
+            "autoDeclineOptional": false
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "promptConflict",
+          "args": []
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "declare:${source}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "decline"
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[cardInstanceId=${source}].id",
+          "as": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.legalActions",
+          "some": {
+            "id": "support:${character}:${conflict}"
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "support:${character}:${conflict}"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${conflict}].commitments",
+          "some": {
+            "instanceId": "${character}",
+            "role": "support",
+            "sourceAbility": "diplomacy"
+          }
+        }
+      ]
+    },
+    {
+      "name": "two-player Test Their Mettle permits a diplomat to oppose, Military allowed=false",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.narn.diplomat",
+          "zone": "support",
+          "as": "character"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1473",
+          "zone": "hand",
+          "as": "source"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.preferences.seat-narn",
+          "value": {
+            "autoDeclineOptional": false
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "promptConflict",
+          "args": []
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "declare:${source}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "decline"
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[cardInstanceId=${source}].id",
+          "as": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 1
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn.legalActions",
+          "some": {
+            "id": "oppose:${character}:${conflict}"
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "oppose:${character}:${conflict}"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${conflict}].commitments",
+          "some": {
+            "instanceId": "${character}",
+            "role": "oppose",
+            "sourceAbility": "diplomacy"
+          }
+        }
+      ]
+    },
+    {
+      "name": "two-player Test Their Mettle permits a diplomat to support, Military allowed=true",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "as": "character"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1473",
+          "zone": "hand",
+          "as": "source"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.preferences.seat-narn",
+          "value": {
+            "autoDeclineOptional": false
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "promptConflict",
+          "args": []
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "declare:${source}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "military"
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[cardInstanceId=${source}].id",
+          "as": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.legalActions",
+          "some": {
+            "id": "support:${character}:${conflict}"
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "support:${character}:${conflict}"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${conflict}].commitments",
+          "some": {
+            "instanceId": "${character}",
+            "role": "support",
+            "sourceAbility": "diplomacy"
+          }
+        }
+      ]
+    },
+    {
+      "name": "two-player Test Their Mettle permits a diplomat to oppose, Military allowed=true",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.narn.diplomat",
+          "zone": "support",
+          "as": "character"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1473",
+          "zone": "hand",
+          "as": "source"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.preferences.seat-narn",
+          "value": {
+            "autoDeclineOptional": false
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "promptConflict",
+          "args": []
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "declare:${source}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "military"
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[cardInstanceId=${source}].id",
+          "as": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 1
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn.legalActions",
+          "some": {
+            "id": "oppose:${character}:${conflict}"
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "oppose:${character}:${conflict}"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${conflict}].commitments",
+          "some": {
+            "instanceId": "${character}",
+            "role": "oppose",
+            "sourceAbility": "diplomacy"
+          }
+        }
+      ]
+    },
+    {
+      "name": "two-player Test Their Mettle permits Londo with Growth in Chaos to support, Military allowed=false",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].race",
+          "value": "Narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].race",
+          "value": "Centauri"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:820",
+          "zone": "innerCircle",
+          "as": "character"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+          "as": "oldAmbassador"
+        },
+        {
+          "op": "invoke",
+          "method": "removeInstance",
+          "args": [
+            {
+              "$ref": "state.instances.${oldAmbassador}"
+            },
+            "removed"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+          "value": "${character}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:608",
+          "zone": "agenda"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${character}.marks.shadow",
+          "value": 1
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1473",
+          "zone": "hand",
+          "as": "source"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.preferences.seat-narn",
+          "value": {
+            "autoDeclineOptional": false
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "promptConflict",
+          "args": []
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "declare:${source}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "decline"
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[cardInstanceId=${source}].id",
+          "as": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 1
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn.legalActions",
+          "some": {
+            "id": "support:${character}:${conflict}"
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "support:${character}:${conflict}"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${conflict}].commitments",
+          "some": {
+            "instanceId": "${character}",
+            "role": "support",
+            "sourceAbility": "diplomacy"
+          }
+        }
+      ]
+    },
+    {
+      "name": "two-player Test Their Mettle permits Londo with Growth in Chaos to oppose, Military allowed=false",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].race",
+          "value": "Narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].race",
+          "value": "Centauri"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:820",
+          "zone": "innerCircle",
+          "as": "character"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+          "as": "oldAmbassador"
+        },
+        {
+          "op": "invoke",
+          "method": "removeInstance",
+          "args": [
+            {
+              "$ref": "state.instances.${oldAmbassador}"
+            },
+            "removed"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+          "value": "${character}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:608",
+          "zone": "agenda"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${character}.marks.shadow",
+          "value": 1
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1473",
+          "zone": "hand",
+          "as": "source"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.preferences.seat-narn",
+          "value": {
+            "autoDeclineOptional": false
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "promptConflict",
+          "args": []
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "declare:${source}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "decline"
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[cardInstanceId=${source}].id",
+          "as": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 1
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn.legalActions",
+          "some": {
+            "id": "oppose:${character}:${conflict}"
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "oppose:${character}:${conflict}"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${conflict}].commitments",
+          "some": {
+            "instanceId": "${character}",
+            "role": "oppose",
+            "sourceAbility": "diplomacy"
+          }
+        }
+      ]
+    },
+    {
+      "name": "two-player Test Their Mettle permits Londo with Growth in Chaos to support, Military allowed=true",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].race",
+          "value": "Narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].race",
+          "value": "Centauri"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:820",
+          "zone": "innerCircle",
+          "as": "character"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+          "as": "oldAmbassador"
+        },
+        {
+          "op": "invoke",
+          "method": "removeInstance",
+          "args": [
+            {
+              "$ref": "state.instances.${oldAmbassador}"
+            },
+            "removed"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+          "value": "${character}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:608",
+          "zone": "agenda"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${character}.marks.shadow",
+          "value": 1
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1473",
+          "zone": "hand",
+          "as": "source"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.preferences.seat-narn",
+          "value": {
+            "autoDeclineOptional": false
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "promptConflict",
+          "args": []
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "declare:${source}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "military"
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[cardInstanceId=${source}].id",
+          "as": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 1
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn.legalActions",
+          "some": {
+            "id": "support:${character}:${conflict}"
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "support:${character}:${conflict}"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${conflict}].commitments",
+          "some": {
+            "instanceId": "${character}",
+            "role": "support",
+            "sourceAbility": "diplomacy"
+          }
+        }
+      ]
+    },
+    {
+      "name": "two-player Test Their Mettle permits Londo with Growth in Chaos to oppose, Military allowed=true",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].race",
+          "value": "Narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].race",
+          "value": "Centauri"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:820",
+          "zone": "innerCircle",
+          "as": "character"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+          "as": "oldAmbassador"
+        },
+        {
+          "op": "invoke",
+          "method": "removeInstance",
+          "args": [
+            {
+              "$ref": "state.instances.${oldAmbassador}"
+            },
+            "removed"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+          "value": "${character}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:608",
+          "zone": "agenda"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${character}.marks.shadow",
+          "value": 1
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1473",
+          "zone": "hand",
+          "as": "source"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.preferences.seat-narn",
+          "value": {
+            "autoDeclineOptional": false
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "promptConflict",
+          "args": []
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "declare:${source}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "military"
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[cardInstanceId=${source}].id",
+          "as": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 1
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn.legalActions",
+          "some": {
+            "id": "oppose:${character}:${conflict}"
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "oppose:${character}:${conflict}"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${conflict}].commitments",
+          "some": {
+            "instanceId": "${character}",
+            "role": "oppose",
+            "sourceAbility": "diplomacy"
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,2851 @@
+{
+ "schema": "b5.engine-case.v1",
+ "source": "packages/rules-fixtures/src/tension-conflicts-regressions.test.ts",
+ "tests": [
+  {
+   "name": "tension conflict reviewed regressions / published-original-v1 / R1 p30 Civil War > Condemn Deportations raises each political endpoint once and inherits an unmaterialized split tension",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "tension-conflicts-fixtures#tensionTable"
+    },
+    {
+     "op": "bind",
+     "as": "seat",
+     "path": "state.factions[seatId=seat-human]"
+    },
+    {
+     "op": "set",
+     "path": "$seat.seatId",
+     "value": "seat-human-two"
+    },
+    {
+     "op": "set",
+     "path": "$seat.factionId",
+     "value": "human-two"
+    },
+    {
+     "op": "set",
+     "path": "$seat.displayName",
+     "value": "Human Two"
+    },
+    {
+     "op": "set",
+     "path": "$seat.ambassadorInstanceId",
+     "value": null
+    },
+    {
+     "op": "push",
+     "path": "state.factions",
+     "value": "${seat}"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human-two",
+     "definition": "fixture.human.ambassador",
+     "zone": "innerCircle",
+     "as": "ambassador"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human-two].ambassadorInstanceId",
+     "value": "${ambassador}"
+    },
+    {
+     "op": "push",
+     "path": "state.civilWarRaces",
+     "value": "Human"
+    },
+    {
+     "op": "set",
+     "path": "state.tensions.Human->Narn",
+     "value": 4
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:260",
+     "zone": "hand",
+     "as": "declared"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "resolveDeclare",
+     "args": [
+      "seat-human",
+      "declare:${declared}"
+     ]
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "faction-target:seat-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[cardInstanceId=${declared}].status",
+     "value": "initiated"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[cardInstanceId=${declared}].faceDown",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${declared}.faceDown",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[cardInstanceId=${declared}].initiationAutomaticSupport",
+     "value": 6
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[cardInstanceId=${declared}].automaticOpposition",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "resolution"
+    },
+    {
+     "op": "invoke",
+     "method": "scoreConflict",
+     "args": [
+      {
+       "$ref": "state.conflicts[cardInstanceId=${declared}]"
+      }
+     ],
+     "flags": {
+      "bypassDamageProtection": true
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.tensions.human-faction->Narn",
+     "equals": 5
+    },
+    {
+     "op": "expect",
+     "path": "state.tensions.human-two->Narn",
+     "equals": 5
+    },
+    {
+     "op": "expect",
+     "path": "state.tensions.Human->Narn",
+     "equals": 4
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "equals": 12
+    }
+   ]
+  },
+  {
+   "name": "tension conflict reviewed regressions / published-original-v1 / R1 p30 Civil War > Condemn Deportations still affects both factions of an unsplit race, with one loss each",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "tension-conflicts-fixtures#tensionTable"
+    },
+    {
+     "op": "bind",
+     "as": "seat",
+     "path": "state.factions[seatId=seat-narn]"
+    },
+    {
+     "op": "set",
+     "path": "$seat.seatId",
+     "value": "seat-narn-two"
+    },
+    {
+     "op": "set",
+     "path": "$seat.factionId",
+     "value": "narn-two"
+    },
+    {
+     "op": "set",
+     "path": "$seat.displayName",
+     "value": "Narn Two"
+    },
+    {
+     "op": "set",
+     "path": "$seat.ambassadorInstanceId",
+     "value": null
+    },
+    {
+     "op": "push",
+     "path": "state.factions",
+     "value": "${seat}"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn-two",
+     "definition": "fixture.narn.ambassador",
+     "zone": "innerCircle",
+     "as": "ambassador"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn-two].ambassadorInstanceId",
+     "value": "${ambassador}"
+    },
+    {
+     "op": "push",
+     "path": "state.initiative",
+     "value": "seat-narn-two"
+    },
+    {
+     "op": "push",
+     "path": "state.civilWarRaces",
+     "value": "Narn"
+    },
+    {
+     "op": "set",
+     "path": "state.civilWarRaces",
+     "value": []
+    },
+    {
+     "op": "set",
+     "path": "state.tensions.Human->Narn",
+     "value": 5
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:260",
+     "zone": "hand",
+     "as": "declared"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "resolveDeclare",
+     "args": [
+      "seat-human",
+      "declare:${declared}"
+     ]
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "faction-target:seat-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[cardInstanceId=${declared}].status",
+     "value": "initiated"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[cardInstanceId=${declared}].faceDown",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${declared}.faceDown",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[cardInstanceId=${declared}].initiationAutomaticSupport",
+     "value": 6
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[cardInstanceId=${declared}].automaticOpposition",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "resolution"
+    },
+    {
+     "op": "invoke",
+     "method": "scoreConflict",
+     "args": [
+      {
+       "$ref": "state.conflicts[cardInstanceId=${declared}]"
+      }
+     ],
+     "flags": {
+      "bypassDamageProtection": true
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "equals": 11
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-narn-two].influenceRating",
+     "equals": 11
+    }
+   ]
+  },
+  {
+   "name": "tension conflict reviewed regressions / published-original-v1 / R1 p30 Civil War > Punitive Sanctions resolves through an authoritative pass and damages rotated assets without attack resistance",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "tension-conflicts-fixtures#tensionTable"
+    },
+    {
+     "op": "set",
+     "path": "state.tensions.Human->Narn",
+     "value": 3
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.narn.cruiser",
+     "zone": "support",
+     "as": "fleet"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${fleet}.faceDown",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${fleet}.neutralized",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${fleet}.normalDamage",
+     "value": 0
+    },
+    {
+     "op": "serial",
+     "as": "locationSerial"
+    },
+    {
+     "op": "defineCard",
+     "id": "tension-location-${locationSerial}",
+     "from": "fixture.human.outpost",
+     "set": {
+      "printingIds": [
+       "tension-location-${locationSerial}"
+      ],
+      "name": "Rotated Port",
+      "identityKey": "tension-location-${locationSerial}",
+      "boldTraits": [],
+      "behaviorRefsByRuleset": {},
+      "coverageByRuleset": {
+       "published-original-v1": "enabled"
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "tension-location-${locationSerial}",
+     "zone": "support",
+     "as": "location"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${location}.faceDown",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${location}.neutralized",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${location}.normalDamage",
+     "value": 0
+    },
+    {
+     "op": "merge",
+     "path": "state.instances.${location}.printedDelta",
+     "value": {
+      "military": 12
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${fleet}.rotated",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${location}.rotated",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${fleet}.attackDamageResistUntilEot",
+     "value": 10
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1170",
+     "zone": "hand",
+     "as": "declared"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "resolveDeclare",
+     "args": [
+      "seat-human",
+      "declare:${declared}"
+     ]
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "faction-target:seat-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[cardInstanceId=${declared}].status",
+     "value": "initiated"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[cardInstanceId=${declared}].faceDown",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${declared}.faceDown",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[cardInstanceId=${declared}].initiationAutomaticSupport",
+     "value": 6
+    },
+    {
+     "op": "set",
+     "path": "state.passMarks",
+     "value": [
+      "seat-human"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 1
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "pass"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${fleet}.normalDamage",
+     "equals": 1
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${location}.normalDamage",
+     "equals": 1
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "equals": 11
+    }
+   ]
+  },
+  {
+   "name": "tension conflict reviewed regressions / published-original-v1 / R1 p30 Civil War > Punitive Sanctions accepts the same-race faction offered by its target list",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "tension-conflicts-fixtures#tensionTable"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].race",
+     "value": "Human"
+    },
+    {
+     "op": "set",
+     "path": "state.tensions.human-faction->narn-faction",
+     "value": 4
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1170",
+     "zone": "hand",
+     "as": "declared"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "resolveDeclare",
+     "args": [
+      "seat-human",
+      "declare:${declared}"
+     ]
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "faction-target:seat-narn"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[cardInstanceId=${declared}].targetFactionSeat",
+     "equals": "seat-narn"
+    }
+   ]
+  },
+  {
+   "name": "tension conflict reviewed regressions / published-original-v1 / R1 p30 Civil War > Attack Outpost uses the chosen breakaway faction's tension",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "tension-conflicts-fixtures#tensionTable"
+    },
+    {
+     "op": "bind",
+     "as": "seat",
+     "path": "state.factions[seatId=seat-narn]"
+    },
+    {
+     "op": "set",
+     "path": "$seat.seatId",
+     "value": "seat-narn-two"
+    },
+    {
+     "op": "set",
+     "path": "$seat.factionId",
+     "value": "narn-two"
+    },
+    {
+     "op": "set",
+     "path": "$seat.displayName",
+     "value": "Narn Two"
+    },
+    {
+     "op": "set",
+     "path": "$seat.ambassadorInstanceId",
+     "value": null
+    },
+    {
+     "op": "push",
+     "path": "state.factions",
+     "value": "${seat}"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn-two",
+     "definition": "fixture.narn.ambassador",
+     "zone": "innerCircle",
+     "as": "ambassador"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn-two].ambassadorInstanceId",
+     "value": "${ambassador}"
+    },
+    {
+     "op": "push",
+     "path": "state.initiative",
+     "value": "seat-narn-two"
+    },
+    {
+     "op": "push",
+     "path": "state.civilWarRaces",
+     "value": "Narn"
+    },
+    {
+     "op": "set",
+     "path": "state.tensions.Human->Narn",
+     "value": 2
+    },
+    {
+     "op": "set",
+     "path": "state.tensions.Human->narn-faction",
+     "value": 4
+    },
+    {
+     "op": "set",
+     "path": "state.tensions.narn-faction->Human",
+     "value": 3
+    },
+    {
+     "op": "serial",
+     "as": "locationSerial"
+    },
+    {
+     "op": "defineCard",
+     "id": "tension-location-${locationSerial}",
+     "from": "fixture.human.outpost",
+     "set": {
+      "printingIds": [
+       "tension-location-${locationSerial}"
+      ],
+      "name": "Breakaway Outpost",
+      "identityKey": "tension-location-${locationSerial}",
+      "boldTraits": [],
+      "behaviorRefsByRuleset": {},
+      "coverageByRuleset": {
+       "published-original-v1": "enabled"
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "tension-location-${locationSerial}",
+     "zone": "support",
+     "as": "location"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${location}.faceDown",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${location}.neutralized",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${location}.normalDamage",
+     "value": 0
+    },
+    {
+     "op": "merge",
+     "path": "state.instances.${location}.printedDelta",
+     "value": {
+      "military": 12
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:107",
+     "zone": "hand",
+     "as": "declared"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "resolveDeclare",
+     "args": [
+      "seat-human",
+      "declare:${declared}"
+     ]
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "loc-target:${location}"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[cardInstanceId=${declared}].targetLocationId",
+     "equals": "${location}"
+    },
+    {
+     "op": "expect",
+     "path": "state.tensions.Human->narn-faction",
+     "equals": 5
+    },
+    {
+     "op": "expect",
+     "path": "state.tensions.narn-faction->Human",
+     "equals": 4
+    },
+    {
+     "op": "expect",
+     "path": "state.tensions.Human->Narn",
+     "equals": 2
+    }
+   ]
+  },
+  {
+   "name": "tension conflict reviewed regressions / published-original-v1 / R1 p30 Civil War > Punitive Sanctions rejects a breakaway faction below 3 despite the old racial tension",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "tension-conflicts-fixtures#tensionTable"
+    },
+    {
+     "op": "bind",
+     "as": "seat",
+     "path": "state.factions[seatId=seat-narn]"
+    },
+    {
+     "op": "set",
+     "path": "$seat.seatId",
+     "value": "seat-narn-two"
+    },
+    {
+     "op": "set",
+     "path": "$seat.factionId",
+     "value": "narn-two"
+    },
+    {
+     "op": "set",
+     "path": "$seat.displayName",
+     "value": "Narn Two"
+    },
+    {
+     "op": "set",
+     "path": "$seat.ambassadorInstanceId",
+     "value": null
+    },
+    {
+     "op": "push",
+     "path": "state.factions",
+     "value": "${seat}"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn-two",
+     "definition": "fixture.narn.ambassador",
+     "zone": "innerCircle",
+     "as": "ambassador"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn-two].ambassadorInstanceId",
+     "value": "${ambassador}"
+    },
+    {
+     "op": "push",
+     "path": "state.initiative",
+     "value": "seat-narn-two"
+    },
+    {
+     "op": "push",
+     "path": "state.civilWarRaces",
+     "value": "Narn"
+    },
+    {
+     "op": "set",
+     "path": "state.tensions.Human->Narn",
+     "value": 5
+    },
+    {
+     "op": "set",
+     "path": "state.tensions.Human->narn-faction",
+     "value": 2
+    },
+    {
+     "op": "set",
+     "path": "state.tensions.Human->narn-two",
+     "value": 2
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1170",
+     "zone": "hand",
+     "as": "declared"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "resolveDeclare",
+     "args": [
+      "seat-human",
+      "declare:${declared}"
+     ],
+     "throws": "no legal faction"
+    }
+   ]
+  },
+  {
+   "name": "tension conflict reviewed regressions / published-original-v1 / R1 p30 Civil War > Condemn Deportations affects only the chosen breakaway race",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "tension-conflicts-fixtures#tensionTable"
+    },
+    {
+     "op": "bind",
+     "as": "seat",
+     "path": "state.factions[seatId=seat-narn]"
+    },
+    {
+     "op": "set",
+     "path": "$seat.seatId",
+     "value": "seat-narn-two"
+    },
+    {
+     "op": "set",
+     "path": "$seat.factionId",
+     "value": "narn-two"
+    },
+    {
+     "op": "set",
+     "path": "$seat.displayName",
+     "value": "Narn Two"
+    },
+    {
+     "op": "set",
+     "path": "$seat.ambassadorInstanceId",
+     "value": null
+    },
+    {
+     "op": "push",
+     "path": "state.factions",
+     "value": "${seat}"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn-two",
+     "definition": "fixture.narn.ambassador",
+     "zone": "innerCircle",
+     "as": "ambassador"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn-two].ambassadorInstanceId",
+     "value": "${ambassador}"
+    },
+    {
+     "op": "push",
+     "path": "state.initiative",
+     "value": "seat-narn-two"
+    },
+    {
+     "op": "push",
+     "path": "state.civilWarRaces",
+     "value": "Narn"
+    },
+    {
+     "op": "set",
+     "path": "state.tensions.Human->Narn",
+     "value": 5
+    },
+    {
+     "op": "set",
+     "path": "state.tensions.Human->narn-faction",
+     "value": 5
+    },
+    {
+     "op": "set",
+     "path": "state.tensions.narn-two->narn-faction",
+     "value": 2
+    },
+    {
+     "op": "set",
+     "path": "state.tensions.Human->narn-two",
+     "value": 2
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:260",
+     "zone": "hand",
+     "as": "declared"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "resolveDeclare",
+     "args": [
+      "seat-human",
+      "declare:${declared}"
+     ]
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "faction-target:seat-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[cardInstanceId=${declared}].status",
+     "value": "initiated"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[cardInstanceId=${declared}].faceDown",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${declared}.faceDown",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[cardInstanceId=${declared}].initiationAutomaticSupport",
+     "value": 6
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[cardInstanceId=${declared}].automaticOpposition",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "resolution"
+    },
+    {
+     "op": "invoke",
+     "method": "scoreConflict",
+     "args": [
+      {
+       "$ref": "state.conflicts[cardInstanceId=${declared}]"
+      }
+     ],
+     "flags": {
+      "bypassDamageProtection": true
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.tensions.narn-two->narn-faction",
+     "equals": 3
+    },
+    {
+     "op": "expect",
+     "path": "state.tensions.Human->narn-two",
+     "equals": 2
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "equals": 11
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-narn-two].influenceRating",
+     "equals": 12
+    }
+   ]
+  },
+  {
+   "name": "tension conflict reviewed regressions / published-original-v1 / R1 p30 Civil War > Condemn Deportations can target another faction of the same race during civil war",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "tension-conflicts-fixtures#tensionTable"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].race",
+     "value": "Human"
+    },
+    {
+     "op": "push",
+     "path": "state.civilWarRaces",
+     "value": "Human"
+    },
+    {
+     "op": "set",
+     "path": "state.tensions.human-faction->narn-faction",
+     "value": 4
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:260",
+     "zone": "hand",
+     "as": "declared"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "resolveDeclare",
+     "args": [
+      "seat-human",
+      "declare:${declared}"
+     ]
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "faction-target:seat-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[cardInstanceId=${declared}].status",
+     "value": "initiated"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[cardInstanceId=${declared}].faceDown",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${declared}.faceDown",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[cardInstanceId=${declared}].initiationAutomaticSupport",
+     "value": 6
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[cardInstanceId=${declared}].automaticOpposition",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "resolution"
+    },
+    {
+     "op": "invoke",
+     "method": "scoreConflict",
+     "args": [
+      {
+       "$ref": "state.conflicts[cardInstanceId=${declared}]"
+      }
+     ],
+     "flags": {
+      "bypassDamageProtection": true
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.tensions.human-faction->narn-faction",
+     "equals": 5
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "equals": 12
+    }
+   ]
+  },
+  {
+   "name": "tension conflict reviewed regressions / published-original-v1 / R1 p30 Civil War > Attack Outpost revalidates a saved location choice after a changed target-entry",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "tension-conflicts-fixtures#tensionTable"
+    },
+    {
+     "op": "set",
+     "path": "state.tensions.Human->Narn",
+     "value": 4
+    },
+    {
+     "op": "serial",
+     "as": "locationSerial"
+    },
+    {
+     "op": "defineCard",
+     "id": "tension-location-${locationSerial}",
+     "from": "fixture.human.outpost",
+     "set": {
+      "printingIds": [
+       "tension-location-${locationSerial}"
+      ],
+      "name": "Pending Outpost",
+      "identityKey": "tension-location-${locationSerial}",
+      "boldTraits": [],
+      "behaviorRefsByRuleset": {},
+      "coverageByRuleset": {
+       "published-original-v1": "enabled"
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "tension-location-${locationSerial}",
+     "zone": "support",
+     "as": "location"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${location}.faceDown",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${location}.neutralized",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${location}.normalDamage",
+     "value": 0
+    },
+    {
+     "op": "merge",
+     "path": "state.instances.${location}.printedDelta",
+     "value": {
+      "military": 12
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:107",
+     "zone": "hand",
+     "as": "declared"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "resolveDeclare",
+     "args": [
+      "seat-human",
+      "declare:${declared}"
+     ]
+    },
+    {
+     "op": "save",
+     "name": "saved"
+    },
+    {
+     "op": "restore",
+     "name": "saved"
+    },
+    {
+     "op": "bind",
+     "as": "gen",
+     "path": "state.instances.${location}.entryGeneration"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${location}.entryGeneration",
+     "value": {
+      "$add": [
+       "${gen}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "bind",
+     "as": "tensionsBefore",
+     "path": "state.tensions"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "loc-target:${location}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.tensions",
+     "equals": "${tensionsBefore}"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts",
+     "none": {
+      "cardInstanceId": "${declared}"
+     }
+    }
+   ]
+  },
+  {
+   "name": "tension conflict reviewed regressions / published-original-v1 / R1 p30 Civil War > Attack Outpost revalidates a saved location choice after a changed source-entry",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "tension-conflicts-fixtures#tensionTable"
+    },
+    {
+     "op": "set",
+     "path": "state.tensions.Human->Narn",
+     "value": 4
+    },
+    {
+     "op": "serial",
+     "as": "locationSerial"
+    },
+    {
+     "op": "defineCard",
+     "id": "tension-location-${locationSerial}",
+     "from": "fixture.human.outpost",
+     "set": {
+      "printingIds": [
+       "tension-location-${locationSerial}"
+      ],
+      "name": "Pending Outpost",
+      "identityKey": "tension-location-${locationSerial}",
+      "boldTraits": [],
+      "behaviorRefsByRuleset": {},
+      "coverageByRuleset": {
+       "published-original-v1": "enabled"
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "tension-location-${locationSerial}",
+     "zone": "support",
+     "as": "location"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${location}.faceDown",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${location}.neutralized",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${location}.normalDamage",
+     "value": 0
+    },
+    {
+     "op": "merge",
+     "path": "state.instances.${location}.printedDelta",
+     "value": {
+      "military": 12
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:107",
+     "zone": "hand",
+     "as": "declared"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "resolveDeclare",
+     "args": [
+      "seat-human",
+      "declare:${declared}"
+     ]
+    },
+    {
+     "op": "save",
+     "name": "saved"
+    },
+    {
+     "op": "restore",
+     "name": "saved"
+    },
+    {
+     "op": "bind",
+     "as": "gen",
+     "path": "state.instances.${declared}.entryGeneration"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${declared}.entryGeneration",
+     "value": {
+      "$add": [
+       "${gen}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "bind",
+     "as": "tensionsBefore",
+     "path": "state.tensions"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "loc-target:${location}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.tensions",
+     "equals": "${tensionsBefore}"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts",
+     "none": {
+      "cardInstanceId": "${declared}"
+     }
+    }
+   ]
+  },
+  {
+   "name": "tension conflict reviewed regressions / published-original-v1 / R1 p30 Civil War > Attack Outpost revalidates a saved location choice after a changed controller",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "tension-conflicts-fixtures#tensionTable"
+    },
+    {
+     "op": "set",
+     "path": "state.tensions.Human->Narn",
+     "value": 4
+    },
+    {
+     "op": "serial",
+     "as": "locationSerial"
+    },
+    {
+     "op": "defineCard",
+     "id": "tension-location-${locationSerial}",
+     "from": "fixture.human.outpost",
+     "set": {
+      "printingIds": [
+       "tension-location-${locationSerial}"
+      ],
+      "name": "Pending Outpost",
+      "identityKey": "tension-location-${locationSerial}",
+      "boldTraits": [],
+      "behaviorRefsByRuleset": {},
+      "coverageByRuleset": {
+       "published-original-v1": "enabled"
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "tension-location-${locationSerial}",
+     "zone": "support",
+     "as": "location"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${location}.faceDown",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${location}.neutralized",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${location}.normalDamage",
+     "value": 0
+    },
+    {
+     "op": "merge",
+     "path": "state.instances.${location}.printedDelta",
+     "value": {
+      "military": 12
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:107",
+     "zone": "hand",
+     "as": "declared"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "resolveDeclare",
+     "args": [
+      "seat-human",
+      "declare:${declared}"
+     ]
+    },
+    {
+     "op": "save",
+     "name": "saved"
+    },
+    {
+     "op": "restore",
+     "name": "saved"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${location}.controllerSeat",
+     "value": "seat-human"
+    },
+    {
+     "op": "bind",
+     "as": "tensionsBefore",
+     "path": "state.tensions"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "loc-target:${location}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.tensions",
+     "equals": "${tensionsBefore}"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts",
+     "none": {
+      "cardInstanceId": "${declared}"
+     }
+    }
+   ]
+  },
+  {
+   "name": "tension conflict reviewed regressions / published-original-v1 / R1 p30 Civil War > Attack Outpost revalidates a saved location choice after a changed zone",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "tension-conflicts-fixtures#tensionTable"
+    },
+    {
+     "op": "set",
+     "path": "state.tensions.Human->Narn",
+     "value": 4
+    },
+    {
+     "op": "serial",
+     "as": "locationSerial"
+    },
+    {
+     "op": "defineCard",
+     "id": "tension-location-${locationSerial}",
+     "from": "fixture.human.outpost",
+     "set": {
+      "printingIds": [
+       "tension-location-${locationSerial}"
+      ],
+      "name": "Pending Outpost",
+      "identityKey": "tension-location-${locationSerial}",
+      "boldTraits": [],
+      "behaviorRefsByRuleset": {},
+      "coverageByRuleset": {
+       "published-original-v1": "enabled"
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "tension-location-${locationSerial}",
+     "zone": "support",
+     "as": "location"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${location}.faceDown",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${location}.neutralized",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${location}.normalDamage",
+     "value": 0
+    },
+    {
+     "op": "merge",
+     "path": "state.instances.${location}.printedDelta",
+     "value": {
+      "military": 12
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:107",
+     "zone": "hand",
+     "as": "declared"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "resolveDeclare",
+     "args": [
+      "seat-human",
+      "declare:${declared}"
+     ]
+    },
+    {
+     "op": "save",
+     "name": "saved"
+    },
+    {
+     "op": "restore",
+     "name": "saved"
+    },
+    {
+     "op": "invoke",
+     "method": "moveZone",
+     "args": [
+      {
+       "$ref": "state.instances.${location}"
+      },
+      "discard"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "tensionsBefore",
+     "path": "state.tensions"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "loc-target:${location}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.tensions",
+     "equals": "${tensionsBefore}"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts",
+     "none": {
+      "cardInstanceId": "${declared}"
+     }
+    }
+   ]
+  },
+  {
+   "name": "tension conflict reviewed regressions / published-original-v1 / R1 p30 Civil War > Attack Outpost revalidates a saved location choice after a changed tension",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "tension-conflicts-fixtures#tensionTable"
+    },
+    {
+     "op": "set",
+     "path": "state.tensions.Human->Narn",
+     "value": 4
+    },
+    {
+     "op": "serial",
+     "as": "locationSerial"
+    },
+    {
+     "op": "defineCard",
+     "id": "tension-location-${locationSerial}",
+     "from": "fixture.human.outpost",
+     "set": {
+      "printingIds": [
+       "tension-location-${locationSerial}"
+      ],
+      "name": "Pending Outpost",
+      "identityKey": "tension-location-${locationSerial}",
+      "boldTraits": [],
+      "behaviorRefsByRuleset": {},
+      "coverageByRuleset": {
+       "published-original-v1": "enabled"
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "tension-location-${locationSerial}",
+     "zone": "support",
+     "as": "location"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${location}.faceDown",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${location}.neutralized",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${location}.normalDamage",
+     "value": 0
+    },
+    {
+     "op": "merge",
+     "path": "state.instances.${location}.printedDelta",
+     "value": {
+      "military": 12
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:107",
+     "zone": "hand",
+     "as": "declared"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "resolveDeclare",
+     "args": [
+      "seat-human",
+      "declare:${declared}"
+     ]
+    },
+    {
+     "op": "save",
+     "name": "saved"
+    },
+    {
+     "op": "restore",
+     "name": "saved"
+    },
+    {
+     "op": "set",
+     "path": "state.tensions.Human->Narn",
+     "value": 2
+    },
+    {
+     "op": "bind",
+     "as": "tensionsBefore",
+     "path": "state.tensions"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "loc-target:${location}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.tensions",
+     "equals": "${tensionsBefore}"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts",
+     "none": {
+      "cardInstanceId": "${declared}"
+     }
+    }
+   ]
+  },
+  {
+   "name": "tension conflict reviewed regressions / published-original-v1 / R1 p30 Civil War > Attack Outpost revalidates a saved location choice after a changed homeworld",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "tension-conflicts-fixtures#tensionTable"
+    },
+    {
+     "op": "set",
+     "path": "state.tensions.Human->Narn",
+     "value": 4
+    },
+    {
+     "op": "serial",
+     "as": "locationSerial"
+    },
+    {
+     "op": "defineCard",
+     "id": "tension-location-${locationSerial}",
+     "from": "fixture.human.outpost",
+     "set": {
+      "printingIds": [
+       "tension-location-${locationSerial}"
+      ],
+      "name": "Pending Outpost",
+      "identityKey": "tension-location-${locationSerial}",
+      "boldTraits": [],
+      "behaviorRefsByRuleset": {},
+      "coverageByRuleset": {
+       "published-original-v1": "enabled"
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "tension-location-${locationSerial}",
+     "zone": "support",
+     "as": "location"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${location}.faceDown",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${location}.neutralized",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${location}.normalDamage",
+     "value": 0
+    },
+    {
+     "op": "merge",
+     "path": "state.instances.${location}.printedDelta",
+     "value": {
+      "military": 12
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:107",
+     "zone": "hand",
+     "as": "declared"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "resolveDeclare",
+     "args": [
+      "seat-human",
+      "declare:${declared}"
+     ]
+    },
+    {
+     "op": "save",
+     "name": "saved"
+    },
+    {
+     "op": "restore",
+     "name": "saved"
+    },
+    {
+     "op": "patchCard",
+     "id": "tension-location-${locationSerial}",
+     "set": {
+      "boldTraits": [
+       "Homeworld."
+      ]
+     }
+    },
+    {
+     "op": "bind",
+     "as": "tensionsBefore",
+     "path": "state.tensions"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "loc-target:${location}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.tensions",
+     "equals": "${tensionsBefore}"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts",
+     "none": {
+      "cardInstanceId": "${declared}"
+     }
+    }
+   ]
+  },
+  {
+   "name": "tension conflict reviewed regressions / published-original-v1 / R1 p30 Civil War > Attack Outpost resolves without discarding a departed target",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "tension-conflicts-fixtures#tensionTable"
+    },
+    {
+     "op": "set",
+     "path": "state.tensions.Human->Narn",
+     "value": 4
+    },
+    {
+     "op": "serial",
+     "as": "locationSerial"
+    },
+    {
+     "op": "defineCard",
+     "id": "tension-location-${locationSerial}",
+     "from": "fixture.human.outpost",
+     "set": {
+      "printingIds": [
+       "tension-location-${locationSerial}"
+      ],
+      "name": "Leaving Outpost",
+      "identityKey": "tension-location-${locationSerial}",
+      "boldTraits": [],
+      "behaviorRefsByRuleset": {},
+      "coverageByRuleset": {
+       "published-original-v1": "enabled"
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "tension-location-${locationSerial}",
+     "zone": "support",
+     "as": "location"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${location}.faceDown",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${location}.neutralized",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${location}.normalDamage",
+     "value": 0
+    },
+    {
+     "op": "merge",
+     "path": "state.instances.${location}.printedDelta",
+     "value": {
+      "military": 12
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:107",
+     "zone": "hand",
+     "as": "declared"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "resolveDeclare",
+     "args": [
+      "seat-human",
+      "declare:${declared}"
+     ]
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "loc-target:${location}"
+    },
+    {
+     "op": "invoke",
+     "method": "moveZone",
+     "args": [
+      {
+       "$ref": "state.instances.${location}"
+      },
+      "discard"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[cardInstanceId=${declared}].status",
+     "value": "initiated"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[cardInstanceId=${declared}].faceDown",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${declared}.faceDown",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[cardInstanceId=${declared}].initiationAutomaticSupport",
+     "value": 6
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[cardInstanceId=${declared}].automaticOpposition",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "resolution"
+    },
+    {
+     "op": "invoke",
+     "method": "scoreConflict",
+     "args": [
+      {
+       "$ref": "state.conflicts[cardInstanceId=${declared}]"
+      }
+     ],
+     "flags": {
+      "bypassDamageProtection": true
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${location}.zone",
+     "equals": "discard"
+    }
+   ],
+   "notes": [
+    "expect(() => score(engine, source, 6)).not.toThrow(): the scoreConflict invoke above runs without throwing; a throw fails the case at that step."
+   ]
+  },
+  {
+   "name": "tension conflict reviewed regressions / published-original-v1 / R1 p30 Civil War > Attack Outpost resolves without discarding a reentered target",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "tension-conflicts-fixtures#tensionTable"
+    },
+    {
+     "op": "set",
+     "path": "state.tensions.Human->Narn",
+     "value": 4
+    },
+    {
+     "op": "serial",
+     "as": "locationSerial"
+    },
+    {
+     "op": "defineCard",
+     "id": "tension-location-${locationSerial}",
+     "from": "fixture.human.outpost",
+     "set": {
+      "printingIds": [
+       "tension-location-${locationSerial}"
+      ],
+      "name": "Leaving Outpost",
+      "identityKey": "tension-location-${locationSerial}",
+      "boldTraits": [],
+      "behaviorRefsByRuleset": {},
+      "coverageByRuleset": {
+       "published-original-v1": "enabled"
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "tension-location-${locationSerial}",
+     "zone": "support",
+     "as": "location"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${location}.faceDown",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${location}.neutralized",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${location}.normalDamage",
+     "value": 0
+    },
+    {
+     "op": "merge",
+     "path": "state.instances.${location}.printedDelta",
+     "value": {
+      "military": 12
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:107",
+     "zone": "hand",
+     "as": "declared"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "resolveDeclare",
+     "args": [
+      "seat-human",
+      "declare:${declared}"
+     ]
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "loc-target:${location}"
+    },
+    {
+     "op": "bind",
+     "as": "gen",
+     "path": "state.instances.${location}.entryGeneration"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${location}.entryGeneration",
+     "value": {
+      "$add": [
+       "${gen}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[cardInstanceId=${declared}].status",
+     "value": "initiated"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[cardInstanceId=${declared}].faceDown",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${declared}.faceDown",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[cardInstanceId=${declared}].initiationAutomaticSupport",
+     "value": 6
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[cardInstanceId=${declared}].automaticOpposition",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "resolution"
+    },
+    {
+     "op": "invoke",
+     "method": "scoreConflict",
+     "args": [
+      {
+       "$ref": "state.conflicts[cardInstanceId=${declared}]"
+      }
+     ],
+     "flags": {
+      "bypassDamageProtection": true
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${location}.zone",
+     "equals": "support"
+    }
+   ],
+   "notes": [
+    "expect(() => score(engine, source, 6)).not.toThrow(): the scoreConflict invoke above runs without throwing; a throw fails the case at that step."
+   ]
+  },
+  {
+   "name": "tension conflict reviewed regressions / published-original-v1 / R1 p30 Civil War > discarding Attack Outpost reverses actual unrest deltas and restores exact civil-war relations",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "tension-conflicts-fixtures#tensionTable"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].race",
+     "value": "Human"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].unrest",
+     "value": 5
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].unrest",
+     "value": 2
+    },
+    {
+     "op": "set",
+     "path": "state.tensions.human-faction->narn-faction",
+     "value": 5
+    },
+    {
+     "op": "set",
+     "path": "state.tensions.narn-faction->human-faction",
+     "value": 4
+    },
+    {
+     "op": "serial",
+     "as": "locationSerial"
+    },
+    {
+     "op": "defineCard",
+     "id": "tension-location-${locationSerial}",
+     "from": "fixture.human.outpost",
+     "set": {
+      "printingIds": [
+       "tension-location-${locationSerial}"
+      ],
+      "name": "Civil Outpost",
+      "identityKey": "tension-location-${locationSerial}",
+      "boldTraits": [],
+      "behaviorRefsByRuleset": {},
+      "coverageByRuleset": {
+       "published-original-v1": "enabled"
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "tension-location-${locationSerial}",
+     "zone": "support",
+     "as": "location"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${location}.faceDown",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${location}.neutralized",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${location}.normalDamage",
+     "value": 0
+    },
+    {
+     "op": "merge",
+     "path": "state.instances.${location}.printedDelta",
+     "value": {
+      "military": 12
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:107",
+     "zone": "hand",
+     "as": "declared"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "resolveDeclare",
+     "args": [
+      "seat-human",
+      "declare:${declared}"
+     ]
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "loc-target:${location}"
+    },
+    {
+     "op": "expect",
+     "path": "state.civilWarRaces",
+     "contains": "Human"
+    },
+    {
+     "op": "bind",
+     "as": "warRelations",
+     "path": "state.relations[*kind=war]"
+    },
+    {
+     "op": "call",
+     "function": "public-state-reconstruction.capturePublicState",
+     "args": [
+      {
+       "$engine": true
+      },
+      "seat-narn",
+      {
+       "$catalog": true
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[cardInstanceId=${declared}].status",
+     "value": "initiated"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[cardInstanceId=${declared}].faceDown",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${declared}.faceDown",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "bind",
+     "as": "eventDef",
+     "path": "catalog[behaviorRefsByRuleset.published-original-v1=event.this-was-a-mistake].id"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "${eventDef}",
+     "zone": "hand",
+     "as": "event"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${event}"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[cardInstanceId=${declared}].status",
+     "equals": "canceled"
+    },
+    {
+     "op": "bind",
+     "as": "play",
+     "path": "state.eventPlays[sourceInstanceId=${event}].id"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].unrest",
+     "equals": 5
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-narn].unrest",
+     "equals": 2
+    },
+    {
+     "op": "expect",
+     "path": "state.civilWarRaces",
+     "notContains": "Human"
+    },
+    {
+     "op": "save",
+     "name": "beforeReverse"
+    },
+    {
+     "op": "restore",
+     "name": "beforeReverse"
+    },
+    {
+     "op": "invoke",
+     "method": "reverseEventPlay",
+     "args": [
+      "seat-narn",
+      "${play}"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].unrest",
+     "equals": 5
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-narn].unrest",
+     "equals": 3
+    },
+    {
+     "op": "expect",
+     "path": "state.relations[*kind=war]",
+     "equals": "${warRelations}"
+    }
+   ],
+   "notes": [
+    "expect(() => capturePublicState(engine, NARN, catalog)).not.toThrow(): the call above runs without throwing; a throw fails the case at that step."
+   ]
+  },
+  {
+   "name": "tension conflict reviewed regressions / published-original-v1 / R1 p30 Civil War > discarding an old Outpost preserves an ended or replaced civil war (replacement false)",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "tension-conflicts-fixtures#tensionTable"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].race",
+     "value": "Human"
+    },
+    {
+     "op": "set",
+     "path": "state.tensions.human-faction->narn-faction",
+     "value": 5
+    },
+    {
+     "op": "set",
+     "path": "state.tensions.narn-faction->human-faction",
+     "value": 4
+    },
+    {
+     "op": "serial",
+     "as": "locationSerial"
+    },
+    {
+     "op": "defineCard",
+     "id": "tension-location-${locationSerial}",
+     "from": "fixture.human.outpost",
+     "set": {
+      "printingIds": [
+       "tension-location-${locationSerial}"
+      ],
+      "name": "Old Civil Outpost",
+      "identityKey": "tension-location-${locationSerial}",
+      "boldTraits": [],
+      "behaviorRefsByRuleset": {},
+      "coverageByRuleset": {
+       "published-original-v1": "enabled"
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "tension-location-${locationSerial}",
+     "zone": "support",
+     "as": "location"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${location}.faceDown",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${location}.neutralized",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${location}.normalDamage",
+     "value": 0
+    },
+    {
+     "op": "merge",
+     "path": "state.instances.${location}.printedDelta",
+     "value": {
+      "military": 12
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:107",
+     "zone": "hand",
+     "as": "declared"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "resolveDeclare",
+     "args": [
+      "seat-human",
+      "declare:${declared}"
+     ]
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "loc-target:${location}"
+    },
+    {
+     "op": "invoke",
+     "method": "endCivilWar",
+     "args": [
+      "Human"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "unrestBefore",
+     "path": "state.factions.$map:unrest"
+    },
+    {
+     "op": "bind",
+     "as": "relationsBefore",
+     "path": "state.relations"
+    },
+    {
+     "op": "bind",
+     "as": "civilBefore",
+     "path": "state.civilWarRaces"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[cardInstanceId=${declared}].status",
+     "value": "initiated"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[cardInstanceId=${declared}].faceDown",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${declared}.faceDown",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "bind",
+     "as": "eventDef",
+     "path": "catalog[behaviorRefsByRuleset.published-original-v1=event.this-was-a-mistake].id"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "${eventDef}",
+     "zone": "hand",
+     "as": "event"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${event}"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[cardInstanceId=${declared}].status",
+     "equals": "canceled"
+    },
+    {
+     "op": "bind",
+     "as": "play",
+     "path": "state.eventPlays[sourceInstanceId=${event}].id"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions.$map:unrest",
+     "equals": "${unrestBefore}"
+    },
+    {
+     "op": "expect",
+     "path": "state.relations",
+     "equals": "${relationsBefore}"
+    },
+    {
+     "op": "expect",
+     "path": "state.civilWarRaces",
+     "equals": "${civilBefore}"
+    },
+    {
+     "op": "invoke",
+     "method": "reverseEventPlay",
+     "args": [
+      "seat-narn",
+      "${play}"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.factions.$map:unrest",
+     "equals": "${unrestBefore}"
+    },
+    {
+     "op": "expect",
+     "path": "state.relations",
+     "equals": "${relationsBefore}"
+    },
+    {
+     "op": "expect",
+     "path": "state.civilWarRaces",
+     "equals": "${civilBefore}"
+    }
+   ]
+  },
+  {
+   "name": "tension conflict reviewed regressions / published-original-v1 / R1 p30 Civil War > discarding an old Outpost preserves an ended or replaced civil war (replacement true)",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "tension-conflicts-fixtures#tensionTable"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].race",
+     "value": "Human"
+    },
+    {
+     "op": "set",
+     "path": "state.tensions.human-faction->narn-faction",
+     "value": 5
+    },
+    {
+     "op": "set",
+     "path": "state.tensions.narn-faction->human-faction",
+     "value": 4
+    },
+    {
+     "op": "serial",
+     "as": "locationSerial"
+    },
+    {
+     "op": "defineCard",
+     "id": "tension-location-${locationSerial}",
+     "from": "fixture.human.outpost",
+     "set": {
+      "printingIds": [
+       "tension-location-${locationSerial}"
+      ],
+      "name": "Old Civil Outpost",
+      "identityKey": "tension-location-${locationSerial}",
+      "boldTraits": [],
+      "behaviorRefsByRuleset": {},
+      "coverageByRuleset": {
+       "published-original-v1": "enabled"
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "tension-location-${locationSerial}",
+     "zone": "support",
+     "as": "location"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${location}.faceDown",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${location}.neutralized",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${location}.normalDamage",
+     "value": 0
+    },
+    {
+     "op": "merge",
+     "path": "state.instances.${location}.printedDelta",
+     "value": {
+      "military": 12
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:107",
+     "zone": "hand",
+     "as": "declared"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "resolveDeclare",
+     "args": [
+      "seat-human",
+      "declare:${declared}"
+     ]
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "loc-target:${location}"
+    },
+    {
+     "op": "invoke",
+     "method": "endCivilWar",
+     "args": [
+      "Human"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "beginCivilWar",
+     "args": [
+      "Human"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "unrestBefore",
+     "path": "state.factions.$map:unrest"
+    },
+    {
+     "op": "bind",
+     "as": "relationsBefore",
+     "path": "state.relations"
+    },
+    {
+     "op": "bind",
+     "as": "civilBefore",
+     "path": "state.civilWarRaces"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[cardInstanceId=${declared}].status",
+     "value": "initiated"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[cardInstanceId=${declared}].faceDown",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${declared}.faceDown",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "bind",
+     "as": "eventDef",
+     "path": "catalog[behaviorRefsByRuleset.published-original-v1=event.this-was-a-mistake].id"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "${eventDef}",
+     "zone": "hand",
+     "as": "event"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${event}"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[cardInstanceId=${declared}].status",
+     "equals": "canceled"
+    },
+    {
+     "op": "bind",
+     "as": "play",
+     "path": "state.eventPlays[sourceInstanceId=${event}].id"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions.$map:unrest",
+     "equals": "${unrestBefore}"
+    },
+    {
+     "op": "expect",
+     "path": "state.relations",
+     "equals": "${relationsBefore}"
+    },
+    {
+     "op": "expect",
+     "path": "state.civilWarRaces",
+     "equals": "${civilBefore}"
+    },
+    {
+     "op": "invoke",
+     "method": "reverseEventPlay",
+     "args": [
+      "seat-narn",
+      "${play}"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.factions.$map:unrest",
+     "equals": "${unrestBefore}"
+    },
+    {
+     "op": "expect",
+     "path": "state.relations",
+     "equals": "${relationsBefore}"
+    },
+    {
+     "op": "expect",
+     "path": "state.civilWarRaces",
+     "equals": "${civilBefore}"
+    }
+   ]
+  }
+ ],
+ "outOfScope": []
+}

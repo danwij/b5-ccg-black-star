@@ -1,0 +1,1076 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/heuristic-imperial-filtering.test.ts",
+  "tests": [
+    {
+      "name": "contextual Imperial Telepaths filtering > does not consult actual unseen order or opposing hidden definitions",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].race",
+          "value": "Centauri"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 15
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "each": "state.instances[*zone=support||zone=innerCircle].$map:id",
+          "path": "state.instances.${item}.rotated",
+          "value": true
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "ambassador"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${ambassador}.rotated",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "each": "state.instances[*ownerSeat=seat-human&zone=hand||ownerSeat=seat-human&zone=deck].$map:id",
+          "method": "moveZone",
+          "args": [
+            {
+              "$ref": "state.instances.${item}"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.deckOrder.seat-human",
+          "value": []
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:680",
+          "zone": "support",
+          "set": {
+            "marks": {}
+          },
+          "as": "source"
+        },
+        {
+          "op": "defineCard",
+          "id": "held-junk-a",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "held-junk-a",
+            "personalityKey": "held-junk-a",
+            "identityClass": "unique",
+            "printedCost": 0,
+            "printedRace": "Centauri",
+            "printedAbilities": {
+              "diplomacy": 0
+            },
+            "boldTraits": [],
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "held-junk-a",
+          "zone": "hand",
+          "set": {
+            "marks": {}
+          },
+          "as": "junk0"
+        },
+        {
+          "op": "defineCard",
+          "id": "held-junk-b",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "held-junk-b",
+            "personalityKey": "held-junk-b",
+            "identityClass": "unique",
+            "printedCost": 0,
+            "printedRace": "Centauri",
+            "printedAbilities": {
+              "diplomacy": 0
+            },
+            "boldTraits": [],
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "held-junk-b",
+          "zone": "hand",
+          "set": {
+            "marks": {}
+          },
+          "as": "junk1"
+        },
+        {
+          "op": "defineCard",
+          "id": "filter-good",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "filter-good",
+            "personalityKey": "filter-good",
+            "identityClass": "unique",
+            "printedCost": 0,
+            "printedRace": "Centauri",
+            "printedAbilities": {
+              "diplomacy": 10
+            },
+            "boldTraits": [],
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "filter-good",
+          "zone": "deck",
+          "set": {
+            "marks": {}
+          },
+          "as": "pool0"
+        },
+        {
+          "op": "defineCard",
+          "id": "filter-bad",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "filter-bad",
+            "personalityKey": "filter-bad",
+            "identityClass": "unique",
+            "printedCost": 0,
+            "printedRace": "Centauri",
+            "printedAbilities": {
+              "diplomacy": 0
+            },
+            "boldTraits": [],
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "filter-bad",
+          "zone": "deck",
+          "set": {
+            "marks": {}
+          },
+          "as": "pool1"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "filter-bad",
+          "zone": "deck",
+          "set": {
+            "marks": {}
+          },
+          "as": "pool2"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "filter-bad",
+          "zone": "deck",
+          "set": {
+            "marks": {}
+          },
+          "as": "pool3"
+        },
+        {
+          "op": "set",
+          "path": "state.deckOrder.seat-human",
+          "value": [
+            "${pool0}",
+            "${pool1}",
+            "${pool2}",
+            "${pool3}"
+          ]
+        },
+        {
+          "op": "defineCard",
+          "id": "filter-income",
+          "from": "fixture.conflict.diplomacy",
+          "set": {
+            "identityKey": "filter-income",
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "conflict.dip-win-inf-1"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "filter-income",
+          "zone": "support",
+          "set": {
+            "marks": {}
+          },
+          "as": "card"
+        },
+        {
+          "op": "serial",
+          "as": "conflictSerial"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${conflictSerial}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "diplomacy",
+              "cardInstanceId": "${card}",
+              "revealedCardId": null,
+              "behaviorId": "conflict.dip-win-inf-1",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 4,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.submittedDeckLists.seat-human",
+          "value": {
+            "factionRace": "Centauri",
+            "cards": [
+              {
+                "definitionId": "fixture.human.ambassador",
+                "count": 1
+              },
+              {
+                "definitionId": "fixture.human.diplomat",
+                "count": 2
+              },
+              {
+                "definitionId": "fixture.human.cruiser",
+                "count": 2
+              },
+              {
+                "definitionId": "fixture.human.officer",
+                "count": 2
+              },
+              {
+                "definitionId": "fixture.human.veteran",
+                "count": 2
+              },
+              {
+                "definitionId": "fixture.human.zero-cost",
+                "count": 2
+              },
+              {
+                "definitionId": "fixture.human.ability-four",
+                "count": 2
+              },
+              {
+                "definitionId": "fixture.human.outpost",
+                "count": 2
+              },
+              {
+                "definitionId": "fixture.human.ministry",
+                "count": 1
+              },
+              {
+                "definitionId": "fixture.human.aide",
+                "count": 1
+              },
+              {
+                "definitionId": "fixture.human.training",
+                "count": 1
+              },
+              {
+                "definitionId": "fixture.event.gain-one",
+                "count": 1
+              },
+              {
+                "definitionId": "fixture.event.spend-three",
+                "count": 1
+              },
+              {
+                "definitionId": "fixture.event.lose-two",
+                "count": 1
+              },
+              {
+                "definitionId": "fixture.event.transfer-one",
+                "count": 1
+              },
+              {
+                "definitionId": "fixture.event.direct-damage",
+                "count": 1
+              },
+              {
+                "definitionId": "fixture.event.direct-damage-five",
+                "count": 1
+              },
+              {
+                "definitionId": "fixture.event.boost",
+                "count": 1
+              },
+              {
+                "definitionId": "fixture.event.double",
+                "count": 1
+              },
+              {
+                "definitionId": "fixture.event.strife",
+                "count": 1
+              },
+              {
+                "definitionId": "fixture.event.reverse-gain",
+                "count": 1
+              },
+              {
+                "definitionId": "fixture.event.reverse-build",
+                "count": 1
+              },
+              {
+                "definitionId": "fixture.event.power",
+                "count": 1
+              },
+              {
+                "definitionId": "fixture.event.babylon",
+                "count": 1
+              },
+              {
+                "definitionId": "fixture.event.shadow-war",
+                "count": 1
+              },
+              {
+                "definitionId": "fixture.event.war",
+                "count": 1
+              },
+              {
+                "definitionId": "fixture.event.trade",
+                "count": 1
+              },
+              {
+                "definitionId": "fixture.event.vote",
+                "count": 1
+              },
+              {
+                "definitionId": "fixture.event.isa",
+                "count": 1
+              },
+              {
+                "definitionId": "fixture.event.civil-war",
+                "count": 1
+              },
+              {
+                "definitionId": "fixture.event.end-civil-war",
+                "count": 1
+              },
+              {
+                "definitionId": "fixture.event.force-war",
+                "count": 1
+              },
+              {
+                "definitionId": "fixture.event.replace",
+                "count": 1
+              },
+              {
+                "definitionId": "fixture.event.cancel",
+                "count": 1
+              },
+              {
+                "definitionId": "fixture.conflict.diplomacy",
+                "count": 1
+              },
+              {
+                "definitionId": "fixture.conflict.military",
+                "count": 1
+              },
+              {
+                "definitionId": "fixture.conflict.first",
+                "count": 1
+              },
+              {
+                "definitionId": "fixture.aftermath.won",
+                "count": 1
+              },
+              {
+                "definitionId": "owner:680",
+                "count": 1
+              },
+              {
+                "definitionId": "held-junk-a",
+                "count": 1
+              },
+              {
+                "definitionId": "held-junk-b",
+                "count": 1
+              },
+              {
+                "definitionId": "filter-good",
+                "count": 1
+              },
+              {
+                "definitionId": "filter-bad",
+                "count": 3
+              },
+              {
+                "definitionId": "filter-income",
+                "count": 1
+              }
+            ]
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "handFilteringPreviews",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${source}"
+            }
+          ],
+          "as": "before"
+        },
+        {
+          "op": "set",
+          "path": "state.deckOrder.seat-human",
+          "value": [
+            "${pool3}",
+            "${pool2}",
+            "${pool1}",
+            "${pool0}"
+          ]
+        },
+        {
+          "op": "set",
+          "each": "state.instances[*ownerSeat=seat-narn&zone=hand||ownerSeat=seat-narn&zone=deck].$map:id",
+          "path": "state.instances.${item}.definitionId",
+          "value": "owner:1336"
+        },
+        {
+          "op": "invoke",
+          "method": "handFilteringPreviews",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${source}"
+            }
+          ],
+          "as": "after"
+        },
+        {
+          "op": "expect",
+          "path": "$after",
+          "equals": "${before}"
+        }
+      ]
+    },
+    {
+      "name": "contextual Imperial Telepaths filtering > leaves authority and RNG untouched and reproduces quotes after restart",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].race",
+          "value": "Centauri"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 15
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "each": "state.instances[*zone=support||zone=innerCircle].$map:id",
+          "path": "state.instances.${item}.rotated",
+          "value": true
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "ambassador"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${ambassador}.rotated",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "each": "state.instances[*ownerSeat=seat-human&zone=hand||ownerSeat=seat-human&zone=deck].$map:id",
+          "method": "moveZone",
+          "args": [
+            {
+              "$ref": "state.instances.${item}"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.deckOrder.seat-human",
+          "value": []
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:680",
+          "zone": "support",
+          "set": {
+            "marks": {}
+          },
+          "as": "source"
+        },
+        {
+          "op": "defineCard",
+          "id": "held-junk-a",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "held-junk-a",
+            "personalityKey": "held-junk-a",
+            "identityClass": "unique",
+            "printedCost": 0,
+            "printedRace": "Centauri",
+            "printedAbilities": {
+              "diplomacy": 0
+            },
+            "boldTraits": [],
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "held-junk-a",
+          "zone": "hand",
+          "set": {
+            "marks": {}
+          },
+          "as": "junk0"
+        },
+        {
+          "op": "defineCard",
+          "id": "held-junk-b",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "held-junk-b",
+            "personalityKey": "held-junk-b",
+            "identityClass": "unique",
+            "printedCost": 0,
+            "printedRace": "Centauri",
+            "printedAbilities": {
+              "diplomacy": 0
+            },
+            "boldTraits": [],
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "held-junk-b",
+          "zone": "hand",
+          "set": {
+            "marks": {}
+          },
+          "as": "junk1"
+        },
+        {
+          "op": "defineCard",
+          "id": "filter-good",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "filter-good",
+            "personalityKey": "filter-good",
+            "identityClass": "unique",
+            "printedCost": 0,
+            "printedRace": "Centauri",
+            "printedAbilities": {
+              "diplomacy": 10
+            },
+            "boldTraits": [],
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "filter-good",
+          "zone": "deck",
+          "set": {
+            "marks": {}
+          },
+          "as": "pool0"
+        },
+        {
+          "op": "defineCard",
+          "id": "filter-bad",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "filter-bad",
+            "personalityKey": "filter-bad",
+            "identityClass": "unique",
+            "printedCost": 0,
+            "printedRace": "Centauri",
+            "printedAbilities": {
+              "diplomacy": 0
+            },
+            "boldTraits": [],
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "filter-bad",
+          "zone": "deck",
+          "set": {
+            "marks": {}
+          },
+          "as": "pool1"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "filter-bad",
+          "zone": "deck",
+          "set": {
+            "marks": {}
+          },
+          "as": "pool2"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "filter-bad",
+          "zone": "deck",
+          "set": {
+            "marks": {}
+          },
+          "as": "pool3"
+        },
+        {
+          "op": "set",
+          "path": "state.deckOrder.seat-human",
+          "value": [
+            "${pool0}",
+            "${pool1}",
+            "${pool2}",
+            "${pool3}"
+          ]
+        },
+        {
+          "op": "defineCard",
+          "id": "filter-income",
+          "from": "fixture.conflict.diplomacy",
+          "set": {
+            "identityKey": "filter-income",
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "conflict.dip-win-inf-1"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "filter-income",
+          "zone": "support",
+          "set": {
+            "marks": {}
+          },
+          "as": "card"
+        },
+        {
+          "op": "serial",
+          "as": "conflictSerial"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${conflictSerial}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "diplomacy",
+              "cardInstanceId": "${card}",
+              "revealedCardId": null,
+              "behaviorId": "conflict.dip-win-inf-1",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 4,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.submittedDeckLists.seat-human",
+          "value": {
+            "factionRace": "Centauri",
+            "cards": [
+              {
+                "definitionId": "fixture.human.ambassador",
+                "count": 1
+              },
+              {
+                "definitionId": "fixture.human.diplomat",
+                "count": 2
+              },
+              {
+                "definitionId": "fixture.human.cruiser",
+                "count": 2
+              },
+              {
+                "definitionId": "fixture.human.officer",
+                "count": 2
+              },
+              {
+                "definitionId": "fixture.human.veteran",
+                "count": 2
+              },
+              {
+                "definitionId": "fixture.human.zero-cost",
+                "count": 2
+              },
+              {
+                "definitionId": "fixture.human.ability-four",
+                "count": 2
+              },
+              {
+                "definitionId": "fixture.human.outpost",
+                "count": 2
+              },
+              {
+                "definitionId": "fixture.human.ministry",
+                "count": 1
+              },
+              {
+                "definitionId": "fixture.human.aide",
+                "count": 1
+              },
+              {
+                "definitionId": "fixture.human.training",
+                "count": 1
+              },
+              {
+                "definitionId": "fixture.event.gain-one",
+                "count": 1
+              },
+              {
+                "definitionId": "fixture.event.spend-three",
+                "count": 1
+              },
+              {
+                "definitionId": "fixture.event.lose-two",
+                "count": 1
+              },
+              {
+                "definitionId": "fixture.event.transfer-one",
+                "count": 1
+              },
+              {
+                "definitionId": "fixture.event.direct-damage",
+                "count": 1
+              },
+              {
+                "definitionId": "fixture.event.direct-damage-five",
+                "count": 1
+              },
+              {
+                "definitionId": "fixture.event.boost",
+                "count": 1
+              },
+              {
+                "definitionId": "fixture.event.double",
+                "count": 1
+              },
+              {
+                "definitionId": "fixture.event.strife",
+                "count": 1
+              },
+              {
+                "definitionId": "fixture.event.reverse-gain",
+                "count": 1
+              },
+              {
+                "definitionId": "fixture.event.reverse-build",
+                "count": 1
+              },
+              {
+                "definitionId": "fixture.event.power",
+                "count": 1
+              },
+              {
+                "definitionId": "fixture.event.babylon",
+                "count": 1
+              },
+              {
+                "definitionId": "fixture.event.shadow-war",
+                "count": 1
+              },
+              {
+                "definitionId": "fixture.event.war",
+                "count": 1
+              },
+              {
+                "definitionId": "fixture.event.trade",
+                "count": 1
+              },
+              {
+                "definitionId": "fixture.event.vote",
+                "count": 1
+              },
+              {
+                "definitionId": "fixture.event.isa",
+                "count": 1
+              },
+              {
+                "definitionId": "fixture.event.civil-war",
+                "count": 1
+              },
+              {
+                "definitionId": "fixture.event.end-civil-war",
+                "count": 1
+              },
+              {
+                "definitionId": "fixture.event.force-war",
+                "count": 1
+              },
+              {
+                "definitionId": "fixture.event.replace",
+                "count": 1
+              },
+              {
+                "definitionId": "fixture.event.cancel",
+                "count": 1
+              },
+              {
+                "definitionId": "fixture.conflict.diplomacy",
+                "count": 1
+              },
+              {
+                "definitionId": "fixture.conflict.military",
+                "count": 1
+              },
+              {
+                "definitionId": "fixture.conflict.first",
+                "count": 1
+              },
+              {
+                "definitionId": "fixture.aftermath.won",
+                "count": 1
+              },
+              {
+                "definitionId": "owner:680",
+                "count": 1
+              },
+              {
+                "definitionId": "held-junk-a",
+                "count": 1
+              },
+              {
+                "definitionId": "held-junk-b",
+                "count": 1
+              },
+              {
+                "definitionId": "filter-good",
+                "count": 1
+              },
+              {
+                "definitionId": "filter-bad",
+                "count": 3
+              },
+              {
+                "definitionId": "filter-income",
+                "count": 1
+              }
+            ]
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "before"
+        },
+        {
+          "op": "invoke",
+          "method": "handFilteringPreviews",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${source}"
+            }
+          ],
+          "as": "quote"
+        },
+        {
+          "op": "expect",
+          "path": "$quote.length",
+          "greaterThan": 0
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "after"
+        },
+        {
+          "op": "expect",
+          "path": "$after",
+          "equals": "${before}"
+        },
+        {
+          "op": "restart",
+          "as": "copy"
+        },
+        {
+          "op": "invoke",
+          "method": "handFilteringPreviews",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${source}"
+            }
+          ],
+          "as": "copyQuote"
+        },
+        {
+          "op": "expect",
+          "path": "$copyQuote",
+          "equals": "${quote}"
+        }
+      ]
+    }
+  ],
+  "outOfScope": [
+    {
+      "name": "two-card probabilities from authorized deck knowledge > weights draws without replacement and retains every pair's probability mass",
+      "reason": "never builds an engine: checks the HeuristicAgent's deck-knowledge probability helpers (remainingDeckKnowledge, drawPairProbabilities), not an engine behaviour"
+    },
+    {
+      "name": "two-card probabilities from authorized deck knowledge > matches exhaustive permutations with inspected top, bottom and gaps",
+      "reason": "never builds an engine: checks the HeuristicAgent's deck-knowledge probability helpers against enumerated permutations, not an engine behaviour"
+    },
+    {
+      "name": "two-card probabilities from authorized deck knowledge > withholds estimates for uncertain composition",
+      "reason": "asserts a HeuristicAgent score (computer player), not an engine behaviour; the case vocabulary has no agent op"
+    },
+    {
+      "name": "contextual Imperial Telepaths filtering > activates for useful draws and declines an irrelevant remaining pool",
+      "reason": "asserts HeuristicAgent scores (computer player), not an engine behaviour; the case vocabulary has no agent op"
+    },
+    {
+      "name": "contextual Imperial Telepaths filtering > changes the value of the same pool when its abilities no longer help the current board",
+      "reason": "asserts HeuristicAgent scores (computer player), not an engine behaviour; the case vocabulary has no agent op"
+    },
+    {
+      "name": "contextual Imperial Telepaths filtering > does not credit an otherwise strong drawn character barred by native participation rules",
+      "reason": "pairs an engine preview read with HeuristicAgent scores (computer player); the case vocabulary has no agent op"
+    },
+    {
+      "name": "contextual Imperial Telepaths filtering > recruits with a useful expected filter and selects a sponsor without sacrificing needed readiness",
+      "reason": "asserts HeuristicAgent scores and a HeuristicAgent decision (computer player); the case vocabulary has no agent op"
+    },
+    {
+      "name": "contextual Imperial Telepaths filtering > computes the expected retained-hand gain, rather than taking the best unknown draw",
+      "reason": "asserts HeuristicAgent scores (computer player), not an engine behaviour; the case vocabulary has no agent op"
+    },
+    {
+      "name": "contextual Imperial Telepaths filtering > keeps unsupported future outcomes in the probability mass and follows that policy after revealing them",
+      "reason": "asserts HeuristicAgent scores and decisions (computer player); the case vocabulary has no agent op"
+    },
+    {
+      "name": "contextual Imperial Telepaths filtering > conditions its estimate on inspected top cards",
+      "reason": "asserts HeuristicAgent scores (computer player), not an engine behaviour; the case vocabulary has no agent op"
+    },
+    {
+      "name": "contextual Imperial Telepaths filtering > avoids the native failed-draw sacrifice/forfeit risk with 0 cards",
+      "reason": "asserts HeuristicAgent scores (computer player), not an engine behaviour; the case vocabulary has no agent op"
+    },
+    {
+      "name": "contextual Imperial Telepaths filtering > avoids the native failed-draw sacrifice/forfeit risk with 1 cards",
+      "reason": "asserts HeuristicAgent scores (computer player), not an engine behaviour; the case vocabulary has no agent op"
+    },
+    {
+      "name": "contextual Imperial Telepaths filtering > does not use the ability when all drawn cards must immediately be bottomed",
+      "reason": "asserts a HeuristicAgent score (computer player), not an engine behaviour; the case vocabulary has no agent op"
+    },
+    {
+      "name": "contextual Imperial Telepaths filtering > keeps unsupported existing cards rather than assuming they are worthless",
+      "reason": "asserts a HeuristicAgent score (computer player), not an engine behaviour; the case vocabulary has no agent op"
+    },
+    {
+      "name": "contextual Imperial Telepaths filtering > recognizes native identity blocking on otherwise useful draws",
+      "reason": "asserts a HeuristicAgent score (computer player), not an engine behaviour; the case vocabulary has no agent op"
+    },
+    {
+      "name": "contextual Imperial Telepaths filtering > completes native draw and all three bottom decisions while retaining the useful option",
+      "reason": "drives the bottom decisions with HeuristicAgent.decide (computer player); the case vocabulary has no agent op"
+    },
+    {
+      "name": "contextual Imperial Telepaths filtering > withholds detailed forecasts on concealed boards",
+      "reason": "asserts a HeuristicAgent coverage (computer player) alongside the engine read; the case vocabulary has no agent op"
+    }
+  ]
+}

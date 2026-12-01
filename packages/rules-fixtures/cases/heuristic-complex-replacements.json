@@ -1,0 +1,682 @@
+{
+ "schema": "b5.engine-case.v1",
+ "source": "packages/rules-fixtures/src/heuristic-complex-replacements.test.ts",
+ "tests": [
+  {
+   "name": "complex native replacement planning > withholds complex quotes for concealed board effects",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 30
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "value": 40
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+     "as": "target"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.definitionId",
+     "value": "owner:562"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].race",
+     "value": "Narn"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:564",
+     "zone": "hand",
+     "as": "source",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:1664",
+     "zone": "support",
+     "as": "hidden",
+     "set": {
+      "marks": {},
+      "faceDown": true
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "invoke",
+     "method": "promptAction",
+     "args": [
+      false
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human.pending.decision.options[id=replace:${target}:${source}].replacement.plans",
+     "absent": true
+    }
+   ]
+  },
+  {
+   "name": "complex native replacement planning > does not inspect private opponent cards or future deck order",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 30
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "value": 40
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+     "as": "target"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.definitionId",
+     "value": "owner:562"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].race",
+     "value": "Narn"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:564",
+     "zone": "hand",
+     "as": "source",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "invoke",
+     "method": "promptAction",
+     "args": [
+      false
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-human.pending.decision.options[id=replace:${target}:${source}].replacement",
+     "as": "a"
+    },
+    {
+     "op": "merge",
+     "each": "state.instances[*ownerSeat=seat-narn&zone=hand||ownerSeat=seat-narn&zone=deck].$map:id",
+     "path": "state.instances.${item}",
+     "value": {
+      "definitionId": "owner:1664",
+      "secretKey": "private-changed"
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.deckOrder.seat-narn",
+     "value": [
+      "inst-127",
+      "inst-123",
+      "inst-137",
+      "inst-153",
+      "inst-121",
+      "inst-109",
+      "inst-159",
+      "inst-141",
+      "inst-177",
+      "inst-161",
+      "inst-129",
+      "inst-169",
+      "inst-113",
+      "inst-149",
+      "inst-167",
+      "inst-163",
+      "inst-107",
+      "inst-119",
+      "inst-147",
+      "inst-95",
+      "inst-179",
+      "inst-151",
+      "inst-101",
+      "inst-117",
+      "inst-173",
+      "inst-139",
+      "inst-157",
+      "inst-175",
+      "inst-115",
+      "inst-133",
+      "inst-125",
+      "inst-143",
+      "inst-155",
+      "inst-131",
+      "inst-135",
+      "inst-145",
+      "inst-97",
+      "inst-171",
+      "inst-111",
+      "inst-103",
+      "inst-165"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "invoke",
+     "method": "promptAction",
+     "args": [
+      false
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human.pending.decision.options[id=replace:${target}:${source}].replacement",
+     "equals": "${a}"
+    }
+   ]
+  },
+  {
+   "name": "complex native replacement planning > bounds public transfer candidates without truncating the native choice",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 30
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "value": 40
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+     "as": "target"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.definitionId",
+     "value": "owner:562"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].race",
+     "value": "Narn"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:564",
+     "zone": "hand",
+     "as": "source",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.marks.destiny",
+     "value": 2
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.marks.doom",
+     "value": 2
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.marks.strife",
+     "value": 2
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.marks.conspiracy",
+     "value": 2
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.marks.shadow",
+     "value": 2
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.marks.vorlon",
+     "value": 2
+    },
+    {
+     "op": "for",
+     "over": {
+      "i": [
+       0,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       7,
+       8,
+       9
+      ]
+     },
+     "steps": [
+      {
+       "op": "inject",
+       "seat": "seat-human",
+       "definition": "owner:1655",
+       "zone": "support",
+       "set": {
+        "marks": {},
+        "attachedTo": "${target}"
+       }
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "invoke",
+     "method": "promptAction",
+     "args": [
+      false
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human.pending.decision.options[id=replace:${target}:${source}].replacement.plans.length",
+     "greaterThan": 1
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human.pending.decision.options[id=replace:${target}:${source}].replacement.plans.length",
+     "atMost": 16
+    },
+    {
+     "op": "invoke",
+     "method": "replacementTransferOptions",
+     "args": [
+      {
+       "$ref": "state.instances.${target}"
+      }
+     ],
+     "as": "opts"
+    },
+    {
+     "op": "expect",
+     "path": "$opts.length",
+     "greaterThan": 16
+    }
+   ]
+  },
+  {
+   "name": "complex native replacement planning > handles public reversal receipts containing global and ISA-relay attachment state",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 30
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "value": 40
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+     "as": "target"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.definitionId",
+     "value": "owner:562"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].race",
+     "value": "Narn"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:564",
+     "zone": "hand",
+     "as": "source",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${target}.entryGeneration",
+     "as": "gen"
+    },
+    {
+     "op": "push",
+     "path": "state.operations",
+     "value": {
+      "id": "public-receipt",
+      "kind": "eventZoneChange",
+      "seatId": "seat-human",
+      "amount": 1,
+      "discardedEnhancement": {
+       "zone": "support",
+       "attachedTo": null,
+       "uncontrolledGlobal": true,
+       "isaEnhancementRelay": {
+        "hostId": "${target}",
+        "hostGeneration": "${gen}"
+       }
+      }
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "invoke",
+     "method": "promptAction",
+     "args": [
+      false
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human.pending.decision.options[id=replace:${target}:${source}].replacement.fullyModeled",
+     "equals": true
+    }
+   ]
+  },
+  {
+   "name": "complex native replacement planning > quotes native entry-purge settlement for Hedronn to Coplann",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 30
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "value": 40
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+     "as": "target"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.definitionId",
+     "value": "owner:628"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].race",
+     "value": "Minbari"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:281",
+     "zone": "hand",
+     "as": "source",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].race",
+     "value": "Minbari"
+    },
+    {
+     "op": "invoke",
+     "method": "complexReplacementPreview",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.instances.${target}"
+      },
+      {
+       "$ref": "state.instances.${source}"
+      },
+      false
+     ],
+     "as": "q"
+    },
+    {
+     "op": "expect",
+     "path": "$q.fullyModeled",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "$q.plans.length",
+     "greaterThan": 0
+    }
+   ]
+  },
+  {
+   "name": "complex native replacement planning > quotes native entry-purge settlement for Londo Mollari to Prime Minister Mollari",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 30
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "value": 40
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+     "as": "target"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.definitionId",
+     "value": "owner:818"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].race",
+     "value": "Centauri"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1133",
+     "zone": "hand",
+     "as": "source",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].race",
+     "value": "Centauri"
+    },
+    {
+     "op": "invoke",
+     "method": "complexReplacementPreview",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.instances.${target}"
+      },
+      {
+       "$ref": "state.instances.${source}"
+      },
+      false
+     ],
+     "as": "q"
+    },
+    {
+     "op": "expect",
+     "path": "$q.fullyModeled",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "$q.plans.length",
+     "greaterThan": 0
+    }
+   ]
+  }
+ ],
+ "outOfScope": [
+  {
+   "name": "complex native replacement planning > models optional transfer plans without mutating authority and preserves useful marks",
+   "reason": "chooses its replacement option with HeuristicAgent.decide (a computer-player decision), so it is not an engine test"
+  },
+  {
+   "name": "complex native replacement planning > can discard harmful Doom while retaining Destiny instead of transferring everything",
+   "reason": "chooses its replacement option with HeuristicAgent.decide (a computer-player decision), so it is not an engine test"
+  },
+  {
+   "name": "complex native replacement planning > evaluates choice-dependent aftermath transfers and drops a harmful attachment",
+   "reason": "chooses its replacement option with HeuristicAgent.decide (a computer-player decision), so it is not an engine test"
+  },
+  {
+   "name": "complex native replacement planning > does not buy a stronger body for an opponent merely because its printed abilities improve",
+   "reason": "asserts HeuristicAgent.decide returns pass, a computer-player decision"
+  },
+  {
+   "name": "complex native replacement planning > can replace a foreign target when stripping its large public bonuses outweighs the incoming gift",
+   "reason": "chooses its replacement option with HeuristicAgent.decide (a computer-player decision), so it is not an engine test"
+  },
+  {
+   "name": "complex native replacement planning > prices the loss of current participation instead of abandoning a winning conflict",
+   "reason": "asserts HeuristicAgent.decide returns pass, a computer-player decision"
+  },
+  {
+   "name": "complex native replacement planning > resumes identical transfer choices from a snapshot",
+   "reason": "chooses its replacement option with HeuristicAgent.decide (a computer-player decision), so it is not an engine test on two engines"
+  },
+  {
+   "name": "complex native replacement planning > matches native foreign mark disposal rather than granting the opponent transferred marks",
+   "reason": "chooses its replacement option with HeuristicAgent.decide (a computer-player decision), so it is not an engine test"
+  },
+  {
+   "name": "complex native replacement planning > predicts the settled native power, abilities and marks of the selected transfer plan",
+   "reason": "chooses its replacement option with HeuristicAgent.decide (a computer-player decision), so it is not an engine test"
+  },
+  {
+   "name": "complex native replacement planning > resumes public discard ordering when a replacement drops multiple attachments",
+   "reason": "chooses its replacement option with HeuristicAgent.decide (a computer-player decision), so it is not an engine test"
+  }
+ ]
+}

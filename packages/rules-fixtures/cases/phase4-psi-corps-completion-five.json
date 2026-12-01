@@ -101,29 +101,19 @@
      "equals": true
     },
     {
-     "op": "bind",
-     "as": "dA54",
-     "path": "state.conflicts[*cardInstanceId=${first}].length"
-    },
-    {
-     "op": "bind",
-     "as": "dB54",
-     "path": "state.instances[*id=${first}&zone=discard].length"
-    },
-    {
-     "op": "bind",
-     "as": "dOr54",
-     "value": {
-      "$add": [
-       "${dA54}",
-       "${dB54}"
-      ]
-     }
-    },
-    {
      "op": "expect",
-     "path": "$dOr54",
-     "atLeast": 1
+     "anyOf": [
+      {
+       "path": "state.conflicts",
+       "some": {
+        "cardInstanceId": "${first}"
+       }
+      },
+      {
+       "path": "state.instances.${first}.zone",
+       "equals": "discard"
+      }
+     ]
     },
     {
      "op": "bind",
@@ -12601,18 +12591,11 @@
     },
     {
      "op": "expect",
-     "path": "state.operations[*conflictId=${pcid}&kind in ${kinds}]",
-     "length": 2
-    },
-    {
-     "op": "expect",
-     "path": "state.operations[*conflictId=${pcid}&kind in ${kinds}].$map:kind",
-     "contains": "readyLock"
-    },
-    {
-     "op": "expect",
-     "path": "state.operations[*conflictId=${pcid}&kind in ${kinds}].$map:kind",
-     "contains": "forcedRotation"
+     "path": "state.operations[*conflictId=${pcid}&kind in ${kinds}].$map:kind.$sorted",
+     "equals": [
+      "forcedRotation",
+      "readyLock"
+     ]
     },
     {
      "op": "invoke",
@@ -12750,29 +12733,19 @@
      "equals": true
     },
     {
-     "op": "bind",
-     "as": "dA54",
-     "path": "state.conflicts[*cardInstanceId=${first}].length"
-    },
-    {
-     "op": "bind",
-     "as": "dB54",
-     "path": "state.instances[*id=${first}&zone=discard].length"
-    },
-    {
-     "op": "bind",
-     "as": "dOr54",
-     "value": {
-      "$add": [
-       "${dA54}",
-       "${dB54}"
-      ]
-     }
-    },
-    {
      "op": "expect",
-     "path": "$dOr54",
-     "atLeast": 1
+     "anyOf": [
+      {
+       "path": "state.conflicts",
+       "some": {
+        "cardInstanceId": "${first}"
+       }
+      },
+      {
+       "path": "state.instances.${first}.zone",
+       "equals": "discard"
+      }
+     ]
     },
     {
      "op": "bind",

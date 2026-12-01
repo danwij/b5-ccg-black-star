@@ -1,0 +1,1770 @@
+{
+ "schema": "b5.engine-case.v1",
+ "source": "packages/rules-fixtures/src/phase4-successors-five.test.ts",
+ "tests": [
+  {
+   "name": "Successors / R1 replacement, attacks, draw; R2:p32:e4,p124:e2 > owner:382 native entry and material result",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "successors-five-fixtures#successorSetup",
+     "args": [
+      "owner:382"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "as": "cost"
+    },
+    {
+     "op": "invoke",
+     "method": "moveZone",
+     "args": [
+      {
+       "$ref": "state.instances.${priorId}"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${sourceId}",
+     "prefix": "modifier",
+     "phase": "action",
+     "opportunitySeat": true
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "decline"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "decline"
+    },
+    {
+     "op": "bind",
+     "path": "catalog[\"owner:382\"].printedCost",
+     "as": "printed"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": {
+      "$add": [
+       "${cost}",
+       "${printed}"
+      ]
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${sourceId}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "bind",
+     "path": "catalog[\"fixture.human.officer\"].printedMarks.conspiracy",
+     "as": "offC",
+     "default": 0
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${targetId}.entryGeneration",
+     "as": "gen"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${targetId}.marks.conspiracy",
+     "value": {
+      "$add": [
+       {
+        "$max": [
+         3,
+         "${offC}"
+        ]
+       },
+       {
+        "$mul": [
+         "${offC}",
+         -1
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${targetId}.rotated",
+     "value": true
+    },
+    {
+     "op": "push",
+     "path": "state.conflicts[id=${conflictId}].commitments",
+     "value": {
+      "instanceId": "${targetId}",
+      "entryGeneration": "${gen}",
+      "seatId": "seat-narn",
+      "sideSeat": "seat-narn",
+      "role": "support",
+      "sourceAbility": "intrigue",
+      "asAbility": "intrigue"
+     }
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "attack:${sourceId}:${targetId}:${conflictId}",
+     "prefix": "modifier",
+     "phase": "action",
+     "opportunitySeat": true
+    },
+    {
+     "op": "expect",
+     "path": "state.attackHistory[-1].completed",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.attackHistory[-1].damage",
+     "equals": {
+      "$add": [
+       9,
+       {
+        "$max": [
+         3,
+         "${offC}"
+        ]
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "Successors / R1 replacement, attacks, draw; R2:p32:e4,p124:e2 > owner:439 native entry and material result",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "successors-five-fixtures#successorSetup",
+     "args": [
+      "owner:439"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "as": "cost"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${sourceId}",
+     "prefix": "modifier",
+     "phase": "action",
+     "opportunitySeat": true
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "decline"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "decline"
+    },
+    {
+     "op": "bind",
+     "path": "catalog[\"owner:439\"].printedCost",
+     "as": "printed"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": {
+      "$add": [
+       "${cost}",
+       "${printed}"
+      ]
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${sourceId}.zone",
+     "equals": "innerCircle"
+    },
+    {
+     "op": "invoke",
+     "method": "assistantFor",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.instances.${sourceId}"
+      }
+     ],
+     "as": "assist"
+    },
+    {
+     "op": "expect",
+     "path": "$assist",
+     "equals": true
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sourceId}.leaderOf",
+     "value": "${fleetId}"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${sourceId}"
+      },
+      {
+       "$card": "owner:439"
+      },
+      "leadership",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "lead"
+    },
+    {
+     "op": "expect",
+     "path": "$lead",
+     "equals": 3
+    }
+   ]
+  },
+  {
+   "name": "Successors / R1 replacement, attacks, draw; R2:p32:e4,p124:e2 > owner:811 native entry and material result",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "successors-five-fixtures#successorSetup",
+     "args": [
+      "owner:811"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "replace:${priorId}:${sourceId}",
+     "prefix": "modifier",
+     "phase": "action",
+     "opportunitySeat": true
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${priorId}.zone",
+     "equals": "removed"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${sourceId}.marks.destiny",
+     "equals": 2
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${sourceId}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "bind",
+     "path": "catalog[\"fixture.human.officer\"].printedMarks.conspiracy",
+     "as": "offC",
+     "default": 0
+    },
+    {
+     "op": "invoke",
+     "method": "cannotDeclareAttack",
+     "args": [
+      {
+       "$ref": "state.instances.${sourceId}"
+      }
+     ],
+     "as": "cda"
+    },
+    {
+     "op": "expect",
+     "path": "$cda",
+     "equals": true
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${sourceId}",
+     "prefix": "modifier",
+     "phase": "action",
+     "opportunitySeat": true
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${sourceId}.rotated",
+     "equals": true
+    },
+    {
+     "op": "bind",
+     "path": "state.turn",
+     "as": "turn"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].typedSponsorshipDiscounts[-1]",
+     "partial": {
+      "amount": 2,
+      "cardType": "enhancement",
+      "turn": "${turn}"
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "typedSponsorshipMatches",
+     "args": [
+      {
+       "$card": "owner:1180"
+      },
+      {
+       "$path": "state.factions[seatId=seat-human].typedSponsorshipDiscounts[-1]"
+      }
+     ],
+     "as": "m1"
+    },
+    {
+     "op": "expect",
+     "path": "$m1",
+     "equals": true
+    },
+    {
+     "op": "invoke",
+     "method": "typedSponsorshipMatches",
+     "args": [
+      {
+       "$card": "fixture.human.officer"
+      },
+      {
+       "$path": "state.factions[seatId=seat-human].typedSponsorshipDiscounts[-1]"
+      }
+     ],
+     "as": "m2"
+    },
+    {
+     "op": "expect",
+     "path": "$m2",
+     "equals": false
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "value": 30
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${targetId}.marks.conspiracy",
+     "value": {
+      "$max": [
+       0,
+       {
+        "$add": [
+         2,
+         {
+          "$mul": [
+           "${offC}",
+           -1
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "targetedMarkRequirementMet",
+     "args": [
+      "seat-narn",
+      {
+       "mark": "conspiracy",
+       "amount": 1
+      },
+      "seat-human",
+      true
+     ],
+     "as": "t1"
+    },
+    {
+     "op": "expect",
+     "path": "$t1",
+     "equals": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${targetId}.marks.conspiracy",
+     "value": {
+      "$max": [
+       0,
+       {
+        "$add": [
+         3,
+         {
+          "$mul": [
+           "${offC}",
+           -1
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "targetedMarkRequirementMet",
+     "args": [
+      "seat-narn",
+      {
+       "mark": "conspiracy",
+       "amount": 1
+      },
+      "seat-human",
+      true
+     ],
+     "as": "t2"
+    },
+    {
+     "op": "expect",
+     "path": "$t2",
+     "equals": true
+    }
+   ]
+  },
+  {
+   "name": "Successors / R1 replacement, attacks, draw; R2:p32:e4,p124:e2 > owner:810 native entry and material result",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "successors-five-fixtures#successorSetup",
+     "args": [
+      "owner:810"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "replace:${priorId}:${sourceId}",
+     "prefix": "modifier",
+     "phase": "action",
+     "opportunitySeat": true
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${priorId}.zone",
+     "equals": "removed"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${sourceId}.marks.destiny",
+     "equals": 2
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${sourceId}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.successor.mercenary",
+     "from": "fixture.human.officer",
+     "set": {
+      "identityKey": "fixture.successor.mercenary",
+      "boldTraits": [
+       "Mercenary."
+      ]
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${ownId}.definitionId",
+     "value": "fixture.successor.mercenary"
+    },
+    {
+     "op": "invoke",
+     "method": "effectiveBoldTraits",
+     "args": [
+      {
+       "$ref": "state.instances.${ownId}"
+      }
+     ],
+     "as": "ebt1"
+    },
+    {
+     "op": "expect",
+     "path": "$ebt1.$json",
+     "matches": "^(?![\\s\\S]*\"mercenary\\.?\")",
+     "flags": "i"
+    },
+    {
+     "op": "invoke",
+     "method": "targetedMarkRequirementMet",
+     "args": [
+      "seat-narn",
+      {
+       "mark": "conspiracy",
+       "amount": 1
+      },
+      "seat-human",
+      true
+     ],
+     "as": "t1"
+    },
+    {
+     "op": "expect",
+     "path": "$t1",
+     "equals": false
+    },
+    {
+     "op": "invoke",
+     "method": "targetedMarkRequirementMet",
+     "args": [
+      "seat-narn",
+      {
+       "mark": "conspiracy",
+       "amount": 1
+      },
+      "seat-human",
+      false
+     ],
+     "as": "t2"
+    },
+    {
+     "op": "expect",
+     "path": "$t2",
+     "equals": true
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.${sourceId}"
+      },
+      "discard"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "effectiveBoldTraits",
+     "args": [
+      {
+       "$ref": "state.instances.${ownId}"
+      }
+     ],
+     "as": "ebt2"
+    },
+    {
+     "op": "expect",
+     "path": "$ebt2.$json",
+     "matches": "[\\s\\S]*\"mercenary\\.?\"",
+     "flags": "i"
+    }
+   ]
+  },
+  {
+   "name": "Successors / R1 replacement, attacks, draw; R2:p32:e4,p124:e2 > owner:382 resumes every choice",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "successors-five-fixtures#successorSetup",
+     "args": [
+      "owner:382"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "as": "cost"
+    },
+    {
+     "op": "invoke",
+     "method": "moveZone",
+     "args": [
+      {
+       "$ref": "state.instances.${priorId}"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${sourceId}",
+     "prefix": "modifier",
+     "phase": "action",
+     "opportunitySeat": true
+    },
+    {
+     "op": "restart"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "decline"
+    },
+    {
+     "op": "restart"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "decline"
+    },
+    {
+     "op": "bind",
+     "path": "catalog[\"owner:382\"].printedCost",
+     "as": "printed"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": {
+      "$add": [
+       "${cost}",
+       "${printed}"
+      ]
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${sourceId}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "bind",
+     "path": "catalog[\"fixture.human.officer\"].printedMarks.conspiracy",
+     "as": "offC",
+     "default": 0
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${targetId}.entryGeneration",
+     "as": "gen"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${targetId}.marks.conspiracy",
+     "value": {
+      "$add": [
+       {
+        "$max": [
+         3,
+         "${offC}"
+        ]
+       },
+       {
+        "$mul": [
+         "${offC}",
+         -1
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${targetId}.rotated",
+     "value": true
+    },
+    {
+     "op": "push",
+     "path": "state.conflicts[id=${conflictId}].commitments",
+     "value": {
+      "instanceId": "${targetId}",
+      "entryGeneration": "${gen}",
+      "seatId": "seat-narn",
+      "sideSeat": "seat-narn",
+      "role": "support",
+      "sourceAbility": "intrigue",
+      "asAbility": "intrigue"
+     }
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "attack:${sourceId}:${targetId}:${conflictId}",
+     "prefix": "modifier",
+     "phase": "action",
+     "opportunitySeat": true
+    },
+    {
+     "op": "expect",
+     "path": "state.attackHistory[-1].completed",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.attackHistory[-1].damage",
+     "equals": {
+      "$add": [
+       9,
+       {
+        "$max": [
+         3,
+         "${offC}"
+        ]
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "Successors / R1 replacement, attacks, draw; R2:p32:e4,p124:e2 > owner:439 resumes every choice",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "successors-five-fixtures#successorSetup",
+     "args": [
+      "owner:439"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "as": "cost"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${sourceId}",
+     "prefix": "modifier",
+     "phase": "action",
+     "opportunitySeat": true
+    },
+    {
+     "op": "restart"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "decline"
+    },
+    {
+     "op": "restart"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "decline"
+    },
+    {
+     "op": "bind",
+     "path": "catalog[\"owner:439\"].printedCost",
+     "as": "printed"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": {
+      "$add": [
+       "${cost}",
+       "${printed}"
+      ]
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${sourceId}.zone",
+     "equals": "innerCircle"
+    },
+    {
+     "op": "invoke",
+     "method": "assistantFor",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.instances.${sourceId}"
+      }
+     ],
+     "as": "assist"
+    },
+    {
+     "op": "expect",
+     "path": "$assist",
+     "equals": true
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sourceId}.leaderOf",
+     "value": "${fleetId}"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${sourceId}"
+      },
+      {
+       "$card": "owner:439"
+      },
+      "leadership",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "lead"
+    },
+    {
+     "op": "expect",
+     "path": "$lead",
+     "equals": 3
+    }
+   ]
+  },
+  {
+   "name": "Successors / R1 replacement, attacks, draw; R2:p32:e4,p124:e2 > owner:811 resumes every choice",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "successors-five-fixtures#successorSetup",
+     "args": [
+      "owner:811"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "replace:${priorId}:${sourceId}",
+     "prefix": "modifier",
+     "phase": "action",
+     "opportunitySeat": true
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${priorId}.zone",
+     "equals": "removed"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${sourceId}.marks.destiny",
+     "equals": 2
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${sourceId}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "bind",
+     "path": "catalog[\"fixture.human.officer\"].printedMarks.conspiracy",
+     "as": "offC",
+     "default": 0
+    },
+    {
+     "op": "invoke",
+     "method": "cannotDeclareAttack",
+     "args": [
+      {
+       "$ref": "state.instances.${sourceId}"
+      }
+     ],
+     "as": "cda"
+    },
+    {
+     "op": "expect",
+     "path": "$cda",
+     "equals": true
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${sourceId}",
+     "prefix": "modifier",
+     "phase": "action",
+     "opportunitySeat": true
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${sourceId}.rotated",
+     "equals": true
+    },
+    {
+     "op": "bind",
+     "path": "state.turn",
+     "as": "turn"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].typedSponsorshipDiscounts[-1]",
+     "partial": {
+      "amount": 2,
+      "cardType": "enhancement",
+      "turn": "${turn}"
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "typedSponsorshipMatches",
+     "args": [
+      {
+       "$card": "owner:1180"
+      },
+      {
+       "$path": "state.factions[seatId=seat-human].typedSponsorshipDiscounts[-1]"
+      }
+     ],
+     "as": "m1"
+    },
+    {
+     "op": "expect",
+     "path": "$m1",
+     "equals": true
+    },
+    {
+     "op": "invoke",
+     "method": "typedSponsorshipMatches",
+     "args": [
+      {
+       "$card": "fixture.human.officer"
+      },
+      {
+       "$path": "state.factions[seatId=seat-human].typedSponsorshipDiscounts[-1]"
+      }
+     ],
+     "as": "m2"
+    },
+    {
+     "op": "expect",
+     "path": "$m2",
+     "equals": false
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "value": 30
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${targetId}.marks.conspiracy",
+     "value": {
+      "$max": [
+       0,
+       {
+        "$add": [
+         2,
+         {
+          "$mul": [
+           "${offC}",
+           -1
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "targetedMarkRequirementMet",
+     "args": [
+      "seat-narn",
+      {
+       "mark": "conspiracy",
+       "amount": 1
+      },
+      "seat-human",
+      true
+     ],
+     "as": "t1"
+    },
+    {
+     "op": "expect",
+     "path": "$t1",
+     "equals": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${targetId}.marks.conspiracy",
+     "value": {
+      "$max": [
+       0,
+       {
+        "$add": [
+         3,
+         {
+          "$mul": [
+           "${offC}",
+           -1
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "targetedMarkRequirementMet",
+     "args": [
+      "seat-narn",
+      {
+       "mark": "conspiracy",
+       "amount": 1
+      },
+      "seat-human",
+      true
+     ],
+     "as": "t2"
+    },
+    {
+     "op": "expect",
+     "path": "$t2",
+     "equals": true
+    }
+   ]
+  },
+  {
+   "name": "Successors / R1 replacement, attacks, draw; R2:p32:e4,p124:e2 > owner:810 resumes every choice",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "successors-five-fixtures#successorSetup",
+     "args": [
+      "owner:810"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "replace:${priorId}:${sourceId}",
+     "prefix": "modifier",
+     "phase": "action",
+     "opportunitySeat": true
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${priorId}.zone",
+     "equals": "removed"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${sourceId}.marks.destiny",
+     "equals": 2
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${sourceId}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.successor.mercenary",
+     "from": "fixture.human.officer",
+     "set": {
+      "identityKey": "fixture.successor.mercenary",
+      "boldTraits": [
+       "Mercenary."
+      ]
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${ownId}.definitionId",
+     "value": "fixture.successor.mercenary"
+    },
+    {
+     "op": "invoke",
+     "method": "effectiveBoldTraits",
+     "args": [
+      {
+       "$ref": "state.instances.${ownId}"
+      }
+     ],
+     "as": "ebt1"
+    },
+    {
+     "op": "expect",
+     "path": "$ebt1.$json",
+     "matches": "^(?![\\s\\S]*\"mercenary\\.?\")",
+     "flags": "i"
+    },
+    {
+     "op": "invoke",
+     "method": "targetedMarkRequirementMet",
+     "args": [
+      "seat-narn",
+      {
+       "mark": "conspiracy",
+       "amount": 1
+      },
+      "seat-human",
+      true
+     ],
+     "as": "t1"
+    },
+    {
+     "op": "expect",
+     "path": "$t1",
+     "equals": false
+    },
+    {
+     "op": "invoke",
+     "method": "targetedMarkRequirementMet",
+     "args": [
+      "seat-narn",
+      {
+       "mark": "conspiracy",
+       "amount": 1
+      },
+      "seat-human",
+      false
+     ],
+     "as": "t2"
+    },
+    {
+     "op": "expect",
+     "path": "$t2",
+     "equals": true
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.${sourceId}"
+      },
+      "discard"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "effectiveBoldTraits",
+     "args": [
+      {
+       "$ref": "state.instances.${ownId}"
+      }
+     ],
+     "as": "ebt2"
+    },
+    {
+     "op": "expect",
+     "path": "$ebt2.$json",
+     "matches": "[\\s\\S]*\"mercenary\\.?\"",
+     "flags": "i"
+    }
+   ]
+  },
+  {
+   "name": "Successors / R1 replacement, attacks, draw; R2:p32:e4,p124:e2 > owner:810 cannot sponsor without its mandatory predecessor",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "successors-five-fixtures#successorSetup",
+     "args": [
+      "owner:810"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "moveZone",
+     "args": [
+      {
+       "$ref": "state.instances.${priorId}"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${sourceId}",
+     "prefix": "modifier",
+     "phase": "action",
+     "opportunitySeat": true,
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Successors / R1 replacement, attacks, draw; R2:p32:e4,p124:e2 > owner:811 cannot sponsor without its mandatory predecessor",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "successors-five-fixtures#successorSetup",
+     "args": [
+      "owner:811"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "moveZone",
+     "args": [
+      {
+       "$ref": "state.instances.${priorId}"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${sourceId}",
+     "prefix": "modifier",
+     "phase": "action",
+     "opportunitySeat": true,
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Successors / R1 replacement, attacks, draw; R2:p32:e4,p124:e2 > Garibaldi's optional replacement uses current Diplomacy and never transfers marks",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "successors-five-fixtures#successorSetup",
+     "args": [
+      "owner:382"
+     ]
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.alternate.garibaldi",
+     "from": "owner:900",
+     "set": {
+      "name": "M. Garibaldi, CEO",
+      "identityKey": "fixture.alternate.garibaldi",
+      "printedRace": "Human",
+      "printedAbilities": {
+       "diplomacy": 4
+      }
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${priorId}.definitionId",
+     "value": "fixture.alternate.garibaldi"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${priorId}.marks.doom",
+     "value": 4
+    },
+    {
+     "op": "invoke",
+     "method": "canNamedReplace",
+     "args": [
+      {
+       "$ref": "state.instances.${priorId}"
+      },
+      {
+       "$ref": "state.instances.${sourceId}"
+      }
+     ],
+     "as": "c1"
+    },
+    {
+     "op": "expect",
+     "path": "$c1",
+     "equals": false
+    },
+    {
+     "op": "merge",
+     "path": "state.instances.${priorId}.printedDelta",
+     "value": {
+      "diplomacy": -1
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "canNamedReplace",
+     "args": [
+      {
+       "$ref": "state.instances.${priorId}"
+      },
+      {
+       "$ref": "state.instances.${sourceId}"
+      }
+     ],
+     "as": "c2"
+    },
+    {
+     "op": "expect",
+     "path": "$c2",
+     "equals": true
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1180",
+     "zone": "support",
+     "as": "a"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${a}.attachedTo",
+     "value": "${priorId}"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "replace:${priorId}:${sourceId}",
+     "prefix": "modifier",
+     "phase": "action",
+     "opportunitySeat": true
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${a}.attachedTo",
+     "equals": "${sourceId}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${sourceId}.marks.destiny",
+     "equals": 0,
+     "default": 0
+    }
+   ]
+  },
+  {
+   "name": "Successors / R1 replacement, attacks, draw; R2:p32:e4,p124:e2 > Lochley gains promotion only when her ambassador sponsors her",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "successors-five-fixtures#successorSetup",
+     "args": [
+      "owner:439"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${hostId}.rotated",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${ownId}.zone",
+     "value": "innerCircle"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${sourceId}",
+     "prefix": "modifier",
+     "phase": "action",
+     "opportunitySeat": true
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "decline"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "decline"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${sourceId}.zone",
+     "equals": "support"
+    }
+   ]
+  },
+  {
+   "name": "Successors / R1 replacement, attacks, draw; R2:p32:e4,p124:e2 > Lochley's assistant text tracks either Ivanova in any faction",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "successors-five-fixtures#successorSetup",
+     "args": [
+      "owner:439"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "as": "cost"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${sourceId}",
+     "prefix": "modifier",
+     "phase": "action",
+     "opportunitySeat": true
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "decline"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "decline"
+    },
+    {
+     "op": "bind",
+     "path": "catalog[\"owner:439\"].printedCost",
+     "as": "printed"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": {
+      "$add": [
+       "${cost}",
+       "${printed}"
+      ]
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${sourceId}.zone",
+     "equals": "innerCircle"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:1437",
+     "zone": "support",
+     "as": "ivanova"
+    },
+    {
+     "op": "invoke",
+     "method": "assistantFor",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.instances.${sourceId}"
+      }
+     ],
+     "as": "a1"
+    },
+    {
+     "op": "expect",
+     "path": "$a1",
+     "equals": false
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.${ivanova}"
+      },
+      "discard"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "assistantFor",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.instances.${sourceId}"
+      }
+     ],
+     "as": "a2"
+    },
+    {
+     "op": "expect",
+     "path": "$a2",
+     "equals": true
+    }
+   ]
+  },
+  {
+   "name": "Successors / R1 replacement, attacks, draw; R2:p32:e4,p124:e2 > Lise's mercenary rotation bids two without applying ordinary influence",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "successors-five-fixtures#successorSetup",
+     "args": [
+      "owner:811"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "replace:${priorId}:${sourceId}",
+     "prefix": "modifier",
+     "phase": "action",
+     "opportunitySeat": true
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${priorId}.zone",
+     "equals": "removed"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${sourceId}.marks.destiny",
+     "equals": 2
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${sourceId}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.mercenary.bid",
+     "from": "fixture.human.officer",
+     "set": {
+      "identityKey": "fixture.mercenary.bid",
+      "boldTraits": [
+       "Mercenary."
+      ]
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${targetId}.definitionId",
+     "value": "fixture.mercenary.bid"
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "as": "before"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${sourceId}",
+     "prefix": "modifier",
+     "phase": "action",
+     "opportunitySeat": true
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "bid"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].mercenaryBids.${targetId}",
+     "equals": 2
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": "${before}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${sourceId}.rotated",
+     "equals": true
+    }
+   ]
+  },
+  {
+   "name": "Successors / R1 replacement, attacks, draw; R2:p32:e4,p124:e2 > Wush's optional draw requires same-turn support and an unneutralized source",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "successors-five-fixtures#successorSetup",
+     "args": [
+      "owner:1708"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "as": "cost"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${sourceId}",
+     "prefix": "modifier",
+     "phase": "action",
+     "opportunitySeat": true
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "decline"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "decline"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": {
+      "$add": [
+       "${cost}",
+       12
+      ]
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${sourceId}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "invoke",
+     "method": "freeDrawCounts",
+     "args": [
+      "seat-human"
+     ],
+     "as": "fd1"
+    },
+    {
+     "op": "expect",
+     "path": "$fd1.maximum",
+     "equals": 1
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "support:${sourceId}:${conflictId}",
+     "prefix": "modifier",
+     "phase": "action",
+     "opportunitySeat": true
+    },
+    {
+     "op": "invoke",
+     "method": "freeDrawCounts",
+     "args": [
+      "seat-human"
+     ],
+     "as": "fd2"
+    },
+    {
+     "op": "expect",
+     "path": "$fd2.maximum",
+     "equals": 2
+    },
+    {
+     "op": "invoke",
+     "method": "cleanupConflict",
+     "args": [
+      {
+       "$ref": "state.conflicts[id=${conflictId}]"
+      }
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "freeDrawCounts",
+     "args": [
+      "seat-human"
+     ],
+     "as": "fd3"
+    },
+    {
+     "op": "expect",
+     "path": "$fd3.maximum",
+     "equals": 2
+    },
+    {
+     "op": "bind",
+     "path": "state.turn",
+     "as": "turn0"
+    },
+    {
+     "op": "set",
+     "path": "state.turn",
+     "value": {
+      "$add": [
+       "${turn0}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "freeDrawCounts",
+     "args": [
+      "seat-human"
+     ],
+     "as": "fd4"
+    },
+    {
+     "op": "expect",
+     "path": "$fd4.maximum",
+     "equals": 1
+    },
+    {
+     "op": "set",
+     "path": "state.turn",
+     "value": "${turn0}"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sourceId}.neutralized",
+     "value": true
+    },
+    {
+     "op": "invoke",
+     "method": "freeDrawCounts",
+     "args": [
+      "seat-human"
+     ],
+     "as": "fd5"
+    },
+    {
+     "op": "expect",
+     "path": "$fd5.maximum",
+     "equals": 1
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sourceId}.neutralized",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.${sourceId}"
+      },
+      "discard"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "freeDrawCounts",
+     "args": [
+      "seat-human"
+     ],
+     "as": "fd6"
+    },
+    {
+     "op": "expect",
+     "path": "$fd6.maximum",
+     "equals": 1
+    }
+   ]
+  }
+ ],
+ "outOfScope": []
+}

@@ -3337,29 +3337,17 @@
           "option": "attack:${attacker}:${host}:other-conflict"
         },
         {
-          "op": "bind",
-          "as": "dmgCount",
-          "path": "state.instances[*id=${host}&normalDamage>0].length"
-        },
-        {
-          "op": "bind",
-          "as": "neutCount",
-          "path": "state.instances[*id=${host}&neutralized=true].length"
-        },
-        {
-          "op": "bind",
-          "as": "either",
-          "value": {
-            "$add": [
-              "${dmgCount}",
-              "${neutCount}"
-            ]
-          }
-        },
-        {
           "op": "expect",
-          "path": "$either",
-          "atLeast": 1
+          "anyOf": [
+            {
+              "path": "state.instances.${host}.normalDamage",
+              "greaterThan": 0
+            },
+            {
+              "path": "state.instances.${host}.neutralized",
+              "equals": true
+            }
+          ]
         }
       ]
     },

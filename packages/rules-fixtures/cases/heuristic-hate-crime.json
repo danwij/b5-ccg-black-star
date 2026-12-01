@@ -1,0 +1,78 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/heuristic-hate-crime.test.ts",
+  "tests": [
+    {
+      "name": "Hate Crime native outcome scoring > prices the native Babylon-loss prohibition as zero loss",
+      "steps": [
+        { "op": "base", "base": "action/human-narn" },
+        { "op": "set", "path": "state.factions[seatId=seat-human].influenceRating", "value": 15 },
+        { "op": "set", "path": "state.factions[seatId=seat-human].appliedInfluence", "value": 0 },
+        { "op": "set", "path": "state.factions[seatId=seat-narn].influenceRating", "value": 15 },
+        { "op": "set", "each": "state.instances[*zone=support||zone=innerCircle].$map:id", "path": "state.instances.${item}.rotated", "value": true },
+        { "op": "inject", "seat": "seat-human", "definition": "owner:622", "zone": "hand", "as": "source" },
+        { "op": "inject", "seat": "seat-human", "definition": "fixture.human.diplomat", "zone": "support", "as": "body" },
+        { "op": "inject", "seat": "seat-narn", "definition": "fixture.narn.diplomat", "zone": "support", "as": "target" },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [{ "$ref": "state" }, { "$ref": "state.instances.${body}" }, { "$card": "fixture.human.diplomat" }, "intrigue", { "$catalog": true }],
+          "as": "current"
+        },
+        { "op": "set", "path": "state.instances.${body}.printedDelta.intrigue", "value": { "$add": [15, { "$mul": ["${current}", -1] }] } },
+        { "op": "set", "path": "state.instances.${target}.rotated", "value": true },
+        { "op": "set", "path": "state.phase", "value": "conflict" },
+        { "op": "set", "path": "state.factions[seatId=seat-human].conflictDeclared", "value": false },
+        { "op": "invoke", "method": "turnOrder", "args": [], "as": "order" },
+        { "op": "bind", "as": "cursor", "path": "$order.$indexOf:seat-human" },
+        { "op": "set", "path": "state.cursor", "value": "${cursor}" },
+        { "op": "invoke", "method": "promptConflict", "args": [] },
+        { "op": "invoke", "method": "applyOps", "args": ["seat-human", { "$ref": "state.instances.${source}" }, [{ "op": "turnRule", "kind": "protect-babylon-loss" }], []] },
+        { "op": "invoke", "method": "promptConflict", "args": [] },
+        { "op": "expect", "path": "view.seat-human.pending.decision.options[id=declare:${source}].hateCrime", "every": { "outcomes": { "$every": { "babylonLoss": 0 } } } }
+      ]
+    }
+  ],
+  "outOfScope": [
+    {
+      "name": "Hate Crime native outcome scoring > quotes both thresholds without mutation and executes ten-point target removal",
+      "reason": "pairs engine reads with a HeuristicAgent decision (agent.decide, through the declare helper): a computer-player test; the case vocabulary has no agent op"
+    },
+    {
+      "name": "Hate Crime native outcome scoring > declares and pursues a useful five-point Babylon loss when ten is unreachable",
+      "reason": "pairs engine reads with a HeuristicAgent decision (agent.decide, through the declare helper): a computer-player test; the case vocabulary has no agent op"
+    },
+    {
+      "name": "Hate Crime native outcome scoring > declines sacrificing more of its own Babylon-dependent power than removal is worth",
+      "reason": "pairs engine reads with a HeuristicAgent decision (agent.decide): a computer-player test; the case vocabulary has no agent op"
+    },
+    {
+      "name": "Hate Crime native outcome scoring > does not overcommit once its chosen threshold is reached",
+      "reason": "pairs engine reads with a HeuristicAgent decision (agent.decide, through the declare helper): a computer-player test; the case vocabulary has no agent op"
+    },
+    {
+      "name": "Hate Crime native outcome scoring > withholds previews on concealed boards and is independent of hidden identities",
+      "reason": "pairs engine reads with a HeuristicAgent rank (agent.rank): a computer-player test; the case vocabulary has no agent op"
+    },
+    {
+      "name": "Hate Crime native outcome scoring > retains the target choice through snapshot restart",
+      "reason": "pairs engine reads with HeuristicAgent decisions on a live and a restarted engine (agent.decide): a computer-player test; the case vocabulary has no agent op"
+    },
+    {
+      "name": "Hate Crime native outcome scoring > ignores fleets without legal Intrigue strength",
+      "reason": "pairs engine reads with a HeuristicAgent decision (agent.decide): a computer-player test; the case vocabulary has no agent op"
+    },
+    {
+      "name": "Hate Crime native outcome scoring > opposes a hostile Hate Crime to avert ten-point removal",
+      "reason": "pairs engine reads with a HeuristicAgent decision (agent.decide, through the declare helper and a Narn decision): a computer-player test; the case vocabulary has no agent op"
+    },
+    {
+      "name": "Hate Crime native outcome scoring > withholds Hate Crime rewards after its revealed text is blanked",
+      "reason": "pairs engine reads with a HeuristicAgent decision (agent.decide, through the declare helper): a computer-player test; the case vocabulary has no agent op"
+    },
+    {
+      "name": "Hate Crime native outcome scoring > does not quote removal of a target that has already left play",
+      "reason": "pairs engine reads with a HeuristicAgent decision (agent.decide, through the declare helper): a computer-player test; the case vocabulary has no agent op"
+    }
+  ]
+}

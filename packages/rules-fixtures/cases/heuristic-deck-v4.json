@@ -1,0 +1,323 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/heuristic-deck-v4.test.ts",
+  "tests": [
+    {
+      "name": "keeps highest-ability overlays isolated between roles, conflicts and existing permissions",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 20
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:511",
+          "zone": "support",
+          "as": "fleet"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:797",
+          "zone": "hand",
+          "as": "event"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.conflict.diplomacy",
+          "zone": "support",
+          "as": "incomingCard"
+        },
+        {
+          "op": "invoke",
+          "method": "addConflict",
+          "args": [
+            {
+              "origin": "card",
+              "initiatorSeat": "seat-narn",
+              "type": "intrigue",
+              "cardInstanceId": "${incomingCard}",
+              "behaviorId": "conflict.intrigue",
+              "faceDown": false,
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${incomingCard}].status",
+          "value": "initiated"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${incomingCard}].strengthAdjustments",
+          "value": [
+            {
+              "id": "public-test-support",
+              "sourceInstanceId": "${incomingCard}",
+              "role": "support",
+              "sideSeat": "seat-narn",
+              "amount": 5
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[cardInstanceId=${incomingCard}].id",
+          "as": "firstId"
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[cardInstanceId=${incomingCard}]",
+          "as": "second"
+        },
+        {
+          "op": "set",
+          "path": "$second.id",
+          "value": "${firstId}-second"
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts",
+          "value": "${second}"
+        },
+        {
+          "op": "bind",
+          "path": "$second.id",
+          "as": "secondId"
+        },
+        {
+          "op": "invoke",
+          "method": "highestParticipationPreviews",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${event}"
+            },
+            "${fleet}"
+          ],
+          "as": "initial"
+        },
+        {
+          "op": "expect",
+          "path": "$initial",
+          "some": {
+            "targets": {
+              "$some": {
+                "conflicts": {
+                  "$some": {
+                    "conflictId": "${firstId}"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "op": "expect",
+          "path": "$initial",
+          "some": {
+            "targets": {
+              "$some": {
+                "conflicts": {
+                  "$some": {
+                    "conflictId": "${secondId}"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.turn",
+          "as": "turn"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${fleet}.entryGeneration",
+          "as": "generation"
+        },
+        {
+          "op": "set",
+          "path": "state.participationPolicies",
+          "value": [
+            {
+              "id": "existing-permission",
+              "kind": "highest",
+              "actorSeat": "seat-human",
+              "turn": "${turn}",
+              "sourceId": "${event}",
+              "targetId": "${fleet}",
+              "generation": "${generation}",
+              "conflictId": "${firstId}"
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "snapBefore"
+        },
+        {
+          "op": "bind",
+          "path": "$snapBefore.$json",
+          "as": "before"
+        },
+        {
+          "op": "invoke",
+          "method": "highestParticipationPreviews",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${event}"
+            },
+            "${fleet}"
+          ],
+          "as": "quotes"
+        },
+        {
+          "op": "expect",
+          "path": "$quotes",
+          "none": {
+            "targets": {
+              "$some": {
+                "conflicts": {
+                  "$some": {
+                    "conflictId": "${firstId}"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "op": "expect",
+          "path": "$quotes",
+          "some": {
+            "targets": {
+              "$some": {
+                "conflicts": {
+                  "$some": {
+                    "conflictId": "${secondId}"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "snapAfter"
+        },
+        {
+          "op": "expect",
+          "path": "$snapAfter.$json",
+          "equals": "${before}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${fleet}.rotated",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "highestParticipationPreviews",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${event}"
+            },
+            "${fleet}"
+          ],
+          "as": "rotatedPreviews"
+        },
+        {
+          "op": "expect",
+          "path": "$rotatedPreviews",
+          "equals": []
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${fleet}.rotated",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${fleet}.faceDown",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "highestParticipationPreviews",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${event}"
+            },
+            "${fleet}"
+          ],
+          "as": "hiddenPreviews"
+        },
+        {
+          "op": "expect",
+          "path": "$hiddenPreviews",
+          "absent": true
+        }
+      ],
+      "notes": [
+        "expect(engine.state.participationPolicies).toBe(policies): JavaScript object identity of the same array, not game behaviour. The array's contents are part of the snapshot compared by the $snapAfter.$json expectation."
+      ]
+    }
+  ],
+  "outOfScope": [
+    {
+      "name": "uses Father's free entry, keeps Mother below ten, then selects the transition agenda privately",
+      "reason": "pairs engine reads with HeuristicAgent decisions (agent.decide / rank): a computer-player test; the case vocabulary has no agent op"
+    },
+    {
+      "name": "accepts only offered free-entry commands through the bounded controller runner",
+      "reason": "drives the seat controller (runSeatAgents) with a HeuristicAgent: a computer-player test; the case vocabulary has no agent op"
+    },
+    {
+      "name": "recognizes both new military conflicts as income, with early conservation",
+      "reason": "pairs engine reads with HeuristicAgent rank scores: a computer-player test; the case vocabulary has no agent op"
+    },
+    {
+      "name": "uses native highest-ability previews without mutating the match or inspecting hidden cards",
+      "reason": "pairs engine reads with HeuristicAgent decisions and rank scores: a computer-player test; the case vocabulary has no agent op"
+    },
+    {
+      "name": "cancels a threatening rival conflict and never spends cancellation on our own",
+      "reason": "pairs engine reads with HeuristicAgent rank scores: a computer-player test; the case vocabulary has no agent op"
+    },
+    {
+      "name": "draws with Meditation only while the hand has room for useful options",
+      "reason": "pairs engine reads with HeuristicAgent rank scores: a computer-player test; the case vocabulary has no agent op"
+    },
+    {
+      "name": "keeps Fulcrum while the coalition is small, then recognizes Safety's promoted ambassadors",
+      "reason": "pairs engine reads with HeuristicAgent rank scores: a computer-player test; the case vocabulary has no agent op"
+    },
+    {
+      "name": "does not abandon Servants of Order for a duplicate or a costly mark-development bridge",
+      "reason": "pairs engine reads with HeuristicAgent rank scores: a computer-player test; the case vocabulary has no agent op"
+    },
+    {
+      "name": "budgets Knowledge is Power and uses the normal declaration and target commands",
+      "reason": "pairs engine reads with HeuristicAgent rank scores and decisions: a computer-player test; the case vocabulary has no agent op"
+    }
+  ]
+}

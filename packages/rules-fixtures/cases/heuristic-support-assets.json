@@ -1,0 +1,839 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/heuristic-support-assets.test.ts",
+  "tests": [
+    {
+      "name": "native support-asset scoring > uses native ceiling and excludes zero-Psi recipients",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 40
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 40
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:253",
+          "zone": "support",
+          "as": "source",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "serial",
+          "as": "teepSerial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.teep-${teepSerial}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.teep-${teepSerial}",
+            "personalityKey": "fixture.teep-${teepSerial}",
+            "name": "Fixture support teep",
+            "printedAbilities": {
+              "diplomacy": 14,
+              "intrigue": 4,
+              "psi": 8
+            },
+            "printedMarks": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.teep-${teepSerial}",
+          "zone": "support",
+          "as": "target",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.printedDelta.psi",
+          "value": -3
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "as": "no",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "args": [],
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "as": "cursor",
+          "path": "$order.$indexOf:seat-human"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursor}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.pending.decision.options[id=activate:${source}].development.targets",
+          "defined": true
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.pending.decision.options[id=activate:${source}].development.targets[targetRef=${target}].amount",
+          "equals": 3
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.pending.decision.options[id=activate:${source}].development.targets",
+          "none": {
+            "targetRef": "${no}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "native support-asset scoring > excludes the opposite snapshot enhancement from Covert Allies' basis",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 40
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 40
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:293",
+          "zone": "hand",
+          "as": "source",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "serial",
+          "as": "teepSerial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.teep-${teepSerial}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.teep-${teepSerial}",
+            "personalityKey": "fixture.teep-${teepSerial}",
+            "name": "Fixture support teep",
+            "printedAbilities": {
+              "diplomacy": 14,
+              "intrigue": 4,
+              "psi": 8
+            },
+            "printedMarks": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.teep-${teepSerial}",
+          "zone": "support",
+          "as": "target",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1119",
+          "zone": "support",
+          "as": "opposite",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${opposite}.attachedTo",
+          "value": "${target}"
+        },
+        {
+          "op": "invoke",
+          "method": "refreshAbilitySnapshot",
+          "args": [
+            {
+              "$ref": "state.instances.${opposite}"
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "args": [],
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "as": "cursor",
+          "path": "$order.$indexOf:seat-human"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursor}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.pending.decision.options[id=sponsor:${source}].supportAssets",
+          "defined": true
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.pending.decision.options[id=sponsor:${source}].supportAssets[targetRef=${target}].development.targets[0].amount",
+          "equals": 7
+        }
+      ]
+    },
+    {
+      "name": "native support-asset scoring > keeps support quotes isolated from authority and duplicate exclusivity",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 40
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 40
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:253",
+          "zone": "support",
+          "as": "source",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "serial",
+          "as": "teepSerial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.teep-${teepSerial}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.teep-${teepSerial}",
+            "personalityKey": "fixture.teep-${teepSerial}",
+            "name": "Fixture support teep",
+            "printedAbilities": {
+              "diplomacy": 14,
+              "intrigue": 4,
+              "psi": 8
+            },
+            "printedMarks": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.teep-${teepSerial}",
+          "zone": "support",
+          "as": "target",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.narn.diplomat",
+          "zone": "support",
+          "as": "enemy",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${enemy}.rotated",
+          "value": true
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            },
+            {
+              "$card": "fixture.teep-${teepSerial}"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "own"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${enemy}"
+            },
+            {
+              "$card": "fixture.narn.diplomat"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "enemyCur"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${enemy}.printedDelta.diplomacy",
+          "value": {
+            "$add": [
+              {
+                "$add": [
+                  "${own}",
+                  2
+                ]
+              },
+              {
+                "$mul": [
+                  "${enemyCur}",
+                  -1
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "serial",
+          "as": "conflictSerial"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${conflictSerial}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${enemy}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "args": [],
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "as": "cursor",
+          "path": "$order.$indexOf:seat-human"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursor}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "activate:${source}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${target}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:253",
+          "zone": "hand",
+          "as": "other",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "args": [],
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "as": "cursor",
+          "path": "$order.$indexOf:seat-human"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursor}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "before"
+        },
+        {
+          "op": "bind",
+          "as": "beforeJson",
+          "path": "$before.$json"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.pending.decision.options[id=sponsor:${other}].supportAssets",
+          "none": {
+            "targetRef": "${target}"
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "after"
+        },
+        {
+          "op": "expect",
+          "path": "$after.$json",
+          "equals": "${beforeJson}"
+        }
+      ]
+    },
+    {
+      "name": "native support-asset scoring > respects Irrevocable Weapons and does not mutate authority while quoting",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 40
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 40
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1302",
+          "zone": "support",
+          "as": "source",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "serial",
+          "as": "teepSerial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.teep-${teepSerial}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.teep-${teepSerial}",
+            "personalityKey": "fixture.teep-${teepSerial}",
+            "name": "Fixture support teep",
+            "printedAbilities": {
+              "diplomacy": 14,
+              "intrigue": 4,
+              "psi": 8
+            },
+            "printedMarks": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.teep-${teepSerial}",
+          "zone": "support",
+          "as": "target",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.narn.diplomat",
+          "zone": "support",
+          "as": "enemy",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "serial",
+          "as": "conflictSerial"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${conflictSerial}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "intrigue",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.intrigue",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${enemy}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "intrigue",
+                  "asAbility": "intrigue"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:1059",
+          "zone": "support",
+          "as": "weapon",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${weapon}.attachedTo",
+          "value": "${enemy}"
+        },
+        {
+          "op": "bind",
+          "as": "sourceGeneration",
+          "path": "state.instances.${source}.entryGeneration"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${weapon}.sponsoredIrrevocable",
+          "value": {
+            "sourceId": "${source}",
+            "sourceGeneration": "${sourceGeneration}"
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "args": [],
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "as": "cursor",
+          "path": "$order.$indexOf:seat-human"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursor}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "before"
+        },
+        {
+          "op": "bind",
+          "as": "beforeJson",
+          "path": "$before.$json"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.pending.decision.options[id=activate:${source}].weaponSuppression",
+          "equals": []
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "after"
+        },
+        {
+          "op": "expect",
+          "path": "$after.$json",
+          "equals": "${beforeJson}"
+        }
+      ]
+    }
+  ],
+  "outOfScope": [
+    {
+      "name": "native support-asset scoring > recruits and uses Commercial Telepaths for a reachable payoff",
+      "reason": "pairs engine reads with HeuristicAgent decisions (computer-player choices); no engine case"
+    },
+    {
+      "name": "native support-asset scoring > recruits and uses Secret Police for a reachable payoff",
+      "reason": "pairs engine reads with HeuristicAgent decisions (computer-player choices); no engine case"
+    },
+    {
+      "name": "native support-asset scoring > does not recruit without a useful legal receiver",
+      "reason": "tests the HeuristicAgent decision over sponsor options; no engine case"
+    },
+    {
+      "name": "native support-asset scoring > withholds previews on concealed boards and ignores private identities",
+      "reason": "compares HeuristicAgent rank output; no engine case"
+    },
+    {
+      "name": "native support-asset scoring > chooses an owned useful host for Covert Allies and matches native entry",
+      "reason": "pairs engine reads with HeuristicAgent decisions (computer-player choices); no engine case"
+    },
+    {
+      "name": "native support-asset scoring > chooses an owned useful host for Power Posturing and matches native entry",
+      "reason": "pairs engine reads with HeuristicAgent decisions (computer-player choices); no engine case"
+    },
+    {
+      "name": "native support-asset scoring > quotes Espers' Drakh benefit and declines a dangerous non-Drakh board",
+      "reason": "pairs engine reads with HeuristicAgent decisions (computer-player choices); no engine case"
+    },
+    {
+      "name": "native support-asset scoring > sustains a useful supported ability and survives snapshot restart",
+      "reason": "pairs engine reads with HeuristicAgent decisions on an original and a restarted engine; no engine case"
+    },
+    {
+      "name": "native support-asset scoring > does not buy Security Detail without affected participant Weapons",
+      "reason": "tests the HeuristicAgent decision over sponsor options; no engine case"
+    },
+    {
+      "name": "native support-asset scoring > uses Security Detail from hand to avoid a native return-damage neutralization",
+      "reason": "pairs engine reads with HeuristicAgent decisions (computer-player choices); no engine case"
+    },
+    {
+      "name": "native support-asset scoring > uses Security Detail from support to avoid a native return-damage neutralization",
+      "reason": "pairs engine reads with HeuristicAgent decisions (computer-player choices); no engine case"
+    },
+    {
+      "name": "native support-asset scoring > prices friendly participant Weapons as collateral rather than enemy denial",
+      "reason": "tests the HeuristicAgent decision over activation options; no engine case"
+    },
+    {
+      "name": "native support-asset scoring > does not invent an attack after rotating its only attacker to sponsor Security Detail",
+      "reason": "pairs engine reads with HeuristicAgent decisions (computer-player choices); no engine case"
+    },
+    {
+      "name": "native support-asset scoring > includes the native Personal Enemies rotation fee after sponsorship discounts",
+      "reason": "drives the sponsor step with a HeuristicAgent decision after engine reads; no engine case"
+    }
+  ]
+}

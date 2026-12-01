@@ -1,0 +1,178 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/highest-participation-preview.test.ts",
+  "tests": [
+    {
+      "name": "refreshes standalone participation strength across policy insertion and removal",
+      "steps": [
+        {"op": "base", "base": "action/human-narn"},
+        {"op": "set", "path": "state.factions[seatId=seat-human].influenceRating", "value": 20},
+        {"op": "inject", "seat": "seat-human", "definition": "owner:511", "zone": "support", "as": "fleet"},
+        {"op": "inject", "seat": "seat-human", "definition": "owner:797", "zone": "hand", "as": "event"},
+        {"op": "inject", "seat": "seat-narn", "definition": "fixture.conflict.diplomacy", "zone": "support", "as": "card0"},
+        {
+          "op": "invoke",
+          "method": "addConflict",
+          "args": [
+            {
+              "origin": "card",
+              "initiatorSeat": "seat-narn",
+              "type": "intrigue",
+              "cardInstanceId": "${card0}",
+              "behaviorId": "conflict.intrigue",
+              "faceDown": false,
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0
+            }
+          ]
+        },
+        {"op": "bind", "as": "conflict0", "path": "state.conflicts[cardInstanceId=${card0}].id"},
+        {"op": "set", "path": "state.conflicts[id=${conflict0}].status", "value": "initiated"},
+        {"op": "inject", "seat": "seat-narn", "definition": "fixture.conflict.diplomacy", "zone": "support", "as": "card1"},
+        {
+          "op": "invoke",
+          "method": "addConflict",
+          "args": [
+            {
+              "origin": "card",
+              "initiatorSeat": "seat-narn",
+              "type": "diplomacy",
+              "cardInstanceId": "${card1}",
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0
+            }
+          ]
+        },
+        {"op": "bind", "as": "conflict1", "path": "state.conflicts[cardInstanceId=${card1}].id"},
+        {"op": "set", "path": "state.conflicts[id=${conflict1}].status", "value": "initiated"},
+
+        {"op": "bind", "as": "before1", "path": "state"},
+        {"op": "invoke", "method": "bestPublicParticipation", "args": [{"$ref": "state.instances.${fleet}"}, {"$ref": "state.conflicts[id=${conflict0}]"}, "oppose"], "as": "r1"},
+        {"op": "invoke", "method": "bestPublicParticipationUncached", "args": [{"$ref": "state.instances.${fleet}"}, {"$ref": "state.conflicts[id=${conflict0}]"}, "oppose"], "as": "u1"},
+        {"op": "expect", "path": "$r1", "equals": "${u1}"},
+        {"op": "expect", "path": "state", "equals": "${before1}"},
+
+        {"op": "bind", "as": "turn", "path": "state.turn"},
+        {"op": "bind", "as": "gen", "path": "state.instances.${fleet}.entryGeneration"},
+        {
+          "op": "push",
+          "path": "state.participationPolicies",
+          "value": {
+            "id": "test-highest",
+            "kind": "highest",
+            "actorSeat": "seat-human",
+            "turn": "${turn}",
+            "sourceId": "${event}",
+            "targetId": "${fleet}",
+            "generation": "${gen}",
+            "conflictId": "${conflict0}"
+          }
+        },
+
+        {"op": "bind", "as": "before2", "path": "state"},
+        {"op": "invoke", "method": "bestPublicParticipation", "args": [{"$ref": "state.instances.${fleet}"}, {"$ref": "state.conflicts[id=${conflict0}]"}, "oppose"], "as": "r2"},
+        {"op": "invoke", "method": "bestPublicParticipationUncached", "args": [{"$ref": "state.instances.${fleet}"}, {"$ref": "state.conflicts[id=${conflict0}]"}, "oppose"], "as": "u2"},
+        {"op": "expect", "path": "$r2", "equals": "${u2}"},
+        {"op": "expect", "path": "state", "equals": "${before2}"},
+        {"op": "expect", "path": "$r2", "greaterThan": "${r1}"},
+
+        {"op": "delete", "path": "state.participationPolicies[-1]"},
+
+        {"op": "bind", "as": "before3", "path": "state"},
+        {"op": "invoke", "method": "bestPublicParticipation", "args": [{"$ref": "state.instances.${fleet}"}, {"$ref": "state.conflicts[id=${conflict0}]"}, "oppose"], "as": "r3"},
+        {"op": "invoke", "method": "bestPublicParticipationUncached", "args": [{"$ref": "state.instances.${fleet}"}, {"$ref": "state.conflicts[id=${conflict0}]"}, "oppose"], "as": "u3"},
+        {"op": "expect", "path": "$r3", "equals": "${u3}"},
+        {"op": "expect", "path": "state", "equals": "${before3}"},
+        {"op": "expect", "path": "$r3", "equals": "${r1}"}
+      ]
+    },
+    {
+      "name": "replays the conflict selection to identical state and recipient views",
+      "steps": [
+        {"op": "base", "base": "action/human-narn"},
+        {"op": "set", "path": "state.factions[seatId=seat-human].influenceRating", "value": 20},
+        {"op": "inject", "seat": "seat-human", "definition": "owner:511", "zone": "support", "as": "fleet"},
+        {"op": "inject", "seat": "seat-human", "definition": "owner:797", "zone": "hand", "as": "event"},
+        {"op": "inject", "seat": "seat-narn", "definition": "fixture.conflict.diplomacy", "zone": "support", "as": "card0"},
+        {
+          "op": "invoke",
+          "method": "addConflict",
+          "args": [
+            {
+              "origin": "card",
+              "initiatorSeat": "seat-narn",
+              "type": "intrigue",
+              "cardInstanceId": "${card0}",
+              "behaviorId": "conflict.intrigue",
+              "faceDown": false,
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0
+            }
+          ]
+        },
+        {"op": "bind", "as": "conflict0", "path": "state.conflicts[cardInstanceId=${card0}].id"},
+        {"op": "set", "path": "state.conflicts[id=${conflict0}].status", "value": "initiated"},
+        {"op": "inject", "seat": "seat-narn", "definition": "fixture.conflict.diplomacy", "zone": "support", "as": "card1"},
+        {
+          "op": "invoke",
+          "method": "addConflict",
+          "args": [
+            {
+              "origin": "card",
+              "initiatorSeat": "seat-narn",
+              "type": "diplomacy",
+              "cardInstanceId": "${card1}",
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0
+            }
+          ]
+        },
+        {"op": "bind", "as": "conflict1", "path": "state.conflicts[cardInstanceId=${card1}].id"},
+        {"op": "set", "path": "state.conflicts[id=${conflict1}].status", "value": "initiated"},
+
+        {"op": "action", "actor": "seat-human", "option": "play:${event}"},
+        {"op": "choose", "actor": "seat-human", "option": "${fleet}"},
+        {"op": "expect", "path": "state.pending.resume.flow", "equals": "event-target-conflict"},
+        {"op": "save", "name": "snapshot"},
+        {"op": "choose", "actor": "seat-human", "option": "${conflict0}", "commandId": "highest-preview-replay"},
+        {"op": "expect", "path": "state.participationPolicies", "some": {"targetId": "${fleet}", "conflictId": "${conflict0}"}},
+        {"op": "bind", "as": "settled", "path": "state"},
+        {"op": "bind", "as": "viewH", "path": "view.seat-human"},
+        {"op": "bind", "as": "viewN", "path": "view.seat-narn"},
+        {"op": "bind", "as": "viewS", "path": "view.spectator"},
+        {"op": "bind", "as": "views", "value": ["${viewH}", "${viewN}", "${viewS}"]},
+
+        {"op": "restore", "name": "snapshot"},
+        {"op": "choose", "actor": "seat-human", "option": "${conflict0}", "commandId": "highest-preview-replay"},
+        {"op": "expect", "path": "state", "equals": "${settled}"},
+        {"op": "bind", "as": "viewH2", "path": "view.seat-human"},
+        {"op": "bind", "as": "viewN2", "path": "view.seat-narn"},
+        {"op": "bind", "as": "viewS2", "path": "view.spectator"},
+        {"op": "bind", "as": "views2", "value": ["${viewH2}", "${viewN2}", "${viewS2}"]},
+        {"op": "expect", "path": "$views2", "equals": "${views}"}
+      ]
+    }
+  ],
+  "outOfScope": [
+    {
+      "name": "matches uncached highest-ability quotes without leaking speculative policies or hidden information",
+      "reason": "replaces Engine.prototype.bestPublicParticipation with vi.spyOn to route it to bestPublicParticipationUncached during the second read; its assertions test the stub's redirect, not the engine."
+    }
+  ]
+}

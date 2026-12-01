@@ -1,0 +1,1061 @@
+{
+ "schema": "b5.engine-case.v1",
+ "source": "packages/rules-fixtures/src/public-state-reconstruction.test.ts",
+ "tests": [
+  {
+   "name": "public rule-state reconstruction > does not copy opponent hands, deck order, secret keys, or private checkpoints",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "call",
+     "function": "public-state-reconstruction.capturePublicState",
+     "args": [
+      {
+       "$engine": true
+      },
+      "seat-human",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "before"
+    },
+    {
+     "op": "set",
+     "each": "state.instances[*zone=deck||ownerSeat=seat-narn&zone=hand].$map:id",
+     "path": "state.instances.${item}.definitionId",
+     "value": "fixture.event.power"
+    },
+    {
+     "op": "set",
+     "each": "state.instances[*zone=deck||ownerSeat=seat-narn&zone=hand].$map:id",
+     "path": "state.instances.${item}.secretKey",
+     "value": "changed-private-key"
+    },
+    {
+     "op": "set",
+     "path": "state.deckOrder.seat-narn",
+     "value": [
+      "inst-127",
+      "inst-123",
+      "inst-137",
+      "inst-153",
+      "inst-121",
+      "inst-109",
+      "inst-159",
+      "inst-141",
+      "inst-177",
+      "inst-161",
+      "inst-129",
+      "inst-169",
+      "inst-113",
+      "inst-149",
+      "inst-167",
+      "inst-163",
+      "inst-107",
+      "inst-119",
+      "inst-147",
+      "inst-95",
+      "inst-179",
+      "inst-151",
+      "inst-101",
+      "inst-117",
+      "inst-173",
+      "inst-139",
+      "inst-157",
+      "inst-175",
+      "inst-115",
+      "inst-133",
+      "inst-125",
+      "inst-143",
+      "inst-155",
+      "inst-131",
+      "inst-135",
+      "inst-145",
+      "inst-97",
+      "inst-171",
+      "inst-111",
+      "inst-103",
+      "inst-165"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.randomState",
+     "as": "rs"
+    },
+    {
+     "op": "set",
+     "path": "state.randomState",
+     "value": {
+      "$add": [
+       "${rs}",
+       12
+      ]
+     }
+    },
+    {
+     "op": "call",
+     "function": "public-state-reconstruction.capturePublicState",
+     "args": [
+      {
+       "$engine": true
+      },
+      "seat-human",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "after"
+    },
+    {
+     "op": "expect",
+     "path": "$after",
+     "equals": "${before}"
+    },
+    {
+     "op": "expect",
+     "path": "$before",
+     "noKey": "secretKey"
+    },
+    {
+     "op": "expect",
+     "path": "$before",
+     "noKey": "checkpoint"
+    },
+    {
+     "op": "bind",
+     "path": "$before.binding",
+     "as": "stale"
+    },
+    {
+     "op": "bind",
+     "path": "$before.binding.version",
+     "as": "ver"
+    },
+    {
+     "op": "set",
+     "path": "$stale.version",
+     "value": {
+      "$add": [
+       "${ver}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "call",
+     "function": "public-state-reconstruction.reconstructPublicState",
+     "args": [
+      "${before}",
+      "${stale}",
+      {
+       "$catalogValues": true
+      }
+     ],
+     "throws": "Stale"
+    }
+   ]
+  },
+  {
+   "name": "public rule-state reconstruction > builds a planning packet independently of the live match's private random stream",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "invoke",
+     "method": "observeWithPlanningState",
+     "args": [
+      "seat-human"
+     ],
+     "as": "before"
+    },
+    {
+     "op": "for",
+     "over": {
+      "pair": [
+       {
+        "key": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "counter": 18
+       },
+       {
+        "key": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "counter": 39
+       }
+      ]
+     },
+     "steps": [
+      {
+       "op": "set",
+       "path": "state.privateRandom",
+       "value": {
+        "algorithm": "hmac-sha256-counter-v1",
+        "key": "${pair.key}",
+        "counter": "${pair.counter}"
+       }
+      },
+      {
+       "op": "invoke",
+       "method": "observeWithPlanningState",
+       "args": [
+        "seat-human"
+       ],
+       "as": "now"
+      },
+      {
+       "op": "expect",
+       "path": "$now",
+       "equals": "${before}"
+      },
+      {
+       "op": "expect",
+       "path": "$now.planningState.world.privateRandom",
+       "absent": true
+      },
+      {
+       "op": "call",
+       "function": "public-state-reconstruction.reconstructPublicState",
+       "args": [
+        "${now.planningState}",
+        "${now.planningState.binding}",
+        {
+         "$catalogValues": true
+        }
+       ],
+       "as": "rebuilt"
+      },
+      {
+       "op": "expect",
+       "path": "$rebuilt.engine.state.privateRandom",
+       "absent": true
+      },
+      {
+       "op": "expect",
+       "path": "state.privateRandom",
+       "equals": {
+        "algorithm": "hmac-sha256-counter-v1",
+        "key": "${pair.key}",
+        "counter": "${pair.counter}"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "public rule-state reconstruction > rejects unreviewed nested fields",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "push",
+     "path": "state.operations",
+     "value": {
+      "id": "op-1",
+      "kind": "powerBonus",
+      "seatId": "seat-human",
+      "amount": 1,
+      "reversible": true,
+      "reversed": false,
+      "privateNewField": "secret"
+     }
+    },
+    {
+     "op": "call",
+     "function": "public-state-reconstruction.capturePublicState",
+     "args": [
+      {
+       "$engine": true
+      },
+      "seat-human",
+      {
+       "$catalog": true
+      }
+     ],
+     "throws": "Unreviewed public field"
+    }
+   ]
+  },
+  {
+   "name": "public rule-state reconstruction > keeps Alfred's private deck-declaration continuation outside public reconstruction",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "invoke",
+     "method": "exportPublicReconstruction",
+     "args": [
+      "seat-human"
+     ],
+     "as": "before"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances[*zone=deck][0].id",
+     "as": "hidden"
+    },
+    {
+     "op": "set",
+     "path": "state.deckDeclaration",
+     "value": {
+      "actor": "seat-narn",
+      "cardId": "${hidden}",
+      "cursor": 3
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "exportPublicReconstruction",
+     "args": [
+      "seat-human"
+     ],
+     "as": "after"
+    },
+    {
+     "op": "expect",
+     "path": "$after",
+     "equals": "${before}"
+    },
+    {
+     "op": "invoke",
+     "method": "exportPublicReconstruction",
+     "args": [
+      "seat-narn"
+     ],
+     "as": "narnPacket"
+    },
+    {
+     "op": "expect",
+     "path": "$narnPacket.world.deckDeclaration",
+     "absent": true
+    }
+   ]
+  },
+  {
+   "name": "public rule-state reconstruction > excludes generated-token provenance from public rule reconstruction",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "find",
+     "definition": "fixture.human.ambassador",
+     "seat": "seat-human",
+     "as": "host"
+    },
+    {
+     "op": "serial",
+     "as": "conflictSerial"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${host}.controllerSeat",
+     "as": "ctrl"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${conflictSerial}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "diplomacy",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "behaviorId": "conflict.diplomacy",
+       "faceDown": false,
+       "status": "initiated",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [
+        {
+         "instanceId": "${host}",
+         "seatId": "${ctrl}",
+         "sideSeat": "${ctrl}",
+         "role": "oppose",
+         "sourceAbility": "diplomacy",
+         "asAbility": "diplomacy"
+        }
+       ],
+       "won": null,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": []
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[0].generatedSource",
+     "value": {
+      "definitionId": "concealed-token-source",
+      "public": false,
+      "enhancedLocation": {
+       "definitionId": "concealed-token-location",
+       "public": false
+      }
+     }
+    },
+    {
+     "op": "call",
+     "function": "public-state-reconstruction.capturePublicState",
+     "args": [
+      {
+       "$engine": true
+      },
+      "seat-human",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "packet"
+    },
+    {
+     "op": "expect",
+     "path": "$packet.conflicts[0].generatedSource",
+     "absent": true
+    },
+    {
+     "op": "expect",
+     "path": "$packet.$json",
+     "notContains": "concealed-token-"
+    },
+    {
+     "op": "call",
+     "function": "public-state-reconstruction.reconstructPublicState",
+     "args": [
+      "${packet}",
+      "${packet.binding}",
+      {
+       "$catalogValues": true
+      }
+     ],
+     "as": "rebuilt"
+    },
+    {
+     "op": "expect",
+     "path": "$rebuilt.engine.state.conflicts[0].generatedSource",
+     "absent": true
+    }
+   ]
+  },
+  {
+   "name": "public rule-state reconstruction > strips private receipt draws and rejects concealed source memories",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances[*zone=deck][0].id",
+     "as": "hidden"
+    },
+    {
+     "op": "find",
+     "definition": "fixture.human.ambassador",
+     "seat": "seat-human",
+     "as": "publicCard"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${hidden}",
+     "as": "hiddenCopy"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${hidden}.secretKey",
+     "as": "hkey"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${hidden}.entryGeneration",
+     "as": "hgen"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${publicCard}.entryGeneration",
+     "as": "pgen"
+    },
+    {
+     "op": "set",
+     "path": "state.operations",
+     "value": [
+      {
+       "id": "op-1",
+       "kind": "sponsorAction",
+       "seatId": "seat-human",
+       "amount": 1,
+       "reversible": true,
+       "reversed": false,
+       "sponsorActionReceipt": {
+        "mode": "arms-race",
+        "ordinaryApplied": 2,
+        "drawn": {
+         "id": "${hidden}",
+         "key": "${hkey}",
+         "generation": "${hgen}"
+        },
+        "rotations": [
+         {
+          "id": "${publicCard}",
+          "generation": "${pgen}",
+          "sequence": 1
+         }
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.conflictPolicies",
+     "value": [
+      {
+       "id": "policy-1",
+       "sourceId": "${publicCard}",
+       "sourceSnapshot": "${hiddenCopy}",
+       "kind": "insufficient-support",
+       "startTurn": 1,
+       "endTurn": 3,
+       "seatId": "seat-human"
+      }
+     ]
+    },
+    {
+     "op": "call",
+     "function": "public-state-reconstruction.capturePublicState",
+     "args": [
+      {
+       "$engine": true
+      },
+      "seat-human",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "packet"
+    },
+    {
+     "op": "expect",
+     "path": "$packet.$json",
+     "notContains": "${hidden}"
+    },
+    {
+     "op": "expect",
+     "path": "$packet.$json",
+     "notContains": "${hkey}"
+    },
+    {
+     "op": "expect",
+     "path": "$packet.world.conflictPolicies[0].sourceSnapshot",
+     "equals": null
+    },
+    {
+     "op": "expect",
+     "path": "$packet.world.operations[0].sponsorActionReceipt",
+     "equals": {
+      "mode": "arms-race",
+      "ordinaryApplied": 2,
+      "rotations": [
+       {
+        "id": "${publicCard}",
+        "generation": "${pgen}",
+        "sequence": 1
+       }
+      ]
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${hidden}.definitionId",
+     "value": "fixture.event.power"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${hidden}.secretKey",
+     "value": "different-secret"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${hidden}",
+     "as": "hiddenNew"
+    },
+    {
+     "op": "set",
+     "path": "state.conflictPolicies[0].sourceSnapshot",
+     "value": "${hiddenNew}"
+    },
+    {
+     "op": "call",
+     "function": "public-state-reconstruction.capturePublicState",
+     "args": [
+      {
+       "$engine": true
+      },
+      "seat-human",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "packet2"
+    },
+    {
+     "op": "expect",
+     "path": "$packet2",
+     "equals": "${packet}"
+    }
+   ]
+  },
+  {
+   "name": "public rule-state reconstruction > records concealed storage counts without reconstructing stored identities",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "find",
+     "definition": "fixture.human.ambassador",
+     "seat": "seat-human",
+     "as": "host"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances[*zone=deck][0].id",
+     "as": "hidden"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.storedInstanceIds",
+     "value": [
+      "${hidden}"
+     ]
+    },
+    {
+     "op": "call",
+     "function": "public-state-reconstruction.capturePublicState",
+     "args": [
+      {
+       "$engine": true
+      },
+      "seat-human",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "packet"
+    },
+    {
+     "op": "expect",
+     "path": "$packet.unknown.stored.${host}",
+     "equals": 1
+    },
+    {
+     "op": "expect",
+     "path": "$packet.cards.$json",
+     "notContains": "${hidden}"
+    }
+   ]
+  },
+  {
+   "name": "public rule-state reconstruction > links explicit public evidence to the contract without certifying private continuations",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "call",
+     "function": "public-state-reconstruction.capturePublicState",
+     "args": [
+      {
+       "$engine": true
+      },
+      "seat-human",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "packet"
+    },
+    {
+     "op": "invoke",
+     "method": "project",
+     "args": [
+      "seat-human"
+     ],
+     "as": "view"
+    },
+    {
+     "op": "call",
+     "function": "captureReconstructionContract",
+     "args": [
+      "${view}",
+      "${packet}"
+     ],
+     "as": "contract"
+    },
+    {
+     "op": "expect",
+     "path": "$contract.fidelity.base-stats-and-modifiers.status",
+     "equals": "public"
+    },
+    {
+     "op": "expect",
+     "path": "$contract.fidelity.usage-and-history.status",
+     "equals": "public"
+    },
+    {
+     "op": "expect",
+     "path": "$contract.fidelity.pending-continuation.status",
+     "equals": "public"
+    },
+    {
+     "op": "call",
+     "function": "assessReconstruction",
+     "args": [
+      "${contract}",
+      "${contract.binding}"
+     ],
+     "as": "assess"
+    },
+    {
+     "op": "expect",
+     "path": "$assess.reasons",
+     "equals": [
+      "Public state is reconstructed; execution still requires a bounded rollout policy for unknown transitions."
+     ]
+    },
+    {
+     "op": "call",
+     "function": "captureReconstructionContract",
+     "args": [
+      {
+       "$invoke": {
+        "method": "project",
+        "args": [
+         "seat-narn"
+        ]
+       }
+      },
+      "${packet}"
+     ],
+     "throws": "binding"
+    }
+   ]
+  },
+  {
+   "name": "public rule-state reconstruction > does not disclose hidden agenda identities through sponsorship or entry history",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "call",
+     "function": "card-behaviors.getBehavior",
+     "args": [
+      "agenda.hidden-major"
+     ],
+     "as": "beh0"
+    },
+    {
+     "op": "expect",
+     "path": "$beh0.agenda.hidden",
+     "equals": true
+    },
+    {
+     "op": "call",
+     "function": "card-behaviors.getBehavior",
+     "args": [
+      "agenda.invalid-reveal"
+     ],
+     "as": "beh1"
+    },
+    {
+     "op": "expect",
+     "path": "$beh1.agenda.hidden",
+     "equals": true
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.agenda.hidden-major",
+     "zone": "agenda",
+     "set": {
+      "faceDown": true
+     },
+     "as": "agenda"
+    },
+    {
+     "op": "set",
+     "path": "state.sponsoredCardHistory",
+     "value": [
+      {
+       "definitionId": "fixture.agenda.hidden-major",
+       "playerSeat": "seat-narn",
+       "turn": 1
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.everEnteredNames",
+     "value": [
+      "Fixture Hidden Major"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.usedUnique",
+     "value": [
+      "fixture.agenda.hidden-major"
+     ]
+    },
+    {
+     "op": "call",
+     "function": "public-state-reconstruction.capturePublicState",
+     "args": [
+      {
+       "$engine": true
+      },
+      "seat-human",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "packet"
+    },
+    {
+     "op": "expect",
+     "path": "$packet.$json",
+     "notContains": "fixture.agenda.hidden-major"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${agenda}.definitionId",
+     "value": "fixture.agenda.needs-destiny"
+    },
+    {
+     "op": "set",
+     "path": "state.sponsoredCardHistory[0].definitionId",
+     "value": "fixture.agenda.needs-destiny"
+    },
+    {
+     "op": "set",
+     "path": "state.everEnteredNames",
+     "value": [
+      "Fixture Destiny Agenda"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.usedUnique",
+     "value": [
+      "fixture.agenda.needs-destiny"
+     ]
+    },
+    {
+     "op": "call",
+     "function": "public-state-reconstruction.capturePublicState",
+     "args": [
+      {
+       "$engine": true
+      },
+      "seat-human",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "packet2"
+    },
+    {
+     "op": "expect",
+     "path": "$packet2",
+     "equals": "${packet}"
+    }
+   ]
+  },
+  {
+   "name": "public rule-state reconstruction > keeps hidden-trigger eligibility and private resumption frames outside the packet",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "invoke",
+     "method": "exportPublicReconstruction",
+     "args": [
+      "seat-human"
+     ],
+     "as": "packet"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances[*zone=deck][0].id",
+     "as": "hidden"
+    },
+    {
+     "op": "set",
+     "path": "state.influenceLossResponses",
+     "value": [
+      {
+       "id": "private-response",
+       "seatId": "seat-narn",
+       "turn": 1,
+       "revealed": [],
+       "entries": [
+        {
+         "id": "${hidden}",
+         "generation": 1,
+         "hostId": "${hidden}",
+         "hostGeneration": 1
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.responseQueue",
+     "value": [
+      "seat-narn"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.responseIndex",
+     "value": 0
+    },
+    {
+     "op": "bind",
+     "path": "state.pending",
+     "as": "pend"
+    },
+    {
+     "op": "set",
+     "path": "state.influenceLossResume",
+     "value": {
+      "pending": "${pend}",
+      "activeSeat": "seat-human"
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "exportPublicReconstruction",
+     "args": [
+      "seat-human"
+     ],
+     "as": "after"
+    },
+    {
+     "op": "expect",
+     "path": "$after",
+     "equals": "${packet}"
+    }
+   ]
+  },
+  {
+   "name": "public rule-state reconstruction > does not accept a schema tag alone as public reconstruction evidence",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "invoke",
+     "method": "project",
+     "args": [
+      "seat-human"
+     ],
+     "as": "view"
+    },
+    {
+     "op": "call",
+     "function": "captureReconstructionContract",
+     "args": [
+      "${view}"
+     ],
+     "as": "contract"
+    },
+    {
+     "op": "bind",
+     "path": "$contract",
+     "as": "malformed"
+    },
+    {
+     "op": "set",
+     "path": "$malformed.publicState",
+     "value": {
+      "schema": "b5.public-state.v1"
+     }
+    },
+    {
+     "op": "set",
+     "each": "$malformed.fidelity.$keys",
+     "path": "$malformed.fidelity.${item}",
+     "value": {
+      "status": "public"
+     }
+    },
+    {
+     "op": "call",
+     "function": "assessReconstruction",
+     "args": [
+      "${malformed}",
+      "${contract.binding}"
+     ],
+     "as": "assess"
+    },
+    {
+     "op": "expect",
+     "path": "$assess.reasons",
+     "contains": "Invalid public reconstruction evidence."
+    },
+    {
+     "op": "call",
+     "function": "captureReconstructionContract",
+     "args": [
+      "${view}",
+      "${malformed.publicState}"
+     ],
+     "throws": "binding"
+    }
+   ]
+  }
+ ],
+ "outOfScope": [
+  {
+   "name": "public rule-state reconstruction > classifies every model field explicitly",
+   "reason": "Reads engine-kernel/src/model.ts with the TypeScript compiler API and compares interface fields with publicStateFieldClassification; builds no engine and runs no engine behaviour."
+  }
+ ]
+}

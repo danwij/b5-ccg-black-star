@@ -1,0 +1,2426 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/phase4-isa-policy-cards.test.ts",
+  "tests": [
+    {
+      "name": "We Are One membership application and complete eligible recipient policies > applies exactly 0 influence for current ISA members",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "isa-policy-card-fixtures#isaPolicySetup",
+          "args": []
+        },
+        {
+          "op": "set",
+          "path": "state.isa.members",
+          "value": []
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${host}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${host}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.uncontrolledGlobal",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "We Are One membership application and complete eligible recipient policies > applies exactly 1 influence for current ISA members",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "isa-policy-card-fixtures#isaPolicySetup",
+          "args": []
+        },
+        {
+          "op": "set",
+          "path": "state.isa.members",
+          "value": [
+            "seat-narn"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${host}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 1
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${host}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.uncontrolledGlobal",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "We Are One membership application and complete eligible recipient policies > applies exactly 2 influence for current ISA members",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "isa-policy-card-fixtures#isaPolicySetup",
+          "args": []
+        },
+        {
+          "op": "set",
+          "path": "state.isa.members",
+          "value": [
+            "seat-human",
+            "seat-narn"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${host}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 2
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${host}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.uncontrolledGlobal",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "We Are One membership application and complete eligible recipient policies > does not discount away the explicit member-count application on its zero-cost body",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "isa-policy-card-fixtures#isaPolicySetup",
+          "args": []
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].sponsorDiscount",
+          "value": 9
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].bankedSponsorshipDiscount",
+          "value": 9
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${host}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 2
+        }
+      ]
+    },
+    {
+      "name": "We Are One membership application and complete eligible recipient policies > rechecks current member count before charging a saved sponsor decision",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "isa-policy-card-fixtures#isaPolicySetup",
+          "args": []
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "sponsor-pick"
+        },
+        {
+          "op": "set",
+          "path": "state.isa.members",
+          "value": [
+            "seat-human"
+          ]
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${host}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 1
+        }
+      ]
+    },
+    {
+      "name": "We Are One membership application and complete eligible recipient policies > rejects unaffordable member-count application",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "isa-policy-card-fixtures#isaPolicySetup",
+          "args": []
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 49
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 49
+        }
+      ]
+    },
+    {
+      "name": "We Are One membership application and complete eligible recipient policies > sponsors a normal-cost shared enhancement on the actual owner host behavior",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "isa-policy-card-fixtures#isaPolicySetup",
+          "args": [
+            "owner:1670",
+            "support"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1543",
+          "zone": "hand",
+          "as": "source"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${source}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "relay:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${host}"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].powerBonus",
+          "value": 5
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].powerBonus",
+          "value": 8
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 8
+        },
+        {
+          "op": "call",
+          "function": "stats.powerOf",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$ref": "state"
+            },
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "pHuman"
+        },
+        {
+          "op": "expect",
+          "path": "$pHuman",
+          "equals": 50
+        },
+        {
+          "op": "call",
+          "function": "stats.powerOf",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-narn]"
+            },
+            {
+              "$ref": "state"
+            },
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "pNarn"
+        },
+        {
+          "op": "expect",
+          "path": "$pNarn",
+          "equals": 50
+        },
+        {
+          "op": "set",
+          "path": "state.isa.members",
+          "value": [
+            "seat-human"
+          ]
+        },
+        {
+          "op": "call",
+          "function": "stats.powerOf",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-narn]"
+            },
+            {
+              "$ref": "state"
+            },
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "pNarnMember"
+        },
+        {
+          "op": "expect",
+          "path": "$pNarnMember",
+          "equals": 58
+        }
+      ]
+    },
+    {
+      "name": "We Are One membership application and complete eligible recipient policies > owner:177: shared recipient resolves for every current member",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "isa-policy-card-fixtures#isaPolicySetup",
+          "args": [
+            "owner:1670",
+            "support"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:177",
+          "zone": "support",
+          "as": "source"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${source}.attachedTo",
+          "value": "${subject}"
+        },
+        {
+          "op": "bind",
+          "as": "gen",
+          "path": "state.instances.${subject}.entryGeneration"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${source}.isaEnhancementRelay",
+          "value": {
+            "hostId": "${subject}",
+            "hostGeneration": "${gen}"
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "factionEnhancementTargets",
+          "args": [
+            {
+              "$ref": "state.instances.${source}"
+            }
+          ],
+          "as": "targets"
+        },
+        {
+          "op": "expect",
+          "path": "$targets",
+          "equals": [
+            "seat-human",
+            "seat-narn"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "factionEnhancementTargets",
+          "args": [
+            {
+              "$ref": "state.instances.${source}"
+            }
+          ],
+          "as": "targetsAfter"
+        },
+        {
+          "op": "expect",
+          "path": "$targetsAfter",
+          "equals": []
+        }
+      ]
+    },
+    {
+      "name": "We Are One membership application and complete eligible recipient policies > owner:178: shared recipient resolves for every current member",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "isa-policy-card-fixtures#isaPolicySetup",
+          "args": [
+            "owner:1670",
+            "support"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:178",
+          "zone": "support",
+          "as": "source"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${source}.attachedTo",
+          "value": "${subject}"
+        },
+        {
+          "op": "bind",
+          "as": "gen",
+          "path": "state.instances.${subject}.entryGeneration"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${source}.isaEnhancementRelay",
+          "value": {
+            "hostId": "${subject}",
+            "hostGeneration": "${gen}"
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "factionEnhancementTargets",
+          "args": [
+            {
+              "$ref": "state.instances.${source}"
+            }
+          ],
+          "as": "targets"
+        },
+        {
+          "op": "expect",
+          "path": "$targets",
+          "equals": [
+            "seat-human",
+            "seat-narn"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "factionEnhancementTargets",
+          "args": [
+            {
+              "$ref": "state.instances.${source}"
+            }
+          ],
+          "as": "targetsAfter"
+        },
+        {
+          "op": "expect",
+          "path": "$targetsAfter",
+          "equals": []
+        }
+      ]
+    },
+    {
+      "name": "We Are One membership application and complete eligible recipient policies > owner:597: shared recipient resolves for every current member",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "isa-policy-card-fixtures#isaPolicySetup",
+          "args": [
+            "owner:1670",
+            "support"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:597",
+          "zone": "support",
+          "as": "source"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${source}.attachedTo",
+          "value": "${subject}"
+        },
+        {
+          "op": "bind",
+          "as": "gen",
+          "path": "state.instances.${subject}.entryGeneration"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${source}.isaEnhancementRelay",
+          "value": {
+            "hostId": "${subject}",
+            "hostGeneration": "${gen}"
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "factionEnhancementTargets",
+          "args": [
+            {
+              "$ref": "state.instances.${source}"
+            }
+          ],
+          "as": "targets"
+        },
+        {
+          "op": "expect",
+          "path": "$targets",
+          "equals": [
+            "seat-human",
+            "seat-narn"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "factionEnhancementTargets",
+          "args": [
+            {
+              "$ref": "state.instances.${source}"
+            }
+          ],
+          "as": "targetsAfter"
+        },
+        {
+          "op": "expect",
+          "path": "$targetsAfter",
+          "equals": []
+        }
+      ]
+    },
+    {
+      "name": "We Are One membership application and complete eligible recipient policies > owner:629: shared recipient resolves for every current member",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "isa-policy-card-fixtures#isaPolicySetup",
+          "args": [
+            "owner:1670",
+            "support"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:629",
+          "zone": "support",
+          "as": "source"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${source}.attachedTo",
+          "value": "${subject}"
+        },
+        {
+          "op": "bind",
+          "as": "gen",
+          "path": "state.instances.${subject}.entryGeneration"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${source}.isaEnhancementRelay",
+          "value": {
+            "hostId": "${subject}",
+            "hostGeneration": "${gen}"
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "factionEnhancementTargets",
+          "args": [
+            {
+              "$ref": "state.instances.${source}"
+            }
+          ],
+          "as": "targets"
+        },
+        {
+          "op": "expect",
+          "path": "$targets",
+          "equals": [
+            "seat-human",
+            "seat-narn"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "factionEnhancementTargets",
+          "args": [
+            {
+              "$ref": "state.instances.${source}"
+            }
+          ],
+          "as": "targetsAfter"
+        },
+        {
+          "op": "expect",
+          "path": "$targetsAfter",
+          "equals": []
+        }
+      ]
+    },
+    {
+      "name": "We Are One membership application and complete eligible recipient policies > owner:740: shared recipient resolves for every current member",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "isa-policy-card-fixtures#isaPolicySetup",
+          "args": [
+            "owner:1670",
+            "support"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:740",
+          "zone": "support",
+          "as": "source"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${source}.attachedTo",
+          "value": "${subject}"
+        },
+        {
+          "op": "bind",
+          "as": "gen",
+          "path": "state.instances.${subject}.entryGeneration"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${source}.isaEnhancementRelay",
+          "value": {
+            "hostId": "${subject}",
+            "hostGeneration": "${gen}"
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "factionEnhancementTargets",
+          "args": [
+            {
+              "$ref": "state.instances.${source}"
+            }
+          ],
+          "as": "targets"
+        },
+        {
+          "op": "expect",
+          "path": "$targets",
+          "equals": [
+            "seat-human",
+            "seat-narn"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "factionEnhancementTargets",
+          "args": [
+            {
+              "$ref": "state.instances.${source}"
+            }
+          ],
+          "as": "targetsAfter"
+        },
+        {
+          "op": "expect",
+          "path": "$targetsAfter",
+          "equals": []
+        }
+      ]
+    },
+    {
+      "name": "We Are One membership application and complete eligible recipient policies > owner:1127: shared recipient resolves for every current member",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "isa-policy-card-fixtures#isaPolicySetup",
+          "args": [
+            "owner:1670",
+            "support"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1127",
+          "zone": "support",
+          "as": "source"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${source}.attachedTo",
+          "value": "${subject}"
+        },
+        {
+          "op": "bind",
+          "as": "gen",
+          "path": "state.instances.${subject}.entryGeneration"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${source}.isaEnhancementRelay",
+          "value": {
+            "hostId": "${subject}",
+            "hostGeneration": "${gen}"
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "factionEnhancementTargets",
+          "args": [
+            {
+              "$ref": "state.instances.${source}"
+            }
+          ],
+          "as": "targets"
+        },
+        {
+          "op": "expect",
+          "path": "$targets",
+          "equals": [
+            "seat-human",
+            "seat-narn"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "factionEnhancementTargets",
+          "args": [
+            {
+              "$ref": "state.instances.${source}"
+            }
+          ],
+          "as": "targetsAfter"
+        },
+        {
+          "op": "expect",
+          "path": "$targetsAfter",
+          "equals": []
+        }
+      ]
+    },
+    {
+      "name": "We Are One membership application and complete eligible recipient policies > owner:1474: shared recipient resolves for every current member",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "isa-policy-card-fixtures#isaPolicySetup",
+          "args": [
+            "owner:1670",
+            "support"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1474",
+          "zone": "support",
+          "as": "source"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${source}.attachedTo",
+          "value": "${subject}"
+        },
+        {
+          "op": "bind",
+          "as": "gen",
+          "path": "state.instances.${subject}.entryGeneration"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${source}.isaEnhancementRelay",
+          "value": {
+            "hostId": "${subject}",
+            "hostGeneration": "${gen}"
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "factionEnhancementTargets",
+          "args": [
+            {
+              "$ref": "state.instances.${source}"
+            }
+          ],
+          "as": "targets"
+        },
+        {
+          "op": "expect",
+          "path": "$targets",
+          "equals": [
+            "seat-human",
+            "seat-narn"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "factionEnhancementTargets",
+          "args": [
+            {
+              "$ref": "state.instances.${source}"
+            }
+          ],
+          "as": "targetsAfter"
+        },
+        {
+          "op": "expect",
+          "path": "$targetsAfter",
+          "equals": []
+        }
+      ]
+    },
+    {
+      "name": "We Are One membership application and complete eligible recipient policies > shares fleet sponsorship penalties and suppresses the ordinary copy",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "isa-policy-card-fixtures#isaPolicySetup",
+          "args": [
+            "owner:1670",
+            "support"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:838",
+          "zone": "support",
+          "as": "source"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:838",
+          "zone": "support",
+          "as": "normal"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${normal}.enhancedFactionSeat",
+          "value": "seat-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${source}.attachedTo",
+          "value": "${subject}"
+        },
+        {
+          "op": "bind",
+          "as": "gen",
+          "path": "state.instances.${subject}.entryGeneration"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${source}.isaEnhancementRelay",
+          "value": {
+            "hostId": "${subject}",
+            "hostGeneration": "${gen}"
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].unrest",
+          "value": 3
+        },
+        {
+          "op": "bind",
+          "as": "fleetId",
+          "path": "catalog[\"fixture.narn.cruiser\"].id",
+          "default": "fixture.human.cruiser"
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-narn]"
+            },
+            {
+              "$card": "${fleetId}"
+            }
+          ],
+          "as": "withShared"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-narn]"
+            },
+            {
+              "$card": "${fleetId}"
+            }
+          ],
+          "as": "withNormal"
+        },
+        {
+          "op": "expect",
+          "path": "$withShared",
+          "equals": "${withNormal}"
+        }
+      ]
+    },
+    {
+      "name": "We Are One membership application and complete eligible recipient policies > does not double Atmospheric Fighters when a normal copy overlaps its shared copy",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "isa-policy-card-fixtures#isaPolicySetup",
+          "args": [
+            "owner:1670",
+            "support"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:102",
+          "zone": "support",
+          "as": "shared"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:102",
+          "zone": "support",
+          "as": "normal"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${shared}.attachedTo",
+          "value": "${subject}"
+        },
+        {
+          "op": "bind",
+          "as": "gen",
+          "path": "state.instances.${subject}.entryGeneration"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${shared}.isaEnhancementRelay",
+          "value": {
+            "hostId": "${subject}",
+            "hostGeneration": "${gen}"
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.cruiser",
+          "zone": "support",
+          "as": "fleet"
+        },
+        {
+          "op": "serial",
+          "as": "cs"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "military",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.military",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${fleet}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "oppose",
+                  "sourceAbility": "military",
+                  "asAbility": "military"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "locDef",
+          "path": "catalog[primaryType=location]"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "${locDef.id}",
+          "zone": "support",
+          "as": "location"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[0].targetLocationId",
+          "value": "${location}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${normal}.suppressed",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": true
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${fleet}"
+            },
+            {
+              "$card": "fixture.human.cruiser"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "baseAbility"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${normal}.suppressed",
+          "value": false
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${fleet}"
+            },
+            {
+              "$card": "fixture.human.cruiser"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "normalOnly"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": false
+        },
+        {
+          "op": "expect",
+          "path": "$normalOnly",
+          "equals": {
+            "$add": [
+              "${baseAbility}",
+              2
+            ]
+          }
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${fleet}"
+            },
+            {
+              "$card": "fixture.human.cruiser"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "again"
+        },
+        {
+          "op": "expect",
+          "path": "$again",
+          "equals": "${normalOnly}"
+        }
+      ]
+    },
+    {
+      "name": "Free Trade global aftermath lifecycle — owner550 > requires an existing Free Trade state between two current members",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "isa-policy-card-fixtures#isaPolicySetup",
+          "args": [
+            "owner:550"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "promptConflict",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options",
+          "defined": true
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options",
+          "none": {
+            "id": "declare:${subject}"
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "isaTradeAdmission",
+          "args": [],
+          "as": "admission1"
+        },
+        {
+          "op": "expect",
+          "path": "$admission1",
+          "equals": false
+        },
+        {
+          "op": "bind",
+          "as": "trade",
+          "value": {
+            "id": "isa-test-trade",
+            "kind": "free-trade",
+            "parties": [
+              "seat-human",
+              "seat-narn"
+            ],
+            "duringCivilWar": false
+          }
+        },
+        {
+          "op": "push",
+          "path": "state.relations",
+          "value": "${trade}"
+        },
+        {
+          "op": "invoke",
+          "method": "isaTradeAdmission",
+          "args": [],
+          "as": "admission2"
+        },
+        {
+          "op": "expect",
+          "path": "$admission2",
+          "equals": true
+        },
+        {
+          "op": "set",
+          "path": "state.isa.members",
+          "value": [
+            "seat-human"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "isaTradeAdmission",
+          "args": [],
+          "as": "admission3"
+        },
+        {
+          "op": "expect",
+          "path": "$admission3",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Free Trade global aftermath lifecycle — owner550 > successful normal resolution converts the physical conflict to one Global aftermath",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "isa-policy-card-fixtures#isaPolicySetup",
+          "args": [
+            "owner:550"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "trade",
+          "value": {
+            "id": "isa-test-trade",
+            "kind": "free-trade",
+            "parties": [
+              "seat-human",
+              "seat-narn"
+            ],
+            "duringCivilWar": false
+          }
+        },
+        {
+          "op": "push",
+          "path": "state.relations",
+          "value": "${trade}"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "promptConflict",
+          "args": []
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "declare:${subject}"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${subject}].strengthAdjustments",
+          "value": [
+            {
+              "id": "isa-win",
+              "sourceInstanceId": "${host}",
+              "amount": 3,
+              "role": "support",
+              "sideSeat": "seat-human"
+            }
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "pass"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "pass"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.activeIsaAftermathPolicy",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "invoke",
+          "method": "def",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            }
+          ],
+          "as": "d"
+        },
+        {
+          "op": "expect",
+          "path": "$d.primaryType",
+          "equals": "aftermath"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.cards[viewRef=${subject}].primaryType",
+          "equals": "aftermath"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.uncontrolledGlobal",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.relations",
+          "contains": "${trade}"
+        },
+        {
+          "op": "call",
+          "function": "stats.activeFreeTrade",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            "${trade}",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "aft"
+        },
+        {
+          "op": "expect",
+          "path": "$aft",
+          "equals": false
+        },
+        {
+          "op": "call",
+          "function": "stats.effectiveInfluenceRating",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "ratingHuman"
+        },
+        {
+          "op": "expect",
+          "path": "$ratingHuman",
+          "equals": 52
+        },
+        {
+          "op": "call",
+          "function": "stats.effectiveInfluenceRating",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.factions[seatId=seat-narn]"
+            },
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "ratingNarn"
+        },
+        {
+          "op": "expect",
+          "path": "$ratingNarn",
+          "equals": 52
+        }
+      ]
+    },
+    {
+      "name": "Free Trade global aftermath lifecycle — owner550 > failure grants neither global policy nor rating",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "isa-policy-card-fixtures#isaPolicySetup",
+          "args": [
+            "owner:550"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "trade",
+          "value": {
+            "id": "isa-test-trade",
+            "kind": "free-trade",
+            "parties": [
+              "seat-human",
+              "seat-narn"
+            ],
+            "duringCivilWar": false
+          }
+        },
+        {
+          "op": "push",
+          "path": "state.relations",
+          "value": "${trade}"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "promptConflict",
+          "args": []
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "declare:${subject}"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${subject}].strengthAdjustments",
+          "value": [
+            {
+              "id": "opp",
+              "sourceInstanceId": "${host}",
+              "amount": 3,
+              "role": "oppose",
+              "sideSeat": "seat-narn"
+            }
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "pass"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "pass"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.activeIsaAftermathPolicy",
+          "notEquals": true
+        },
+        {
+          "op": "call",
+          "function": "stats.activeFreeTrade",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            "${trade}",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "aft"
+        },
+        {
+          "op": "expect",
+          "path": "$aft",
+          "equals": true
+        },
+        {
+          "op": "call",
+          "function": "stats.effectiveInfluenceRating",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "ratingHuman"
+        },
+        {
+          "op": "expect",
+          "path": "$ratingHuman",
+          "equals": 50
+        }
+      ]
+    },
+    {
+      "name": "Free Trade global aftermath lifecycle — owner550 > recomputes blank without deleting trade state objects",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "isa-policy-card-fixtures#isaPolicySetup",
+          "args": [
+            "owner:550"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "trade",
+          "value": {
+            "id": "isa-test-trade",
+            "kind": "free-trade",
+            "parties": [
+              "seat-human",
+              "seat-narn"
+            ],
+            "duringCivilWar": false
+          }
+        },
+        {
+          "op": "push",
+          "path": "state.relations",
+          "value": "${trade}"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "promptConflict",
+          "args": []
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "declare:${subject}"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${subject}].strengthAdjustments",
+          "value": [
+            {
+              "id": "isa-win",
+              "sourceInstanceId": "${host}",
+              "amount": 3,
+              "role": "support",
+              "sideSeat": "seat-human"
+            }
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "pass"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "pass"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": true
+        },
+        {
+          "op": "call",
+          "function": "stats.effectiveInfluenceRating",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.factions[seatId=seat-narn]"
+            },
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "ratingNarn"
+        },
+        {
+          "op": "expect",
+          "path": "$ratingNarn",
+          "equals": 50
+        },
+        {
+          "op": "call",
+          "function": "stats.activeFreeTrade",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            "${trade}",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "aft"
+        },
+        {
+          "op": "expect",
+          "path": "$aft",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.relations",
+          "contains": "${trade}"
+        }
+      ]
+    },
+    {
+      "name": "Free Trade global aftermath lifecycle — owner550 > recomputes departed without deleting trade state objects",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "isa-policy-card-fixtures#isaPolicySetup",
+          "args": [
+            "owner:550"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "trade",
+          "value": {
+            "id": "isa-test-trade",
+            "kind": "free-trade",
+            "parties": [
+              "seat-human",
+              "seat-narn"
+            ],
+            "duringCivilWar": false
+          }
+        },
+        {
+          "op": "push",
+          "path": "state.relations",
+          "value": "${trade}"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "promptConflict",
+          "args": []
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "declare:${subject}"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${subject}].strengthAdjustments",
+          "value": [
+            {
+              "id": "isa-win",
+              "sourceInstanceId": "${host}",
+              "amount": 3,
+              "role": "support",
+              "sideSeat": "seat-human"
+            }
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "pass"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "pass"
+        },
+        {
+          "op": "invoke",
+          "method": "removeInstance",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "call",
+          "function": "stats.effectiveInfluenceRating",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.factions[seatId=seat-narn]"
+            },
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "ratingNarn"
+        },
+        {
+          "op": "expect",
+          "path": "$ratingNarn",
+          "equals": 50
+        },
+        {
+          "op": "call",
+          "function": "stats.activeFreeTrade",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            "${trade}",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "aft"
+        },
+        {
+          "op": "expect",
+          "path": "$aft",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.relations",
+          "contains": "${trade}"
+        }
+      ]
+    },
+    {
+      "name": "Free Trade global aftermath lifecycle — owner550 > recomputes dissolved without deleting trade state objects",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "isa-policy-card-fixtures#isaPolicySetup",
+          "args": [
+            "owner:550"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "trade",
+          "value": {
+            "id": "isa-test-trade",
+            "kind": "free-trade",
+            "parties": [
+              "seat-human",
+              "seat-narn"
+            ],
+            "duringCivilWar": false
+          }
+        },
+        {
+          "op": "push",
+          "path": "state.relations",
+          "value": "${trade}"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "promptConflict",
+          "args": []
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "declare:${subject}"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${subject}].strengthAdjustments",
+          "value": [
+            {
+              "id": "isa-win",
+              "sourceInstanceId": "${host}",
+              "amount": 3,
+              "role": "support",
+              "sideSeat": "seat-human"
+            }
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "pass"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "pass"
+        },
+        {
+          "op": "set",
+          "path": "state.isa.exists",
+          "value": false
+        },
+        {
+          "op": "call",
+          "function": "stats.effectiveInfluenceRating",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.factions[seatId=seat-narn]"
+            },
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "ratingNarn"
+        },
+        {
+          "op": "expect",
+          "path": "$ratingNarn",
+          "equals": 50
+        },
+        {
+          "op": "call",
+          "function": "stats.activeFreeTrade",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            "${trade}",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "aft"
+        },
+        {
+          "op": "expect",
+          "path": "$aft",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.relations",
+          "contains": "${trade}"
+        }
+      ]
+    },
+    {
+      "name": "Free Trade global aftermath lifecycle — owner550 > recomputes member-left without deleting trade state objects",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "isa-policy-card-fixtures#isaPolicySetup",
+          "args": [
+            "owner:550"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "trade",
+          "value": {
+            "id": "isa-test-trade",
+            "kind": "free-trade",
+            "parties": [
+              "seat-human",
+              "seat-narn"
+            ],
+            "duringCivilWar": false
+          }
+        },
+        {
+          "op": "push",
+          "path": "state.relations",
+          "value": "${trade}"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "promptConflict",
+          "args": []
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "declare:${subject}"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${subject}].strengthAdjustments",
+          "value": [
+            {
+              "id": "isa-win",
+              "sourceInstanceId": "${host}",
+              "amount": 3,
+              "role": "support",
+              "sideSeat": "seat-human"
+            }
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "pass"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "pass"
+        },
+        {
+          "op": "set",
+          "path": "state.isa.members",
+          "value": [
+            "seat-human"
+          ]
+        },
+        {
+          "op": "call",
+          "function": "stats.effectiveInfluenceRating",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.factions[seatId=seat-narn]"
+            },
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "ratingNarn"
+        },
+        {
+          "op": "expect",
+          "path": "$ratingNarn",
+          "equals": 50
+        },
+        {
+          "op": "call",
+          "function": "stats.activeFreeTrade",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            "${trade}",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "aft"
+        },
+        {
+          "op": "expect",
+          "path": "$aft",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.relations",
+          "contains": "${trade}"
+        }
+      ]
+    },
+    {
+      "name": "Free Trade global aftermath lifecycle — owner550 > retains the shared policy and original source identity after serialization",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "isa-policy-card-fixtures#isaPolicySetup",
+          "args": [
+            "owner:550"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "trade",
+          "value": {
+            "id": "isa-test-trade",
+            "kind": "free-trade",
+            "parties": [
+              "seat-human",
+              "seat-narn"
+            ],
+            "duringCivilWar": false
+          }
+        },
+        {
+          "op": "push",
+          "path": "state.relations",
+          "value": "${trade}"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "promptConflict",
+          "args": []
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "declare:${subject}"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${subject}].strengthAdjustments",
+          "value": [
+            {
+              "id": "isa-win",
+              "sourceInstanceId": "${host}",
+              "amount": 3,
+              "role": "support",
+              "sideSeat": "seat-human"
+            }
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "pass"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "pass"
+        },
+        {
+          "op": "restart",
+          "as": "restored"
+        },
+        {
+          "op": "invoke",
+          "method": "def",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            }
+          ],
+          "as": "d"
+        },
+        {
+          "op": "expect",
+          "path": "$d.primaryType",
+          "equals": "aftermath"
+        },
+        {
+          "op": "call",
+          "function": "stats.activeFreeTrade",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            "${trade}",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "aft"
+        },
+        {
+          "op": "expect",
+          "path": "$aft",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.definitionId",
+          "equals": "owner:550"
+        }
+      ]
+    },
+    {
+      "name": "Free Trade global aftermath lifecycle — owner550 > policy is not reapplied after the physical card enters a later generation",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "isa-policy-card-fixtures#isaPolicySetup",
+          "args": [
+            "owner:550"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "trade",
+          "value": {
+            "id": "isa-test-trade",
+            "kind": "free-trade",
+            "parties": [
+              "seat-human",
+              "seat-narn"
+            ],
+            "duringCivilWar": false
+          }
+        },
+        {
+          "op": "push",
+          "path": "state.relations",
+          "value": "${trade}"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "promptConflict",
+          "args": []
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "declare:${subject}"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${subject}].strengthAdjustments",
+          "value": [
+            {
+              "id": "isa-win",
+              "sourceInstanceId": "${host}",
+              "amount": 3,
+              "role": "support",
+              "sideSeat": "seat-human"
+            }
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "pass"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "pass"
+        },
+        {
+          "op": "invoke",
+          "method": "removeInstance",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "moveZone",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "hand"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.convertedCardType",
+          "typeOf": "undefined"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.activeIsaAftermathPolicy",
+          "typeOf": "undefined"
+        },
+        {
+          "op": "invoke",
+          "method": "def",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            }
+          ],
+          "as": "d"
+        },
+        {
+          "op": "expect",
+          "path": "$d.primaryType",
+          "equals": "conflict"
+        },
+        {
+          "op": "call",
+          "function": "stats.activeFreeTrade",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            "${trade}",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "aft"
+        },
+        {
+          "op": "expect",
+          "path": "$aft",
+          "equals": true
+        }
+      ]
+    }
+  ],
+  "outOfScope": []
+}

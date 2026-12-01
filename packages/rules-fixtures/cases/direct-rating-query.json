@@ -1,0 +1,301 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/direct-rating-query.test.ts",
+  "tests": [
+    {
+      "name": "keeps provider order and refreshes controller and entry generation between reads",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "each": "state.factions.$map:seatId",
+          "path": "state.factions[seatId=${item}].influenceRating",
+          "value": 20
+        },
+        {
+          "op": "set",
+          "each": "state.factions.$map:seatId",
+          "path": "state.factions[seatId=${item}].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "bind",
+          "path": "catalog[behaviorRefsByRuleset.published-original-v1=character.khamak].id",
+          "as": "khamakId"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${khamakId}",
+          "zone": "support",
+          "as": "character"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "ambassadorId"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${ambassadorId}.id",
+          "as": "hostId"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[behaviorRefsByRuleset.published-original-v1=enhancement.the-eye].id",
+          "as": "eyeDefinitionId"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "${eyeDefinitionId}",
+          "zone": "support",
+          "as": "eye"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${eye}.attachedTo",
+          "value": "${hostId}"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[behaviorRefsByRuleset.published-original-v1=enhancement.commerce-raiding].id",
+          "as": "commerceDefinitionId"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "${commerceDefinitionId}",
+          "zone": "support",
+          "as": "commerce"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[behaviorRefsByRuleset.published-original-v1=aftermath.rise-to-power].id",
+          "as": "riseDefinitionId"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${riseDefinitionId}",
+          "zone": "support",
+          "as": "rise"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${rise}.enhancedFactionSeat",
+          "value": "seat-human"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${rise}.aftermathInfluenceAmount",
+          "value": 2
+        },
+        {
+          "op": "bind",
+          "path": "catalog[behaviorRefsByRuleset.published-original-v1=agenda.defense-in-depth].id",
+          "as": "agendaDefinitionId"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${agendaDefinitionId}",
+          "zone": "agenda",
+          "as": "agenda"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.outpost",
+          "zone": "support",
+          "as": "location"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${agenda}.definitionId",
+          "as": "agendaDef"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "${agendaDef}",
+          "zone": "agenda",
+          "as": "foreign"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${agendaDef}",
+          "zone": "agenda",
+          "as": "second"
+        },
+        {
+          "op": "invoke",
+          "method": "omenDirectValues",
+          "args": [
+            {
+              "$undefined": true
+            }
+          ],
+          "as": "allBefore"
+        },
+        {
+          "op": "expect",
+          "path": "$allBefore.$map:source.$map:id",
+          "equals": [
+            "${agenda}",
+            "${foreign}",
+            "${second}"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "omenDirectValues",
+          "args": [
+            "seat-human"
+          ],
+          "as": "humanBefore"
+        },
+        {
+          "op": "expect",
+          "path": "$humanBefore.$map:source.$map:id",
+          "equals": [
+            "${agenda}",
+            "${second}"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "omenDirectValues",
+          "args": [
+            "seat-narn"
+          ],
+          "as": "narnBefore"
+        },
+        {
+          "op": "expect",
+          "path": "$narnBefore.$map:source.$map:id",
+          "equals": [
+            "${foreign}"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "omenPrimeDirectProviders",
+          "args": []
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${agenda}.faceDown",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${second}.controllerSeat",
+          "value": "seat-narn"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${second}.entryGeneration",
+          "as": "generation"
+        },
+        {
+          "op": "bind",
+          "value": {
+            "$add": [
+              "${generation}",
+              1
+            ]
+          },
+          "as": "newGeneration"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${second}.entryGeneration",
+          "value": "${newGeneration}"
+        },
+        {
+          "op": "invoke",
+          "method": "omenDirectValues",
+          "args": [
+            "seat-human"
+          ],
+          "as": "humanAfter"
+        },
+        {
+          "op": "expect",
+          "path": "$humanAfter.$map:source.$map:id",
+          "equals": []
+        },
+        {
+          "op": "invoke",
+          "method": "omenDirectValues",
+          "args": [
+            "seat-narn"
+          ],
+          "as": "narnAfter"
+        },
+        {
+          "op": "expect",
+          "path": "$narnAfter.$map:source.$map:id",
+          "equals": [
+            "${foreign}",
+            "${second}"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "reconcileDirectRating",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${second}.omenDirectProviders.$map:seat",
+          "equals": [
+            "seat-human",
+            "seat-narn"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${second}.omenDirectProviders.$map:generation",
+          "equals": [
+            "${generation}",
+            "${newGeneration}"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${foreign}.suppressed",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "omenDirectValues",
+          "args": [
+            {
+              "$undefined": true
+            }
+          ],
+          "as": "allAfter"
+        },
+        {
+          "op": "expect",
+          "path": "$allAfter.$map:source.$map:id",
+          "equals": [
+            "${second}"
+          ]
+        }
+      ]
+    }
+  ],
+  "outOfScope": [
+    {
+      "name": "does not calculate location races when no location rating bonus applies",
+      "reason": "It replaces the engine's race method with vi.spyOn and asserts on the spy (not called), so its assertion is about the stub, not the engine."
+    }
+  ]
+}

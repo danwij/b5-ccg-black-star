@@ -1,0 +1,1109 @@
+{
+ "schema": "b5.engine-case.v1",
+ "source": "packages/rules-fixtures/src/phase4-tactics-doomed.test.ts",
+ "tests": [
+  {
+   "name": "Doomed Expedition > discards the exact searched hand entry (restart=false)",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "tactics-doomed-fixtures#doomedSetup"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.services.doomed-retrieved",
+     "from": "fixture.human.officer",
+     "set": {
+      "name": "doomed-retrieved",
+      "primaryType": "location",
+      "subtypes": [],
+      "printedRace": "Human",
+      "printedAbilities": {
+       "military": 3
+      },
+      "printedMarks": {},
+      "boldTraits": [],
+      "normalizedTraits": [],
+      "printedCost": 2,
+      "personalityKey": null,
+      "identityKey": "fixture.services.doomed-retrieved",
+      "identityClass": "multiple",
+      "raceRestricted": false,
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.services.doomed-retrieved",
+     "zone": "deck",
+     "as": "card",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "forgetDeckOrder",
+     "args": [
+      "seat-narn"
+     ]
+    },
+    {
+     "op": "push",
+     "path": "state.deckOrder.seat-narn",
+     "value": "${card}",
+     "at": 0
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.services.doomed-search",
+     "from": "fixture.human.officer",
+     "set": {
+      "name": "doomed-search",
+      "primaryType": "event",
+      "subtypes": [],
+      "printedRace": "Human",
+      "printedAbilities": {},
+      "printedMarks": {},
+      "boldTraits": [],
+      "normalizedTraits": [],
+      "printedCost": 2,
+      "personalityKey": null,
+      "identityKey": "fixture.services.doomed-search",
+      "identityClass": "multiple",
+      "raceRestricted": false,
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "event.search"
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.services.doomed-search",
+     "zone": "hand",
+     "as": "search",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "as": "paid"
+    },
+    {
+     "op": "action",
+     "prefix": "service-action",
+     "actor": "seat-human",
+     "option": "play:${subjectId}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": "${paid}"
+    },
+    {
+     "op": "invoke",
+     "method": "actionOptions",
+     "args": [
+      "seat-narn",
+      false
+     ],
+     "as": "opts"
+    },
+    {
+     "op": "expect",
+     "path": "$opts",
+     "some": {
+      "id": "play:${search}"
+     }
+    },
+    {
+     "op": "action",
+     "prefix": "service-action",
+     "actor": "seat-narn",
+     "option": "play:${search}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "${card}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${card}.zone",
+     "equals": "hand"
+    },
+    {
+     "op": "expect",
+     "path": "state.doomedSearches[-1].cards.$map:id",
+     "equals": [
+      "${card}"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human.$json",
+     "notContains": "${card}"
+    },
+    {
+     "op": "invoke",
+     "method": "actionOptions",
+     "args": [
+      "seat-human",
+      false
+     ],
+     "as": "opts2"
+    },
+    {
+     "op": "expect",
+     "path": "$opts2",
+     "some": {
+      "id": "play:${subjectId}"
+     }
+    },
+    {
+     "op": "action",
+     "prefix": "service-action",
+     "actor": "seat-human",
+     "option": "play:${subjectId}"
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+     "as": "narnAmbassador"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${narnAmbassador}"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": {
+      "$add": [
+       "${paid}",
+       3
+      ]
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${card}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.operations",
+     "some": {
+      "kind": "handDiscard",
+      "targetInstanceId": "${card}"
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.doomedReturns[-1].sourceId",
+     "equals": "${search}"
+    }
+   ]
+  },
+  {
+   "name": "Doomed Expedition > returns the searching source at end of turn (restart=false)",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "tactics-doomed-fixtures#doomedSetup"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.services.doomed-sakai",
+     "from": "fixture.human.officer",
+     "set": {
+      "name": "doomed-sakai",
+      "primaryType": "character",
+      "subtypes": [],
+      "printedRace": "Human",
+      "printedAbilities": {
+       "diplomacy": 4
+      },
+      "printedMarks": {},
+      "boldTraits": [],
+      "normalizedTraits": [],
+      "printedCost": 2,
+      "personalityKey": null,
+      "identityKey": "fixture.services.doomed-sakai",
+      "identityClass": "multiple",
+      "raceRestricted": false,
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "character.catherine-sakai"
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.services.doomed-sakai",
+     "zone": "support",
+     "as": "source",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.services.doomed-location",
+     "from": "fixture.human.officer",
+     "set": {
+      "name": "doomed-location",
+      "primaryType": "location",
+      "subtypes": [],
+      "printedRace": "Human",
+      "printedAbilities": {
+       "military": 3
+      },
+      "printedMarks": {},
+      "boldTraits": [],
+      "normalizedTraits": [],
+      "printedCost": 2,
+      "personalityKey": null,
+      "identityKey": "fixture.services.doomed-location",
+      "identityClass": "multiple",
+      "raceRestricted": false,
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.services.doomed-location",
+     "zone": "deck",
+     "as": "card",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "forgetDeckOrder",
+     "args": [
+      "seat-narn"
+     ]
+    },
+    {
+     "op": "push",
+     "path": "state.deckOrder.seat-narn",
+     "value": "${card}",
+     "at": 0
+    },
+    {
+     "op": "invoke",
+     "method": "actionOptions",
+     "args": [
+      "seat-narn",
+      false
+     ],
+     "as": "opts"
+    },
+    {
+     "op": "expect",
+     "path": "$opts",
+     "some": {
+      "id": "activate:${source}"
+     }
+    },
+    {
+     "op": "action",
+     "prefix": "service-action",
+     "actor": "seat-narn",
+     "option": "activate:${source}"
+    },
+    {
+     "op": "invoke",
+     "method": "actionOptions",
+     "args": [
+      "seat-human",
+      false
+     ],
+     "as": "opts2"
+    },
+    {
+     "op": "expect",
+     "path": "$opts2",
+     "some": {
+      "id": "play:${subjectId}"
+     }
+    },
+    {
+     "op": "action",
+     "prefix": "service-action",
+     "actor": "seat-human",
+     "option": "play:${subjectId}"
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+     "as": "narnAmbassador"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${narnAmbassador}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${card}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "invoke",
+     "method": "expireEndOfTurn"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${source}.zone",
+     "equals": "hand"
+    }
+   ]
+  },
+  {
+   "name": "Doomed Expedition > retains the searching ambassador (restart=false)",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "tactics-doomed-fixtures#doomedSetup"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.services.doomed-sakai",
+     "from": "fixture.human.officer",
+     "set": {
+      "name": "doomed-sakai",
+      "primaryType": "character",
+      "subtypes": [],
+      "printedRace": "Human",
+      "printedAbilities": {
+       "diplomacy": 4
+      },
+      "printedMarks": {},
+      "boldTraits": [],
+      "normalizedTraits": [],
+      "printedCost": 2,
+      "personalityKey": null,
+      "identityKey": "fixture.services.doomed-sakai",
+      "identityClass": "multiple",
+      "raceRestricted": false,
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "character.catherine-sakai"
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.services.doomed-sakai",
+     "zone": "innerCircle",
+     "as": "source",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+     "value": "${source}"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.services.doomed-location",
+     "from": "fixture.human.officer",
+     "set": {
+      "name": "doomed-location",
+      "primaryType": "location",
+      "subtypes": [],
+      "printedRace": "Human",
+      "printedAbilities": {
+       "military": 3
+      },
+      "printedMarks": {},
+      "boldTraits": [],
+      "normalizedTraits": [],
+      "printedCost": 2,
+      "personalityKey": null,
+      "identityKey": "fixture.services.doomed-location",
+      "identityClass": "multiple",
+      "raceRestricted": false,
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.services.doomed-location",
+     "zone": "deck",
+     "as": "card",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "forgetDeckOrder",
+     "args": [
+      "seat-narn"
+     ]
+    },
+    {
+     "op": "push",
+     "path": "state.deckOrder.seat-narn",
+     "value": "${card}",
+     "at": 0
+    },
+    {
+     "op": "invoke",
+     "method": "actionOptions",
+     "args": [
+      "seat-narn",
+      false
+     ],
+     "as": "opts"
+    },
+    {
+     "op": "expect",
+     "path": "$opts",
+     "some": {
+      "id": "activate:${source}"
+     }
+    },
+    {
+     "op": "action",
+     "prefix": "service-action",
+     "actor": "seat-narn",
+     "option": "activate:${source}"
+    },
+    {
+     "op": "invoke",
+     "method": "actionOptions",
+     "args": [
+      "seat-human",
+      false
+     ],
+     "as": "opts2"
+    },
+    {
+     "op": "expect",
+     "path": "$opts2",
+     "some": {
+      "id": "play:${subjectId}"
+     }
+    },
+    {
+     "op": "action",
+     "prefix": "service-action",
+     "actor": "seat-human",
+     "option": "play:${subjectId}"
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+     "as": "narnAmbassador"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${narnAmbassador}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${card}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "invoke",
+     "method": "expireEndOfTurn"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${source}.zone",
+     "equals": "innerCircle"
+    }
+   ]
+  },
+  {
+   "name": "Doomed Expedition > discards the exact searched hand entry (restart=true)",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "tactics-doomed-fixtures#doomedSetup"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.services.doomed-retrieved",
+     "from": "fixture.human.officer",
+     "set": {
+      "name": "doomed-retrieved",
+      "primaryType": "location",
+      "subtypes": [],
+      "printedRace": "Human",
+      "printedAbilities": {
+       "military": 3
+      },
+      "printedMarks": {},
+      "boldTraits": [],
+      "normalizedTraits": [],
+      "printedCost": 2,
+      "personalityKey": null,
+      "identityKey": "fixture.services.doomed-retrieved",
+      "identityClass": "multiple",
+      "raceRestricted": false,
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.services.doomed-retrieved",
+     "zone": "deck",
+     "as": "card",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "forgetDeckOrder",
+     "args": [
+      "seat-narn"
+     ]
+    },
+    {
+     "op": "push",
+     "path": "state.deckOrder.seat-narn",
+     "value": "${card}",
+     "at": 0
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.services.doomed-search",
+     "from": "fixture.human.officer",
+     "set": {
+      "name": "doomed-search",
+      "primaryType": "event",
+      "subtypes": [],
+      "printedRace": "Human",
+      "printedAbilities": {},
+      "printedMarks": {},
+      "boldTraits": [],
+      "normalizedTraits": [],
+      "printedCost": 2,
+      "personalityKey": null,
+      "identityKey": "fixture.services.doomed-search",
+      "identityClass": "multiple",
+      "raceRestricted": false,
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "event.search"
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.services.doomed-search",
+     "zone": "hand",
+     "as": "search",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "as": "paid"
+    },
+    {
+     "op": "action",
+     "prefix": "service-action",
+     "actor": "seat-human",
+     "option": "play:${subjectId}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": "${paid}"
+    },
+    {
+     "op": "invoke",
+     "method": "actionOptions",
+     "args": [
+      "seat-narn",
+      false
+     ],
+     "as": "opts"
+    },
+    {
+     "op": "expect",
+     "path": "$opts",
+     "some": {
+      "id": "play:${search}"
+     }
+    },
+    {
+     "op": "action",
+     "prefix": "service-action",
+     "actor": "seat-narn",
+     "option": "play:${search}"
+    },
+    {
+     "op": "restart"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "${card}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${card}.zone",
+     "equals": "hand"
+    },
+    {
+     "op": "expect",
+     "path": "state.doomedSearches[-1].cards.$map:id",
+     "equals": [
+      "${card}"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human.$json",
+     "notContains": "${card}"
+    },
+    {
+     "op": "invoke",
+     "method": "actionOptions",
+     "args": [
+      "seat-human",
+      false
+     ],
+     "as": "opts2"
+    },
+    {
+     "op": "expect",
+     "path": "$opts2",
+     "some": {
+      "id": "play:${subjectId}"
+     }
+    },
+    {
+     "op": "action",
+     "prefix": "service-action",
+     "actor": "seat-human",
+     "option": "play:${subjectId}"
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+     "as": "narnAmbassador"
+    },
+    {
+     "op": "restart"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${narnAmbassador}"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": {
+      "$add": [
+       "${paid}",
+       3
+      ]
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${card}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.operations",
+     "some": {
+      "kind": "handDiscard",
+      "targetInstanceId": "${card}"
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.doomedReturns[-1].sourceId",
+     "equals": "${search}"
+    }
+   ]
+  },
+  {
+   "name": "Doomed Expedition > returns the searching source at end of turn (restart=true)",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "tactics-doomed-fixtures#doomedSetup"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.services.doomed-sakai",
+     "from": "fixture.human.officer",
+     "set": {
+      "name": "doomed-sakai",
+      "primaryType": "character",
+      "subtypes": [],
+      "printedRace": "Human",
+      "printedAbilities": {
+       "diplomacy": 4
+      },
+      "printedMarks": {},
+      "boldTraits": [],
+      "normalizedTraits": [],
+      "printedCost": 2,
+      "personalityKey": null,
+      "identityKey": "fixture.services.doomed-sakai",
+      "identityClass": "multiple",
+      "raceRestricted": false,
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "character.catherine-sakai"
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.services.doomed-sakai",
+     "zone": "support",
+     "as": "source",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.services.doomed-location",
+     "from": "fixture.human.officer",
+     "set": {
+      "name": "doomed-location",
+      "primaryType": "location",
+      "subtypes": [],
+      "printedRace": "Human",
+      "printedAbilities": {
+       "military": 3
+      },
+      "printedMarks": {},
+      "boldTraits": [],
+      "normalizedTraits": [],
+      "printedCost": 2,
+      "personalityKey": null,
+      "identityKey": "fixture.services.doomed-location",
+      "identityClass": "multiple",
+      "raceRestricted": false,
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.services.doomed-location",
+     "zone": "deck",
+     "as": "card",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "forgetDeckOrder",
+     "args": [
+      "seat-narn"
+     ]
+    },
+    {
+     "op": "push",
+     "path": "state.deckOrder.seat-narn",
+     "value": "${card}",
+     "at": 0
+    },
+    {
+     "op": "invoke",
+     "method": "actionOptions",
+     "args": [
+      "seat-narn",
+      false
+     ],
+     "as": "opts"
+    },
+    {
+     "op": "expect",
+     "path": "$opts",
+     "some": {
+      "id": "activate:${source}"
+     }
+    },
+    {
+     "op": "action",
+     "prefix": "service-action",
+     "actor": "seat-narn",
+     "option": "activate:${source}"
+    },
+    {
+     "op": "invoke",
+     "method": "actionOptions",
+     "args": [
+      "seat-human",
+      false
+     ],
+     "as": "opts2"
+    },
+    {
+     "op": "expect",
+     "path": "$opts2",
+     "some": {
+      "id": "play:${subjectId}"
+     }
+    },
+    {
+     "op": "action",
+     "prefix": "service-action",
+     "actor": "seat-human",
+     "option": "play:${subjectId}"
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+     "as": "narnAmbassador"
+    },
+    {
+     "op": "restart"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${narnAmbassador}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${card}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "invoke",
+     "method": "expireEndOfTurn"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${source}.zone",
+     "equals": "hand"
+    }
+   ]
+  },
+  {
+   "name": "Doomed Expedition > retains the searching ambassador (restart=true)",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "tactics-doomed-fixtures#doomedSetup"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.services.doomed-sakai",
+     "from": "fixture.human.officer",
+     "set": {
+      "name": "doomed-sakai",
+      "primaryType": "character",
+      "subtypes": [],
+      "printedRace": "Human",
+      "printedAbilities": {
+       "diplomacy": 4
+      },
+      "printedMarks": {},
+      "boldTraits": [],
+      "normalizedTraits": [],
+      "printedCost": 2,
+      "personalityKey": null,
+      "identityKey": "fixture.services.doomed-sakai",
+      "identityClass": "multiple",
+      "raceRestricted": false,
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "character.catherine-sakai"
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.services.doomed-sakai",
+     "zone": "innerCircle",
+     "as": "source",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+     "value": "${source}"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.services.doomed-location",
+     "from": "fixture.human.officer",
+     "set": {
+      "name": "doomed-location",
+      "primaryType": "location",
+      "subtypes": [],
+      "printedRace": "Human",
+      "printedAbilities": {
+       "military": 3
+      },
+      "printedMarks": {},
+      "boldTraits": [],
+      "normalizedTraits": [],
+      "printedCost": 2,
+      "personalityKey": null,
+      "identityKey": "fixture.services.doomed-location",
+      "identityClass": "multiple",
+      "raceRestricted": false,
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.services.doomed-location",
+     "zone": "deck",
+     "as": "card",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "forgetDeckOrder",
+     "args": [
+      "seat-narn"
+     ]
+    },
+    {
+     "op": "push",
+     "path": "state.deckOrder.seat-narn",
+     "value": "${card}",
+     "at": 0
+    },
+    {
+     "op": "invoke",
+     "method": "actionOptions",
+     "args": [
+      "seat-narn",
+      false
+     ],
+     "as": "opts"
+    },
+    {
+     "op": "expect",
+     "path": "$opts",
+     "some": {
+      "id": "activate:${source}"
+     }
+    },
+    {
+     "op": "action",
+     "prefix": "service-action",
+     "actor": "seat-narn",
+     "option": "activate:${source}"
+    },
+    {
+     "op": "invoke",
+     "method": "actionOptions",
+     "args": [
+      "seat-human",
+      false
+     ],
+     "as": "opts2"
+    },
+    {
+     "op": "expect",
+     "path": "$opts2",
+     "some": {
+      "id": "play:${subjectId}"
+     }
+    },
+    {
+     "op": "action",
+     "prefix": "service-action",
+     "actor": "seat-human",
+     "option": "play:${subjectId}"
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+     "as": "narnAmbassador"
+    },
+    {
+     "op": "restart"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${narnAmbassador}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${card}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "invoke",
+     "method": "expireEndOfTurn"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${source}.zone",
+     "equals": "innerCircle"
+    }
+   ]
+  }
+ ],
+ "outOfScope": []
+}

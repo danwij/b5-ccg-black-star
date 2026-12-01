@@ -1,0 +1,1389 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/phase4-tactics-three-boundaries.test.ts",
+  "tests": [
+    {
+      "name": "You Three Are One loses a neutralized member permanently despite revival (restart=false)",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "tactics-three-fixtures#threeSetup"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.services.three-boundary-first",
+          "from": "fixture.human.officer",
+          "set": {
+            "name": "three-boundary-first",
+            "primaryType": "character",
+            "subtypes": [],
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 4
+            },
+            "printedMarks": {},
+            "boldTraits": [],
+            "normalizedTraits": [],
+            "printedCost": 2,
+            "personalityKey": null,
+            "identityKey": "fixture.services.three-boundary-first",
+            "identityClass": "multiple",
+            "raceRestricted": false,
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.services.three-boundary-first",
+          "zone": "support",
+          "set": {
+            "marks": {}
+          },
+          "as": "first"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.services.three-boundary-second",
+          "from": "fixture.human.officer",
+          "set": {
+            "name": "three-boundary-second",
+            "primaryType": "character",
+            "subtypes": [],
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 2
+            },
+            "printedMarks": {},
+            "boldTraits": [],
+            "normalizedTraits": [],
+            "printedCost": 2,
+            "personalityKey": null,
+            "identityKey": "fixture.services.three-boundary-second",
+            "identityClass": "multiple",
+            "raceRestricted": false,
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.services.three-boundary-second",
+          "zone": "support",
+          "set": {
+            "marks": {}
+          },
+          "as": "second"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.services.three-boundary-third",
+          "from": "fixture.human.officer",
+          "set": {
+            "name": "three-boundary-third",
+            "primaryType": "character",
+            "subtypes": [],
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 4
+            },
+            "printedMarks": {},
+            "boldTraits": [],
+            "normalizedTraits": [],
+            "printedCost": 2,
+            "personalityKey": null,
+            "identityKey": "fixture.services.three-boundary-third",
+            "identityClass": "multiple",
+            "raceRestricted": false,
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.services.three-boundary-third",
+          "zone": "support",
+          "set": {
+            "marks": {}
+          },
+          "as": "third"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.services.three-boundary-doctor",
+          "from": "fixture.human.officer",
+          "set": {
+            "name": "three-boundary-doctor",
+            "primaryType": "character",
+            "subtypes": [],
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 4
+            },
+            "printedMarks": {},
+            "boldTraits": [],
+            "normalizedTraits": [],
+            "printedCost": 2,
+            "personalityKey": null,
+            "identityKey": "fixture.services.three-boundary-doctor",
+            "identityClass": "multiple",
+            "raceRestricted": false,
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "character.dr-sarah-chambers"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.services.three-boundary-doctor",
+          "zone": "support",
+          "set": {
+            "marks": {}
+          },
+          "as": "doctor"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human",
+            false
+          ],
+          "as": "opts1"
+        },
+        {
+          "op": "expect",
+          "path": "$opts1",
+          "some": {
+            "id": "play:${subjectId}"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subjectId}",
+          "prefix": "service-action"
+        },
+        {
+          "op": "choose",
+          "options": [
+            "${first}",
+            "${second}",
+            "${third}"
+          ]
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.services.three-boundary-hit",
+          "from": "fixture.human.officer",
+          "set": {
+            "name": "three-boundary-hit",
+            "primaryType": "event",
+            "subtypes": [],
+            "printedRace": "Human",
+            "printedAbilities": {},
+            "printedMarks": {},
+            "boldTraits": [],
+            "normalizedTraits": [],
+            "printedCost": 2,
+            "personalityKey": null,
+            "identityKey": "fixture.services.three-boundary-hit",
+            "identityClass": "multiple",
+            "raceRestricted": false,
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.damage-2"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.services.three-boundary-hit",
+          "zone": "hand",
+          "set": {
+            "marks": {}
+          },
+          "as": "event"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-narn",
+            false
+          ],
+          "as": "opts2"
+        },
+        {
+          "op": "expect",
+          "path": "$opts2",
+          "some": {
+            "id": "play:${event}"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${event}",
+          "prefix": "service-action"
+        },
+        {
+          "op": "choose",
+          "option": "${first}"
+        },
+        {
+          "op": "choose",
+          "option": "${second}"
+        },
+        {
+          "op": "choose",
+          "option": "2"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${second}.neutralized",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${second}.severeDamage",
+          "equals": 0
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human",
+            false
+          ],
+          "as": "opts3"
+        },
+        {
+          "op": "expect",
+          "path": "$opts3",
+          "some": {
+            "id": "activate:${doctor}"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${doctor}",
+          "prefix": "service-action"
+        },
+        {
+          "op": "choose",
+          "option": "unneutralize"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${second}.neutralized",
+          "equals": false
+        },
+        {
+          "op": "invoke",
+          "method": "tacticsThreeMembers",
+          "args": [
+            {
+              "$ref": "state.tacticsThree[-1]"
+            }
+          ],
+          "as": "members"
+        },
+        {
+          "op": "expect",
+          "path": "$members.$map:id",
+          "notContains": "${second}"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.services.three-boundary-second-hit",
+          "from": "fixture.human.officer",
+          "set": {
+            "name": "three-boundary-second-hit",
+            "primaryType": "event",
+            "subtypes": [],
+            "printedRace": "Human",
+            "printedAbilities": {},
+            "printedMarks": {},
+            "boldTraits": [],
+            "normalizedTraits": [],
+            "printedCost": 2,
+            "personalityKey": null,
+            "identityKey": "fixture.services.three-boundary-second-hit",
+            "identityClass": "multiple",
+            "raceRestricted": false,
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.damage-1"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.services.three-boundary-second-hit",
+          "zone": "hand",
+          "set": {
+            "marks": {}
+          },
+          "as": "next"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-narn",
+            false
+          ],
+          "as": "opts4"
+        },
+        {
+          "op": "expect",
+          "path": "$opts4",
+          "some": {
+            "id": "play:${next}"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${next}",
+          "prefix": "service-action"
+        },
+        {
+          "op": "choose",
+          "option": "${first}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options.$map:id",
+          "notContains": "${second}"
+        },
+        {
+          "op": "choose",
+          "option": "keep"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${first}.normalDamage",
+          "equals": 1
+        }
+      ]
+    },
+    {
+      "name": "You Three Are One reverses the grant through a native reversal event (restart=false)",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "tactics-three-fixtures#threeSetup"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.services.three-reversal-0",
+          "from": "fixture.human.officer",
+          "set": {
+            "name": "three-reversal-0",
+            "primaryType": "character",
+            "subtypes": [],
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 4
+            },
+            "printedMarks": {},
+            "boldTraits": [],
+            "normalizedTraits": [],
+            "printedCost": 2,
+            "personalityKey": null,
+            "identityKey": "fixture.services.three-reversal-0",
+            "identityClass": "multiple",
+            "raceRestricted": false,
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.services.three-reversal-0",
+          "zone": "support",
+          "set": {
+            "marks": {}
+          },
+          "as": "c0"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.services.three-reversal-1",
+          "from": "fixture.human.officer",
+          "set": {
+            "name": "three-reversal-1",
+            "primaryType": "character",
+            "subtypes": [],
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 4
+            },
+            "printedMarks": {},
+            "boldTraits": [],
+            "normalizedTraits": [],
+            "printedCost": 2,
+            "personalityKey": null,
+            "identityKey": "fixture.services.three-reversal-1",
+            "identityClass": "multiple",
+            "raceRestricted": false,
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.services.three-reversal-1",
+          "zone": "support",
+          "set": {
+            "marks": {}
+          },
+          "as": "c1"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.services.three-reversal-2",
+          "from": "fixture.human.officer",
+          "set": {
+            "name": "three-reversal-2",
+            "primaryType": "character",
+            "subtypes": [],
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 4
+            },
+            "printedMarks": {},
+            "boldTraits": [],
+            "normalizedTraits": [],
+            "printedCost": 2,
+            "personalityKey": null,
+            "identityKey": "fixture.services.three-reversal-2",
+            "identityClass": "multiple",
+            "raceRestricted": false,
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.services.three-reversal-2",
+          "zone": "support",
+          "set": {
+            "marks": {}
+          },
+          "as": "c2"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human",
+            false
+          ],
+          "as": "opts1"
+        },
+        {
+          "op": "expect",
+          "path": "$opts1",
+          "some": {
+            "id": "play:${subjectId}"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subjectId}",
+          "prefix": "service-action"
+        },
+        {
+          "op": "choose",
+          "options": [
+            "${c0}",
+            "${c1}",
+            "${c2}"
+          ]
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.services.three-reverse",
+          "from": "fixture.human.officer",
+          "set": {
+            "name": "three-reverse",
+            "primaryType": "event",
+            "subtypes": [],
+            "printedRace": "Human",
+            "printedAbilities": {},
+            "printedMarks": {},
+            "boldTraits": [],
+            "normalizedTraits": [],
+            "printedCost": 2,
+            "personalityKey": null,
+            "identityKey": "fixture.services.three-reverse",
+            "identityClass": "multiple",
+            "raceRestricted": false,
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.not-meant-to-be"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.services.three-reverse",
+          "zone": "hand",
+          "set": {
+            "marks": {}
+          },
+          "as": "reversal"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-narn",
+            false
+          ],
+          "as": "opts2"
+        },
+        {
+          "op": "expect",
+          "path": "$opts2",
+          "some": {
+            "id": "play:${reversal}"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${reversal}",
+          "prefix": "service-action"
+        },
+        {
+          "op": "expect",
+          "path": "state.tacticsThree[-1].canceled",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "You Three Are One rejects fewer than three targets without payment (restart=false)",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "tactics-three-fixtures#threeSetup"
+        },
+        {
+          "op": "bind",
+          "as": "before",
+          "path": "state.factions[seatId=seat-human].appliedInfluence"
+        },
+        {
+          "op": "invoke",
+          "method": "moveZone",
+          "args": [
+            {
+              "$ref": "state.instances.${item}"
+            },
+            "removed"
+          ],
+          "each": "state.instances[*controllerSeat=seat-human&zone=support||controllerSeat=seat-human&zone=innerCircle].$map:id"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.services.three-only-first",
+          "from": "fixture.human.officer",
+          "set": {
+            "name": "three-only-first",
+            "primaryType": "character",
+            "subtypes": [],
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 4
+            },
+            "printedMarks": {},
+            "boldTraits": [],
+            "normalizedTraits": [],
+            "printedCost": 2,
+            "personalityKey": null,
+            "identityKey": "fixture.services.three-only-first",
+            "identityClass": "multiple",
+            "raceRestricted": false,
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.services.three-only-first",
+          "zone": "support",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.services.three-only-second",
+          "from": "fixture.human.officer",
+          "set": {
+            "name": "three-only-second",
+            "primaryType": "character",
+            "subtypes": [],
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 4
+            },
+            "printedMarks": {},
+            "boldTraits": [],
+            "normalizedTraits": [],
+            "printedCost": 2,
+            "personalityKey": null,
+            "identityKey": "fixture.services.three-only-second",
+            "identityClass": "multiple",
+            "raceRestricted": false,
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.services.three-only-second",
+          "zone": "support",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subjectId}",
+          "prefix": "service-action",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": "${before}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subjectId}.zone",
+          "equals": "hand"
+        }
+      ]
+    },
+    {
+      "name": "You Three Are One loses a neutralized member permanently despite revival (restart=true)",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "tactics-three-fixtures#threeSetup"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.services.three-boundary-first",
+          "from": "fixture.human.officer",
+          "set": {
+            "name": "three-boundary-first",
+            "primaryType": "character",
+            "subtypes": [],
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 4
+            },
+            "printedMarks": {},
+            "boldTraits": [],
+            "normalizedTraits": [],
+            "printedCost": 2,
+            "personalityKey": null,
+            "identityKey": "fixture.services.three-boundary-first",
+            "identityClass": "multiple",
+            "raceRestricted": false,
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.services.three-boundary-first",
+          "zone": "support",
+          "set": {
+            "marks": {}
+          },
+          "as": "first"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.services.three-boundary-second",
+          "from": "fixture.human.officer",
+          "set": {
+            "name": "three-boundary-second",
+            "primaryType": "character",
+            "subtypes": [],
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 2
+            },
+            "printedMarks": {},
+            "boldTraits": [],
+            "normalizedTraits": [],
+            "printedCost": 2,
+            "personalityKey": null,
+            "identityKey": "fixture.services.three-boundary-second",
+            "identityClass": "multiple",
+            "raceRestricted": false,
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.services.three-boundary-second",
+          "zone": "support",
+          "set": {
+            "marks": {}
+          },
+          "as": "second"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.services.three-boundary-third",
+          "from": "fixture.human.officer",
+          "set": {
+            "name": "three-boundary-third",
+            "primaryType": "character",
+            "subtypes": [],
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 4
+            },
+            "printedMarks": {},
+            "boldTraits": [],
+            "normalizedTraits": [],
+            "printedCost": 2,
+            "personalityKey": null,
+            "identityKey": "fixture.services.three-boundary-third",
+            "identityClass": "multiple",
+            "raceRestricted": false,
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.services.three-boundary-third",
+          "zone": "support",
+          "set": {
+            "marks": {}
+          },
+          "as": "third"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.services.three-boundary-doctor",
+          "from": "fixture.human.officer",
+          "set": {
+            "name": "three-boundary-doctor",
+            "primaryType": "character",
+            "subtypes": [],
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 4
+            },
+            "printedMarks": {},
+            "boldTraits": [],
+            "normalizedTraits": [],
+            "printedCost": 2,
+            "personalityKey": null,
+            "identityKey": "fixture.services.three-boundary-doctor",
+            "identityClass": "multiple",
+            "raceRestricted": false,
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "character.dr-sarah-chambers"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.services.three-boundary-doctor",
+          "zone": "support",
+          "set": {
+            "marks": {}
+          },
+          "as": "doctor"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human",
+            false
+          ],
+          "as": "opts1"
+        },
+        {
+          "op": "expect",
+          "path": "$opts1",
+          "some": {
+            "id": "play:${subjectId}"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subjectId}",
+          "prefix": "service-action"
+        },
+        {
+          "op": "restart"
+        },
+        {
+          "op": "choose",
+          "options": [
+            "${first}",
+            "${second}",
+            "${third}"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "grant",
+          "path": "state.tacticsThree[-1]"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.services.three-boundary-hit",
+          "from": "fixture.human.officer",
+          "set": {
+            "name": "three-boundary-hit",
+            "primaryType": "event",
+            "subtypes": [],
+            "printedRace": "Human",
+            "printedAbilities": {},
+            "printedMarks": {},
+            "boldTraits": [],
+            "normalizedTraits": [],
+            "printedCost": 2,
+            "personalityKey": null,
+            "identityKey": "fixture.services.three-boundary-hit",
+            "identityClass": "multiple",
+            "raceRestricted": false,
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.damage-2"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.services.three-boundary-hit",
+          "zone": "hand",
+          "set": {
+            "marks": {}
+          },
+          "as": "event"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-narn",
+            false
+          ],
+          "as": "opts2"
+        },
+        {
+          "op": "expect",
+          "path": "$opts2",
+          "some": {
+            "id": "play:${event}"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${event}",
+          "prefix": "service-action"
+        },
+        {
+          "op": "restart"
+        },
+        {
+          "op": "choose",
+          "option": "${first}"
+        },
+        {
+          "op": "restart"
+        },
+        {
+          "op": "choose",
+          "option": "${second}"
+        },
+        {
+          "op": "restart"
+        },
+        {
+          "op": "choose",
+          "option": "2"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${second}.neutralized",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${second}.severeDamage",
+          "equals": 0
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human",
+            false
+          ],
+          "as": "opts3"
+        },
+        {
+          "op": "expect",
+          "path": "$opts3",
+          "some": {
+            "id": "activate:${doctor}"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${doctor}",
+          "prefix": "service-action"
+        },
+        {
+          "op": "restart"
+        },
+        {
+          "op": "choose",
+          "option": "unneutralize"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${second}.neutralized",
+          "equals": false
+        },
+        {
+          "op": "invoke",
+          "method": "tacticsThreeMembers",
+          "args": [
+            "${grant}"
+          ],
+          "as": "members"
+        },
+        {
+          "op": "expect",
+          "path": "$members.$map:id",
+          "notContains": "${second}"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.services.three-boundary-second-hit",
+          "from": "fixture.human.officer",
+          "set": {
+            "name": "three-boundary-second-hit",
+            "primaryType": "event",
+            "subtypes": [],
+            "printedRace": "Human",
+            "printedAbilities": {},
+            "printedMarks": {},
+            "boldTraits": [],
+            "normalizedTraits": [],
+            "printedCost": 2,
+            "personalityKey": null,
+            "identityKey": "fixture.services.three-boundary-second-hit",
+            "identityClass": "multiple",
+            "raceRestricted": false,
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.damage-1"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.services.three-boundary-second-hit",
+          "zone": "hand",
+          "set": {
+            "marks": {}
+          },
+          "as": "next"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-narn",
+            false
+          ],
+          "as": "opts4"
+        },
+        {
+          "op": "expect",
+          "path": "$opts4",
+          "some": {
+            "id": "play:${next}"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${next}",
+          "prefix": "service-action"
+        },
+        {
+          "op": "restart"
+        },
+        {
+          "op": "choose",
+          "option": "${first}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options.$map:id",
+          "notContains": "${second}"
+        },
+        {
+          "op": "restart"
+        },
+        {
+          "op": "choose",
+          "option": "keep"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${first}.normalDamage",
+          "equals": 1
+        }
+      ]
+    },
+    {
+      "name": "You Three Are One reverses the grant through a native reversal event (restart=true)",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "tactics-three-fixtures#threeSetup"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.services.three-reversal-0",
+          "from": "fixture.human.officer",
+          "set": {
+            "name": "three-reversal-0",
+            "primaryType": "character",
+            "subtypes": [],
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 4
+            },
+            "printedMarks": {},
+            "boldTraits": [],
+            "normalizedTraits": [],
+            "printedCost": 2,
+            "personalityKey": null,
+            "identityKey": "fixture.services.three-reversal-0",
+            "identityClass": "multiple",
+            "raceRestricted": false,
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.services.three-reversal-0",
+          "zone": "support",
+          "set": {
+            "marks": {}
+          },
+          "as": "c0"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.services.three-reversal-1",
+          "from": "fixture.human.officer",
+          "set": {
+            "name": "three-reversal-1",
+            "primaryType": "character",
+            "subtypes": [],
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 4
+            },
+            "printedMarks": {},
+            "boldTraits": [],
+            "normalizedTraits": [],
+            "printedCost": 2,
+            "personalityKey": null,
+            "identityKey": "fixture.services.three-reversal-1",
+            "identityClass": "multiple",
+            "raceRestricted": false,
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.services.three-reversal-1",
+          "zone": "support",
+          "set": {
+            "marks": {}
+          },
+          "as": "c1"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.services.three-reversal-2",
+          "from": "fixture.human.officer",
+          "set": {
+            "name": "three-reversal-2",
+            "primaryType": "character",
+            "subtypes": [],
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 4
+            },
+            "printedMarks": {},
+            "boldTraits": [],
+            "normalizedTraits": [],
+            "printedCost": 2,
+            "personalityKey": null,
+            "identityKey": "fixture.services.three-reversal-2",
+            "identityClass": "multiple",
+            "raceRestricted": false,
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.services.three-reversal-2",
+          "zone": "support",
+          "set": {
+            "marks": {}
+          },
+          "as": "c2"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human",
+            false
+          ],
+          "as": "opts1"
+        },
+        {
+          "op": "expect",
+          "path": "$opts1",
+          "some": {
+            "id": "play:${subjectId}"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subjectId}",
+          "prefix": "service-action"
+        },
+        {
+          "op": "restart"
+        },
+        {
+          "op": "choose",
+          "options": [
+            "${c0}",
+            "${c1}",
+            "${c2}"
+          ]
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.services.three-reverse",
+          "from": "fixture.human.officer",
+          "set": {
+            "name": "three-reverse",
+            "primaryType": "event",
+            "subtypes": [],
+            "printedRace": "Human",
+            "printedAbilities": {},
+            "printedMarks": {},
+            "boldTraits": [],
+            "normalizedTraits": [],
+            "printedCost": 2,
+            "personalityKey": null,
+            "identityKey": "fixture.services.three-reverse",
+            "identityClass": "multiple",
+            "raceRestricted": false,
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.not-meant-to-be"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.services.three-reverse",
+          "zone": "hand",
+          "set": {
+            "marks": {}
+          },
+          "as": "reversal"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-narn",
+            false
+          ],
+          "as": "opts2"
+        },
+        {
+          "op": "expect",
+          "path": "$opts2",
+          "some": {
+            "id": "play:${reversal}"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${reversal}",
+          "prefix": "service-action"
+        },
+        {
+          "op": "expect",
+          "path": "state.tacticsThree[-1].canceled",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "You Three Are One rejects fewer than three targets without payment (restart=true)",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "tactics-three-fixtures#threeSetup"
+        },
+        {
+          "op": "bind",
+          "as": "before",
+          "path": "state.factions[seatId=seat-human].appliedInfluence"
+        },
+        {
+          "op": "invoke",
+          "method": "moveZone",
+          "args": [
+            {
+              "$ref": "state.instances.${item}"
+            },
+            "removed"
+          ],
+          "each": "state.instances[*controllerSeat=seat-human&zone=support||controllerSeat=seat-human&zone=innerCircle].$map:id"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.services.three-only-first",
+          "from": "fixture.human.officer",
+          "set": {
+            "name": "three-only-first",
+            "primaryType": "character",
+            "subtypes": [],
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 4
+            },
+            "printedMarks": {},
+            "boldTraits": [],
+            "normalizedTraits": [],
+            "printedCost": 2,
+            "personalityKey": null,
+            "identityKey": "fixture.services.three-only-first",
+            "identityClass": "multiple",
+            "raceRestricted": false,
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.services.three-only-first",
+          "zone": "support",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.services.three-only-second",
+          "from": "fixture.human.officer",
+          "set": {
+            "name": "three-only-second",
+            "primaryType": "character",
+            "subtypes": [],
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 4
+            },
+            "printedMarks": {},
+            "boldTraits": [],
+            "normalizedTraits": [],
+            "printedCost": 2,
+            "personalityKey": null,
+            "identityKey": "fixture.services.three-only-second",
+            "identityClass": "multiple",
+            "raceRestricted": false,
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.services.three-only-second",
+          "zone": "support",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subjectId}",
+          "prefix": "service-action",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": "${before}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subjectId}.zone",
+          "equals": "hand"
+        }
+      ]
+    }
+  ]
+}

@@ -2701,16 +2701,7 @@
     {
      "op": "expect",
      "path": "state.instances.${subject}.severeDamage",
-     "greaterThan": {
-      "$number": "-Infinity"
-     }
-    },
-    {
-     "op": "expect",
-     "path": "state.instances.${subject}.severeDamage",
-     "lessThan": {
-      "$number": "Infinity"
-     }
+     "typeOf": "finite"
     },
     {
      "op": "use",

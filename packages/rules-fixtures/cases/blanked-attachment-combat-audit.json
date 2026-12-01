@@ -2911,13 +2911,31 @@
           "as": "ruleset"
         },
         {
+          "op": "bind",
+          "path": "catalog.owner:82.behaviorRefsByRuleset.published-original-v1",
+          "as": "ref"
+        },
+        {
+          "op": "call",
+          "function": "card-behaviors.getBehavior",
+          "args": [
+            "${ref}"
+          ],
+          "as": "beh"
+        },
+        {
           "op": "expect",
-          "path": "catalog.owner:82.effectiveTextByRuleset.${ruleset}",
-          "contains": "Irrevocable"
+          "anyOf": [
+            {
+              "path": "$beh.enhancement.irrevocable",
+              "equals": true
+            },
+            {
+              "path": "catalog.owner:82.effectiveTextByRuleset.${ruleset}",
+              "contains": "Irrevocable"
+            }
+          ]
         }
-      ],
-      "notes": [
-        "The original asserts `irrevocable || effectiveText includes \"Irrevocable\"`. The irrevocable flag clause is not checked separately: the text clause holds for this printing, so the expectation asserts that clause."
       ]
     },
     {
@@ -13031,13 +13049,31 @@
           "as": "ruleset"
         },
         {
+          "op": "bind",
+          "path": "catalog.owner:302.behaviorRefsByRuleset.published-original-v1",
+          "as": "ref"
+        },
+        {
+          "op": "call",
+          "function": "card-behaviors.getBehavior",
+          "args": [
+            "${ref}"
+          ],
+          "as": "beh"
+        },
+        {
           "op": "expect",
-          "path": "catalog.owner:302.effectiveTextByRuleset.${ruleset}",
-          "contains": "Irrevocable"
+          "anyOf": [
+            {
+              "path": "$beh.enhancement.irrevocable",
+              "equals": true
+            },
+            {
+              "path": "catalog.owner:302.effectiveTextByRuleset.${ruleset}",
+              "contains": "Irrevocable"
+            }
+          ]
         }
-      ],
-      "notes": [
-        "The original asserts `irrevocable || effectiveText includes \"Irrevocable\"`. The irrevocable flag clause is not checked separately: the text clause holds for this printing, so the expectation asserts that clause."
       ]
     },
     {
@@ -17376,13 +17412,31 @@
           "as": "ruleset"
         },
         {
+          "op": "bind",
+          "path": "catalog.owner:398.behaviorRefsByRuleset.published-original-v1",
+          "as": "ref"
+        },
+        {
+          "op": "call",
+          "function": "card-behaviors.getBehavior",
+          "args": [
+            "${ref}"
+          ],
+          "as": "beh"
+        },
+        {
           "op": "expect",
-          "path": "catalog.owner:398.effectiveTextByRuleset.${ruleset}",
-          "contains": "Irrevocable"
+          "anyOf": [
+            {
+              "path": "$beh.enhancement.irrevocable",
+              "equals": true
+            },
+            {
+              "path": "catalog.owner:398.effectiveTextByRuleset.${ruleset}",
+              "contains": "Irrevocable"
+            }
+          ]
         }
-      ],
-      "notes": [
-        "The original asserts `irrevocable || effectiveText includes \"Irrevocable\"`. The irrevocable flag clause is not checked separately: the text clause holds for this printing, so the expectation asserts that clause."
       ]
     },
     {
@@ -26538,13 +26592,31 @@
           "as": "ruleset"
         },
         {
+          "op": "bind",
+          "path": "catalog.owner:671.behaviorRefsByRuleset.published-original-v1",
+          "as": "ref"
+        },
+        {
+          "op": "call",
+          "function": "card-behaviors.getBehavior",
+          "args": [
+            "${ref}"
+          ],
+          "as": "beh"
+        },
+        {
           "op": "expect",
-          "path": "catalog.owner:671.effectiveTextByRuleset.${ruleset}",
-          "contains": "Irrevocable"
+          "anyOf": [
+            {
+              "path": "$beh.enhancement.irrevocable",
+              "equals": true
+            },
+            {
+              "path": "catalog.owner:671.effectiveTextByRuleset.${ruleset}",
+              "contains": "Irrevocable"
+            }
+          ]
         }
-      ],
-      "notes": [
-        "The original asserts `irrevocable || effectiveText includes \"Irrevocable\"`. The irrevocable flag clause is not checked separately: the text clause holds for this printing, so the expectation asserts that clause."
       ]
     },
     {
@@ -61607,13 +61679,31 @@
           "as": "ruleset"
         },
         {
+          "op": "bind",
+          "path": "catalog.owner:1497.behaviorRefsByRuleset.published-original-v1",
+          "as": "ref"
+        },
+        {
+          "op": "call",
+          "function": "card-behaviors.getBehavior",
+          "args": [
+            "${ref}"
+          ],
+          "as": "beh"
+        },
+        {
           "op": "expect",
-          "path": "catalog.owner:1497.effectiveTextByRuleset.${ruleset}",
-          "contains": "Irrevocable"
+          "anyOf": [
+            {
+              "path": "$beh.enhancement.irrevocable",
+              "equals": true
+            },
+            {
+              "path": "catalog.owner:1497.effectiveTextByRuleset.${ruleset}",
+              "contains": "Irrevocable"
+            }
+          ]
         }
-      ],
-      "notes": [
-        "The original asserts `irrevocable || effectiveText includes \"Irrevocable\"`. The irrevocable flag clause is not checked separately: the text clause holds for this printing, so the expectation asserts that clause."
       ]
     },
     {

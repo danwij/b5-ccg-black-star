@@ -1,0 +1,385 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/heuristic-development.test.ts",
+  "tests": [
+    {
+      "name": "computer leadership and activated development > does not preview hidden conflicts or blanked boost text",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "merge",
+          "each": "state.factions.$map:seatId",
+          "path": "state.factions[seatId=${item}]",
+          "value": {
+            "influenceRating": 10,
+            "appliedInfluence": 0
+          }
+        },
+        {
+          "op": "find",
+          "definition": "fixture.human.ambassador",
+          "seat": "seat-human",
+          "as": "target"
+        },
+        {
+          "op": "merge",
+          "path": "state.instances.${target}",
+          "value": {
+            "zone": "support",
+            "faceDown": false,
+            "rotated": false,
+            "neutralized": false
+          }
+        },
+        {
+          "op": "bind",
+          "as": "srcDef",
+          "path": "catalog[behaviorRefsByRuleset.published-original-v1=group.rotate-boost-dip-2].id"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${srcDef}",
+          "zone": "support",
+          "as": "source"
+        },
+        {
+          "op": "merge",
+          "path": "state.instances.${source}",
+          "value": {
+            "rotated": false,
+            "neutralized": false
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "as": "alt"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${alt}"
+            },
+            {
+              "$card": "fixture.human.diplomat"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "altAbility"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${alt}.printedDelta.diplomacy",
+          "value": {
+            "$add": [
+              {
+                "$mul": [
+                  "${altAbility}",
+                  -1
+                ]
+              },
+              1
+            ]
+          }
+        },
+        {
+          "op": "find",
+          "definition": "fixture.narn.ambassador",
+          "seat": "seat-narn",
+          "as": "enemy"
+        },
+        {
+          "op": "merge",
+          "path": "state.instances.${enemy}",
+          "value": {
+            "zone": "support",
+            "faceDown": false,
+            "rotated": true
+          }
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            },
+            {
+              "$card": "fixture.human.ambassador"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "strength"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${enemy}"
+            },
+            {
+              "$card": "fixture.narn.ambassador"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "enemyBase"
+        },
+        {
+          "op": "bind",
+          "as": "enemyPD",
+          "path": "state.instances.${enemy}.printedDelta.diplomacy",
+          "default": 0
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${enemy}.printedDelta.diplomacy",
+          "value": {
+            "$add": [
+              {
+                "$add": [
+                  "${enemyPD}",
+                  "${strength}"
+                ]
+              },
+              {
+                "$add": [
+                  1,
+                  {
+                    "$mul": [
+                      "${enemyBase}",
+                      -1
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "serial",
+          "as": "cid"
+        },
+        {
+          "op": "bind",
+          "as": "ecs",
+          "path": "state.instances.${enemy}.controllerSeat"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cid}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${enemy}",
+                  "seatId": "${ecs}",
+                  "sideSeat": "${ecs}",
+                  "role": "oppose",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "conflictId",
+          "path": "state.conflicts[0].id"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[0].faceDown",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human"
+          ],
+          "as": "opts"
+        },
+        {
+          "op": "bind",
+          "as": "kept",
+          "path": "$opts[*id=activate:${source}||id=pass||id=support:${target}:${conflictId}]"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "development",
+            "chooserSeat": "seat-human",
+            "kind": "action",
+            "visibility": "public",
+            "prompt": "Action",
+            "publicPrompt": "Action",
+            "min": 1,
+            "max": 1,
+            "optional": false,
+            "options": "${kept}",
+            "resume": {
+              "flow": "action"
+            }
+          }
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.pending.decision.options[id=activate:${source}].development.targets",
+          "every": {
+            "conflicts": {
+              "$length": 0
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${source}.suppressed",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human"
+          ],
+          "as": "opts"
+        },
+        {
+          "op": "bind",
+          "as": "kept",
+          "path": "$opts[*id=activate:${source}||id=pass||id=support:${target}:${conflictId}]"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "development",
+            "chooserSeat": "seat-human",
+            "kind": "action",
+            "visibility": "public",
+            "prompt": "Action",
+            "publicPrompt": "Action",
+            "min": 1,
+            "max": 1,
+            "optional": false,
+            "options": "${kept}",
+            "resume": {
+              "flow": "action"
+            }
+          }
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.pending.decision.options[id=activate:${source}].development",
+          "absent": true
+        }
+      ],
+      "notes": []
+    }
+  ],
+  "outOfScope": [
+    {
+      "name": "computer leadership and activated development > chooses lead to reach a reward and executes through native commands",
+      "reason": "pairs engine reads with a HeuristicAgent decision (agent.decide / rank): a computer-player test; the case vocabulary has no agent op"
+    },
+    {
+      "name": "computer leadership and activated development > chooses boost to reach a reward and executes through native commands",
+      "reason": "pairs engine reads with a HeuristicAgent decision (agent.decide / rank): a computer-player test; the case vocabulary has no agent op"
+    },
+    {
+      "name": "computer leadership and activated development > uses the sustained-boost descriptor on Mars Colony through the same target policy",
+      "reason": "pairs engine reads with a HeuristicAgent decision (agent.decide / rank): a computer-player test; the case vocabulary has no agent op"
+    },
+    {
+      "name": "computer leadership and activated development > boosts an already committed participant",
+      "reason": "pairs engine reads with a HeuristicAgent decision (agent.decide / rank): a computer-player test; the case vocabulary has no agent op"
+    },
+    {
+      "name": "computer leadership and activated development > preserves readiness when lead cannot close the deficit",
+      "reason": "pairs engine reads with a HeuristicAgent decision (agent.decide / rank): a computer-player test; the case vocabulary has no agent op"
+    },
+    {
+      "name": "computer leadership and activated development > preserves readiness when boost cannot close the deficit",
+      "reason": "pairs engine reads with a HeuristicAgent decision (agent.decide / rank): a computer-player test; the case vocabulary has no agent op"
+    },
+    {
+      "name": "computer leadership and activated development > does not spend an ability on an already secured reward",
+      "reason": "pairs engine reads with a HeuristicAgent decision (agent.decide / rank): a computer-player test; the case vocabulary has no agent op"
+    },
+    {
+      "name": "computer leadership and activated development > prices influence and preserves a source that can directly earn the same reward",
+      "reason": "pairs engine reads with a HeuristicAgent decision (agent.decide / rank): a computer-player test; the case vocabulary has no agent op"
+    },
+    {
+      "name": "computer leadership and activated development > reserves opposition boosts for a visible rival victory threat",
+      "reason": "pairs engine reads with a HeuristicAgent decision (agent.decide / rank): a computer-player test; the case vocabulary has no agent op"
+    },
+    {
+      "name": "computer leadership and activated development > uses the least costly ranked alternative when an action is mandatory and every score is negative",
+      "reason": "pairs engine reads with a HeuristicAgent decision (agent.decide / rank): a computer-player test; the case vocabulary has no agent op"
+    },
+    {
+      "name": "computer leadership and activated development > does not expose private decisions to another seat and does not mutate state when previewing",
+      "reason": "pairs engine reads with a HeuristicAgent decision (agent.decide / rank): a computer-player test; the case vocabulary has no agent op"
+    }
+  ]
+}

@@ -1,0 +1,39 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/engine-kernel/src/monitored-controller.test.ts",
+  "tests": [],
+  "outOfScope": [
+    {
+      "name": "conservative monitored controller decisions > accepts a lawful no-liability benefit using the exact revision without inspecting hands",
+      "reason": "calls monitoredNegotiationReply on a plain SeatObservation object; builds no engine. It tests the computer-player controller's reply, not engine behaviour"
+    },
+    {
+      "name": "conservative monitored controller decisions > declines a future liability rather than clamping a freely proposed amount to current strength",
+      "reason": "calls monitoredNegotiationReply on a plain observation object; builds no engine. It tests the controller's decline decision"
+    },
+    {
+      "name": "conservative monitored controller decisions > waits for a stable acceptance boundary and ignores nonrecipient or previously accepted drafts",
+      "reason": "calls monitoredNegotiationReply on a plain observation object; builds no engine. It tests the controller's waiting and recipient filtering"
+    },
+    {
+      "name": "conservative monitored controller decisions > declines composer authoring and resolves an already-selected warned action through explicit native confirmation",
+      "reason": "calls monitoredControllerChoice on a plain observation object; builds no engine. It tests the controller's option choice"
+    },
+    {
+      "name": "monitored controller integration > waits on suspended benefit-only offers while still allowing rejection of liability",
+      "reason": "calls monitoredNegotiationReply on a plain observation object; builds no engine. It tests the controller's reply to suspended and liability offers"
+    },
+    {
+      "name": "monitored controller integration > ordinary controllers choose No and explicit confirmation without ranking unavailable private information",
+      "reason": "runs LegalPassAgent, LegalRandomAgent and HeuristicAgent over plain observations with no engine; it spies on HeuristicAgent.rank (vi.spyOn) and throws on hand access. It tests computer-player decisions and instrumentation"
+    },
+    {
+      "name": "monitored controller integration > sends an exact private bot reply while human gameplay remains pending and never calls the ordinary policy",
+      "reason": "drives runSeatAgents with a hand-built fake engine object (project/apply stubs) rather than a real engine; its assertions check the stub's recorded commands and the computer-player driver report"
+    },
+    {
+      "name": "monitored controller integration > the driver preserves a scripted native Yes instead of replacing it with conservative No",
+      "reason": "drives runSeatAgents with a hand-built fake engine object and a ScriptedController; its assertions check the stub's recorded commands and the computer-player driver report, not engine behaviour"
+    }
+  ]
+}

@@ -1557,12 +1557,11 @@
           }
         },
         {
-          "op": "delete",
-          "path": "state.instances.${peer}.continuous[0].cardActionId"
-        },
-        {
-          "op": "delete",
-          "path": "state.instances.${peer}.continuous[1].cardActionId"
+          "op": "for",
+          "over": { "index": [0, 1] },
+          "steps": [
+            { "op": "delete", "path": "state.instances.${peer}.continuous[${index}].cardActionId" }
+          ]
         },
         {
           "op": "call",

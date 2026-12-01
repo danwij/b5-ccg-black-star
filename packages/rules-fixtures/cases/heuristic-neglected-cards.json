@@ -1,0 +1,43 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/heuristic-neglected-cards.test.ts",
+  "tests": [],
+  "outOfScope": [
+    {
+      "name": "recruits Diplomatic Corps for the submitted diplomacy plan, not just held conflicts",
+      "reason": "computer-player test: the command is chosen by HeuristicAgent.decide and the test asserts that decision before applying it; the case vocabulary has no agent op"
+    },
+    {
+      "name": "does not buy an expensive diplomacy group for an unrelated deck",
+      "reason": "computer-player test: asserts a HeuristicAgent.rank score for a sponsor option; the agent's valuation is the subject, not an engine behaviour"
+    },
+    {
+      "name": "plays Contact with Shadows for Growth in Chaos and completes legal target selection",
+      "reason": "computer-player test: the play and the target choice are made by HeuristicAgent.decide, and the test asserts those decisions; the case vocabulary has no agent op"
+    },
+    {
+      "name": "uses the deck's future mark plan, but declines Contact without a payoff or a legal mark gain",
+      "reason": "computer-player test: asserts HeuristicAgent.rank scores on hand-edited observations; the agent's valuation is the subject, not an engine behaviour"
+    },
+    {
+      "name": "reverses a rival's influence gain using the native public receipt and legal command",
+      "reason": "computer-player test: the reversal command and target are chosen by HeuristicAgent.decide, and the test asserts that decision; the case vocabulary has no agent op"
+    },
+    {
+      "name": "does not reverse our benefit, unknown effects, or an unaffordable event",
+      "reason": "computer-player test: edits reversalChoices on an observation and asserts HeuristicAgent.rank scores; the agent's valuation is the subject, not an engine behaviour"
+    },
+    {
+      "name": "understands reversing Contact with Shadows without treating shared elder influence as rival power",
+      "reason": "computer-player test: the reversal command is chosen by HeuristicAgent.decide and the test asserts that decision alongside engine state; the case vocabulary has no agent op"
+    },
+    {
+      "name": "selects a recorded reversible effect instead of an empty receipt, then respects expiry",
+      "reason": "computer-player test: the reversal and the target choice are made by HeuristicAgent.decide, and the test asserts those decisions; the case vocabulary has no agent op"
+    },
+    {
+      "name": "keeps reversal previews and policy invariant under private opponent hand/deck changes",
+      "reason": "computer-player test: compares HeuristicAgent.rank output across two observations, so the agent's policy invariance is the subject, not an engine behaviour"
+    }
+  ]
+}

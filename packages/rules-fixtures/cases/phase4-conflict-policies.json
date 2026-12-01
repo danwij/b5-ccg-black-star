@@ -1252,7 +1252,7 @@
     {
      "op": "bind",
      "as": "reversePlay",
-     "path": "state.eventPlays[definitionId=owner:1396].id"
+     "path": "state.eventPlays[definitionId=owner:1396&!reversed].id"
     },
     {
      "op": "choose",
@@ -1328,7 +1328,7 @@
     {
      "op": "bind",
      "as": "reversePlay",
-     "path": "state.eventPlays[definitionId=owner:1467].id"
+     "path": "state.eventPlays[definitionId=owner:1467&!reversed].id"
     },
     {
      "op": "choose",
@@ -1404,7 +1404,7 @@
     {
      "op": "bind",
      "as": "reversePlay",
-     "path": "state.eventPlays[definitionId=owner:698].id"
+     "path": "state.eventPlays[definitionId=owner:698&!reversed].id"
     },
     {
      "op": "choose",
@@ -1480,7 +1480,7 @@
     {
      "op": "bind",
      "as": "reversePlay",
-     "path": "state.eventPlays[definitionId=owner:817].id"
+     "path": "state.eventPlays[definitionId=owner:817&!reversed].id"
     },
     {
      "op": "choose",
@@ -1556,7 +1556,7 @@
     {
      "op": "bind",
      "as": "reversePlay",
-     "path": "state.eventPlays[definitionId=owner:1578].id"
+     "path": "state.eventPlays[definitionId=owner:1578&!reversed].id"
     },
     {
      "op": "choose",

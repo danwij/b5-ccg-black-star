@@ -1,0 +1,168 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/forecast-candidate-scans.test.ts",
+  "tests": [
+    {
+      "name": "forecast candidate scans > refreshes an empty leading-restriction index after entry, host control changes and exceptions",
+      "steps": [
+        { "op": "base", "base": "action/human-narn" },
+        { "op": "defineCard", "id": "entry-low", "from": "fixture.human.diplomat", "set": { "identityKey": "entry-low", "printedAbilities": { "leadership": 1 } } },
+        { "op": "inject", "seat": "seat-human", "definition": "entry-low", "zone": "support", "as": "low" },
+        { "op": "defineCard", "id": "entry-high", "from": "fixture.human.diplomat", "set": { "identityKey": "entry-high", "printedAbilities": { "leadership": 10 } } },
+        { "op": "inject", "seat": "seat-human", "definition": "entry-high", "zone": "support", "as": "high" },
+        { "op": "set", "path": "state.instances.${low}.rotated", "value": false },
+        { "op": "set", "path": "state.instances.${high}.rotated", "value": false },
+        {
+          "op": "scope",
+          "method": "withParticipationReadScope",
+          "args": [],
+          "steps": [
+            { "op": "invoke", "method": "chainOfCommandBlocksLead", "args": [{ "$ref": "state.instances.${low}" }], "as": "blocked" },
+            { "op": "expect", "path": "$blocked", "equals": false }
+          ]
+        },
+        { "op": "inject", "seat": "seat-narn", "definition": "owner:221", "zone": "support", "as": "restriction" },
+        { "op": "set", "path": "state.instances.${restriction}.attachedTo", "value": "${low}" },
+        {
+          "op": "scope",
+          "method": "withParticipationReadScope",
+          "args": [],
+          "steps": [
+            { "op": "invoke", "method": "chainOfCommandBlocksLead", "args": [{ "$ref": "state.instances.${low}" }], "as": "blocked" },
+            { "op": "expect", "path": "$blocked", "equals": true }
+          ]
+        },
+        { "op": "set", "path": "state.instances.${restriction}.attachedTo", "value": "${high}" },
+        { "op": "set", "path": "state.instances.${high}.controllerSeat", "value": "seat-narn" },
+        {
+          "op": "scope",
+          "method": "withParticipationReadScope",
+          "args": [],
+          "steps": [
+            { "op": "invoke", "method": "chainOfCommandBlocksLead", "args": [{ "$ref": "state.instances.${low}" }], "as": "blocked" },
+            { "op": "expect", "path": "$blocked", "equals": false }
+          ]
+        },
+        { "op": "set", "path": "state.instances.${high}.controllerSeat", "value": "seat-human" },
+        {
+          "op": "scope",
+          "method": "withParticipationReadScope",
+          "args": [],
+          "steps": [
+            { "op": "invoke", "method": "chainOfCommandBlocksLead", "args": [{ "$ref": "state.instances.${low}" }], "as": "blocked" },
+            { "op": "expect", "path": "$blocked", "equals": true }
+          ]
+        },
+        {
+          "op": "scope",
+          "method": "withParticipationReadScope",
+          "args": [],
+          "throws": "abort",
+          "steps": [
+            { "op": "invoke", "method": "chainOfCommandBlocksLead", "args": [{ "$ref": "state.instances.${low}" }], "as": "blockedBeforeAbort" },
+            { "op": "raise", "message": "abort" }
+          ]
+        },
+        { "op": "expect", "path": "engine.participationReadScope", "absent": true },
+        { "op": "set", "path": "state.instances.${restriction}.zone", "value": "removed" },
+        {
+          "op": "scope",
+          "method": "withParticipationReadScope",
+          "args": [],
+          "steps": [
+            { "op": "invoke", "method": "chainOfCommandBlocksLead", "args": [{ "$ref": "state.instances.${low}" }], "as": "blocked" },
+            { "op": "expect", "path": "$blocked", "equals": false }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "forecast candidate scans > refreshes indexed host restrictions after attachment transfer, neutralization and departure",
+      "steps": [
+        { "op": "base", "base": "action/human-narn" },
+        { "op": "expect", "path": "catalog.owner:1284", "defined": true },
+        { "op": "inject", "seat": "seat-human", "definition": "fixture.human.diplomat", "zone": "support", "as": "a" },
+        { "op": "inject", "seat": "seat-human", "definition": "fixture.human.diplomat", "zone": "support", "as": "b" },
+        { "op": "inject", "seat": "seat-narn", "definition": "owner:1284", "zone": "support", "as": "source" },
+        { "op": "set", "path": "state.instances.${source}.attachedTo", "value": "${a}" },
+        {
+          "op": "scope",
+          "function": "stats.withProjectionStatCache",
+          "args": [{ "$ref": "state" }, { "$catalog": true }],
+          "steps": [
+            { "op": "invoke", "method": "hostCannotLeadFleets", "args": [{ "$ref": "state.instances.${a}" }], "as": "leadsA" },
+            { "op": "expect", "path": "$leadsA", "equals": true },
+            { "op": "invoke", "method": "hostCannotLeadFleets", "args": [{ "$ref": "state.instances.${b}" }], "as": "leadsB" },
+            { "op": "expect", "path": "$leadsB", "equals": false },
+            {
+              "op": "scope",
+              "function": "stats.withoutProjectionStatCache",
+              "args": [{ "$ref": "state" }],
+              "steps": [
+                { "op": "set", "path": "state.instances.${source}.attachedTo", "value": "${b}" }
+              ]
+            },
+            { "op": "invoke", "method": "hostCannotLeadFleets", "args": [{ "$ref": "state.instances.${a}" }], "as": "leadsAAfterMove" },
+            { "op": "expect", "path": "$leadsAAfterMove", "equals": false },
+            { "op": "invoke", "method": "hostCannotLeadFleets", "args": [{ "$ref": "state.instances.${b}" }], "as": "leadsBAfterMove" },
+            { "op": "expect", "path": "$leadsBAfterMove", "equals": true },
+            {
+              "op": "scope",
+              "function": "stats.withoutProjectionStatCache",
+              "args": [{ "$ref": "state" }],
+              "steps": [
+                { "op": "set", "path": "state.instances.${source}.neutralized", "value": true }
+              ]
+            },
+            { "op": "invoke", "method": "hostCannotLeadFleets", "args": [{ "$ref": "state.instances.${b}" }], "as": "leadsBNeutralized" },
+            { "op": "expect", "path": "$leadsBNeutralized", "equals": false },
+            {
+              "op": "scope",
+              "function": "stats.withoutProjectionStatCache",
+              "args": [{ "$ref": "state" }],
+              "steps": [
+                { "op": "set", "path": "state.instances.${source}.neutralized", "value": false },
+                { "op": "set", "path": "state.instances.${source}.zone", "value": "discard" }
+              ]
+            },
+            { "op": "invoke", "method": "hostCannotLeadFleets", "args": [{ "$ref": "state.instances.${b}" }], "as": "leadsBDeparted" },
+            { "op": "expect", "path": "$leadsBDeparted", "equals": false }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "forecast candidate scans > keeps support-affinity leaders for fleets and only the card itself for characters",
+      "steps": [
+        { "op": "base", "base": "action/human-narn" },
+        { "op": "expect", "path": "catalog.owner:1567", "defined": true },
+        { "op": "inject", "seat": "seat-human", "definition": "owner:1567", "zone": "support", "as": "leader" },
+        { "op": "inject", "seat": "seat-human", "definition": "owner:1567", "zone": "support", "as": "unrelated" },
+        { "op": "inject", "seat": "seat-human", "definition": "fixture.human.cruiser", "zone": "support", "as": "fleet" },
+        { "op": "set", "path": "state.instances.${leader}.leaderOf", "value": "${fleet}" },
+        { "op": "invoke", "method": "supportAffinitySources", "args": [{ "$ref": "state.instances.${leader}" }], "as": "fromLeader" },
+        { "op": "expect", "path": "$fromLeader.$map:id", "equals": ["${leader}"] },
+        { "op": "invoke", "method": "supportAffinitySources", "args": [{ "$ref": "state.instances.${fleet}" }], "as": "fromFleet" },
+        { "op": "expect", "path": "$fromFleet.$map:id", "equals": ["${leader}"] },
+        { "op": "set", "path": "state.instances.${leader}.neutralized", "value": true },
+        { "op": "invoke", "method": "supportAffinitySources", "args": [{ "$ref": "state.instances.${fleet}" }], "as": "fromFleetNeutralized" },
+        { "op": "expect", "path": "$fromFleetNeutralized", "equals": [] },
+        { "op": "set", "path": "state.instances.${leader}.neutralized", "value": false },
+        { "op": "set", "path": "state.instances.${leader}.leaderOf", "value": null },
+        { "op": "set", "path": "state.instances.${unrelated}.additionalLeaderOf", "value": ["${fleet}"] },
+        { "op": "invoke", "method": "supportAffinitySources", "args": [{ "$ref": "state.instances.${fleet}" }], "as": "fromFleetAdditional" },
+        { "op": "expect", "path": "$fromFleetAdditional.$map:id", "equals": ["${unrelated}"] }
+      ]
+    }
+  ],
+  "outOfScope": [
+    {
+      "name": "forecast candidate scans > shares faction-wide leading restrictions without sharing card-specific comparisons",
+      "reason": "wraps engine.behavior with vi.spyOn and asserts on the spy's call count and mockRestore, so its assertions are about the stub; the engine reads are not asserted apart from that wrapper"
+    },
+    {
+      "name": "forecast candidate scans > rejects a character as an Alyt fleet before reading character leadership restrictions",
+      "reason": "wraps engine.hostCannotLeadFleets with vi.spyOn and asserts the spy was not called; the test's point is the stub's call record"
+    }
+  ]
+}

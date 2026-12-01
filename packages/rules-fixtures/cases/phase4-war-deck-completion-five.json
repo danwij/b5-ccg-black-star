@@ -8363,5 +8363,11 @@
         }
       ]
     }
+  ],
+  "outOfScope": [
+    {
+      "name": "Matrix leading-fleet probes preserve canonical Narn race before Na'Kal runs",
+      "reason": "runs the card-matrix plan (matrix cases are a separate plan)"
+    }
   ]
 }

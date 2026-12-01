@@ -1,0 +1,58 @@
+{
+ "schema": "b5.engine-case.v1",
+ "source": "packages/rules-fixtures/src/latency-read-path.test.ts",
+ "tests": [
+  {
+   "name": "synchronous computer observation > does not reuse a view after native commands, mutations or another recipient",
+   "steps": [
+    {"op": "base", "base": "action/human-narn"},
+    {"op": "invoke", "method": "observeWithPlanningState", "args": ["seat-human"], "as": "first", "live": true},
+    {"op": "choose", "actor": "seat-human", "option": "pass"},
+    {"op": "invoke", "method": "observeWithPlanningState", "args": ["seat-narn"], "as": "second", "live": true},
+    {"op": "bind", "path": "view.seat-narn", "as": "projNarn"},
+    {"op": "expect", "path": "$second.observation", "equals": "${projNarn}"},
+    {"op": "invoke", "method": "exportPublicReconstruction", "args": ["seat-narn"], "as": "narnPlanning"},
+    {"op": "expect", "path": "$second.planningState", "equals": "${narnPlanning}"},
+    {"op": "call", "function": "public-state-reconstruction.capturePublicState", "args": [{"$engine": true}, "seat-human", {"$catalog": true}, {"$ref": "$first.observation"}], "throws": "Stale"},
+    {"op": "call", "function": "public-state-reconstruction.capturePublicState", "args": [{"$engine": true}, "seat-human", {"$catalog": true}, {"$ref": "$second.observation"}], "throws": "Stale"},
+    {"op": "bind", "path": "state.factions[seatId=seat-narn].influenceRating", "as": "ir"},
+    {"op": "set", "path": "state.factions[seatId=seat-narn].influenceRating", "value": {"$add": ["${ir}", 1]}},
+    {"op": "invoke", "method": "observeWithPlanningState", "args": ["seat-narn"], "as": "after"},
+    {"op": "expect", "path": "$after.observation.factions[seatId=seat-narn].influenceRating", "equals": {"$add": ["${ir}", 1]}}
+   ]
+  },
+  {
+   "name": "synchronous computer observation > keeps opposing hands, hidden decks and randomness outside computer input",
+   "steps": [
+    {"op": "base", "base": "action/human-narn", "as": "a"},
+    {"op": "base", "base": "action/human-narn", "as": "b"},
+    {"op": "use", "engine": "a"},
+    {"op": "invoke", "method": "observeWithPlanningState", "args": ["seat-human"], "as": "before"},
+    {"op": "use", "engine": "b"},
+    {"op": "set", "each": "state.instances[*zone=deck||ownerSeat=seat-narn&zone=hand].$map:id", "path": "state.instances.${item}.definitionId", "value": "fixture.event.power"},
+    {"op": "set", "each": "state.instances[*zone=deck||ownerSeat=seat-narn&zone=hand].$map:id", "path": "state.instances.${item}.secretKey", "value": "different-secret"},
+    {"op": "bind", "path": "state.deckOrder.seat-narn.$reversed", "as": "rev"},
+    {"op": "set", "path": "state.deckOrder.seat-narn", "value": "${rev}"},
+    {"op": "bind", "path": "state.randomState", "as": "rs"},
+    {"op": "set", "path": "state.randomState", "value": {"$add": ["${rs}", 100]}},
+    {"op": "invoke", "method": "observeWithPlanningState", "args": ["seat-human"], "as": "after"},
+    {"op": "expect", "path": "$after", "equals": "${before}"},
+    {"op": "expect", "path": "$before.planningState.$json", "notContains": "\"secretKey\""}
+   ]
+  }
+ ],
+ "outOfScope": [
+  {
+   "name": "synchronous computer observation > returns identical authorized input with one native projection",
+   "reason": "wraps the engine's projectView with vi.spyOn to count calls; its assertions about the call count are about the stub, not the engine"
+  },
+  {
+   "name": "synchronous computer observation > uses the combined adapter path and retains legal commands",
+   "reason": "wraps observeWithPlanningState with vi.spyOn and runs a computer seat agent (LegalPassAgent through runSeatAgents); the assertions are about the stub and a computer player"
+  },
+  {
+   "name": "resistance query invariants > evaluates a non-Senator target's traits once, rather than once per protection source",
+   "reason": "counts calls to the module function stats.hasCharacterTrait through vi.spyOn; the assertion is about the stub, not the engine"
+  }
+ ]
+}

@@ -1,0 +1,15 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/computer-profile.test.ts",
+  "tests": [],
+  "outOfScope": [
+    {
+      "name": "preserves baseline ranking and isolates caller-owned profiles",
+      "reason": "tests a computer player: its only assertions are on HeuristicAgent.rank output and profile isolation (computerStyle, HeuristicAgent constructed on a profile); the engine is only used to build the decision it ranks, and no engine state is asserted"
+    },
+    {
+      "name": "weights signed factors without making unmodeled actions desirable",
+      "reason": "tests the computer-player profile API (computerStyle, weightOption, resolveComputerProfile) on plain profile and option objects; it never builds an engine and asserts no engine state"
+    }
+  ]
+}

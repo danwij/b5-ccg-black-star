@@ -1,0 +1,1874 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/phase4-discard-integration.test.ts",
+  "tests": [
+    {
+      "name": "Production discard ordering / R1 p26 > does not expose the previous top while newer simultaneous discards await ordering",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "set": {
+            "neutralized": true
+          },
+          "as": "h0"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "set": {
+            "neutralized": true
+          },
+          "as": "h1"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 10
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 10
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "discard",
+          "as": "older"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "pass"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "pass"
+        },
+        {
+          "op": "restart",
+          "as": "restored"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.discardPiles.seat-human",
+          "equals": {
+            "topToBottom": [
+              "${older}"
+            ],
+            "complete": false,
+            "knownTopToBottom": []
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${h1}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.discardPiles.seat-human.complete",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "Production discard ordering / R1 p26 > pauses Draw cleanup for an authenticated owner order before any draw",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "set": {
+            "neutralized": true
+          },
+          "as": "h0"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "set": {
+            "neutralized": true
+          },
+          "as": "h1"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 10
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 10
+        },
+        {
+          "op": "bind",
+          "as": "before",
+          "path": "state.deckOrder.seat-human.length"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "pass"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "pass"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "discard-command-order"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.chooserSeat",
+          "equals": "seat-human"
+        },
+        {
+          "op": "expect",
+          "path": "state.deckOrder.seat-human.length",
+          "equals": "${before}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn.pending.decision.options",
+          "equals": []
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.discardPiles.seat-human.complete",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.discardPiles.seat-human.knownTopToBottom",
+          "equals": []
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${h1}"
+        },
+        {
+          "op": "call",
+          "function": "discard-order.orderedDiscard",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            "seat-human"
+          ],
+          "as": "od"
+        },
+        {
+          "op": "expect",
+          "path": "$od",
+          "equals": [
+            "${h1}",
+            "${h0}"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "notEquals": "discard-command-order"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.discardPiles.seat-human",
+          "equals": {
+            "topToBottom": [
+              "${h1}",
+              "${h0}"
+            ],
+            "complete": true
+          }
+        },
+        {
+          "op": "call",
+          "function": "invariants.invariantProblems",
+          "args": [
+            {
+              "$ref": "state"
+            }
+          ],
+          "as": "probs"
+        },
+        {
+          "op": "expect",
+          "path": "$probs",
+          "equals": []
+        }
+      ]
+    },
+    {
+      "name": "Production discard ordering / R1 p26 > orders mixed-owner attachment and supporting-card cleanup separately",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "set": {
+            "neutralized": true
+          },
+          "as": "h0"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "set": {
+            "neutralized": true
+          },
+          "as": "h1"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.narn.diplomat",
+          "zone": "support",
+          "set": {
+            "neutralized": true
+          },
+          "as": "n0"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.narn.diplomat",
+          "zone": "support",
+          "set": {
+            "neutralized": true
+          },
+          "as": "n1"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:94",
+          "zone": "support",
+          "as": "att"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${att}.attachedTo",
+          "value": "${h0}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${n0}.controllerSeat",
+          "value": "seat-human"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 10
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 10
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "pass"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "pass"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "${n1}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "${n0}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${h1}"
+        },
+        {
+          "op": "call",
+          "function": "discard-order.orderedDiscard",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            "seat-human"
+          ],
+          "as": "odH"
+        },
+        {
+          "op": "expect",
+          "path": "$odH.$sorted",
+          "equals": [
+            "${h0}",
+            "${h1}"
+          ]
+        },
+        {
+          "op": "call",
+          "function": "discard-order.orderedDiscard",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            "seat-narn"
+          ],
+          "as": "odN"
+        },
+        {
+          "op": "expect",
+          "path": "$odN.$sorted",
+          "equals": [
+            "${n0}",
+            "${n1}",
+            "${att}"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${att}.controllerSeat",
+          "equals": "seat-narn"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${att}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.discardCommandContinuation",
+          "absent": true
+        }
+      ]
+    },
+    {
+      "name": "Production discard ordering / R1 p26 > leaves later event operations unfinished until all discard positions are chosen",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 50
+        },
+        {
+          "op": "set",
+          "path": "state.shadowInfluence",
+          "value": 1
+        },
+        {
+          "op": "set",
+          "path": "state.vorlonInfluence",
+          "value": 2
+        },
+        {
+          "op": "set",
+          "path": "state.shadowWar",
+          "value": true
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1687",
+          "zone": "hand",
+          "as": "event"
+        },
+        {
+          "op": "bind",
+          "as": "top0",
+          "path": "state.deckOrder.seat-human[0]"
+        },
+        {
+          "op": "bind",
+          "as": "top1",
+          "path": "state.deckOrder.seat-human[1]"
+        },
+        {
+          "op": "bind",
+          "as": "top2",
+          "path": "state.deckOrder.seat-human[2]"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${event}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "discard-command-order"
+        },
+        {
+          "op": "expect",
+          "path": "state.shadowWar",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${event}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${top2}"
+        },
+        {
+          "op": "expect",
+          "path": "state.shadowWar",
+          "equals": true
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${top0}"
+        },
+        {
+          "op": "expect",
+          "path": "state.shadowWar",
+          "equals": false
+        },
+        {
+          "op": "call",
+          "function": "discard-order.orderedDiscard",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            "seat-human"
+          ],
+          "as": "od"
+        },
+        {
+          "op": "expect",
+          "path": "$od",
+          "equals": [
+            "${event}",
+            "${top2}",
+            "${top0}",
+            "${top1}"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 10
+        },
+        {
+          "op": "expect",
+          "path": "state.eventPlays[*sourceInstanceId=${event}]",
+          "length": 1
+        }
+      ]
+    },
+    {
+      "name": "Production discard ordering / R1 p26 > rejects another player, stale decision IDs, duplicates and unrelated choices",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 50
+        },
+        {
+          "op": "set",
+          "path": "state.shadowInfluence",
+          "value": 1
+        },
+        {
+          "op": "set",
+          "path": "state.vorlonInfluence",
+          "value": 2
+        },
+        {
+          "op": "set",
+          "path": "state.shadowWar",
+          "value": true
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1687",
+          "zone": "hand",
+          "as": "event"
+        },
+        {
+          "op": "bind",
+          "as": "top0",
+          "path": "state.deckOrder.seat-human[0]"
+        },
+        {
+          "op": "bind",
+          "as": "top1",
+          "path": "state.deckOrder.seat-human[1]"
+        },
+        {
+          "op": "bind",
+          "as": "top2",
+          "path": "state.deckOrder.seat-human[2]"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${event}"
+        },
+        {
+          "op": "bind",
+          "as": "dec",
+          "path": "state.pending.decisionId"
+        },
+        {
+          "op": "command",
+          "actor": "seat-narn",
+          "kind": "submitChoice",
+          "args": {
+            "decisionId": "${dec}",
+            "optionIds": [
+              "${top0}"
+            ]
+          },
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "command",
+          "actor": "seat-human",
+          "kind": "submitChoice",
+          "args": {
+            "decisionId": "old",
+            "optionIds": [
+              "${top0}"
+            ]
+          },
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "command",
+          "actor": "seat-human",
+          "kind": "submitChoice",
+          "args": {
+            "decisionId": "${dec}",
+            "optionIds": [
+              "${top0}",
+              "${top0}"
+            ]
+          },
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "command",
+          "actor": "seat-human",
+          "kind": "submitChoice",
+          "args": {
+            "decisionId": "${dec}",
+            "optionIds": [
+              "${event}"
+            ]
+          },
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.shadowWar",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.decisionId",
+          "equals": "${dec}"
+        }
+      ]
+    },
+    {
+      "name": "Production discard ordering / R1 p26 > rechecks discarded generation before accepting an intermediate position",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 50
+        },
+        {
+          "op": "set",
+          "path": "state.shadowInfluence",
+          "value": 1
+        },
+        {
+          "op": "set",
+          "path": "state.vorlonInfluence",
+          "value": 2
+        },
+        {
+          "op": "set",
+          "path": "state.shadowWar",
+          "value": true
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1687",
+          "zone": "hand",
+          "as": "event"
+        },
+        {
+          "op": "bind",
+          "as": "top0",
+          "path": "state.deckOrder.seat-human[0]"
+        },
+        {
+          "op": "bind",
+          "as": "top1",
+          "path": "state.deckOrder.seat-human[1]"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${event}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${top1}.entryGeneration",
+          "value": 2
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${top0}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.shadowWar",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "Production discard ordering / R1 p26 > rechecks discarded owner before accepting an intermediate position",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 50
+        },
+        {
+          "op": "set",
+          "path": "state.shadowInfluence",
+          "value": 1
+        },
+        {
+          "op": "set",
+          "path": "state.vorlonInfluence",
+          "value": 2
+        },
+        {
+          "op": "set",
+          "path": "state.shadowWar",
+          "value": true
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1687",
+          "zone": "hand",
+          "as": "event"
+        },
+        {
+          "op": "bind",
+          "as": "top0",
+          "path": "state.deckOrder.seat-human[0]"
+        },
+        {
+          "op": "bind",
+          "as": "top1",
+          "path": "state.deckOrder.seat-human[1]"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${event}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${top1}.ownerSeat",
+          "value": "seat-narn"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${top0}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.shadowWar",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "Production discard ordering / R1 p26 > rechecks discarded zone before accepting an intermediate position",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 50
+        },
+        {
+          "op": "set",
+          "path": "state.shadowInfluence",
+          "value": 1
+        },
+        {
+          "op": "set",
+          "path": "state.vorlonInfluence",
+          "value": 2
+        },
+        {
+          "op": "set",
+          "path": "state.shadowWar",
+          "value": true
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1687",
+          "zone": "hand",
+          "as": "event"
+        },
+        {
+          "op": "bind",
+          "as": "top0",
+          "path": "state.deckOrder.seat-human[0]"
+        },
+        {
+          "op": "bind",
+          "as": "top1",
+          "path": "state.deckOrder.seat-human[1]"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${event}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${top1}.zone",
+          "value": "hand"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${top0}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.shadowWar",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "Production discard ordering / R1 p26 > saves and resumes after one of several ordered positions with identical state and views",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 50
+        },
+        {
+          "op": "set",
+          "path": "state.shadowInfluence",
+          "value": 1
+        },
+        {
+          "op": "set",
+          "path": "state.vorlonInfluence",
+          "value": 2
+        },
+        {
+          "op": "set",
+          "path": "state.shadowWar",
+          "value": true
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1687",
+          "zone": "hand",
+          "as": "event"
+        },
+        {
+          "op": "bind",
+          "as": "top0",
+          "path": "state.deckOrder.seat-human[0]"
+        },
+        {
+          "op": "bind",
+          "as": "top1",
+          "path": "state.deckOrder.seat-human[1]"
+        },
+        {
+          "op": "bind",
+          "as": "top2",
+          "path": "state.deckOrder.seat-human[2]"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${event}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${top1}"
+        },
+        {
+          "op": "restart",
+          "as": "clone"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${top2}",
+          "commandId": "ordering-restart"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "snapMain"
+        },
+        {
+          "op": "bind",
+          "as": "hMain",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "nMain",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "use",
+          "engine": "clone"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${top2}",
+          "commandId": "ordering-restart"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "snapClone"
+        },
+        {
+          "op": "expect",
+          "path": "$snapClone",
+          "equals": "${snapMain}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${hMain}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${nMain}"
+        }
+      ]
+    },
+    {
+      "name": "Production discard ordering / R1 p26 > deduplicates the final command receipt instead of charging or discarding again",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "set": {
+            "neutralized": true
+          },
+          "as": "h0"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "set": {
+            "neutralized": true
+          },
+          "as": "h1"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 10
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 10
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "pass"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "pass"
+        },
+        {
+          "op": "bind",
+          "as": "dec",
+          "path": "state.pending.decisionId"
+        },
+        {
+          "op": "command",
+          "actor": "seat-human",
+          "kind": "submitChoice",
+          "args": {
+            "decisionId": "${dec}",
+            "optionIds": [
+              "${h0}"
+            ]
+          },
+          "commandId": "discard-retry",
+          "allowError": true
+        },
+        {
+          "op": "bind",
+          "as": "first",
+          "path": "result"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "before"
+        },
+        {
+          "op": "command",
+          "actor": "seat-human",
+          "kind": "submitChoice",
+          "args": {
+            "decisionId": "${dec}",
+            "optionIds": [
+              "${h0}"
+            ]
+          },
+          "commandId": "discard-retry",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result",
+          "equals": "${first}"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "after"
+        },
+        {
+          "op": "expect",
+          "path": "$after",
+          "equals": "${before}"
+        }
+      ]
+    },
+    {
+      "name": "Production discard ordering / R1 p26 > removes retrieved cards from their true position and records a later new discard on top",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "set": {
+            "neutralized": true
+          },
+          "as": "h0"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "set": {
+            "neutralized": true
+          },
+          "as": "h1"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 10
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 10
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "pass"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "pass"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${h1}"
+        },
+        {
+          "op": "call",
+          "function": "discard-order.orderedDiscard",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            "seat-human"
+          ],
+          "as": "od"
+        },
+        {
+          "op": "call",
+          "function": "discard-order.discardEdge",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            "seat-human",
+            "bottom"
+          ],
+          "as": "bottom"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 50
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1211",
+          "zone": "hand",
+          "as": "event"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${event}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${bottom.id}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${bottom.id}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "call",
+          "function": "discard-order.orderedDiscard",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            "seat-human"
+          ],
+          "as": "od2"
+        },
+        {
+          "op": "expect",
+          "path": "$od2",
+          "equals": [
+            "${event}",
+            "${od[0]}"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "moveZone",
+          "args": [
+            {
+              "$ref": "state.instances.${bottom.id}"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "call",
+          "function": "discard-order.discardEdge",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            "seat-human",
+            "top"
+          ],
+          "as": "topEdge"
+        },
+        {
+          "op": "expect",
+          "path": "$topEdge.id",
+          "equals": "${bottom.id}"
+        }
+      ]
+    },
+    {
+      "name": "Production discard ordering / R1 p26 > preserves an unordered old-save tail without guessing it, and can continue ordinary play",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "set": {
+            "neutralized": true
+          },
+          "as": "h0"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "set": {
+            "neutralized": true
+          },
+          "as": "h1"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 10
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 10
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "pass"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "pass"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${h1}"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "snap"
+        },
+        {
+          "op": "delete",
+          "path": "$snap.discardOrder"
+        },
+        {
+          "op": "delete",
+          "path": "$snap.discardUnknown"
+        },
+        {
+          "op": "restart",
+          "as": "clone",
+          "state": "${snap}"
+        },
+        {
+          "op": "call",
+          "function": "discard-order.orderedDiscard",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            "seat-human"
+          ],
+          "throws": "history is unavailable"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.discardPiles.seat-human.complete",
+          "equals": false
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.event.gain-one",
+          "zone": "hand",
+          "as": "fresh"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${fresh}"
+        },
+        {
+          "op": "expect",
+          "path": "state.discardOrder.seat-human",
+          "equals": [
+            "${fresh}"
+          ]
+        },
+        {
+          "op": "restart",
+          "as": "reconnected"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.discardPiles.seat-human",
+          "equals": {
+            "topToBottom": [
+              "${fresh}"
+            ],
+            "complete": false,
+            "knownTopToBottom": [
+              "${fresh}"
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn.discardPiles.seat-human",
+          "equals": {
+            "topToBottom": [
+              "${fresh}"
+            ],
+            "complete": false,
+            "knownTopToBottom": [
+              "${fresh}"
+            ]
+          }
+        },
+        {
+          "op": "use",
+          "engine": "clone"
+        },
+        {
+          "op": "call",
+          "function": "discard-order.orderedDiscard",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            "seat-human"
+          ],
+          "throws": "history is unavailable"
+        },
+        {
+          "op": "invoke",
+          "method": "moveZone",
+          "args": [
+            {
+              "$ref": "state.instances.${item}"
+            },
+            "hand"
+          ],
+          "each": "state.discardUnknown.seat-human"
+        },
+        {
+          "op": "call",
+          "function": "discard-order.orderedDiscard",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            "seat-human"
+          ],
+          "as": "final"
+        },
+        {
+          "op": "expect",
+          "path": "$final",
+          "equals": [
+            "${fresh}"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Production discard ordering / R1 p26 > discards nested attachments in the same original-owner batch",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "set": {
+            "neutralized": true
+          },
+          "as": "h0"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "set": {
+            "neutralized": true
+          },
+          "as": "h1"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:94",
+          "zone": "support",
+          "as": "att"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${att}.attachedTo",
+          "value": "${h0}"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 10
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 10
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:431",
+          "zone": "support",
+          "as": "nested"
+        },
+        {
+          "op": "invoke",
+          "method": "enhancementAttachmentLegal",
+          "args": [
+            {
+              "$ref": "state.instances.${nested}"
+            },
+            {
+              "$ref": "state.instances.${att}"
+            }
+          ],
+          "as": "legal"
+        },
+        {
+          "op": "expect",
+          "path": "$legal",
+          "equals": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${nested}.attachedTo",
+          "value": "${att}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "pass"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "pass"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "${nested}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${h1}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${nested}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "call",
+          "function": "discard-order.orderedDiscard",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            "seat-narn"
+          ],
+          "as": "odN"
+        },
+        {
+          "op": "expect",
+          "path": "$odN.$sorted",
+          "equals": [
+            "${nested}",
+            "${att}"
+          ]
+        },
+        {
+          "op": "call",
+          "function": "invariants.invariantProblems",
+          "args": [
+            {
+              "$ref": "state"
+            }
+          ],
+          "as": "probs"
+        },
+        {
+          "op": "expect",
+          "path": "$probs",
+          "equals": []
+        }
+      ]
+    },
+    {
+      "name": "Production discard ordering / R1 p26 > reverses a discarded enhancement out of its pile without deleting later unrelated discards",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "as": "h0"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "as": "h1"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 50
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 50
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:94",
+          "zone": "support",
+          "as": "enh"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${enh}.attachedTo",
+          "value": "${h0}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:436",
+          "zone": "hand",
+          "as": "event"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${event}"
+        },
+        {
+          "op": "call",
+          "function": "discard-order.orderedDiscard",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            "seat-narn"
+          ],
+          "as": "odA"
+        },
+        {
+          "op": "expect",
+          "path": "$odA",
+          "equals": [
+            "${enh}"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.event.gain-one",
+          "zone": "discard",
+          "as": "later"
+        },
+        {
+          "op": "bind",
+          "as": "record",
+          "path": "state.eventPlays[sourceInstanceId=${event}]"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "published.not-meant-to-be",
+          "zone": "hand",
+          "as": "counter"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${counter}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${enh}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${enh}.attachedTo",
+          "equals": "${h0}"
+        },
+        {
+          "op": "call",
+          "function": "discard-order.orderedDiscard",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            "seat-narn"
+          ],
+          "as": "odB"
+        },
+        {
+          "op": "expect",
+          "path": "$odB",
+          "equals": [
+            "${counter}",
+            "${later}"
+          ]
+        },
+        {
+          "op": "call",
+          "function": "invariants.invariantProblems",
+          "args": [
+            {
+              "$ref": "state"
+            }
+          ],
+          "as": "probs"
+        },
+        {
+          "op": "expect",
+          "path": "$probs",
+          "equals": []
+        }
+      ]
+    },
+    {
+      "name": "Production discard ordering / R1 p26 > restarts the second owner's choice without losing the first owner's accepted order",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "set": {
+            "neutralized": true
+          },
+          "as": "h0"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "set": {
+            "neutralized": true
+          },
+          "as": "h1"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.narn.diplomat",
+          "zone": "support",
+          "set": {
+            "neutralized": true
+          },
+          "as": "n0"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.narn.diplomat",
+          "zone": "support",
+          "set": {
+            "neutralized": true
+          },
+          "as": "n1"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${n0}.controllerSeat",
+          "value": "seat-human"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 10
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 10
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "pass"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "pass"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${h1}"
+        },
+        {
+          "op": "expect",
+          "path": "state.discardCommandContinuation.discardAnswers.length",
+          "equals": 1
+        },
+        {
+          "op": "restart",
+          "as": "clone"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "${n1}",
+          "commandId": "second-owner-resume"
+        },
+        {
+          "op": "use",
+          "engine": "clone"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "${n1}",
+          "commandId": "second-owner-resume"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "snapMain"
+        },
+        {
+          "op": "bind",
+          "as": "hMain",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "nMain",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "use",
+          "engine": "clone"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "snapClone"
+        },
+        {
+          "op": "expect",
+          "path": "$snapClone",
+          "equals": "${snapMain}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${hMain}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${nMain}"
+        }
+      ]
+    }
+  ],
+  "outOfScope": [
+    {
+      "name": "Production discard ordering / R1 p26 > shares authenticated replay answers across damage / discard decision boundaries",
+      "reason": "Replaces the engine's executeCommandBody with a test-only stub (kind fixture-discard-damage) that composes applyOps and withDiscardBatch itself; its assertions test the stub's replay loop, not the engine's command path."
+    },
+    {
+      "name": "Production discard ordering / R1 p26 > shares authenticated replay answers across discard / damage decision boundaries",
+      "reason": "Replaces the engine's executeCommandBody with the same test-only stub as the damage / discard case; its assertions are about that stub."
+    },
+    {
+      "name": "Production discard ordering / R1 p26 > shares authenticated replay answers across damage / discard / damage decision boundaries",
+      "reason": "Replaces the engine's executeCommandBody with the same test-only stub as the damage / discard case; its assertions are about that stub."
+    },
+    {
+      "name": "Production discard ordering / R1 p26 > shares authenticated replay answers across nested decision boundaries",
+      "reason": "Replaces the engine's executeCommandBody with the same test-only stub as the damage / discard case; its assertions are about that stub."
+    }
+  ]
+}

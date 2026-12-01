@@ -1,0 +1,787 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/phase4-tactics-feint-unexpected-boundaries.test.ts",
+  "tests": [
+    {
+      "name": "Feint preserves a revealed conflict's first-action-only restriction (restart=false)",
+      "steps": [
+        {
+          "op": "base",
+          "base": "service/feint"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.services.feint-boundary-original",
+          "from": "fixture.human.officer",
+          "set": {
+            "name": "feint-boundary-original",
+            "primaryType": "conflict",
+            "subtypes": [],
+            "printedRace": "Human",
+            "printedAbilities": {},
+            "printedMarks": {},
+            "boldTraits": [],
+            "normalizedTraits": [],
+            "printedCost": 2,
+            "personalityKey": null,
+            "identityKey": "fixture.services.feint-boundary-original",
+            "identityClass": "multiple",
+            "raceRestricted": false,
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "conflict.diplomacy"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.services.feint-boundary-original",
+          "zone": "hand",
+          "as": "original",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "delete",
+          "path": "state.reactionPresidentConflictSeat"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "declare"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "promptConflict"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "declare:${original}"
+        },
+        {
+          "op": "expect",
+          "path": "state.phase",
+          "equals": "action"
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[-1].id",
+          "as": "conflict"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[-1].status",
+          "equals": "initiated"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[-1].faceDown",
+          "equals": false
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.services.feint-boundary-other",
+          "from": "fixture.human.officer",
+          "set": {
+            "name": "feint-boundary-other",
+            "primaryType": "conflict",
+            "subtypes": [],
+            "printedRace": "Human",
+            "printedAbilities": {},
+            "printedMarks": {},
+            "boldTraits": [],
+            "normalizedTraits": [],
+            "printedCost": 2,
+            "personalityKey": null,
+            "identityKey": "fixture.services.feint-boundary-other",
+            "identityClass": "multiple",
+            "raceRestricted": false,
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "conflict.military"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.services.feint-boundary-other",
+          "zone": "hand",
+          "as": "other",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "delete",
+          "path": "state.reactionPresidentConflictSeat"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "declare"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "promptConflict"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "declare:${other}"
+        },
+        {
+          "op": "expect",
+          "path": "state.phase",
+          "equals": "action"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[-1].status",
+          "equals": "initiated"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[-1].faceDown",
+          "equals": false
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.services.feint-boundary-restricted",
+          "from": "fixture.human.officer",
+          "set": {
+            "name": "feint-boundary-restricted",
+            "primaryType": "conflict",
+            "subtypes": [],
+            "printedRace": "Human",
+            "printedAbilities": {},
+            "printedMarks": {},
+            "boldTraits": [],
+            "normalizedTraits": [],
+            "printedCost": 2,
+            "personalityKey": null,
+            "identityKey": "fixture.services.feint-boundary-restricted",
+            "identityClass": "multiple",
+            "raceRestricted": false,
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "conflict.taking-credit"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.services.feint-boundary-restricted",
+          "zone": "hand",
+          "as": "restricted",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:735",
+          "zone": "innerCircle",
+          "as": "sheridan",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human",
+            false
+          ],
+          "as": "opts"
+        },
+        {
+          "op": "expect",
+          "path": "$opts",
+          "some": {
+            "id": "play:${subjectId}"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subjectId}",
+          "prefix": "service-action"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${conflict}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${restricted}"
+        },
+        {
+          "op": "invoke",
+          "method": "actionChanceOrdinal",
+          "args": [
+            "seat-human"
+          ],
+          "as": "ordinal"
+        },
+        {
+          "op": "expect",
+          "path": "$ordinal",
+          "greaterThan": 0
+        },
+        {
+          "op": "invoke",
+          "method": "feintSheridans",
+          "args": [
+            "seat-human"
+          ],
+          "as": "sheridans"
+        },
+        {
+          "op": "expect",
+          "path": "$sheridans",
+          "equals": []
+        },
+        {
+          "op": "invoke",
+          "method": "immediateDeclarationOptions",
+          "args": [
+            "seat-human",
+            0,
+            {
+              "$undefined": true
+            },
+            true,
+            {
+              "$set": [
+                "declare:${restricted}"
+              ]
+            }
+          ],
+          "as": "immediate"
+        },
+        {
+          "op": "expect",
+          "path": "$immediate",
+          "equals": []
+        },
+        {
+          "op": "expect",
+          "path": "state.feintDuties[-1].cardId",
+          "equals": "${restricted}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${restricted}.zone",
+          "equals": "hand"
+        }
+      ]
+    },
+    {
+      "name": "Feint preserves a revealed conflict's first-action-only restriction (restart=true)",
+      "steps": [
+        {
+          "op": "base",
+          "base": "service/feint"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.services.feint-boundary-original",
+          "from": "fixture.human.officer",
+          "set": {
+            "name": "feint-boundary-original",
+            "primaryType": "conflict",
+            "subtypes": [],
+            "printedRace": "Human",
+            "printedAbilities": {},
+            "printedMarks": {},
+            "boldTraits": [],
+            "normalizedTraits": [],
+            "printedCost": 2,
+            "personalityKey": null,
+            "identityKey": "fixture.services.feint-boundary-original",
+            "identityClass": "multiple",
+            "raceRestricted": false,
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "conflict.diplomacy"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.services.feint-boundary-original",
+          "zone": "hand",
+          "as": "original",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "delete",
+          "path": "state.reactionPresidentConflictSeat"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "declare"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "promptConflict"
+        },
+        {
+          "op": "restart"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "declare:${original}"
+        },
+        {
+          "op": "expect",
+          "path": "state.phase",
+          "equals": "action"
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[-1].id",
+          "as": "conflict"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[-1].status",
+          "equals": "initiated"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[-1].faceDown",
+          "equals": false
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.services.feint-boundary-other",
+          "from": "fixture.human.officer",
+          "set": {
+            "name": "feint-boundary-other",
+            "primaryType": "conflict",
+            "subtypes": [],
+            "printedRace": "Human",
+            "printedAbilities": {},
+            "printedMarks": {},
+            "boldTraits": [],
+            "normalizedTraits": [],
+            "printedCost": 2,
+            "personalityKey": null,
+            "identityKey": "fixture.services.feint-boundary-other",
+            "identityClass": "multiple",
+            "raceRestricted": false,
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "conflict.military"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.services.feint-boundary-other",
+          "zone": "hand",
+          "as": "other",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "delete",
+          "path": "state.reactionPresidentConflictSeat"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "declare"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "promptConflict"
+        },
+        {
+          "op": "restart"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "declare:${other}"
+        },
+        {
+          "op": "expect",
+          "path": "state.phase",
+          "equals": "action"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[-1].status",
+          "equals": "initiated"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[-1].faceDown",
+          "equals": false
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.services.feint-boundary-restricted",
+          "from": "fixture.human.officer",
+          "set": {
+            "name": "feint-boundary-restricted",
+            "primaryType": "conflict",
+            "subtypes": [],
+            "printedRace": "Human",
+            "printedAbilities": {},
+            "printedMarks": {},
+            "boldTraits": [],
+            "normalizedTraits": [],
+            "printedCost": 2,
+            "personalityKey": null,
+            "identityKey": "fixture.services.feint-boundary-restricted",
+            "identityClass": "multiple",
+            "raceRestricted": false,
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "conflict.taking-credit"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.services.feint-boundary-restricted",
+          "zone": "hand",
+          "as": "restricted",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:735",
+          "zone": "innerCircle",
+          "as": "sheridan",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human",
+            false
+          ],
+          "as": "opts"
+        },
+        {
+          "op": "expect",
+          "path": "$opts",
+          "some": {
+            "id": "play:${subjectId}"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subjectId}",
+          "prefix": "service-action"
+        },
+        {
+          "op": "restart"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${conflict}"
+        },
+        {
+          "op": "restart"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${restricted}"
+        },
+        {
+          "op": "invoke",
+          "method": "actionChanceOrdinal",
+          "args": [
+            "seat-human"
+          ],
+          "as": "ordinal"
+        },
+        {
+          "op": "expect",
+          "path": "$ordinal",
+          "greaterThan": 0
+        },
+        {
+          "op": "invoke",
+          "method": "feintSheridans",
+          "args": [
+            "seat-human"
+          ],
+          "as": "sheridans"
+        },
+        {
+          "op": "expect",
+          "path": "$sheridans",
+          "equals": []
+        },
+        {
+          "op": "invoke",
+          "method": "immediateDeclarationOptions",
+          "args": [
+            "seat-human",
+            0,
+            {
+              "$undefined": true
+            },
+            true,
+            {
+              "$set": [
+                "declare:${restricted}"
+              ]
+            }
+          ],
+          "as": "immediate"
+        },
+        {
+          "op": "expect",
+          "path": "$immediate",
+          "equals": []
+        },
+        {
+          "op": "expect",
+          "path": "state.feintDuties[-1].cardId",
+          "equals": "${restricted}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${restricted}.zone",
+          "equals": "hand"
+        }
+      ]
+    },
+    {
+      "name": "Unexpected Activity rejects self targeting before payment (restart=false)",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "tactics-unexpected-fixtures#unexpectedSetup",
+          "args": []
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "as": "paid"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human",
+            false
+          ],
+          "as": "opts"
+        },
+        {
+          "op": "expect",
+          "path": "$opts",
+          "some": {
+            "id": "play:${subjectId}"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subjectId}",
+          "prefix": "service-action"
+        },
+        {
+          "op": "expect",
+          "path": "state.unexpectedActivities",
+          "defined": true
+        },
+        {
+          "op": "expect",
+          "path": "state.unexpectedActivities[-1].target",
+          "equals": "seat-narn"
+        },
+        {
+          "op": "expect",
+          "path": "state.unexpectedActivities",
+          "none": {
+            "target": "seat-human"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Unexpected Activity rejects self targeting before payment (restart=true)",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "tactics-unexpected-fixtures#unexpectedSetup",
+          "args": []
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "as": "paid"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human",
+            false
+          ],
+          "as": "opts"
+        },
+        {
+          "op": "expect",
+          "path": "$opts",
+          "some": {
+            "id": "play:${subjectId}"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subjectId}",
+          "prefix": "service-action"
+        },
+        {
+          "op": "expect",
+          "path": "state.unexpectedActivities",
+          "defined": true
+        },
+        {
+          "op": "expect",
+          "path": "state.unexpectedActivities[-1].target",
+          "equals": "seat-narn"
+        },
+        {
+          "op": "expect",
+          "path": "state.unexpectedActivities",
+          "none": {
+            "target": "seat-human"
+          }
+        }
+      ]
+    }
+  ],
+  "outOfScope": []
+}

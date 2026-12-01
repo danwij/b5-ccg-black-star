@@ -1,0 +1,4612 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/weapon-blanking-audit.test.ts",
+  "tests": [
+    {
+      "name": "Every catalog Weapon enhancement / Security Detail blanking > Assassination Device: blanks all weapon marks, retains personal Strife and exclusivity, restores next turn",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "character-policy-fixtures#characterPolicySetup",
+          "args": [
+            "owner:820"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:94",
+          "zone": "hand",
+          "set": {
+            "marks": {}
+          },
+          "as": "weapon"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${weapon}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${sponsor}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${weapon}.attachedTo",
+          "equals": "${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.marks.strife",
+          "equals": 1
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.marks.strife",
+          "equals": 1
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "strife"
+          ],
+          "as": "mt"
+        },
+        {
+          "op": "expect",
+          "path": "$mt",
+          "equals": 1
+        },
+        {
+          "op": "call",
+          "function": "stats.characterMarkCount",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "strife",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "cm"
+        },
+        {
+          "op": "expect",
+          "path": "$cm",
+          "equals": 1
+        },
+        {
+          "op": "call",
+          "function": "stats.factionMarkCount",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            "strife",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "fm"
+        },
+        {
+          "op": "expect",
+          "path": "$fm",
+          "equals": 1
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1302",
+          "zone": "hand",
+          "as": "detail"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${sponsor}.rotated",
+          "value": false
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${detail}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${sponsor}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${detail}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "ens"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.faction-stat-${ens}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.faction-stat-${ens}",
+            "personalityKey": null,
+            "printedCost": 3,
+            "printedRace": "Narn",
+            "printedAbilities": {
+              "diplomacy": 20,
+              "intrigue": 20,
+              "psi": 20,
+              "leadership": 20
+            },
+            "boldTraits": []
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.faction-stat-${ens}",
+          "zone": "support",
+          "as": "enemy"
+        },
+        {
+          "op": "serial",
+          "as": "cs"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "intrigue",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.intrigue",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${enemy}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "intrigue",
+                  "asAbility": "intrigue"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "support:${subject}:wave-conflict-${cs}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.marks.strife",
+          "equals": 1
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "strife"
+          ],
+          "as": "mt"
+        },
+        {
+          "op": "expect",
+          "path": "$mt",
+          "equals": 1
+        },
+        {
+          "op": "call",
+          "function": "stats.characterMarkCount",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "strife",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "cm"
+        },
+        {
+          "op": "expect",
+          "path": "$cm",
+          "equals": 1
+        },
+        {
+          "op": "call",
+          "function": "stats.factionMarkCount",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            "strife",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "fm"
+        },
+        {
+          "op": "expect",
+          "path": "$fm",
+          "equals": 1
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "as": "before"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${detail}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${before}",
+              6
+            ]
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "hostTextBlanked",
+          "args": [
+            {
+              "$ref": "state.instances.${weapon}"
+            }
+          ],
+          "as": "hb"
+        },
+        {
+          "op": "expect",
+          "path": "$hb",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.marks.strife",
+          "equals": 1
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "strife"
+          ],
+          "as": "mt"
+        },
+        {
+          "op": "expect",
+          "path": "$mt",
+          "equals": 1
+        },
+        {
+          "op": "call",
+          "function": "stats.characterMarkCount",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "strife",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "cm"
+        },
+        {
+          "op": "expect",
+          "path": "$cm",
+          "equals": 1
+        },
+        {
+          "op": "call",
+          "function": "stats.factionMarkCount",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            "strife",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "fm"
+        },
+        {
+          "op": "expect",
+          "path": "$fm",
+          "equals": 1
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:258",
+          "zone": "hand",
+          "as": "second"
+        },
+        {
+          "op": "invoke",
+          "method": "effectiveBoldTraits",
+          "args": [
+            {
+              "$ref": "state.instances.${weapon}"
+            }
+          ],
+          "as": "bt"
+        },
+        {
+          "op": "expect",
+          "path": "$bt",
+          "contains": "Weapon."
+        },
+        {
+          "op": "invoke",
+          "method": "enhancementAttachmentLegal",
+          "args": [
+            {
+              "$ref": "state.instances.${second}"
+            },
+            {
+              "$ref": "state.instances.${subject}"
+            }
+          ],
+          "as": "leg"
+        },
+        {
+          "op": "expect",
+          "path": "$leg",
+          "equals": false
+        },
+        {
+          "op": "restart",
+          "as": "restarted"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.marks.strife",
+          "equals": 1
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "strife"
+          ],
+          "as": "mt"
+        },
+        {
+          "op": "expect",
+          "path": "$mt",
+          "equals": 1
+        },
+        {
+          "op": "call",
+          "function": "stats.characterMarkCount",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "strife",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "cm"
+        },
+        {
+          "op": "expect",
+          "path": "$cm",
+          "equals": 1
+        },
+        {
+          "op": "call",
+          "function": "stats.factionMarkCount",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            "strife",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "fm"
+        },
+        {
+          "op": "expect",
+          "path": "$fm",
+          "equals": 1
+        },
+        {
+          "op": "for",
+          "over": {
+            "e": [
+              "main",
+              "restarted"
+            ]
+          },
+          "steps": [
+            {
+              "op": "use",
+              "engine": "${e}"
+            },
+            {
+              "op": "set",
+              "path": "state.factions[seatId=seat-human].influenceRating",
+              "value": 19
+            },
+            {
+              "op": "set",
+              "path": "state.factions[seatId=seat-narn].influenceRating",
+              "value": 10
+            },
+            {
+              "op": "bind",
+              "path": "state.turn",
+              "as": "turn"
+            },
+            {
+              "op": "expect",
+              "anyOf": [
+                {
+                  "path": "state.pending.options.$map:id",
+                  "contains": "pass"
+                },
+                {
+                  "path": "state.pending.options.$map:id",
+                  "contains": "decline"
+                }
+              ]
+            },
+            {
+              "op": "choose",
+              "actor": "seat-human",
+              "option": "pass"
+            },
+            {
+              "op": "expect",
+              "anyOf": [
+                {
+                  "path": "state.pending.options.$map:id",
+                  "contains": "pass"
+                },
+                {
+                  "path": "state.pending.options.$map:id",
+                  "contains": "decline"
+                }
+              ]
+            },
+            {
+              "op": "choose",
+              "actor": "seat-narn",
+              "option": "pass"
+            },
+            {
+              "op": "expect",
+              "path": "state.turn",
+              "equals": {
+                "$add": [
+                  "${turn}",
+                  1
+                ]
+              }
+            },
+            {
+              "op": "invoke",
+              "method": "hostTextBlanked",
+              "args": [
+                {
+                  "$ref": "state.instances.${weapon}"
+                }
+              ],
+              "as": "hb2"
+            },
+            {
+              "op": "expect",
+              "path": "$hb2",
+              "equals": false
+            },
+            {
+              "op": "expect",
+              "path": "state.instances.${subject}.marks.strife",
+              "equals": 1
+            },
+            {
+              "op": "invoke",
+              "method": "markTotal",
+              "args": [
+                {
+                  "$ref": "state.instances.${subject}"
+                },
+                "strife"
+              ],
+              "as": "mt"
+            },
+            {
+              "op": "expect",
+              "path": "$mt",
+              "equals": 1
+            },
+            {
+              "op": "call",
+              "function": "stats.characterMarkCount",
+              "args": [
+                {
+                  "$ref": "state"
+                },
+                {
+                  "$ref": "state.instances.${subject}"
+                },
+                "strife",
+                {
+                  "$catalog": true
+                }
+              ],
+              "as": "cm"
+            },
+            {
+              "op": "expect",
+              "path": "$cm",
+              "equals": 1
+            },
+            {
+              "op": "call",
+              "function": "stats.factionMarkCount",
+              "args": [
+                {
+                  "$ref": "state"
+                },
+                {
+                  "$ref": "state.factions[seatId=seat-human]"
+                },
+                "strife",
+                {
+                  "$catalog": true
+                }
+              ],
+              "as": "fm"
+            },
+            {
+              "op": "expect",
+              "path": "$fm",
+              "equals": 1
+            }
+          ]
+        },
+        {
+          "op": "use",
+          "engine": "restarted"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "pv"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${pv}"
+        },
+        {
+          "op": "use",
+          "engine": "restarted"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-narn",
+          "as": "pv"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${pv}"
+        },
+        {
+          "op": "use",
+          "engine": "restarted"
+        },
+        {
+          "op": "bind",
+          "path": "view.spectator",
+          "as": "pv"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${pv}"
+        }
+      ]
+    },
+    {
+      "name": "Every catalog Weapon enhancement / Security Detail blanking > Assassination Device: native attack loses weapon damage and mark bonuses while blanked",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "character-policy-fixtures#characterPolicySetup",
+          "args": [
+            "owner:820"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:94",
+          "zone": "hand",
+          "set": {
+            "marks": {}
+          },
+          "as": "weapon"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${weapon}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${sponsor}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${weapon}.attachedTo",
+          "equals": "${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.marks.strife",
+          "equals": 1
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.marks.strife",
+          "equals": 1
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "strife"
+          ],
+          "as": "mt"
+        },
+        {
+          "op": "expect",
+          "path": "$mt",
+          "equals": 1
+        },
+        {
+          "op": "call",
+          "function": "stats.characterMarkCount",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "strife",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "cm"
+        },
+        {
+          "op": "expect",
+          "path": "$cm",
+          "equals": 1
+        },
+        {
+          "op": "call",
+          "function": "stats.factionMarkCount",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            "strife",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "fm"
+        },
+        {
+          "op": "expect",
+          "path": "$fm",
+          "equals": 1
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1302",
+          "zone": "hand",
+          "as": "detail"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${sponsor}.rotated",
+          "value": false
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${detail}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${sponsor}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${detail}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "ens"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.faction-stat-${ens}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.faction-stat-${ens}",
+            "personalityKey": null,
+            "printedCost": 3,
+            "printedRace": "Narn",
+            "printedAbilities": {
+              "diplomacy": 20,
+              "intrigue": 20,
+              "psi": 20,
+              "leadership": 20
+            },
+            "boldTraits": []
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.faction-stat-${ens}",
+          "zone": "support",
+          "as": "enemy"
+        },
+        {
+          "op": "serial",
+          "as": "cs"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "intrigue",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.intrigue",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${enemy}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "intrigue",
+                  "asAbility": "intrigue"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "support:${subject}:wave-conflict-${cs}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.marks.strife",
+          "equals": 1
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "strife"
+          ],
+          "as": "mt"
+        },
+        {
+          "op": "expect",
+          "path": "$mt",
+          "equals": 1
+        },
+        {
+          "op": "call",
+          "function": "stats.characterMarkCount",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "strife",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "cm"
+        },
+        {
+          "op": "expect",
+          "path": "$cm",
+          "equals": 1
+        },
+        {
+          "op": "call",
+          "function": "stats.factionMarkCount",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            "strife",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "fm"
+        },
+        {
+          "op": "expect",
+          "path": "$fm",
+          "equals": 1
+        },
+        {
+          "op": "save",
+          "name": "snap"
+        },
+        {
+          "op": "restore",
+          "name": "snap"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.rotated",
+          "value": false
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "attack:${subject}:${enemy}:wave-conflict-${cs}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${enemy}.normalDamage",
+          "equals": 8
+        },
+        {
+          "op": "restore",
+          "name": "snap"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "as": "before"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${detail}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${before}",
+              6
+            ]
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "hostTextBlanked",
+          "args": [
+            {
+              "$ref": "state.instances.${weapon}"
+            }
+          ],
+          "as": "hb"
+        },
+        {
+          "op": "expect",
+          "path": "$hb",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.marks.strife",
+          "equals": 1
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "strife"
+          ],
+          "as": "mt"
+        },
+        {
+          "op": "expect",
+          "path": "$mt",
+          "equals": 1
+        },
+        {
+          "op": "call",
+          "function": "stats.characterMarkCount",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "strife",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "cm"
+        },
+        {
+          "op": "expect",
+          "path": "$cm",
+          "equals": 1
+        },
+        {
+          "op": "call",
+          "function": "stats.factionMarkCount",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            "strife",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "fm"
+        },
+        {
+          "op": "expect",
+          "path": "$fm",
+          "equals": 1
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.rotated",
+          "value": false
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "attack:${subject}:${enemy}:wave-conflict-${cs}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${enemy}.normalDamage",
+          "equals": 6
+        }
+      ]
+    },
+    {
+      "name": "Every catalog Weapon enhancement / Security Detail blanking > Concealed Weapon: blanks all weapon marks, retains personal Strife and exclusivity, restores next turn",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "character-policy-fixtures#characterPolicySetup",
+          "args": [
+            "owner:820"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:258",
+          "zone": "hand",
+          "set": {
+            "marks": {}
+          },
+          "as": "weapon"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${weapon}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${sponsor}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${weapon}.attachedTo",
+          "equals": "${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.marks.strife",
+          "equals": 1
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.marks.strife",
+          "equals": 1
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "strife"
+          ],
+          "as": "mt"
+        },
+        {
+          "op": "expect",
+          "path": "$mt",
+          "equals": 2
+        },
+        {
+          "op": "call",
+          "function": "stats.characterMarkCount",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "strife",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "cm"
+        },
+        {
+          "op": "expect",
+          "path": "$cm",
+          "equals": 2
+        },
+        {
+          "op": "call",
+          "function": "stats.factionMarkCount",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            "strife",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "fm"
+        },
+        {
+          "op": "expect",
+          "path": "$fm",
+          "equals": 2
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1302",
+          "zone": "hand",
+          "as": "detail"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${sponsor}.rotated",
+          "value": false
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${detail}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${sponsor}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${detail}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "ens"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.faction-stat-${ens}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.faction-stat-${ens}",
+            "personalityKey": null,
+            "printedCost": 3,
+            "printedRace": "Narn",
+            "printedAbilities": {
+              "diplomacy": 20,
+              "intrigue": 20,
+              "psi": 20,
+              "leadership": 20
+            },
+            "boldTraits": []
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.faction-stat-${ens}",
+          "zone": "support",
+          "as": "enemy"
+        },
+        {
+          "op": "serial",
+          "as": "cs"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "intrigue",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.intrigue",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${enemy}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "intrigue",
+                  "asAbility": "intrigue"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "support:${subject}:wave-conflict-${cs}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.marks.strife",
+          "equals": 1
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "strife"
+          ],
+          "as": "mt"
+        },
+        {
+          "op": "expect",
+          "path": "$mt",
+          "equals": 2
+        },
+        {
+          "op": "call",
+          "function": "stats.characterMarkCount",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "strife",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "cm"
+        },
+        {
+          "op": "expect",
+          "path": "$cm",
+          "equals": 2
+        },
+        {
+          "op": "call",
+          "function": "stats.factionMarkCount",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            "strife",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "fm"
+        },
+        {
+          "op": "expect",
+          "path": "$fm",
+          "equals": 2
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "as": "before"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${detail}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${before}",
+              6
+            ]
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "hostTextBlanked",
+          "args": [
+            {
+              "$ref": "state.instances.${weapon}"
+            }
+          ],
+          "as": "hb"
+        },
+        {
+          "op": "expect",
+          "path": "$hb",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.marks.strife",
+          "equals": 1
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "strife"
+          ],
+          "as": "mt"
+        },
+        {
+          "op": "expect",
+          "path": "$mt",
+          "equals": 1
+        },
+        {
+          "op": "call",
+          "function": "stats.characterMarkCount",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "strife",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "cm"
+        },
+        {
+          "op": "expect",
+          "path": "$cm",
+          "equals": 1
+        },
+        {
+          "op": "call",
+          "function": "stats.factionMarkCount",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            "strife",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "fm"
+        },
+        {
+          "op": "expect",
+          "path": "$fm",
+          "equals": 1
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:258",
+          "zone": "hand",
+          "as": "second"
+        },
+        {
+          "op": "invoke",
+          "method": "effectiveBoldTraits",
+          "args": [
+            {
+              "$ref": "state.instances.${weapon}"
+            }
+          ],
+          "as": "bt"
+        },
+        {
+          "op": "expect",
+          "path": "$bt",
+          "contains": "Weapon."
+        },
+        {
+          "op": "invoke",
+          "method": "enhancementAttachmentLegal",
+          "args": [
+            {
+              "$ref": "state.instances.${second}"
+            },
+            {
+              "$ref": "state.instances.${subject}"
+            }
+          ],
+          "as": "leg"
+        },
+        {
+          "op": "expect",
+          "path": "$leg",
+          "equals": false
+        },
+        {
+          "op": "restart",
+          "as": "restarted"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.marks.strife",
+          "equals": 1
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "strife"
+          ],
+          "as": "mt"
+        },
+        {
+          "op": "expect",
+          "path": "$mt",
+          "equals": 1
+        },
+        {
+          "op": "call",
+          "function": "stats.characterMarkCount",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "strife",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "cm"
+        },
+        {
+          "op": "expect",
+          "path": "$cm",
+          "equals": 1
+        },
+        {
+          "op": "call",
+          "function": "stats.factionMarkCount",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            "strife",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "fm"
+        },
+        {
+          "op": "expect",
+          "path": "$fm",
+          "equals": 1
+        },
+        {
+          "op": "for",
+          "over": {
+            "e": [
+              "main",
+              "restarted"
+            ]
+          },
+          "steps": [
+            {
+              "op": "use",
+              "engine": "${e}"
+            },
+            {
+              "op": "set",
+              "path": "state.factions[seatId=seat-human].influenceRating",
+              "value": 19
+            },
+            {
+              "op": "set",
+              "path": "state.factions[seatId=seat-narn].influenceRating",
+              "value": 10
+            },
+            {
+              "op": "bind",
+              "path": "state.turn",
+              "as": "turn"
+            },
+            {
+              "op": "expect",
+              "anyOf": [
+                {
+                  "path": "state.pending.options.$map:id",
+                  "contains": "pass"
+                },
+                {
+                  "path": "state.pending.options.$map:id",
+                  "contains": "decline"
+                }
+              ]
+            },
+            {
+              "op": "choose",
+              "actor": "seat-human",
+              "option": "pass"
+            },
+            {
+              "op": "expect",
+              "anyOf": [
+                {
+                  "path": "state.pending.options.$map:id",
+                  "contains": "pass"
+                },
+                {
+                  "path": "state.pending.options.$map:id",
+                  "contains": "decline"
+                }
+              ]
+            },
+            {
+              "op": "choose",
+              "actor": "seat-narn",
+              "option": "pass"
+            },
+            {
+              "op": "expect",
+              "path": "state.turn",
+              "equals": {
+                "$add": [
+                  "${turn}",
+                  1
+                ]
+              }
+            },
+            {
+              "op": "invoke",
+              "method": "hostTextBlanked",
+              "args": [
+                {
+                  "$ref": "state.instances.${weapon}"
+                }
+              ],
+              "as": "hb2"
+            },
+            {
+              "op": "expect",
+              "path": "$hb2",
+              "equals": false
+            },
+            {
+              "op": "expect",
+              "path": "state.instances.${subject}.marks.strife",
+              "equals": 1
+            },
+            {
+              "op": "invoke",
+              "method": "markTotal",
+              "args": [
+                {
+                  "$ref": "state.instances.${subject}"
+                },
+                "strife"
+              ],
+              "as": "mt"
+            },
+            {
+              "op": "expect",
+              "path": "$mt",
+              "equals": 2
+            },
+            {
+              "op": "call",
+              "function": "stats.characterMarkCount",
+              "args": [
+                {
+                  "$ref": "state"
+                },
+                {
+                  "$ref": "state.instances.${subject}"
+                },
+                "strife",
+                {
+                  "$catalog": true
+                }
+              ],
+              "as": "cm"
+            },
+            {
+              "op": "expect",
+              "path": "$cm",
+              "equals": 2
+            },
+            {
+              "op": "call",
+              "function": "stats.factionMarkCount",
+              "args": [
+                {
+                  "$ref": "state"
+                },
+                {
+                  "$ref": "state.factions[seatId=seat-human]"
+                },
+                "strife",
+                {
+                  "$catalog": true
+                }
+              ],
+              "as": "fm"
+            },
+            {
+              "op": "expect",
+              "path": "$fm",
+              "equals": 2
+            }
+          ]
+        },
+        {
+          "op": "use",
+          "engine": "restarted"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "pv"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${pv}"
+        },
+        {
+          "op": "use",
+          "engine": "restarted"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-narn",
+          "as": "pv"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${pv}"
+        },
+        {
+          "op": "use",
+          "engine": "restarted"
+        },
+        {
+          "op": "bind",
+          "path": "view.spectator",
+          "as": "pv"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${pv}"
+        }
+      ]
+    },
+    {
+      "name": "Every catalog Weapon enhancement / Security Detail blanking > Concealed Weapon: native attack loses weapon damage and mark bonuses while blanked",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "character-policy-fixtures#characterPolicySetup",
+          "args": [
+            "owner:820"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:258",
+          "zone": "hand",
+          "set": {
+            "marks": {}
+          },
+          "as": "weapon"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${weapon}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${sponsor}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${weapon}.attachedTo",
+          "equals": "${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.marks.strife",
+          "equals": 1
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.marks.strife",
+          "equals": 1
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "strife"
+          ],
+          "as": "mt"
+        },
+        {
+          "op": "expect",
+          "path": "$mt",
+          "equals": 2
+        },
+        {
+          "op": "call",
+          "function": "stats.characterMarkCount",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "strife",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "cm"
+        },
+        {
+          "op": "expect",
+          "path": "$cm",
+          "equals": 2
+        },
+        {
+          "op": "call",
+          "function": "stats.factionMarkCount",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            "strife",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "fm"
+        },
+        {
+          "op": "expect",
+          "path": "$fm",
+          "equals": 2
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1302",
+          "zone": "hand",
+          "as": "detail"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${sponsor}.rotated",
+          "value": false
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${detail}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${sponsor}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${detail}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "ens"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.faction-stat-${ens}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.faction-stat-${ens}",
+            "personalityKey": null,
+            "printedCost": 3,
+            "printedRace": "Narn",
+            "printedAbilities": {
+              "diplomacy": 20,
+              "intrigue": 20,
+              "psi": 20,
+              "leadership": 20
+            },
+            "boldTraits": []
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.faction-stat-${ens}",
+          "zone": "support",
+          "as": "enemy"
+        },
+        {
+          "op": "serial",
+          "as": "cs"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "intrigue",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.intrigue",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${enemy}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "intrigue",
+                  "asAbility": "intrigue"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "support:${subject}:wave-conflict-${cs}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.marks.strife",
+          "equals": 1
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "strife"
+          ],
+          "as": "mt"
+        },
+        {
+          "op": "expect",
+          "path": "$mt",
+          "equals": 2
+        },
+        {
+          "op": "call",
+          "function": "stats.characterMarkCount",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "strife",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "cm"
+        },
+        {
+          "op": "expect",
+          "path": "$cm",
+          "equals": 2
+        },
+        {
+          "op": "call",
+          "function": "stats.factionMarkCount",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            "strife",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "fm"
+        },
+        {
+          "op": "expect",
+          "path": "$fm",
+          "equals": 2
+        },
+        {
+          "op": "save",
+          "name": "snap"
+        },
+        {
+          "op": "restore",
+          "name": "snap"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.rotated",
+          "value": false
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "attack:${subject}:${enemy}:wave-conflict-${cs}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${enemy}.normalDamage",
+          "equals": 8
+        },
+        {
+          "op": "restore",
+          "name": "snap"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "as": "before"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${detail}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${before}",
+              6
+            ]
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "hostTextBlanked",
+          "args": [
+            {
+              "$ref": "state.instances.${weapon}"
+            }
+          ],
+          "as": "hb"
+        },
+        {
+          "op": "expect",
+          "path": "$hb",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.marks.strife",
+          "equals": 1
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "strife"
+          ],
+          "as": "mt"
+        },
+        {
+          "op": "expect",
+          "path": "$mt",
+          "equals": 1
+        },
+        {
+          "op": "call",
+          "function": "stats.characterMarkCount",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "strife",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "cm"
+        },
+        {
+          "op": "expect",
+          "path": "$cm",
+          "equals": 1
+        },
+        {
+          "op": "call",
+          "function": "stats.factionMarkCount",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            "strife",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "fm"
+        },
+        {
+          "op": "expect",
+          "path": "$fm",
+          "equals": 1
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.rotated",
+          "value": false
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "attack:${subject}:${enemy}:wave-conflict-${cs}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${enemy}.normalDamage",
+          "equals": 6
+        }
+      ]
+    },
+    {
+      "name": "Every catalog Weapon enhancement / Security Detail blanking > Minbari Fighting Pike: blanks all weapon marks, retains personal Strife and exclusivity, restores next turn",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "character-policy-fixtures#characterPolicySetup",
+          "args": [
+            "owner:820"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "applyOps",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            [
+              {
+                "op": "grantTrait",
+                "trait": "Ranger"
+              }
+            ],
+            [
+              "${subject}"
+            ]
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:911",
+          "zone": "hand",
+          "set": {
+            "marks": {}
+          },
+          "as": "weapon"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${weapon}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${sponsor}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${weapon}.attachedTo",
+          "equals": "${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.marks.strife",
+          "equals": 1
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.marks.strife",
+          "equals": 1
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "strife"
+          ],
+          "as": "mt"
+        },
+        {
+          "op": "expect",
+          "path": "$mt",
+          "equals": 2
+        },
+        {
+          "op": "call",
+          "function": "stats.characterMarkCount",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "strife",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "cm"
+        },
+        {
+          "op": "expect",
+          "path": "$cm",
+          "equals": 2
+        },
+        {
+          "op": "call",
+          "function": "stats.factionMarkCount",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            "strife",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "fm"
+        },
+        {
+          "op": "expect",
+          "path": "$fm",
+          "equals": 2
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1302",
+          "zone": "hand",
+          "as": "detail"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${sponsor}.rotated",
+          "value": false
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${detail}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${sponsor}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${detail}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "ens"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.faction-stat-${ens}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.faction-stat-${ens}",
+            "personalityKey": null,
+            "printedCost": 3,
+            "printedRace": "Narn",
+            "printedAbilities": {
+              "diplomacy": 20,
+              "intrigue": 20,
+              "psi": 20,
+              "leadership": 20
+            },
+            "boldTraits": []
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.faction-stat-${ens}",
+          "zone": "support",
+          "as": "enemy"
+        },
+        {
+          "op": "serial",
+          "as": "cs"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "intrigue",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.intrigue",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${enemy}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "intrigue",
+                  "asAbility": "intrigue"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "support:${subject}:wave-conflict-${cs}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.marks.strife",
+          "equals": 1
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "strife"
+          ],
+          "as": "mt"
+        },
+        {
+          "op": "expect",
+          "path": "$mt",
+          "equals": 3
+        },
+        {
+          "op": "call",
+          "function": "stats.characterMarkCount",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "strife",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "cm"
+        },
+        {
+          "op": "expect",
+          "path": "$cm",
+          "equals": 3
+        },
+        {
+          "op": "call",
+          "function": "stats.factionMarkCount",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            "strife",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "fm"
+        },
+        {
+          "op": "expect",
+          "path": "$fm",
+          "equals": 3
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "as": "before"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${detail}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${before}",
+              6
+            ]
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "hostTextBlanked",
+          "args": [
+            {
+              "$ref": "state.instances.${weapon}"
+            }
+          ],
+          "as": "hb"
+        },
+        {
+          "op": "expect",
+          "path": "$hb",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.marks.strife",
+          "equals": 1
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "strife"
+          ],
+          "as": "mt"
+        },
+        {
+          "op": "expect",
+          "path": "$mt",
+          "equals": 1
+        },
+        {
+          "op": "call",
+          "function": "stats.characterMarkCount",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "strife",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "cm"
+        },
+        {
+          "op": "expect",
+          "path": "$cm",
+          "equals": 1
+        },
+        {
+          "op": "call",
+          "function": "stats.factionMarkCount",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            "strife",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "fm"
+        },
+        {
+          "op": "expect",
+          "path": "$fm",
+          "equals": 1
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:258",
+          "zone": "hand",
+          "as": "second"
+        },
+        {
+          "op": "invoke",
+          "method": "effectiveBoldTraits",
+          "args": [
+            {
+              "$ref": "state.instances.${weapon}"
+            }
+          ],
+          "as": "bt"
+        },
+        {
+          "op": "expect",
+          "path": "$bt",
+          "contains": "Weapon."
+        },
+        {
+          "op": "invoke",
+          "method": "enhancementAttachmentLegal",
+          "args": [
+            {
+              "$ref": "state.instances.${second}"
+            },
+            {
+              "$ref": "state.instances.${subject}"
+            }
+          ],
+          "as": "leg"
+        },
+        {
+          "op": "expect",
+          "path": "$leg",
+          "equals": false
+        },
+        {
+          "op": "restart",
+          "as": "restarted"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.marks.strife",
+          "equals": 1
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "strife"
+          ],
+          "as": "mt"
+        },
+        {
+          "op": "expect",
+          "path": "$mt",
+          "equals": 1
+        },
+        {
+          "op": "call",
+          "function": "stats.characterMarkCount",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "strife",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "cm"
+        },
+        {
+          "op": "expect",
+          "path": "$cm",
+          "equals": 1
+        },
+        {
+          "op": "call",
+          "function": "stats.factionMarkCount",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            "strife",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "fm"
+        },
+        {
+          "op": "expect",
+          "path": "$fm",
+          "equals": 1
+        },
+        {
+          "op": "for",
+          "over": {
+            "e": [
+              "main",
+              "restarted"
+            ]
+          },
+          "steps": [
+            {
+              "op": "use",
+              "engine": "${e}"
+            },
+            {
+              "op": "set",
+              "path": "state.factions[seatId=seat-human].influenceRating",
+              "value": 19
+            },
+            {
+              "op": "set",
+              "path": "state.factions[seatId=seat-narn].influenceRating",
+              "value": 10
+            },
+            {
+              "op": "bind",
+              "path": "state.turn",
+              "as": "turn"
+            },
+            {
+              "op": "expect",
+              "anyOf": [
+                {
+                  "path": "state.pending.options.$map:id",
+                  "contains": "pass"
+                },
+                {
+                  "path": "state.pending.options.$map:id",
+                  "contains": "decline"
+                }
+              ]
+            },
+            {
+              "op": "choose",
+              "actor": "seat-human",
+              "option": "pass"
+            },
+            {
+              "op": "expect",
+              "anyOf": [
+                {
+                  "path": "state.pending.options.$map:id",
+                  "contains": "pass"
+                },
+                {
+                  "path": "state.pending.options.$map:id",
+                  "contains": "decline"
+                }
+              ]
+            },
+            {
+              "op": "choose",
+              "actor": "seat-narn",
+              "option": "pass"
+            },
+            {
+              "op": "expect",
+              "path": "state.turn",
+              "equals": {
+                "$add": [
+                  "${turn}",
+                  1
+                ]
+              }
+            },
+            {
+              "op": "invoke",
+              "method": "hostTextBlanked",
+              "args": [
+                {
+                  "$ref": "state.instances.${weapon}"
+                }
+              ],
+              "as": "hb2"
+            },
+            {
+              "op": "expect",
+              "path": "$hb2",
+              "equals": false
+            },
+            {
+              "op": "expect",
+              "path": "state.instances.${subject}.marks.strife",
+              "equals": 1
+            },
+            {
+              "op": "invoke",
+              "method": "markTotal",
+              "args": [
+                {
+                  "$ref": "state.instances.${subject}"
+                },
+                "strife"
+              ],
+              "as": "mt"
+            },
+            {
+              "op": "expect",
+              "path": "$mt",
+              "equals": 2
+            },
+            {
+              "op": "call",
+              "function": "stats.characterMarkCount",
+              "args": [
+                {
+                  "$ref": "state"
+                },
+                {
+                  "$ref": "state.instances.${subject}"
+                },
+                "strife",
+                {
+                  "$catalog": true
+                }
+              ],
+              "as": "cm"
+            },
+            {
+              "op": "expect",
+              "path": "$cm",
+              "equals": 2
+            },
+            {
+              "op": "call",
+              "function": "stats.factionMarkCount",
+              "args": [
+                {
+                  "$ref": "state"
+                },
+                {
+                  "$ref": "state.factions[seatId=seat-human]"
+                },
+                "strife",
+                {
+                  "$catalog": true
+                }
+              ],
+              "as": "fm"
+            },
+            {
+              "op": "expect",
+              "path": "$fm",
+              "equals": 2
+            }
+          ]
+        },
+        {
+          "op": "use",
+          "engine": "restarted"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "pv"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${pv}"
+        },
+        {
+          "op": "use",
+          "engine": "restarted"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-narn",
+          "as": "pv"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${pv}"
+        },
+        {
+          "op": "use",
+          "engine": "restarted"
+        },
+        {
+          "op": "bind",
+          "path": "view.spectator",
+          "as": "pv"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${pv}"
+        }
+      ]
+    },
+    {
+      "name": "Every catalog Weapon enhancement / Security Detail blanking > Minbari Fighting Pike: native attack loses weapon damage and mark bonuses while blanked",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "character-policy-fixtures#characterPolicySetup",
+          "args": [
+            "owner:820"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "applyOps",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            [
+              {
+                "op": "grantTrait",
+                "trait": "Ranger"
+              }
+            ],
+            [
+              "${subject}"
+            ]
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:911",
+          "zone": "hand",
+          "set": {
+            "marks": {}
+          },
+          "as": "weapon"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${weapon}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${sponsor}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${weapon}.attachedTo",
+          "equals": "${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.marks.strife",
+          "equals": 1
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.marks.strife",
+          "equals": 1
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "strife"
+          ],
+          "as": "mt"
+        },
+        {
+          "op": "expect",
+          "path": "$mt",
+          "equals": 2
+        },
+        {
+          "op": "call",
+          "function": "stats.characterMarkCount",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "strife",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "cm"
+        },
+        {
+          "op": "expect",
+          "path": "$cm",
+          "equals": 2
+        },
+        {
+          "op": "call",
+          "function": "stats.factionMarkCount",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            "strife",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "fm"
+        },
+        {
+          "op": "expect",
+          "path": "$fm",
+          "equals": 2
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1302",
+          "zone": "hand",
+          "as": "detail"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${sponsor}.rotated",
+          "value": false
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${detail}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${sponsor}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${detail}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "ens"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.faction-stat-${ens}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.faction-stat-${ens}",
+            "personalityKey": null,
+            "printedCost": 3,
+            "printedRace": "Narn",
+            "printedAbilities": {
+              "diplomacy": 20,
+              "intrigue": 20,
+              "psi": 20,
+              "leadership": 20
+            },
+            "boldTraits": []
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.faction-stat-${ens}",
+          "zone": "support",
+          "as": "enemy"
+        },
+        {
+          "op": "serial",
+          "as": "cs"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "intrigue",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.intrigue",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${enemy}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "intrigue",
+                  "asAbility": "intrigue"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "support:${subject}:wave-conflict-${cs}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.marks.strife",
+          "equals": 1
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "strife"
+          ],
+          "as": "mt"
+        },
+        {
+          "op": "expect",
+          "path": "$mt",
+          "equals": 3
+        },
+        {
+          "op": "call",
+          "function": "stats.characterMarkCount",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "strife",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "cm"
+        },
+        {
+          "op": "expect",
+          "path": "$cm",
+          "equals": 3
+        },
+        {
+          "op": "call",
+          "function": "stats.factionMarkCount",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            "strife",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "fm"
+        },
+        {
+          "op": "expect",
+          "path": "$fm",
+          "equals": 3
+        },
+        {
+          "op": "save",
+          "name": "snap"
+        },
+        {
+          "op": "restore",
+          "name": "snap"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.rotated",
+          "value": false
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "attack:${subject}:${enemy}:wave-conflict-${cs}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${enemy}.normalDamage",
+          "equals": 10
+        },
+        {
+          "op": "restore",
+          "name": "snap"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "as": "before"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${detail}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${before}",
+              6
+            ]
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "hostTextBlanked",
+          "args": [
+            {
+              "$ref": "state.instances.${weapon}"
+            }
+          ],
+          "as": "hb"
+        },
+        {
+          "op": "expect",
+          "path": "$hb",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.marks.strife",
+          "equals": 1
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "strife"
+          ],
+          "as": "mt"
+        },
+        {
+          "op": "expect",
+          "path": "$mt",
+          "equals": 1
+        },
+        {
+          "op": "call",
+          "function": "stats.characterMarkCount",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "strife",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "cm"
+        },
+        {
+          "op": "expect",
+          "path": "$cm",
+          "equals": 1
+        },
+        {
+          "op": "call",
+          "function": "stats.factionMarkCount",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            "strife",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "fm"
+        },
+        {
+          "op": "expect",
+          "path": "$fm",
+          "equals": 1
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.rotated",
+          "value": false
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "attack:${subject}:${enemy}:wave-conflict-${cs}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${enemy}.normalDamage",
+          "equals": 6
+        }
+      ]
+    },
+    {
+      "name": "Every catalog Weapon enhancement / Security Detail blanking > PPG Rifle: blanks all weapon marks, retains personal Strife and exclusivity, restores next turn",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "character-policy-fixtures#characterPolicySetup",
+          "args": [
+            "owner:820"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1059",
+          "zone": "hand",
+          "set": {
+            "marks": {}
+          },
+          "as": "weapon"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${weapon}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${sponsor}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${weapon}.attachedTo",
+          "equals": "${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.marks.strife",
+          "equals": 1
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.marks.strife",
+          "equals": 1
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "strife"
+          ],
+          "as": "mt"
+        },
+        {
+          "op": "expect",
+          "path": "$mt",
+          "equals": 2
+        },
+        {
+          "op": "call",
+          "function": "stats.characterMarkCount",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "strife",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "cm"
+        },
+        {
+          "op": "expect",
+          "path": "$cm",
+          "equals": 2
+        },
+        {
+          "op": "call",
+          "function": "stats.factionMarkCount",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            "strife",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "fm"
+        },
+        {
+          "op": "expect",
+          "path": "$fm",
+          "equals": 2
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1302",
+          "zone": "hand",
+          "as": "detail"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${sponsor}.rotated",
+          "value": false
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${detail}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${sponsor}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${detail}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "ens"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.faction-stat-${ens}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.faction-stat-${ens}",
+            "personalityKey": null,
+            "printedCost": 3,
+            "printedRace": "Narn",
+            "printedAbilities": {
+              "diplomacy": 20,
+              "intrigue": 20,
+              "psi": 20,
+              "leadership": 20
+            },
+            "boldTraits": []
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.faction-stat-${ens}",
+          "zone": "support",
+          "as": "enemy"
+        },
+        {
+          "op": "serial",
+          "as": "cs"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "intrigue",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.intrigue",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${enemy}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "intrigue",
+                  "asAbility": "intrigue"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "support:${subject}:wave-conflict-${cs}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.marks.strife",
+          "equals": 1
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "strife"
+          ],
+          "as": "mt"
+        },
+        {
+          "op": "expect",
+          "path": "$mt",
+          "equals": 2
+        },
+        {
+          "op": "call",
+          "function": "stats.characterMarkCount",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "strife",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "cm"
+        },
+        {
+          "op": "expect",
+          "path": "$cm",
+          "equals": 2
+        },
+        {
+          "op": "call",
+          "function": "stats.factionMarkCount",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            "strife",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "fm"
+        },
+        {
+          "op": "expect",
+          "path": "$fm",
+          "equals": 2
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "as": "before"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${detail}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${before}",
+              6
+            ]
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "hostTextBlanked",
+          "args": [
+            {
+              "$ref": "state.instances.${weapon}"
+            }
+          ],
+          "as": "hb"
+        },
+        {
+          "op": "expect",
+          "path": "$hb",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.marks.strife",
+          "equals": 1
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "strife"
+          ],
+          "as": "mt"
+        },
+        {
+          "op": "expect",
+          "path": "$mt",
+          "equals": 1
+        },
+        {
+          "op": "call",
+          "function": "stats.characterMarkCount",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "strife",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "cm"
+        },
+        {
+          "op": "expect",
+          "path": "$cm",
+          "equals": 1
+        },
+        {
+          "op": "call",
+          "function": "stats.factionMarkCount",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            "strife",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "fm"
+        },
+        {
+          "op": "expect",
+          "path": "$fm",
+          "equals": 1
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:258",
+          "zone": "hand",
+          "as": "second"
+        },
+        {
+          "op": "invoke",
+          "method": "effectiveBoldTraits",
+          "args": [
+            {
+              "$ref": "state.instances.${weapon}"
+            }
+          ],
+          "as": "bt"
+        },
+        {
+          "op": "expect",
+          "path": "$bt",
+          "contains": "Weapon."
+        },
+        {
+          "op": "invoke",
+          "method": "enhancementAttachmentLegal",
+          "args": [
+            {
+              "$ref": "state.instances.${second}"
+            },
+            {
+              "$ref": "state.instances.${subject}"
+            }
+          ],
+          "as": "leg"
+        },
+        {
+          "op": "expect",
+          "path": "$leg",
+          "equals": false
+        },
+        {
+          "op": "restart",
+          "as": "restarted"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.marks.strife",
+          "equals": 1
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "strife"
+          ],
+          "as": "mt"
+        },
+        {
+          "op": "expect",
+          "path": "$mt",
+          "equals": 1
+        },
+        {
+          "op": "call",
+          "function": "stats.characterMarkCount",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "strife",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "cm"
+        },
+        {
+          "op": "expect",
+          "path": "$cm",
+          "equals": 1
+        },
+        {
+          "op": "call",
+          "function": "stats.factionMarkCount",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            "strife",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "fm"
+        },
+        {
+          "op": "expect",
+          "path": "$fm",
+          "equals": 1
+        },
+        {
+          "op": "for",
+          "over": {
+            "e": [
+              "main",
+              "restarted"
+            ]
+          },
+          "steps": [
+            {
+              "op": "use",
+              "engine": "${e}"
+            },
+            {
+              "op": "set",
+              "path": "state.factions[seatId=seat-human].influenceRating",
+              "value": 19
+            },
+            {
+              "op": "set",
+              "path": "state.factions[seatId=seat-narn].influenceRating",
+              "value": 10
+            },
+            {
+              "op": "bind",
+              "path": "state.turn",
+              "as": "turn"
+            },
+            {
+              "op": "expect",
+              "anyOf": [
+                {
+                  "path": "state.pending.options.$map:id",
+                  "contains": "pass"
+                },
+                {
+                  "path": "state.pending.options.$map:id",
+                  "contains": "decline"
+                }
+              ]
+            },
+            {
+              "op": "choose",
+              "actor": "seat-human",
+              "option": "pass"
+            },
+            {
+              "op": "expect",
+              "anyOf": [
+                {
+                  "path": "state.pending.options.$map:id",
+                  "contains": "pass"
+                },
+                {
+                  "path": "state.pending.options.$map:id",
+                  "contains": "decline"
+                }
+              ]
+            },
+            {
+              "op": "choose",
+              "actor": "seat-narn",
+              "option": "pass"
+            },
+            {
+              "op": "expect",
+              "path": "state.turn",
+              "equals": {
+                "$add": [
+                  "${turn}",
+                  1
+                ]
+              }
+            },
+            {
+              "op": "invoke",
+              "method": "hostTextBlanked",
+              "args": [
+                {
+                  "$ref": "state.instances.${weapon}"
+                }
+              ],
+              "as": "hb2"
+            },
+            {
+              "op": "expect",
+              "path": "$hb2",
+              "equals": false
+            },
+            {
+              "op": "expect",
+              "path": "state.instances.${subject}.marks.strife",
+              "equals": 1
+            },
+            {
+              "op": "invoke",
+              "method": "markTotal",
+              "args": [
+                {
+                  "$ref": "state.instances.${subject}"
+                },
+                "strife"
+              ],
+              "as": "mt"
+            },
+            {
+              "op": "expect",
+              "path": "$mt",
+              "equals": 2
+            },
+            {
+              "op": "call",
+              "function": "stats.characterMarkCount",
+              "args": [
+                {
+                  "$ref": "state"
+                },
+                {
+                  "$ref": "state.instances.${subject}"
+                },
+                "strife",
+                {
+                  "$catalog": true
+                }
+              ],
+              "as": "cm"
+            },
+            {
+              "op": "expect",
+              "path": "$cm",
+              "equals": 2
+            },
+            {
+              "op": "call",
+              "function": "stats.factionMarkCount",
+              "args": [
+                {
+                  "$ref": "state"
+                },
+                {
+                  "$ref": "state.factions[seatId=seat-human]"
+                },
+                "strife",
+                {
+                  "$catalog": true
+                }
+              ],
+              "as": "fm"
+            },
+            {
+              "op": "expect",
+              "path": "$fm",
+              "equals": 2
+            }
+          ]
+        },
+        {
+          "op": "use",
+          "engine": "restarted"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "pv"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${pv}"
+        },
+        {
+          "op": "use",
+          "engine": "restarted"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-narn",
+          "as": "pv"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${pv}"
+        },
+        {
+          "op": "use",
+          "engine": "restarted"
+        },
+        {
+          "op": "bind",
+          "path": "view.spectator",
+          "as": "pv"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${pv}"
+        }
+      ]
+    },
+    {
+      "name": "Every catalog Weapon enhancement / Security Detail blanking > PPG Rifle: native attack loses weapon damage and mark bonuses while blanked",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "character-policy-fixtures#characterPolicySetup",
+          "args": [
+            "owner:820"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1059",
+          "zone": "hand",
+          "set": {
+            "marks": {}
+          },
+          "as": "weapon"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${weapon}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${sponsor}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${weapon}.attachedTo",
+          "equals": "${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.marks.strife",
+          "equals": 1
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.marks.strife",
+          "equals": 1
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "strife"
+          ],
+          "as": "mt"
+        },
+        {
+          "op": "expect",
+          "path": "$mt",
+          "equals": 2
+        },
+        {
+          "op": "call",
+          "function": "stats.characterMarkCount",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "strife",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "cm"
+        },
+        {
+          "op": "expect",
+          "path": "$cm",
+          "equals": 2
+        },
+        {
+          "op": "call",
+          "function": "stats.factionMarkCount",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            "strife",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "fm"
+        },
+        {
+          "op": "expect",
+          "path": "$fm",
+          "equals": 2
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1302",
+          "zone": "hand",
+          "as": "detail"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${sponsor}.rotated",
+          "value": false
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${detail}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${sponsor}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${detail}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "ens"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.faction-stat-${ens}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.faction-stat-${ens}",
+            "personalityKey": null,
+            "printedCost": 3,
+            "printedRace": "Narn",
+            "printedAbilities": {
+              "diplomacy": 20,
+              "intrigue": 20,
+              "psi": 20,
+              "leadership": 20
+            },
+            "boldTraits": []
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.faction-stat-${ens}",
+          "zone": "support",
+          "as": "enemy"
+        },
+        {
+          "op": "serial",
+          "as": "cs"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "intrigue",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.intrigue",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${enemy}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "intrigue",
+                  "asAbility": "intrigue"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "support:${subject}:wave-conflict-${cs}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.marks.strife",
+          "equals": 1
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "strife"
+          ],
+          "as": "mt"
+        },
+        {
+          "op": "expect",
+          "path": "$mt",
+          "equals": 2
+        },
+        {
+          "op": "call",
+          "function": "stats.characterMarkCount",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "strife",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "cm"
+        },
+        {
+          "op": "expect",
+          "path": "$cm",
+          "equals": 2
+        },
+        {
+          "op": "call",
+          "function": "stats.factionMarkCount",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            "strife",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "fm"
+        },
+        {
+          "op": "expect",
+          "path": "$fm",
+          "equals": 2
+        },
+        {
+          "op": "save",
+          "name": "snap"
+        },
+        {
+          "op": "restore",
+          "name": "snap"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.rotated",
+          "value": false
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "attack:${subject}:${enemy}:wave-conflict-${cs}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${enemy}.normalDamage",
+          "equals": 9
+        },
+        {
+          "op": "restore",
+          "name": "snap"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "as": "before"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${detail}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${before}",
+              6
+            ]
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "hostTextBlanked",
+          "args": [
+            {
+              "$ref": "state.instances.${weapon}"
+            }
+          ],
+          "as": "hb"
+        },
+        {
+          "op": "expect",
+          "path": "$hb",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.marks.strife",
+          "equals": 1
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "strife"
+          ],
+          "as": "mt"
+        },
+        {
+          "op": "expect",
+          "path": "$mt",
+          "equals": 1
+        },
+        {
+          "op": "call",
+          "function": "stats.characterMarkCount",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "strife",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "cm"
+        },
+        {
+          "op": "expect",
+          "path": "$cm",
+          "equals": 1
+        },
+        {
+          "op": "call",
+          "function": "stats.factionMarkCount",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            "strife",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "fm"
+        },
+        {
+          "op": "expect",
+          "path": "$fm",
+          "equals": 1
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.rotated",
+          "value": false
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "attack:${subject}:${enemy}:wave-conflict-${cs}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${enemy}.normalDamage",
+          "equals": 6
+        }
+      ]
+    }
+  ],
+  "outOfScope": [
+    {
+      "name": "Every catalog Weapon enhancement / Security Detail blanking > covers the complete catalog Weapon enhancement inventory",
+      "reason": "card catalog coverage check: reads OWNER_POOL definitions and their coverage flags, never builds an engine"
+    }
+  ]
+}

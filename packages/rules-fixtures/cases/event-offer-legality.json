@@ -1,0 +1,651 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/event-offer-legality.test.ts",
+  "tests": [
+    {
+      "name": "does not offer Carpe Diem with 3 remaining influence; accepts its exact cost",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "utility-event-fixtures#utilitySetup",
+          "args": [
+            {
+              "$card": "owner:203"
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 14
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 11
+        },
+        {
+          "op": "save",
+          "name": "refresh-1"
+        },
+        {
+          "op": "restore",
+          "name": "refresh-1"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.passMarks",
+          "value": []
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "args": [],
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "path": "$order.$indexOf:seat-human",
+          "as": "cursor"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursor}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.pending.decision.options",
+          "defined": true
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.pending.decision.options",
+          "none": {
+            "id": "play:${subject}"
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "before"
+        },
+        {
+          "op": "delete",
+          "path": "$before.receipts"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "play:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "after"
+        },
+        {
+          "op": "delete",
+          "path": "$after.receipts"
+        },
+        {
+          "op": "expect",
+          "path": "$after",
+          "equals": "${before}"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].temporaryInfluence",
+          "value": 2
+        },
+        {
+          "op": "save",
+          "name": "refresh-2"
+        },
+        {
+          "op": "restore",
+          "name": "refresh-2"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.passMarks",
+          "value": []
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "args": [],
+          "as": "order2"
+        },
+        {
+          "op": "bind",
+          "path": "$order2.$indexOf:seat-human",
+          "as": "cursor2"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursor2}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.pending.decision.options",
+          "defined": true
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.pending.decision.options",
+          "some": {
+            "id": "play:${subject}"
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].temporaryInfluence",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "keeps discounted self-target events available and omits unaffordable targets",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "utility-event-fixtures#utilitySetup",
+          "args": [
+            {
+              "$card": "owner:203"
+            }
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1275",
+          "zone": "support",
+          "as": "sandra"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${sandra}.marks.destiny",
+          "value": 2
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:924",
+          "zone": "hand",
+          "as": "offer"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 14
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 11
+        },
+        {
+          "op": "save",
+          "name": "refresh-1"
+        },
+        {
+          "op": "restore",
+          "name": "refresh-1"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.passMarks",
+          "value": []
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "args": [],
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "path": "$order.$indexOf:seat-human",
+          "as": "cursor"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursor}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.pending.decision.options",
+          "defined": true
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.pending.decision.options",
+          "some": {
+            "id": "play:${offer}"
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "play:${offer}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${offer}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 14
+        }
+      ],
+      "notes": [
+        "The original `if (engine.state.pending?.kind === \"target\")` branch does not run in this seed: the event resolves without a target prompt and Narn is left with its action (pending kind action, flow action). So its assertion that the pending options equal [sandra.id] and its play of Sandra are not reached, and are not translated. The Sandra injection and destiny mark still set up the board as in the original."
+      ]
+    },
+    {
+      "name": "Declaration of War offers only factions at tension 5, including after restore",
+      "steps": [
+        {
+          "op": "base",
+          "base": "multiplayer/four-seat-war-2002"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-3",
+          "definition": "owner:323",
+          "zone": "hand",
+          "as": "event"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-3].influenceRating",
+          "value": 10
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-3].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.tensions.Narn->Human",
+          "value": 4
+        },
+        {
+          "op": "set",
+          "path": "state.tensions.Narn->Minbari",
+          "value": 5
+        },
+        {
+          "op": "set",
+          "path": "state.tensions.Narn->Centauri",
+          "value": 5
+        },
+        {
+          "op": "save",
+          "name": "refresh-1"
+        },
+        {
+          "op": "restore",
+          "name": "refresh-1"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.passMarks",
+          "value": []
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "args": [],
+          "as": "order1"
+        },
+        {
+          "op": "bind",
+          "path": "$order1.$indexOf:seat-3",
+          "as": "cursor1"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursor1}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-3.pending.decision.options",
+          "defined": true
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-3.pending.decision.options",
+          "some": {
+            "id": "play:${event}"
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-3",
+          "option": "play:${event}"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-2].ambassadorInstanceId",
+          "as": "a2"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-4].ambassadorInstanceId",
+          "as": "a4"
+        },
+        {
+          "op": "bind",
+          "value": [
+            "${a2}",
+            "${a4}"
+          ],
+          "as": "unsortedTargets"
+        },
+        {
+          "op": "bind",
+          "path": "$unsortedTargets.$sorted",
+          "as": "targets"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.options.$map:id",
+          "as": "offered"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options",
+          "defined": true
+        },
+        {
+          "op": "expect",
+          "path": "$offered.$sorted",
+          "equals": "${targets}"
+        },
+        {
+          "op": "save",
+          "name": "snap"
+        },
+        {
+          "op": "bind",
+          "path": "$targets[0]",
+          "as": "first"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${first}.controllerSeat",
+          "as": "ctl"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=${ctl}].race",
+          "as": "targetRace"
+        },
+        {
+          "op": "set",
+          "path": "state.tensions.Narn->${targetRace}",
+          "value": 4
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "changed"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-3",
+          "option": "${first}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "after"
+        },
+        {
+          "op": "delete",
+          "path": "$after.receipts"
+        },
+        {
+          "op": "delete",
+          "path": "$changed.receipts"
+        },
+        {
+          "op": "expect",
+          "path": "$after",
+          "equals": "${changed}"
+        },
+        {
+          "op": "restore",
+          "name": "snap"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-3",
+          "option": "${first}"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "settled"
+        },
+        {
+          "op": "delete",
+          "path": "$settled.receipts"
+        },
+        {
+          "op": "restore",
+          "name": "snap"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-3",
+          "option": "${first}"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "again"
+        },
+        {
+          "op": "delete",
+          "path": "$again.receipts"
+        },
+        {
+          "op": "expect",
+          "path": "$again",
+          "equals": "${settled}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${event}.zone",
+          "equals": "discard"
+        }
+      ]
+    },
+    {
+      "name": "Declaration of War is absent when no faction meets the tension gate",
+      "steps": [
+        {
+          "op": "base",
+          "base": "multiplayer/human-diplomacy-narn-war-2002"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-2",
+          "definition": "owner:323",
+          "zone": "hand",
+          "as": "event"
+        },
+        {
+          "op": "set",
+          "path": "state.tensions.Narn->Human",
+          "value": 4
+        },
+        {
+          "op": "save",
+          "name": "refresh-1"
+        },
+        {
+          "op": "restore",
+          "name": "refresh-1"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.passMarks",
+          "value": []
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "args": [],
+          "as": "order1"
+        },
+        {
+          "op": "bind",
+          "path": "$order1.$indexOf:seat-2",
+          "as": "cursor1"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursor1}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-2.pending.decision.options",
+          "defined": true
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-2.pending.decision.options",
+          "none": {
+            "id": "play:${event}"
+          }
+        }
+      ]
+    }
+  ],
+  "outOfScope": []
+}

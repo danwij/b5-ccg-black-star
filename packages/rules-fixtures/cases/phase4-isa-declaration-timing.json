@@ -1,0 +1,1464 @@
+{
+ "schema": "b5.engine-case.v1",
+ "source": "packages/rules-fixtures/src/phase4-isa-declaration-timing.test.ts",
+ "tests": [
+  {
+   "name": "Declaration of Principles reveal properties / published-original-v1 > conflict.seeds-of-anarchy: blanking at reveal removes text properties and remains fixed across source departure/snapshot",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "isa-policy-card-fixtures#isaPolicySetup",
+     "args": [
+      "owner:321",
+      "support"
+     ]
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.declaration-properties",
+     "from": "owner:550",
+     "set": {
+      "name": "Show the Colors",
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "conflict.seeds-of-anarchy"
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.declaration-properties",
+     "zone": "support",
+     "as": "card"
+    },
+    {
+     "op": "call",
+     "function": "card-behaviors.getBehavior",
+     "args": [
+      "conflict.seeds-of-anarchy"
+     ],
+     "as": "beh"
+    },
+    {
+     "op": "serial",
+     "as": "conflictSerial"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${conflictSerial}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "diplomacy",
+       "cardInstanceId": "${card}",
+       "revealedCardId": null,
+       "behaviorId": "conflict.seeds-of-anarchy",
+       "faceDown": false,
+       "status": "declared",
+       "resolveFirst": "${beh.conflict.resolveFirst}",
+       "rewardMargin": "${beh.conflict.rewardMargin}",
+       "multiSide": "${beh.conflict.multiSide}",
+       "war": false,
+       "automaticOpposition": "${beh.conflict.automaticOpposition}",
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [],
+       "won": null,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": []
+      }
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "revealConflicts",
+     "args": []
+    },
+    {
+     "op": "bind",
+     "as": "c",
+     "path": "state.conflicts[0]"
+    },
+    {
+     "op": "bind",
+     "as": "props",
+     "value": {
+      "resolveFirst": "${c.resolveFirst}",
+      "rewardMargin": "${c.rewardMargin}",
+      "multiSide": "${c.multiSide}",
+      "automaticOpposition": "${c.automaticOpposition}"
+     }
+    },
+    {
+     "op": "expect",
+     "path": "$props",
+     "equals": {
+      "resolveFirst": false,
+      "rewardMargin": null,
+      "multiSide": false,
+      "automaticOpposition": 0
+     }
+    },
+    {
+     "op": "bind",
+     "as": "cardGen",
+     "path": "state.instances.${card}.entryGeneration"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[0].declarationSourceGeneration",
+     "equals": "${cardGen}"
+    },
+    {
+     "op": "restart",
+     "as": "restored"
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "discard"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "behavior",
+     "args": [
+      {
+       "$ref": "state.instances.${card}"
+      }
+     ],
+     "as": "rbeh"
+    },
+    {
+     "op": "bind",
+     "as": "rc",
+     "path": "$rbeh.conflict"
+    },
+    {
+     "op": "bind",
+     "as": "rprops",
+     "value": {
+      "resolveFirst": "${rc.resolveFirst}",
+      "rewardMargin": "${rc.rewardMargin}",
+      "multiSide": "${rc.multiSide}",
+      "automaticOpposition": "${rc.automaticOpposition}"
+     }
+    },
+    {
+     "op": "expect",
+     "path": "$rprops",
+     "equals": "${props}"
+    }
+   ]
+  },
+  {
+   "name": "Declaration of Principles reveal properties / published-original-v1 > conflict.auto-oppose: blanking at reveal removes text properties and remains fixed across source departure/snapshot",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "isa-policy-card-fixtures#isaPolicySetup",
+     "args": [
+      "owner:321",
+      "support"
+     ]
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.declaration-properties",
+     "from": "owner:550",
+     "set": {
+      "name": "Show the Colors",
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "conflict.auto-oppose"
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.declaration-properties",
+     "zone": "support",
+     "as": "card"
+    },
+    {
+     "op": "call",
+     "function": "card-behaviors.getBehavior",
+     "args": [
+      "conflict.auto-oppose"
+     ],
+     "as": "beh"
+    },
+    {
+     "op": "serial",
+     "as": "conflictSerial"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${conflictSerial}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "diplomacy",
+       "cardInstanceId": "${card}",
+       "revealedCardId": null,
+       "behaviorId": "conflict.auto-oppose",
+       "faceDown": false,
+       "status": "declared",
+       "resolveFirst": "${beh.conflict.resolveFirst}",
+       "rewardMargin": "${beh.conflict.rewardMargin}",
+       "multiSide": "${beh.conflict.multiSide}",
+       "war": false,
+       "automaticOpposition": "${beh.conflict.automaticOpposition}",
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [],
+       "won": null,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": []
+      }
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "revealConflicts",
+     "args": []
+    },
+    {
+     "op": "bind",
+     "as": "c",
+     "path": "state.conflicts[0]"
+    },
+    {
+     "op": "bind",
+     "as": "props",
+     "value": {
+      "resolveFirst": "${c.resolveFirst}",
+      "rewardMargin": "${c.rewardMargin}",
+      "multiSide": "${c.multiSide}",
+      "automaticOpposition": "${c.automaticOpposition}"
+     }
+    },
+    {
+     "op": "expect",
+     "path": "$props",
+     "equals": {
+      "resolveFirst": false,
+      "rewardMargin": null,
+      "multiSide": false,
+      "automaticOpposition": 0
+     }
+    },
+    {
+     "op": "bind",
+     "as": "cardGen",
+     "path": "state.instances.${card}.entryGeneration"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[0].declarationSourceGeneration",
+     "equals": "${cardGen}"
+    },
+    {
+     "op": "restart",
+     "as": "restored"
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "discard"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "behavior",
+     "args": [
+      {
+       "$ref": "state.instances.${card}"
+      }
+     ],
+     "as": "rbeh"
+    },
+    {
+     "op": "bind",
+     "as": "rc",
+     "path": "$rbeh.conflict"
+    },
+    {
+     "op": "bind",
+     "as": "rprops",
+     "value": {
+      "resolveFirst": "${rc.resolveFirst}",
+      "rewardMargin": "${rc.rewardMargin}",
+      "multiSide": "${rc.multiSide}",
+      "automaticOpposition": "${rc.automaticOpposition}"
+     }
+    },
+    {
+     "op": "expect",
+     "path": "$rprops",
+     "equals": "${props}"
+    }
+   ]
+  },
+  {
+   "name": "Declaration of Principles reveal properties / published-original-v1 > conflict.military: blanking at reveal removes text properties and remains fixed across source departure/snapshot",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "isa-policy-card-fixtures#isaPolicySetup",
+     "args": [
+      "owner:321",
+      "support"
+     ]
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.declaration-properties",
+     "from": "owner:550",
+     "set": {
+      "name": "Show the Colors",
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "conflict.military"
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.declaration-properties",
+     "zone": "support",
+     "as": "card"
+    },
+    {
+     "op": "call",
+     "function": "card-behaviors.getBehavior",
+     "args": [
+      "conflict.military"
+     ],
+     "as": "beh"
+    },
+    {
+     "op": "serial",
+     "as": "conflictSerial"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${conflictSerial}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "diplomacy",
+       "cardInstanceId": "${card}",
+       "revealedCardId": null,
+       "behaviorId": "conflict.military",
+       "faceDown": false,
+       "status": "declared",
+       "resolveFirst": "${beh.conflict.resolveFirst}",
+       "rewardMargin": "${beh.conflict.rewardMargin}",
+       "multiSide": "${beh.conflict.multiSide}",
+       "war": false,
+       "automaticOpposition": "${beh.conflict.automaticOpposition}",
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [],
+       "won": null,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": []
+      }
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "revealConflicts",
+     "args": []
+    },
+    {
+     "op": "bind",
+     "as": "c",
+     "path": "state.conflicts[0]"
+    },
+    {
+     "op": "bind",
+     "as": "props",
+     "value": {
+      "resolveFirst": "${c.resolveFirst}",
+      "rewardMargin": "${c.rewardMargin}",
+      "multiSide": "${c.multiSide}",
+      "automaticOpposition": "${c.automaticOpposition}"
+     }
+    },
+    {
+     "op": "expect",
+     "path": "$props",
+     "equals": {
+      "resolveFirst": false,
+      "rewardMargin": null,
+      "multiSide": false,
+      "automaticOpposition": 0
+     }
+    },
+    {
+     "op": "bind",
+     "as": "cardGen",
+     "path": "state.instances.${card}.entryGeneration"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[0].declarationSourceGeneration",
+     "equals": "${cardGen}"
+    },
+    {
+     "op": "restart",
+     "as": "restored"
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "discard"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "behavior",
+     "args": [
+      {
+       "$ref": "state.instances.${card}"
+      }
+     ],
+     "as": "rbeh"
+    },
+    {
+     "op": "bind",
+     "as": "rc",
+     "path": "$rbeh.conflict"
+    },
+    {
+     "op": "bind",
+     "as": "rprops",
+     "value": {
+      "resolveFirst": "${rc.resolveFirst}",
+      "rewardMargin": "${rc.rewardMargin}",
+      "multiSide": "${rc.multiSide}",
+      "automaticOpposition": "${rc.automaticOpposition}"
+     }
+    },
+    {
+     "op": "expect",
+     "path": "$rprops",
+     "equals": "${props}"
+    }
+   ]
+  },
+  {
+   "name": "Declaration of Principles reveal properties / published-original-v1 > conflict.seeds-of-anarchy: later blanking preserves reveal properties and cannot exempt a later entry",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "isa-policy-card-fixtures#isaPolicySetup",
+     "args": [
+      "owner:321",
+      "hand"
+     ]
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.declaration-properties",
+     "from": "owner:550",
+     "set": {
+      "name": "Show the Colors",
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "conflict.seeds-of-anarchy"
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.declaration-properties",
+     "zone": "support",
+     "as": "card"
+    },
+    {
+     "op": "call",
+     "function": "card-behaviors.getBehavior",
+     "args": [
+      "conflict.seeds-of-anarchy"
+     ],
+     "as": "beh"
+    },
+    {
+     "op": "serial",
+     "as": "conflictSerial"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${conflictSerial}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "diplomacy",
+       "cardInstanceId": "${card}",
+       "revealedCardId": null,
+       "behaviorId": "conflict.seeds-of-anarchy",
+       "faceDown": false,
+       "status": "declared",
+       "resolveFirst": "${beh.conflict.resolveFirst}",
+       "rewardMargin": "${beh.conflict.rewardMargin}",
+       "multiSide": "${beh.conflict.multiSide}",
+       "war": false,
+       "automaticOpposition": "${beh.conflict.automaticOpposition}",
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [],
+       "won": null,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": []
+      }
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "revealConflicts",
+     "args": []
+    },
+    {
+     "op": "invoke",
+     "method": "moveZone",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "support"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.faceDown",
+     "value": false
+    },
+    {
+     "op": "bind",
+     "as": "c",
+     "path": "state.conflicts[0]"
+    },
+    {
+     "op": "bind",
+     "as": "props",
+     "value": {
+      "resolveFirst": "${c.resolveFirst}",
+      "rewardMargin": "${c.rewardMargin}",
+      "multiSide": "${c.multiSide}",
+      "automaticOpposition": "${c.automaticOpposition}"
+     }
+    },
+    {
+     "op": "bind",
+     "as": "effectProps",
+     "value": {
+      "resolveFirst": "${beh.conflict.resolveFirst}",
+      "rewardMargin": "${beh.conflict.rewardMargin}",
+      "multiSide": "${beh.conflict.multiSide}",
+      "automaticOpposition": "${beh.conflict.automaticOpposition}"
+     }
+    },
+    {
+     "op": "expect",
+     "path": "$props",
+     "equals": "${effectProps}"
+    },
+    {
+     "op": "invoke",
+     "method": "behavior",
+     "args": [
+      {
+       "$ref": "state.instances.${card}"
+      }
+     ],
+     "as": "behNow"
+    },
+    {
+     "op": "bind",
+     "as": "nowProps",
+     "value": {
+      "resolveFirst": "${behNow.conflict.resolveFirst}",
+      "rewardMargin": "${behNow.conflict.rewardMargin}",
+      "multiSide": "${behNow.conflict.multiSide}",
+      "automaticOpposition": "${behNow.conflict.automaticOpposition}"
+     }
+    },
+    {
+     "op": "expect",
+     "path": "$nowProps",
+     "equals": "${effectProps}"
+    },
+    {
+     "op": "bind",
+     "as": "gen",
+     "path": "state.instances.${card}.entryGeneration"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${card}.entryGeneration",
+     "value": {
+      "$add": [
+       "${gen}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "behavior",
+     "args": [
+      {
+       "$ref": "state.instances.${card}"
+      }
+     ],
+     "as": "behNow2"
+    },
+    {
+     "op": "bind",
+     "as": "nowProps2",
+     "value": {
+      "resolveFirst": "${behNow2.conflict.resolveFirst}",
+      "rewardMargin": "${behNow2.conflict.rewardMargin}",
+      "multiSide": "${behNow2.conflict.multiSide}",
+      "automaticOpposition": "${behNow2.conflict.automaticOpposition}"
+     }
+    },
+    {
+     "op": "expect",
+     "path": "$nowProps2",
+     "equals": {
+      "resolveFirst": false,
+      "rewardMargin": null,
+      "multiSide": false,
+      "automaticOpposition": 0
+     }
+    }
+   ]
+  },
+  {
+   "name": "Declaration of Principles reveal properties / published-original-v1 > conflict.auto-oppose: later blanking preserves reveal properties and cannot exempt a later entry",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "isa-policy-card-fixtures#isaPolicySetup",
+     "args": [
+      "owner:321",
+      "hand"
+     ]
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.declaration-properties",
+     "from": "owner:550",
+     "set": {
+      "name": "Show the Colors",
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "conflict.auto-oppose"
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.declaration-properties",
+     "zone": "support",
+     "as": "card"
+    },
+    {
+     "op": "call",
+     "function": "card-behaviors.getBehavior",
+     "args": [
+      "conflict.auto-oppose"
+     ],
+     "as": "beh"
+    },
+    {
+     "op": "serial",
+     "as": "conflictSerial"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${conflictSerial}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "diplomacy",
+       "cardInstanceId": "${card}",
+       "revealedCardId": null,
+       "behaviorId": "conflict.auto-oppose",
+       "faceDown": false,
+       "status": "declared",
+       "resolveFirst": "${beh.conflict.resolveFirst}",
+       "rewardMargin": "${beh.conflict.rewardMargin}",
+       "multiSide": "${beh.conflict.multiSide}",
+       "war": false,
+       "automaticOpposition": "${beh.conflict.automaticOpposition}",
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [],
+       "won": null,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": []
+      }
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "revealConflicts",
+     "args": []
+    },
+    {
+     "op": "invoke",
+     "method": "moveZone",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "support"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.faceDown",
+     "value": false
+    },
+    {
+     "op": "bind",
+     "as": "c",
+     "path": "state.conflicts[0]"
+    },
+    {
+     "op": "bind",
+     "as": "props",
+     "value": {
+      "resolveFirst": "${c.resolveFirst}",
+      "rewardMargin": "${c.rewardMargin}",
+      "multiSide": "${c.multiSide}",
+      "automaticOpposition": "${c.automaticOpposition}"
+     }
+    },
+    {
+     "op": "bind",
+     "as": "effectProps",
+     "value": {
+      "resolveFirst": "${beh.conflict.resolveFirst}",
+      "rewardMargin": "${beh.conflict.rewardMargin}",
+      "multiSide": "${beh.conflict.multiSide}",
+      "automaticOpposition": "${beh.conflict.automaticOpposition}"
+     }
+    },
+    {
+     "op": "expect",
+     "path": "$props",
+     "equals": "${effectProps}"
+    },
+    {
+     "op": "invoke",
+     "method": "behavior",
+     "args": [
+      {
+       "$ref": "state.instances.${card}"
+      }
+     ],
+     "as": "behNow"
+    },
+    {
+     "op": "bind",
+     "as": "nowProps",
+     "value": {
+      "resolveFirst": "${behNow.conflict.resolveFirst}",
+      "rewardMargin": "${behNow.conflict.rewardMargin}",
+      "multiSide": "${behNow.conflict.multiSide}",
+      "automaticOpposition": "${behNow.conflict.automaticOpposition}"
+     }
+    },
+    {
+     "op": "expect",
+     "path": "$nowProps",
+     "equals": "${effectProps}"
+    },
+    {
+     "op": "bind",
+     "as": "gen",
+     "path": "state.instances.${card}.entryGeneration"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${card}.entryGeneration",
+     "value": {
+      "$add": [
+       "${gen}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "behavior",
+     "args": [
+      {
+       "$ref": "state.instances.${card}"
+      }
+     ],
+     "as": "behNow2"
+    },
+    {
+     "op": "bind",
+     "as": "nowProps2",
+     "value": {
+      "resolveFirst": "${behNow2.conflict.resolveFirst}",
+      "rewardMargin": "${behNow2.conflict.rewardMargin}",
+      "multiSide": "${behNow2.conflict.multiSide}",
+      "automaticOpposition": "${behNow2.conflict.automaticOpposition}"
+     }
+    },
+    {
+     "op": "expect",
+     "path": "$nowProps2",
+     "equals": {
+      "resolveFirst": false,
+      "rewardMargin": null,
+      "multiSide": false,
+      "automaticOpposition": 0
+     }
+    }
+   ]
+  },
+  {
+   "name": "Declaration of Principles reveal properties / published-original-v1 > restores original properties when blanking ends between declaration and reveal",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "isa-policy-card-fixtures#isaPolicySetup",
+     "args": [
+      "owner:321",
+      "support"
+     ]
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.declaration-properties",
+     "from": "owner:550",
+     "set": {
+      "name": "Show the Colors",
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "conflict.seeds-of-anarchy"
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.declaration-properties",
+     "zone": "support",
+     "as": "card"
+    },
+    {
+     "op": "call",
+     "function": "card-behaviors.getBehavior",
+     "args": [
+      "conflict.seeds-of-anarchy"
+     ],
+     "as": "beh"
+    },
+    {
+     "op": "serial",
+     "as": "conflictSerial"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${conflictSerial}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "diplomacy",
+       "cardInstanceId": "${card}",
+       "revealedCardId": null,
+       "behaviorId": "conflict.seeds-of-anarchy",
+       "faceDown": false,
+       "status": "declared",
+       "resolveFirst": "${beh.conflict.resolveFirst}",
+       "rewardMargin": "${beh.conflict.rewardMargin}",
+       "multiSide": "${beh.conflict.multiSide}",
+       "war": false,
+       "automaticOpposition": "${beh.conflict.automaticOpposition}",
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [],
+       "won": null,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": []
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[0].resolveFirst",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[0].multiSide",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "discard"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "revealConflicts",
+     "args": []
+    },
+    {
+     "op": "bind",
+     "as": "c",
+     "path": "state.conflicts[0]"
+    },
+    {
+     "op": "bind",
+     "as": "props",
+     "value": {
+      "resolveFirst": "${c.resolveFirst}",
+      "rewardMargin": "${c.rewardMargin}",
+      "multiSide": "${c.multiSide}",
+      "automaticOpposition": "${c.automaticOpposition}"
+     }
+    },
+    {
+     "op": "bind",
+     "as": "effectProps",
+     "value": {
+      "resolveFirst": "${beh.conflict.resolveFirst}",
+      "rewardMargin": "${beh.conflict.rewardMargin}",
+      "multiSide": "${beh.conflict.multiSide}",
+      "automaticOpposition": "${beh.conflict.automaticOpposition}"
+     }
+    },
+    {
+     "op": "expect",
+     "path": "$props",
+     "equals": "${effectProps}"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[0].declarationBlankedAtReveal",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Declaration of Principles reveal properties / published-original-v1 > uses the same fixed boundary for an immediately initiated additional conflict",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "isa-policy-card-fixtures#isaPolicySetup",
+     "args": [
+      "owner:321",
+      "support"
+     ]
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.declaration-properties",
+     "from": "owner:550",
+     "set": {
+      "name": "Show the Colors",
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "conflict.auto-oppose"
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.declaration-properties",
+     "zone": "support",
+     "as": "card"
+    },
+    {
+     "op": "call",
+     "function": "card-behaviors.getBehavior",
+     "args": [
+      "conflict.auto-oppose"
+     ],
+     "as": "beh"
+    },
+    {
+     "op": "serial",
+     "as": "conflictSerial"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${conflictSerial}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "diplomacy",
+       "cardInstanceId": "${card}",
+       "revealedCardId": null,
+       "behaviorId": "conflict.auto-oppose",
+       "faceDown": false,
+       "status": "declared",
+       "resolveFirst": "${beh.conflict.resolveFirst}",
+       "rewardMargin": "${beh.conflict.rewardMargin}",
+       "multiSide": "${beh.conflict.multiSide}",
+       "war": false,
+       "automaticOpposition": "${beh.conflict.automaticOpposition}",
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [],
+       "won": null,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": []
+      }
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "copy",
+     "path": "state.conflicts[0]"
+    },
+    {
+     "op": "set",
+     "path": "$copy.status",
+     "value": "initiated"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": []
+    },
+    {
+     "op": "invoke",
+     "method": "addConflict",
+     "args": [
+      "${copy}"
+     ],
+     "as": "added"
+    },
+    {
+     "op": "expect",
+     "path": "$added.declarationBlankedAtReveal",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "$added.automaticOpposition",
+     "equals": 0
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "discard"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "behavior",
+     "args": [
+      {
+       "$ref": "state.instances.${card}"
+      }
+     ],
+     "as": "behNow"
+    },
+    {
+     "op": "expect",
+     "path": "$behNow.conflict.automaticOpposition",
+     "equals": 0
+    }
+   ]
+  },
+  {
+   "name": "Declaration of Principles reveal properties / published-original-v1 > uses the latest matching reveal while ignoring other generations and unrevealed entries",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "isa-policy-card-fixtures#isaPolicySetup",
+     "args": [
+      "owner:321",
+      "hand"
+     ]
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.declaration-properties",
+     "from": "owner:550",
+     "set": {
+      "name": "Show the Colors",
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "conflict.auto-oppose"
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.declaration-properties",
+     "zone": "support",
+     "as": "card"
+    },
+    {
+     "op": "call",
+     "function": "card-behaviors.getBehavior",
+     "args": [
+      "conflict.auto-oppose"
+     ],
+     "as": "beh"
+    },
+    {
+     "op": "serial",
+     "as": "conflictSerial"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${conflictSerial}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "diplomacy",
+       "cardInstanceId": "${card}",
+       "revealedCardId": null,
+       "behaviorId": "conflict.auto-oppose",
+       "faceDown": false,
+       "status": "declared",
+       "resolveFirst": "${beh.conflict.resolveFirst}",
+       "rewardMargin": "${beh.conflict.rewardMargin}",
+       "multiSide": "${beh.conflict.multiSide}",
+       "war": false,
+       "automaticOpposition": "${beh.conflict.automaticOpposition}",
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [],
+       "won": null,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": []
+      }
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "generation",
+     "path": "state.instances.${card}.entryGeneration"
+    },
+    {
+     "op": "bind",
+     "as": "older",
+     "path": "state.conflicts[0]"
+    },
+    {
+     "op": "set",
+     "path": "$older.id",
+     "value": "older"
+    },
+    {
+     "op": "set",
+     "path": "$older.declarationBlankedAtReveal",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "$older.declarationSourceGeneration",
+     "value": "${generation}"
+    },
+    {
+     "op": "bind",
+     "as": "latest",
+     "path": "state.conflicts[0]"
+    },
+    {
+     "op": "set",
+     "path": "$latest.id",
+     "value": "latest"
+    },
+    {
+     "op": "set",
+     "path": "$latest.declarationBlankedAtReveal",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "$latest.declarationSourceGeneration",
+     "value": "${generation}"
+    },
+    {
+     "op": "bind",
+     "as": "different",
+     "path": "state.conflicts[0]"
+    },
+    {
+     "op": "set",
+     "path": "$different.id",
+     "value": "different-generation"
+    },
+    {
+     "op": "set",
+     "path": "$different.declarationBlankedAtReveal",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "$different.declarationSourceGeneration",
+     "value": {
+      "$add": [
+       "${generation}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "bind",
+     "as": "unrevealed",
+     "path": "state.conflicts[0]"
+    },
+    {
+     "op": "set",
+     "path": "$unrevealed.id",
+     "value": "unrevealed"
+    },
+    {
+     "op": "set",
+     "path": "$unrevealed.declarationBlankedAtReveal",
+     "value": {
+      "$undefined": true
+     }
+    },
+    {
+     "op": "set",
+     "path": "$unrevealed.declarationSourceGeneration",
+     "value": "${generation}"
+    },
+    {
+     "op": "bind",
+     "as": "legacy",
+     "path": "state.conflicts[0]"
+    },
+    {
+     "op": "set",
+     "path": "$legacy.id",
+     "value": "legacy-generation"
+    },
+    {
+     "op": "set",
+     "path": "$legacy.declarationBlankedAtReveal",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "$legacy.declarationSourceGeneration",
+     "value": {
+      "$undefined": true
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": []
+    },
+    {
+     "op": "push",
+     "path": "state.conflicts",
+     "value": "${older}"
+    },
+    {
+     "op": "push",
+     "path": "state.conflicts",
+     "value": "${latest}"
+    },
+    {
+     "op": "push",
+     "path": "state.conflicts",
+     "value": "${different}"
+    },
+    {
+     "op": "push",
+     "path": "state.conflicts",
+     "value": "${unrevealed}"
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "args": [],
+     "as": "before"
+    },
+    {
+     "op": "invoke",
+     "method": "behavior",
+     "args": [
+      {
+       "$ref": "state.instances.${card}"
+      }
+     ],
+     "as": "behNow"
+    },
+    {
+     "op": "expect",
+     "path": "$behNow.conflict.automaticOpposition",
+     "equals": "${beh.conflict.automaticOpposition}"
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "args": [],
+     "as": "after"
+    },
+    {
+     "op": "expect",
+     "path": "$after",
+     "equals": "${before}"
+    },
+    {
+     "op": "push",
+     "path": "state.conflicts",
+     "value": "${legacy}"
+    },
+    {
+     "op": "invoke",
+     "method": "behavior",
+     "args": [
+      {
+       "$ref": "state.instances.${card}"
+      }
+     ],
+     "as": "behNow2"
+    },
+    {
+     "op": "expect",
+     "path": "$behNow2.conflict.automaticOpposition",
+     "equals": 0
+    }
+   ]
+  }
+ ],
+ "outOfScope": []
+}

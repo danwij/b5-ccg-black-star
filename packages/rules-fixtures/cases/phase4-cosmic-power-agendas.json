@@ -2131,6 +2131,17 @@
           "value": true
         },
         {
+          "op": "bind",
+          "path": "catalog[*boldTraits~=Ranger].$map:id",
+          "as": "rangerIds"
+        },
+        {
+          "op": "set",
+          "each": "state.instances[*controllerSeat=seat-human&definitionId in ${rangerIds}].$map:id",
+          "path": "state.instances.${item}.zone",
+          "value": "discard"
+        },
+        {
           "op": "invoke",
           "method": "markTotal",
           "args": [

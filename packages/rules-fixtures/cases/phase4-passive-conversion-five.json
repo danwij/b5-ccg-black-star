@@ -7241,11 +7241,14 @@
           "equals": 12
         },
         {
-          "op": "patchCard",
-          "id": "fixture.absent-race-character",
-          "set": {
-            "printedRace": "Narn"
-          }
+          "op": "bind",
+          "path": "catalog[\"fixture.absent-race-character\"]",
+          "as": "narnCopy"
+        },
+        {
+          "op": "set",
+          "path": "$narnCopy.printedRace",
+          "value": "Narn"
         },
         {
           "op": "invoke",
@@ -7254,9 +7257,7 @@
             {
               "$ref": "state.factions[seatId=seat-human]"
             },
-            {
-              "$card": "fixture.absent-race-character"
-            },
+            "${narnCopy}",
             {
               "$path": "state.noSuchUndefinedArgument"
             },
@@ -7270,11 +7271,14 @@
           "equals": 12
         },
         {
-          "op": "patchCard",
-          "id": "fixture.absent-race-character",
-          "set": {
-            "printedRace": "Neutral"
-          }
+          "op": "bind",
+          "path": "catalog[\"fixture.absent-race-character\"]",
+          "as": "neutralCopy"
+        },
+        {
+          "op": "set",
+          "path": "$neutralCopy.printedRace",
+          "value": "Neutral"
         },
         {
           "op": "invoke",
@@ -7283,9 +7287,7 @@
             {
               "$ref": "state.factions[seatId=seat-human]"
             },
-            {
-              "$card": "fixture.absent-race-character"
-            },
+            "${neutralCopy}",
             {
               "$path": "state.noSuchUndefinedArgument"
             },
@@ -7297,13 +7299,6 @@
           "op": "expect",
           "path": "$c3",
           "equals": 6
-        },
-        {
-          "op": "patchCard",
-          "id": "fixture.absent-race-character",
-          "set": {
-            "printedRace": "Minbari"
-          }
         }
       ]
     },
@@ -7458,11 +7453,14 @@
           "as": "cand"
         },
         {
-          "op": "patchCard",
-          "id": "fixture.absent-race-character",
-          "set": {
-            "printedRace": "Narn"
-          }
+          "op": "bind",
+          "path": "catalog[\"fixture.absent-race-character\"]",
+          "as": "narnCopy"
+        },
+        {
+          "op": "set",
+          "path": "$narnCopy.printedRace",
+          "value": "Narn"
         },
         {
           "op": "invoke",
@@ -7471,9 +7469,7 @@
             {
               "$ref": "state.factions[seatId=seat-human]"
             },
-            {
-              "$card": "fixture.absent-race-character"
-            },
+            "${narnCopy}",
             {
               "$path": "state.noSuchUndefinedArgument"
             },
@@ -7485,13 +7481,6 @@
           "op": "expect",
           "path": "$c1",
           "equals": 12
-        },
-        {
-          "op": "patchCard",
-          "id": "fixture.absent-race-character",
-          "set": {
-            "printedRace": "Minbari"
-          }
         }
       ]
     },

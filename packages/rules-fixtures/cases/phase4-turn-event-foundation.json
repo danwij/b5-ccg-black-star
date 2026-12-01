@@ -1,0 +1,1689 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/phase4-turn-event-foundation.test.ts",
+  "tests": [
+    {
+      "name": "Turn event foundation / owner:126 / R1 Double, etc. > plays through the command path, pays one, and affects only later sponsored entries",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "power-basis-card-fixtures#powerSetup",
+          "args": [
+            "owner:126",
+            "hand"
+          ]
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:126",
+          "set": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.behind-the-curve"
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 30
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.turn-entry",
+          "from": "fixture.human.ambassador",
+          "set": {
+            "identityKey": "fixture.turn-entry",
+            "identityClass": "multiple",
+            "startingAmbassador": false,
+            "behaviorRefsByRuleset": {},
+            "printedRace": "Neutral",
+            "printedCost": 3,
+            "printedMarks": {},
+            "boldTraits": [],
+            "printedAbilities": {
+              "diplomacy": 7,
+              "intrigue": 4,
+              "leadership": 3,
+              "psi": 0
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.turn-entry",
+          "zone": "hand",
+          "as": "before"
+        },
+        {
+          "op": "invoke",
+          "method": "enterPlay",
+          "args": [
+            {
+              "$ref": "state.instances.${before}"
+            },
+            "support",
+            "seat-human",
+            "sponsor"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.turn-entry",
+          "zone": "hand",
+          "as": "later"
+        },
+        {
+          "op": "invoke",
+          "method": "enterPlay",
+          "args": [
+            {
+              "$ref": "state.instances.${later}"
+            },
+            "support",
+            "seat-human",
+            "sponsor"
+          ]
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${before}"
+            },
+            {
+              "$card": "fixture.turn-entry"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "vBefore"
+        },
+        {
+          "op": "expect",
+          "path": "$vBefore",
+          "equals": 7
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${later}"
+            },
+            {
+              "$card": "fixture.turn-entry"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "vLater"
+        },
+        {
+          "op": "expect",
+          "path": "$vLater",
+          "equals": 4
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 1
+        }
+      ]
+    },
+    {
+      "name": "Turn event foundation / owner:126 / R1 Double, etc. > native sponsorship pays its full cost and then receives the reduction",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "power-basis-card-fixtures#powerSetup",
+          "args": [
+            "owner:126",
+            "hand"
+          ]
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:126",
+          "set": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.behind-the-curve"
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 30
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.turn-entry",
+          "from": "fixture.human.ambassador",
+          "set": {
+            "identityKey": "fixture.turn-entry",
+            "identityClass": "multiple",
+            "startingAmbassador": false,
+            "behaviorRefsByRuleset": {},
+            "printedRace": "Neutral",
+            "printedCost": 3,
+            "printedMarks": {},
+            "boldTraits": [],
+            "printedAbilities": {
+              "diplomacy": 7,
+              "intrigue": 4,
+              "leadership": 3,
+              "psi": 0
+            }
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.rotated",
+          "value": false
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.turn-entry",
+          "zone": "hand",
+          "as": "c"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${c}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${c}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${c}"
+            },
+            {
+              "$card": "fixture.turn-entry"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "v"
+        },
+        {
+          "op": "expect",
+          "path": "$v",
+          "equals": 4
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 4
+        }
+      ]
+    },
+    {
+      "name": "Turn event foundation / owner:126 / R1 Double, etc. > rejects unaffordable play without establishing a rule",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "power-basis-card-fixtures#powerSetup",
+          "args": [
+            "owner:126",
+            "hand"
+          ]
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:126",
+          "set": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.behind-the-curve"
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 30
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.turn-entry",
+          "from": "fixture.human.ambassador",
+          "set": {
+            "identityKey": "fixture.turn-entry",
+            "identityClass": "multiple",
+            "startingAmbassador": false,
+            "behaviorRefsByRuleset": {},
+            "printedRace": "Neutral",
+            "printedCost": 3,
+            "printedMarks": {},
+            "boldTraits": [],
+            "printedAbilities": {
+              "diplomacy": 7,
+              "intrigue": 4,
+              "leadership": 3,
+              "psi": 0
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 0
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.turnRules",
+          "default": [],
+          "equals": []
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "hand"
+        }
+      ]
+    },
+    {
+      "name": "Turn event foundation / owner:126 / R1 Double, etc. > does not treat putIntoPlay as sponsorship",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "power-basis-card-fixtures#powerSetup",
+          "args": [
+            "owner:126",
+            "hand"
+          ]
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:126",
+          "set": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.behind-the-curve"
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 30
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.turn-entry",
+          "from": "fixture.human.ambassador",
+          "set": {
+            "identityKey": "fixture.turn-entry",
+            "identityClass": "multiple",
+            "startingAmbassador": false,
+            "behaviorRefsByRuleset": {},
+            "printedRace": "Neutral",
+            "printedCost": 3,
+            "printedMarks": {},
+            "boldTraits": [],
+            "printedAbilities": {
+              "diplomacy": 7,
+              "intrigue": 4,
+              "leadership": 3,
+              "psi": 0
+            }
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.turn-entry",
+          "zone": "hand",
+          "as": "c"
+        },
+        {
+          "op": "invoke",
+          "method": "enterPlay",
+          "args": [
+            {
+              "$ref": "state.instances.${c}"
+            },
+            "support",
+            "seat-human",
+            "putIntoPlay"
+          ]
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${c}"
+            },
+            {
+              "$card": "fixture.turn-entry"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "v"
+        },
+        {
+          "op": "expect",
+          "path": "$v",
+          "equals": 7
+        }
+      ]
+    },
+    {
+      "name": "Turn event foundation / owner:126 / R1 Double, etc. > does not treat returnToPlay as sponsorship",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "power-basis-card-fixtures#powerSetup",
+          "args": [
+            "owner:126",
+            "hand"
+          ]
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:126",
+          "set": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.behind-the-curve"
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 30
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.turn-entry",
+          "from": "fixture.human.ambassador",
+          "set": {
+            "identityKey": "fixture.turn-entry",
+            "identityClass": "multiple",
+            "startingAmbassador": false,
+            "behaviorRefsByRuleset": {},
+            "printedRace": "Neutral",
+            "printedCost": 3,
+            "printedMarks": {},
+            "boldTraits": [],
+            "printedAbilities": {
+              "diplomacy": 7,
+              "intrigue": 4,
+              "leadership": 3,
+              "psi": 0
+            }
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.turn-entry",
+          "zone": "hand",
+          "as": "c"
+        },
+        {
+          "op": "invoke",
+          "method": "enterPlay",
+          "args": [
+            {
+              "$ref": "state.instances.${c}"
+            },
+            "support",
+            "seat-human",
+            "returnToPlay"
+          ]
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${c}"
+            },
+            {
+              "$card": "fixture.turn-entry"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "v"
+        },
+        {
+          "op": "expect",
+          "path": "$v",
+          "equals": 7
+        }
+      ]
+    },
+    {
+      "name": "Turn event foundation / owner:126 / R1 Double, etc. > does not treat replace as sponsorship",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "power-basis-card-fixtures#powerSetup",
+          "args": [
+            "owner:126",
+            "hand"
+          ]
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:126",
+          "set": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.behind-the-curve"
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 30
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.turn-entry",
+          "from": "fixture.human.ambassador",
+          "set": {
+            "identityKey": "fixture.turn-entry",
+            "identityClass": "multiple",
+            "startingAmbassador": false,
+            "behaviorRefsByRuleset": {},
+            "printedRace": "Neutral",
+            "printedCost": 3,
+            "printedMarks": {},
+            "boldTraits": [],
+            "printedAbilities": {
+              "diplomacy": 7,
+              "intrigue": 4,
+              "leadership": 3,
+              "psi": 0
+            }
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.turn-entry",
+          "zone": "hand",
+          "as": "c"
+        },
+        {
+          "op": "invoke",
+          "method": "enterPlay",
+          "args": [
+            {
+              "$ref": "state.instances.${c}"
+            },
+            "support",
+            "seat-human",
+            "replace"
+          ]
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${c}"
+            },
+            {
+              "$card": "fixture.turn-entry"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "v"
+        },
+        {
+          "op": "expect",
+          "path": "$v",
+          "equals": 7
+        }
+      ]
+    },
+    {
+      "name": "Turn event foundation / owner:126 / R1 Double, etc. > binds to an entry across control change but never to a later incarnation",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "power-basis-card-fixtures#powerSetup",
+          "args": [
+            "owner:126",
+            "hand"
+          ]
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:126",
+          "set": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.behind-the-curve"
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 30
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.turn-entry",
+          "from": "fixture.human.ambassador",
+          "set": {
+            "identityKey": "fixture.turn-entry",
+            "identityClass": "multiple",
+            "startingAmbassador": false,
+            "behaviorRefsByRuleset": {},
+            "printedRace": "Neutral",
+            "printedCost": 3,
+            "printedMarks": {},
+            "boldTraits": [],
+            "printedAbilities": {
+              "diplomacy": 7,
+              "intrigue": 4,
+              "leadership": 3,
+              "psi": 0
+            }
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.turn-entry",
+          "zone": "hand",
+          "as": "c"
+        },
+        {
+          "op": "invoke",
+          "method": "enterPlay",
+          "args": [
+            {
+              "$ref": "state.instances.${c}"
+            },
+            "support",
+            "seat-human",
+            "sponsor"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${c}.controllerSeat",
+          "value": "seat-narn"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${c}"
+            },
+            {
+              "$card": "fixture.turn-entry"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "v1"
+        },
+        {
+          "op": "expect",
+          "path": "$v1",
+          "equals": 4
+        },
+        {
+          "op": "invoke",
+          "method": "removeInstance",
+          "args": [
+            {
+              "$ref": "state.instances.${c}"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "enterPlay",
+          "args": [
+            {
+              "$ref": "state.instances.${c}"
+            },
+            "support",
+            "seat-human",
+            "returnToPlay"
+          ]
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${c}"
+            },
+            {
+              "$card": "fixture.turn-entry"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "v2"
+        },
+        {
+          "op": "expect",
+          "path": "$v2",
+          "equals": 7
+        }
+      ]
+    },
+    {
+      "name": "Turn event foundation / owner:126 / R1 Double, etc. > affects other factions and fleets, but does not modify locations",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "power-basis-card-fixtures#powerSetup",
+          "args": [
+            "owner:126",
+            "hand"
+          ]
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:126",
+          "set": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.behind-the-curve"
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 30
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.turn-entry",
+          "from": "fixture.human.ambassador",
+          "set": {
+            "identityKey": "fixture.turn-entry",
+            "identityClass": "multiple",
+            "startingAmbassador": false,
+            "behaviorRefsByRuleset": {},
+            "printedRace": "Neutral",
+            "printedCost": 3,
+            "printedMarks": {},
+            "boldTraits": [],
+            "printedAbilities": {
+              "diplomacy": 7,
+              "intrigue": 4,
+              "leadership": 3,
+              "psi": 0
+            }
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.turn-entry",
+          "zone": "hand",
+          "as": "other"
+        },
+        {
+          "op": "invoke",
+          "method": "enterPlay",
+          "args": [
+            {
+              "$ref": "state.instances.${other}"
+            },
+            "support",
+            "seat-narn",
+            "sponsor"
+          ]
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${other}"
+            },
+            {
+              "$card": "fixture.turn-entry"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "vOther"
+        },
+        {
+          "op": "expect",
+          "path": "$vOther",
+          "equals": 4
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.turn-fleet",
+          "from": "fixture.turn-entry",
+          "set": {
+            "primaryType": "fleet",
+            "printedAbilities": {
+              "military": 9
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.turn-fleet",
+          "zone": "hand",
+          "as": "fleet"
+        },
+        {
+          "op": "invoke",
+          "method": "enterPlay",
+          "args": [
+            {
+              "$ref": "state.instances.${fleet}"
+            },
+            "support",
+            "seat-narn",
+            "sponsor"
+          ]
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${fleet}"
+            },
+            {
+              "$card": "fixture.turn-fleet"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "vFleet"
+        },
+        {
+          "op": "expect",
+          "path": "$vFleet",
+          "equals": 5
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.turn-location",
+          "from": "fixture.turn-fleet",
+          "set": {
+            "primaryType": "location"
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.turn-location",
+          "zone": "hand",
+          "as": "location"
+        },
+        {
+          "op": "invoke",
+          "method": "enterPlay",
+          "args": [
+            {
+              "$ref": "state.instances.${location}"
+            },
+            "support",
+            "seat-human",
+            "sponsor"
+          ]
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${location}"
+            },
+            {
+              "$card": "fixture.turn-location"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "vLoc"
+        },
+        {
+          "op": "expect",
+          "path": "$vLoc",
+          "equals": 9
+        }
+      ]
+    },
+    {
+      "name": "Turn event foundation / owner:126 / R1 Double, etc. > snapshots sequential reductions and keeps later bonuses whole",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "power-basis-card-fixtures#powerSetup",
+          "args": [
+            "owner:126",
+            "hand"
+          ]
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:126",
+          "set": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.behind-the-curve"
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 30
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.turn-entry",
+          "from": "fixture.human.ambassador",
+          "set": {
+            "identityKey": "fixture.turn-entry",
+            "identityClass": "multiple",
+            "startingAmbassador": false,
+            "behaviorRefsByRuleset": {},
+            "printedRace": "Neutral",
+            "printedCost": 3,
+            "printedMarks": {},
+            "boldTraits": [],
+            "printedAbilities": {
+              "diplomacy": 7,
+              "intrigue": 4,
+              "leadership": 3,
+              "psi": 0
+            }
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.turn-entry",
+          "zone": "hand",
+          "as": "c"
+        },
+        {
+          "op": "invoke",
+          "method": "enterPlay",
+          "args": [
+            {
+              "$ref": "state.instances.${c}"
+            },
+            "support",
+            "seat-human",
+            "sponsor"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "applyOps",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${host}"
+            },
+            [
+              {
+                "op": "continuousAbility",
+                "ability": "diplomacy",
+                "amount": 3,
+                "until": "endOfTurn"
+              }
+            ],
+            [
+              "${c}"
+            ]
+          ]
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${c}"
+            },
+            {
+              "$card": "fixture.turn-entry"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "v1"
+        },
+        {
+          "op": "expect",
+          "path": "$v1",
+          "equals": 7
+        },
+        {
+          "op": "invoke",
+          "method": "applySponsoredAbilityRules",
+          "args": [
+            {
+              "$ref": "state.instances.${c}"
+            }
+          ]
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${c}"
+            },
+            {
+              "$card": "fixture.turn-entry"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "v2"
+        },
+        {
+          "op": "expect",
+          "path": "$v2",
+          "equals": 7
+        }
+      ]
+    },
+    {
+      "name": "Turn event foundation / owner:126 / R1 Double, etc. > two separate events halve sequentially rather than adding two original halves",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "power-basis-card-fixtures#powerSetup",
+          "args": [
+            "owner:126",
+            "hand"
+          ]
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:126",
+          "set": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.behind-the-curve"
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 30
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.turn-entry",
+          "from": "fixture.human.ambassador",
+          "set": {
+            "identityKey": "fixture.turn-entry",
+            "identityClass": "multiple",
+            "startingAmbassador": false,
+            "behaviorRefsByRuleset": {},
+            "printedRace": "Neutral",
+            "printedCost": 3,
+            "printedMarks": {},
+            "boldTraits": [],
+            "printedAbilities": {
+              "diplomacy": 7,
+              "intrigue": 4,
+              "leadership": 3,
+              "psi": 0
+            }
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:126",
+          "zone": "hand",
+          "as": "second"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${second}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.turn-entry",
+          "zone": "hand",
+          "as": "c"
+        },
+        {
+          "op": "invoke",
+          "method": "enterPlay",
+          "args": [
+            {
+              "$ref": "state.instances.${c}"
+            },
+            "support",
+            "seat-human",
+            "sponsor"
+          ]
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${c}"
+            },
+            {
+              "$card": "fixture.turn-entry"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "v"
+        },
+        {
+          "op": "expect",
+          "path": "$v",
+          "equals": 2
+        }
+      ]
+    },
+    {
+      "name": "Turn event foundation / owner:126 / R1 Double, etc. > reversal removes the event receipt but preserves sponsorship and later bonuses",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "power-basis-card-fixtures#powerSetup",
+          "args": [
+            "owner:126",
+            "hand"
+          ]
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:126",
+          "set": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.behind-the-curve"
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 30
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.turn-entry",
+          "from": "fixture.human.ambassador",
+          "set": {
+            "identityKey": "fixture.turn-entry",
+            "identityClass": "multiple",
+            "startingAmbassador": false,
+            "behaviorRefsByRuleset": {},
+            "printedRace": "Neutral",
+            "printedCost": 3,
+            "printedMarks": {},
+            "boldTraits": [],
+            "printedAbilities": {
+              "diplomacy": 7,
+              "intrigue": 4,
+              "leadership": 3,
+              "psi": 0
+            }
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.turn-entry",
+          "zone": "hand",
+          "as": "c"
+        },
+        {
+          "op": "invoke",
+          "method": "enterPlay",
+          "args": [
+            {
+              "$ref": "state.instances.${c}"
+            },
+            "support",
+            "seat-human",
+            "sponsor"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "applyOps",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${host}"
+            },
+            [
+              {
+                "op": "continuousAbility",
+                "ability": "diplomacy",
+                "amount": 2,
+                "until": "endOfTurn"
+              }
+            ],
+            [
+              "${c}"
+            ]
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 30
+        },
+        {
+          "op": "set",
+          "path": "state.lastChanceSequence.seat-narn",
+          "value": -1
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "published.not-meant-to-be",
+          "zone": "hand",
+          "as": "reversal"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${reversal}"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${c}"
+            },
+            {
+              "$card": "fixture.turn-entry"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "v"
+        },
+        {
+          "op": "expect",
+          "path": "$v",
+          "equals": 9
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${c}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 1
+        }
+      ]
+    },
+    {
+      "name": "Turn event foundation / owner:126 / R1 Double, etc. > survives serialization; expiry restores abilities and does not penalize later entries",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "power-basis-card-fixtures#powerSetup",
+          "args": [
+            "owner:126",
+            "hand"
+          ]
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:126",
+          "set": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.behind-the-curve"
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 30
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.turn-entry",
+          "from": "fixture.human.ambassador",
+          "set": {
+            "identityKey": "fixture.turn-entry",
+            "identityClass": "multiple",
+            "startingAmbassador": false,
+            "behaviorRefsByRuleset": {},
+            "printedRace": "Neutral",
+            "printedCost": 3,
+            "printedMarks": {},
+            "boldTraits": [],
+            "printedAbilities": {
+              "diplomacy": 7,
+              "intrigue": 4,
+              "leadership": 3,
+              "psi": 0
+            }
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.turn-entry",
+          "zone": "hand",
+          "as": "c"
+        },
+        {
+          "op": "invoke",
+          "method": "enterPlay",
+          "args": [
+            {
+              "$ref": "state.instances.${c}"
+            },
+            "support",
+            "seat-human",
+            "sponsor"
+          ]
+        },
+        {
+          "op": "save",
+          "name": "snap"
+        },
+        {
+          "op": "restore",
+          "name": "snap"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${c}"
+            },
+            {
+              "$card": "fixture.turn-entry"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "v1"
+        },
+        {
+          "op": "expect",
+          "path": "$v1",
+          "equals": 4
+        },
+        {
+          "op": "bind",
+          "path": "state.turn",
+          "as": "turn"
+        },
+        {
+          "op": "set",
+          "path": "state.turn",
+          "value": {
+            "$add": [
+              "${turn}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${c}"
+            },
+            {
+              "$card": "fixture.turn-entry"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "v2"
+        },
+        {
+          "op": "expect",
+          "path": "$v2",
+          "equals": 7
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.turn-entry",
+          "zone": "hand",
+          "as": "later"
+        },
+        {
+          "op": "invoke",
+          "method": "enterPlay",
+          "args": [
+            {
+              "$ref": "state.instances.${later}"
+            },
+            "support",
+            "seat-human",
+            "sponsor"
+          ]
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${later}"
+            },
+            {
+              "$card": "fixture.turn-entry"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "v3"
+        },
+        {
+          "op": "expect",
+          "path": "$v3",
+          "equals": 7
+        }
+      ]
+    },
+    {
+      "name": "Turn event foundation / owner:126 / R1 Double, etc. > discarding the source event does not erase the established turn effect",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "power-basis-card-fixtures#powerSetup",
+          "args": [
+            "owner:126",
+            "hand"
+          ]
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:126",
+          "set": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.behind-the-curve"
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 30
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.turn-entry",
+          "from": "fixture.human.ambassador",
+          "set": {
+            "identityKey": "fixture.turn-entry",
+            "identityClass": "multiple",
+            "startingAmbassador": false,
+            "behaviorRefsByRuleset": {},
+            "printedRace": "Neutral",
+            "printedCost": 3,
+            "printedMarks": {},
+            "boldTraits": [],
+            "printedAbilities": {
+              "diplomacy": 7,
+              "intrigue": 4,
+              "leadership": 3,
+              "psi": 0
+            }
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "invoke",
+          "method": "removeInstance",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "removed"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.turn-entry",
+          "zone": "hand",
+          "as": "c"
+        },
+        {
+          "op": "invoke",
+          "method": "enterPlay",
+          "args": [
+            {
+              "$ref": "state.instances.${c}"
+            },
+            "support",
+            "seat-human",
+            "sponsor"
+          ]
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${c}"
+            },
+            {
+              "$card": "fixture.turn-entry"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "v"
+        },
+        {
+          "op": "expect",
+          "path": "$v",
+          "equals": 4
+        }
+      ]
+    }
+  ],
+  "outOfScope": []
+}

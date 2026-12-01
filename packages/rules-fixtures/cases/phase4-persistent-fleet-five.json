@@ -9305,6 +9305,177 @@
    ]
   },
   {
+   "name": "Persistent fleet five > 47 real resolution resumes aftermath processing after its reward choice",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "persistent-fleet-five-fixtures#fleetResultSetup",
+     "args": [
+      "owner:47"
+     ]
+    },
+    {
+     "op": "serial",
+     "as": "srN"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${srN}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "intrigue",
+       "cardInstanceId": "${subject}",
+       "revealedCardId": null,
+       "behaviorId": "conflict.aggressive-action",
+       "faceDown": false,
+       "status": "initiated",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": "seat-narn",
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [],
+       "won": null,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": [],
+       "strengthAdjustments": [
+        {
+         "id": "full-win",
+         "sourceInstanceId": "${host}",
+         "role": "support",
+         "sideSeat": "seat-human",
+         "amount": 20
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.zone",
+     "value": "support"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "resolution"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.resolutionQueue",
+     "value": [
+      "wave-conflict-${srN}"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "resolveNextConflict"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "conflict-influence-choice"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=wave-conflict-${srN}].status",
+     "equals": "resolved"
+    },
+    {
+     "op": "restart",
+     "as": "pe"
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-human",
+     "as": "peh"
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-narn",
+     "as": "pen"
+    },
+    {
+     "op": "bind",
+     "path": "view.spectator",
+     "as": "pes"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human",
+     "equals": "${peh}"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn",
+     "equals": "${pen}"
+    },
+    {
+     "op": "expect",
+     "path": "view.spectator",
+     "equals": "${pes}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "gain"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "equals": 31
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "notEquals": "conflict-influence-choice"
+    },
+    {
+     "op": "expect",
+     "anyOf": [
+      {
+       "path": "state.pending",
+       "notEquals": null
+      },
+      {
+       "path": "state.phase",
+       "notEquals": "resolution"
+      }
+     ]
+    }
+   ]
+  },
+  {
    "name": "Persistent fleet five > 292 no attached movable enhancement means no payable event action",
    "steps": [
     {

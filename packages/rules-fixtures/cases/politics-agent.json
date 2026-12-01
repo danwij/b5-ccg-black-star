@@ -1,0 +1,101 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/politics-agent.test.ts",
+  "tests": [
+    {
+      "name": "politics > POL01 changes one tension direction only",
+      "steps": [
+        { "op": "base", "base": "action/human-narn" },
+        { "op": "bind", "as": "before", "path": "state.tensions.Narn->Human", "default": 2 },
+        { "op": "bind", "as": "other", "path": "state.tensions.Human->Narn" },
+        { "op": "set", "path": "state.tensions.Human->Narn", "value": { "$min": [5, "${other}"] } },
+        { "op": "set", "path": "state.tensions.Narn->Human", "value": { "$min": [5, { "$add": ["${before}", 1] }] } },
+        { "op": "bind", "as": "otherAfter", "path": "state.tensions.Human->Narn" },
+        {
+          "op": "expect",
+          "path": "state.tensions.Narn->Human",
+          "notEquals": "${otherAfter}"
+        }
+      ]
+    },
+    {
+      "name": "politics > POL02 war cancels free trade",
+      "steps": [
+        { "op": "base", "fixture": "helpers#startAction", "args": [ { "humanThird": "fixture.event.trade" } ] },
+        { "op": "find", "definition": "fixture.event.trade", "seat": "seat-human", "zone": "hand", "as": "trade" },
+        { "op": "choose", "actor": "seat-human", "option": "play:${trade}" },
+        { "op": "expect", "path": "state.relations", "some": { "kind": "free-trade" } },
+        { "op": "find", "definition": "fixture.event.war", "seat": "seat-human", "zone": "deck", "as": "war" },
+        { "op": "set", "path": "state.instances.${war}.zone", "value": "hand" },
+        { "op": "choose", "actor": "seat-narn", "option": "pass" },
+        { "op": "choose", "actor": "seat-human", "option": "play:${war}" },
+        { "op": "expect", "path": "state.relations", "none": { "kind": "free-trade" } },
+        { "op": "expect", "path": "state.relations", "some": { "kind": "war" } }
+      ]
+    },
+    {
+      "name": "politics > VOT01 a neutralized ambassador still has a council vote",
+      "steps": [
+        { "op": "base", "fixture": "helpers#startAction", "args": [ { "humanThird": "fixture.event.vote" } ] },
+        { "op": "find", "definition": "fixture.human.ambassador", "seat": "seat-human", "as": "ambassador" },
+        { "op": "set", "path": "state.instances.${ambassador}.neutralized", "value": true },
+        { "op": "set", "path": "state.instances.${ambassador}.rotated", "value": true },
+        { "op": "find", "definition": "fixture.event.vote", "seat": "seat-human", "zone": "hand", "as": "vote" },
+        { "op": "choose", "actor": "seat-human", "option": "play:${vote}" },
+        { "op": "expect", "path": "state.pending.chooserSeat", "equals": "seat-human" },
+        { "op": "choose", "actor": "seat-human", "option": "yes" },
+        { "op": "choose", "actor": "seat-narn", "option": "no" },
+        { "op": "expect", "path": "state.events", "some": { "summary": { "$includes": "measure" } } }
+      ]
+    },
+    {
+      "name": "politics > END02 Babylon 5 at twenty with tied leaders does not declare a winner",
+      "steps": [
+        { "op": "base", "fixture": "helpers#startAction", "args": [ { "humanThird": "fixture.event.babylon" } ] },
+        { "op": "set", "path": "state.factions[seatId=seat-human].influenceRating", "value": 6 },
+        { "op": "set", "path": "state.factions[seatId=seat-narn].influenceRating", "value": 6 },
+        { "op": "find", "definition": "fixture.event.babylon", "seat": "seat-human", "zone": "hand", "as": "babylon" },
+        { "op": "choose", "actor": "seat-human", "option": "play:${babylon}" },
+        { "op": "choose", "actor": "seat-narn", "option": "pass" },
+        { "op": "choose", "actor": "seat-human", "option": "pass" },
+        { "op": "expect", "path": "state.status", "notEquals": "finished" }
+      ]
+    },
+    {
+      "name": "politics > END04 Shadow War stays after influence would otherwise fall",
+      "steps": [
+        { "op": "base", "fixture": "helpers#startAction", "args": [ { "humanThird": "fixture.event.shadow-war" } ] },
+        { "op": "find", "definition": "fixture.event.shadow-war", "seat": "seat-human", "zone": "hand", "as": "shadowWar" },
+        { "op": "choose", "actor": "seat-human", "option": "play:${shadowWar}" },
+        { "op": "set", "path": "state.shadowInfluence", "value": 4 },
+        { "op": "expect", "path": "state.shadowWar", "equals": true }
+      ]
+    },
+    {
+      "name": "politics > ALT02 civil war raises unrest and reunification rounds tensions upward",
+      "steps": [
+        { "op": "base", "fixture": "helpers#startAction", "args": [ { "humanThird": "fixture.event.civil-war" } ] },
+        { "op": "set", "path": "state.factions[seatId=seat-narn].race", "value": "Human" },
+        { "op": "set", "path": "state.factions[seatId=seat-narn].originalRace", "value": "Human" },
+        { "op": "bind", "as": "before", "path": "state.factions[seatId=seat-human].unrest" },
+        { "op": "find", "definition": "fixture.event.civil-war", "seat": "seat-human", "zone": "hand", "as": "civilWar" },
+        { "op": "choose", "actor": "seat-human", "option": "play:${civilWar}" },
+        { "op": "expect", "path": "state.factions[seatId=seat-human].unrest", "equals": { "$min": [5, { "$add": ["${before}", 1] }] } },
+        { "op": "expect", "path": "state.civilWarRaces", "contains": "Human" },
+        { "op": "find", "definition": "fixture.event.end-civil-war", "seat": "seat-human", "zone": "deck", "as": "end" },
+        { "op": "set", "path": "state.instances.${end}.zone", "value": "hand" },
+        { "op": "set", "path": "state.tensions.human-faction->Narn", "value": 3 },
+        { "op": "set", "path": "state.tensions.narn-faction->Narn", "value": 4 },
+        { "op": "choose", "actor": "seat-narn", "option": "pass" },
+        { "op": "choose", "actor": "seat-human", "option": "play:${end}" },
+        { "op": "expect", "path": "state.civilWarRaces", "notContains": "Human" }
+      ]
+    }
+  ],
+  "outOfScope": [
+    {
+      "name": "seat controller > a scripted legal-pass controller finishes several decisions without a browser",
+      "reason": "drives the computer seat controller (LegalPassAgent through runSeatAgents) and checks its observation; a computer-player test, and no case op runs seat agents"
+    }
+  ]
+}

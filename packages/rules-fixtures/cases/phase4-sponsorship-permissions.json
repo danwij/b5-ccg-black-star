@@ -1,2793 +1,2995 @@
 {
-  "schema": "b5.engine-case.v1",
-  "source": "packages/rules-fixtures/src/phase4-sponsorship-permissions.test.ts",
-  "tests": [
+ "schema": "b5.engine-case.v1",
+ "source": "packages/rules-fixtures/src/phase4-sponsorship-permissions.test.ts",
+ "tests": [
+  {
+   "name": "sponsorship permissions / R1 entry and draw; R2 Max 2000-08-22, Bester 1998-11-23 > owner:127: real sponsorship and complete printed behavior",
+   "steps": [
     {
-      "name": "sponsorship permissions / R1 entry and draw; R2 Max 2000-08-22, Bester 1998-11-23 > owner:127: real sponsorship and complete printed behavior",
-      "steps": [
-        {
-          "op": "base",
-          "fixture": "character-count-fixtures#characterCountSetup",
-          "args": [
-            {
-              "$card": "owner:127"
-            }
-          ]
-        },
-        {
-          "op": "set",
-          "path": "state.instances.${subject}.marks",
-          "value": {}
-        },
-        {
-          "op": "set",
-          "path": "state.instances.${sponsor}.rotated",
-          "value": false
-        },
-        {
-          "op": "bind",
-          "path": "state.instances[*ownerSeat=seat-human&zone=hand].length",
-          "as": "before"
-        },
-        {
-          "op": "set",
-          "path": "state.preferences.seat-human",
-          "value": {
-            "autoDeclineOptional": false
-          }
-        },
-        {
-          "op": "invoke",
-          "method": "beginDraw",
-          "args": []
-        },
-        {
-          "op": "choose",
-          "actor": "seat-human",
-          "option": "none"
-        },
-        {
-          "op": "expect",
-          "path": "state.instances[*ownerSeat=seat-human&zone=hand].length",
-          "equals": {
-            "$add": [
-              "${before}",
-              2
-            ]
-          }
-        }
-      ]
+     "op": "base",
+     "fixture": "character-count-fixtures#characterCountSetup",
+     "args": [
+      {
+       "$card": "owner:127"
+      }
+     ]
     },
     {
-      "name": "sponsorship permissions / R1 entry and draw; R2 Max 2000-08-22, Bester 1998-11-23 > owner:127: blanked source removes its permission",
-      "steps": [
-        {
-          "op": "base",
-          "fixture": "character-count-fixtures#characterCountSetup",
-          "args": [
-            {
-              "$card": "owner:127"
-            }
-          ]
-        },
-        {
-          "op": "set",
-          "path": "state.instances.${subject}.marks",
-          "value": {}
-        },
-        {
-          "op": "set",
-          "path": "state.instances.${sponsor}.rotated",
-          "value": false
-        },
-        {
-          "op": "set",
-          "path": "state.instances.${subject}.suppressed",
-          "value": true
-        },
-        {
-          "op": "bind",
-          "path": "state.instances[*ownerSeat=seat-human&zone=hand].length",
-          "as": "before"
-        },
-        {
-          "op": "set",
-          "path": "state.preferences.seat-human",
-          "value": {
-            "autoDeclineOptional": false
-          }
-        },
-        {
-          "op": "invoke",
-          "method": "beginDraw",
-          "args": []
-        },
-        {
-          "op": "choose",
-          "actor": "seat-human",
-          "option": "none"
-        },
-        {
-          "op": "expect",
-          "path": "state.instances[*ownerSeat=seat-human&zone=hand].length",
-          "equals": {
-            "$add": [
-              "${before}",
-              1
-            ]
-          }
-        }
-      ]
+     "op": "set",
+     "path": "state.instances.${subject}.marks",
+     "value": {}
     },
     {
-      "name": "sponsorship permissions / R1 entry and draw; R2 Max 2000-08-22, Bester 1998-11-23 > owner:127: departed source removes its permission",
-      "steps": [
-        {
-          "op": "base",
-          "fixture": "character-count-fixtures#characterCountSetup",
-          "args": [
-            {
-              "$card": "owner:127"
-            }
-          ]
-        },
-        {
-          "op": "set",
-          "path": "state.instances.${subject}.marks",
-          "value": {}
-        },
-        {
-          "op": "set",
-          "path": "state.instances.${sponsor}.rotated",
-          "value": false
-        },
-        {
-          "op": "set",
-          "path": "state.instances.${subject}.zone",
-          "value": "discard"
-        },
-        {
-          "op": "bind",
-          "path": "state.instances[*ownerSeat=seat-human&zone=hand].length",
-          "as": "before"
-        },
-        {
-          "op": "set",
-          "path": "state.preferences.seat-human",
-          "value": {
-            "autoDeclineOptional": false
-          }
-        },
-        {
-          "op": "invoke",
-          "method": "beginDraw",
-          "args": []
-        },
-        {
-          "op": "choose",
-          "actor": "seat-human",
-          "option": "none"
-        },
-        {
-          "op": "expect",
-          "path": "state.instances[*ownerSeat=seat-human&zone=hand].length",
-          "equals": {
-            "$add": [
-              "${before}",
-              1
-            ]
-          }
-        }
-      ]
+     "op": "set",
+     "path": "state.instances.${sponsor}.rotated",
+     "value": false
     },
     {
-      "name": "sponsorship permissions / R1 entry and draw; R2 Max 2000-08-22, Bester 1998-11-23 > owner:127: snapshot replay reproduces its authoritative outcome",
-      "steps": [
-        {
-          "op": "base",
-          "fixture": "character-count-fixtures#characterCountSetup",
-          "args": [
-            {
-              "$card": "owner:127"
-            }
-          ]
-        },
-        {
-          "op": "set",
-          "path": "state.instances.${subject}.marks",
-          "value": {}
-        },
-        {
-          "op": "set",
-          "path": "state.instances.${sponsor}.rotated",
-          "value": false
-        },
-        {
-          "op": "save",
-          "name": "snap"
-        },
-        {
-          "op": "set",
-          "path": "state.preferences.seat-human",
-          "value": {
-            "autoDeclineOptional": false
-          }
-        },
-        {
-          "op": "invoke",
-          "method": "beginDraw",
-          "args": []
-        },
-        {
-          "op": "choose",
-          "actor": "seat-human",
-          "option": "none"
-        },
-        {
-          "op": "invoke",
-          "method": "snapshot",
-          "args": [],
-          "as": "first"
-        },
-        {
-          "op": "delete",
-          "path": "$first.receipts"
-        },
-        {
-          "op": "restore",
-          "name": "snap"
-        },
-        {
-          "op": "set",
-          "path": "state.preferences.seat-human",
-          "value": {
-            "autoDeclineOptional": false
-          }
-        },
-        {
-          "op": "invoke",
-          "method": "beginDraw",
-          "args": []
-        },
-        {
-          "op": "choose",
-          "actor": "seat-human",
-          "option": "none"
-        },
-        {
-          "op": "invoke",
-          "method": "snapshot",
-          "args": [],
-          "as": "second"
-        },
-        {
-          "op": "delete",
-          "path": "$second.receipts"
-        },
-        {
-          "op": "expect",
-          "path": "$second",
-          "equals": "${first}"
-        }
-      ]
+     "op": "bind",
+     "path": "state.instances[*ownerSeat=seat-human&zone=hand].length",
+     "as": "before"
     },
     {
-      "name": "sponsorship permissions / R1 entry and draw; R2 Max 2000-08-22, Bester 1998-11-23 > owner:413: real sponsorship and complete printed behavior",
-      "steps": [
-        {
-          "op": "base",
-          "fixture": "character-count-fixtures#characterCountSetup",
-          "args": [
-            {
-              "$card": "owner:413"
-            }
-          ]
-        },
-        {
-          "op": "set",
-          "path": "state.instances.${subject}.marks",
-          "value": {}
-        },
-        {
-          "op": "set",
-          "path": "state.instances.${sponsor}.rotated",
-          "value": false
-        },
-        {
-          "op": "inject",
-          "seat": "seat-human",
-          "definition": "owner:1059",
-          "zone": "hand",
-          "as": "enh",
-          "set": {
-            "marks": {}
-          }
-        },
-        {
-          "op": "bind",
-          "path": "state.factions[seatId=seat-human].appliedInfluence",
-          "as": "before"
-        },
-        {
-          "op": "action",
-          "actor": "seat-human",
-          "option": "sponsor:${enh}"
-        },
-        {
-          "op": "choose",
-          "actor": "seat-human",
-          "option": "${subject}"
-        },
-        {
-          "op": "expect",
-          "path": "state.instances.${enh}.attachedTo",
-          "equals": "${subject}"
-        },
-        {
-          "op": "expect",
-          "path": "state.factions[seatId=seat-human].appliedInfluence",
-          "equals": {
-            "$add": [
-              "${before}",
-              2
-            ]
-          }
-        }
-      ]
+     "op": "set",
+     "path": "state.preferences.seat-human",
+     "value": {
+      "autoDeclineOptional": false
+     }
     },
     {
-      "name": "sponsorship permissions / R1 entry and draw; R2 Max 2000-08-22, Bester 1998-11-23 > owner:413: blanked source removes its permission",
-      "steps": [
-        {
-          "op": "base",
-          "fixture": "character-count-fixtures#characterCountSetup",
-          "args": [
-            {
-              "$card": "owner:413"
-            }
-          ]
-        },
-        {
-          "op": "set",
-          "path": "state.instances.${subject}.marks",
-          "value": {}
-        },
-        {
-          "op": "set",
-          "path": "state.instances.${sponsor}.rotated",
-          "value": false
-        },
-        {
-          "op": "set",
-          "path": "state.instances.${subject}.suppressed",
-          "value": true
-        },
-        {
-          "op": "inject",
-          "seat": "seat-human",
-          "definition": "owner:1059",
-          "zone": "hand",
-          "as": "source"
-        },
-        {
-          "op": "invoke",
-          "method": "sponsorCost",
-          "args": [
-            {
-              "$ref": "state.factions[seatId=seat-human]"
-            },
-            {
-              "$card": "owner:1059"
-            },
-            "${subject}"
-          ],
-          "as": "cost"
-        },
-        {
-          "op": "expect",
-          "path": "$cost",
-          "equals": 4
-        }
-      ]
+     "op": "invoke",
+     "method": "beginDraw",
+     "args": []
     },
     {
-      "name": "sponsorship permissions / R1 entry and draw; R2 Max 2000-08-22, Bester 1998-11-23 > owner:413: departed source removes its permission",
-      "steps": [
-        {
-          "op": "base",
-          "fixture": "character-count-fixtures#characterCountSetup",
-          "args": [
-            {
-              "$card": "owner:413"
-            }
-          ]
-        },
-        {
-          "op": "set",
-          "path": "state.instances.${subject}.marks",
-          "value": {}
-        },
-        {
-          "op": "set",
-          "path": "state.instances.${sponsor}.rotated",
-          "value": false
-        },
-        {
-          "op": "set",
-          "path": "state.instances.${subject}.zone",
-          "value": "discard"
-        },
-        {
-          "op": "inject",
-          "seat": "seat-human",
-          "definition": "owner:1059",
-          "zone": "hand",
-          "as": "source"
-        },
-        {
-          "op": "invoke",
-          "method": "sponsorCost",
-          "args": [
-            {
-              "$ref": "state.factions[seatId=seat-human]"
-            },
-            {
-              "$card": "owner:1059"
-            },
-            "${subject}"
-          ],
-          "as": "cost"
-        },
-        {
-          "op": "expect",
-          "path": "$cost",
-          "equals": 4
-        }
-      ]
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "none"
     },
     {
-      "name": "sponsorship permissions / R1 entry and draw; R2 Max 2000-08-22, Bester 1998-11-23 > owner:413: snapshot replay reproduces its authoritative outcome",
-      "steps": [
-        {
-          "op": "base",
-          "fixture": "character-count-fixtures#characterCountSetup",
-          "args": [
-            {
-              "$card": "owner:413"
-            }
-          ]
-        },
-        {
-          "op": "set",
-          "path": "state.instances.${subject}.marks",
-          "value": {}
-        },
-        {
-          "op": "set",
-          "path": "state.instances.${sponsor}.rotated",
-          "value": false
-        },
-        {
-          "op": "save",
-          "name": "snap"
-        },
-        {
-          "op": "inject",
-          "seat": "seat-human",
-          "definition": "owner:1059",
-          "zone": "hand",
-          "as": "enh",
-          "set": {
-            "marks": {}
-          }
-        },
-        {
-          "op": "bind",
-          "path": "state.factions[seatId=seat-human].appliedInfluence",
-          "as": "before"
-        },
-        {
-          "op": "action",
-          "actor": "seat-human",
-          "option": "sponsor:${enh}"
-        },
-        {
-          "op": "choose",
-          "actor": "seat-human",
-          "option": "${subject}"
-        },
-        {
-          "op": "expect",
-          "path": "state.instances.${enh}.attachedTo",
-          "equals": "${subject}"
-        },
-        {
-          "op": "invoke",
-          "method": "snapshot",
-          "args": [],
-          "as": "first"
-        },
-        {
-          "op": "delete",
-          "path": "$first.receipts"
-        },
-        {
-          "op": "restore",
-          "name": "snap"
-        },
-        {
-          "op": "inject",
-          "seat": "seat-human",
-          "definition": "owner:1059",
-          "zone": "hand",
-          "as": "enh",
-          "set": {
-            "marks": {}
-          }
-        },
-        {
-          "op": "bind",
-          "path": "state.factions[seatId=seat-human].appliedInfluence",
-          "as": "before"
-        },
-        {
-          "op": "action",
-          "actor": "seat-human",
-          "option": "sponsor:${enh}"
-        },
-        {
-          "op": "choose",
-          "actor": "seat-human",
-          "option": "${subject}"
-        },
-        {
-          "op": "expect",
-          "path": "state.instances.${enh}.attachedTo",
-          "equals": "${subject}"
-        },
-        {
-          "op": "invoke",
-          "method": "snapshot",
-          "args": [],
-          "as": "second"
-        },
-        {
-          "op": "delete",
-          "path": "$second.receipts"
-        },
-        {
-          "op": "expect",
-          "path": "$second",
-          "equals": "${first}"
-        }
+     "op": "expect",
+     "path": "state.instances[*ownerSeat=seat-human&zone=hand].length",
+     "equals": {
+      "$add": [
+       "${before}",
+       2
       ]
-    },
-    {
-      "name": "sponsorship permissions / R1 entry and draw; R2 Max 2000-08-22, Bester 1998-11-23 > owner:885: real sponsorship and complete printed behavior",
-      "steps": [
-        {
-          "op": "base",
-          "fixture": "character-count-fixtures#characterCountSetup",
-          "args": [
-            {
-              "$card": "owner:885"
-            }
-          ]
-        },
-        {
-          "op": "set",
-          "path": "state.instances.${subject}.marks",
-          "value": {}
-        },
-        {
-          "op": "set",
-          "path": "state.instances.${sponsor}.rotated",
-          "value": false
-        },
-        {
-          "op": "action",
-          "actor": "seat-human",
-          "option": "promote:${subject}"
-        },
-        {
-          "op": "expect",
-          "path": "state.instances.${subject}.zone",
-          "equals": "innerCircle"
-        },
-        {
-          "op": "set",
-          "path": "state.instances.${sponsor}.rotated",
-          "value": false
-        },
-        {
-          "op": "inject",
-          "seat": "seat-human",
-          "definition": "owner:160",
-          "zone": "hand",
-          "as": "enh",
-          "set": {
-            "marks": {}
-          }
-        },
-        {
-          "op": "bind",
-          "path": "state.factions[seatId=seat-human].appliedInfluence",
-          "as": "before"
-        },
-        {
-          "op": "action",
-          "actor": "seat-human",
-          "option": "sponsor:${enh}"
-        },
-        {
-          "op": "choose",
-          "actor": "seat-human",
-          "option": "${subject}"
-        },
-        {
-          "op": "expect",
-          "path": "state.instances.${enh}.attachedTo",
-          "equals": "${subject}"
-        },
-        {
-          "op": "expect",
-          "path": "state.factions[seatId=seat-human].appliedInfluence",
-          "equals": {
-            "$add": [
-              "${before}",
-              8
-            ]
-          }
-        },
-        {
-          "op": "expect",
-          "path": "state.instances.${subject}.marks",
-          "equals": {}
-        },
-        {
-          "op": "expect",
-          "path": "catalog.owner:885.printedRace",
-          "equals": "Neutral"
-        }
-      ]
-    },
-    {
-      "name": "sponsorship permissions / R1 entry and draw; R2 Max 2000-08-22, Bester 1998-11-23 > owner:885: blanked source removes its permission",
-      "steps": [
-        {
-          "op": "base",
-          "fixture": "character-count-fixtures#characterCountSetup",
-          "args": [
-            {
-              "$card": "owner:885"
-            }
-          ]
-        },
-        {
-          "op": "set",
-          "path": "state.instances.${subject}.marks",
-          "value": {}
-        },
-        {
-          "op": "set",
-          "path": "state.instances.${sponsor}.rotated",
-          "value": false
-        },
-        {
-          "op": "action",
-          "actor": "seat-human",
-          "option": "promote:${subject}"
-        },
-        {
-          "op": "expect",
-          "path": "state.instances.${subject}.zone",
-          "equals": "innerCircle"
-        },
-        {
-          "op": "set",
-          "path": "state.instances.${sponsor}.rotated",
-          "value": false
-        },
-        {
-          "op": "set",
-          "path": "state.instances.${subject}.suppressed",
-          "value": true
-        },
-        {
-          "op": "inject",
-          "seat": "seat-human",
-          "definition": "owner:160",
-          "zone": "hand",
-          "as": "book"
-        },
-        {
-          "op": "invoke",
-          "method": "enhancementSponsorLegal",
-          "args": [
-            {
-              "$ref": "state.instances.${book}"
-            },
-            {
-              "$ref": "state.instances.${subject}"
-            }
-          ],
-          "as": "legal"
-        },
-        {
-          "op": "expect",
-          "path": "$legal",
-          "equals": false
-        }
-      ]
-    },
-    {
-      "name": "sponsorship permissions / R1 entry and draw; R2 Max 2000-08-22, Bester 1998-11-23 > owner:885: departed source removes its permission",
-      "steps": [
-        {
-          "op": "base",
-          "fixture": "character-count-fixtures#characterCountSetup",
-          "args": [
-            {
-              "$card": "owner:885"
-            }
-          ]
-        },
-        {
-          "op": "set",
-          "path": "state.instances.${subject}.marks",
-          "value": {}
-        },
-        {
-          "op": "set",
-          "path": "state.instances.${sponsor}.rotated",
-          "value": false
-        },
-        {
-          "op": "action",
-          "actor": "seat-human",
-          "option": "promote:${subject}"
-        },
-        {
-          "op": "expect",
-          "path": "state.instances.${subject}.zone",
-          "equals": "innerCircle"
-        },
-        {
-          "op": "set",
-          "path": "state.instances.${sponsor}.rotated",
-          "value": false
-        },
-        {
-          "op": "set",
-          "path": "state.instances.${subject}.zone",
-          "value": "discard"
-        },
-        {
-          "op": "inject",
-          "seat": "seat-human",
-          "definition": "owner:160",
-          "zone": "hand",
-          "as": "book"
-        },
-        {
-          "op": "invoke",
-          "method": "enhancementSponsorLegal",
-          "args": [
-            {
-              "$ref": "state.instances.${book}"
-            },
-            {
-              "$ref": "state.instances.${subject}"
-            }
-          ],
-          "as": "legal"
-        },
-        {
-          "op": "expect",
-          "path": "$legal",
-          "equals": false
-        }
-      ]
-    },
-    {
-      "name": "sponsorship permissions / R1 entry and draw; R2 Max 2000-08-22, Bester 1998-11-23 > owner:885: snapshot replay reproduces its authoritative outcome",
-      "steps": [
-        {
-          "op": "base",
-          "fixture": "character-count-fixtures#characterCountSetup",
-          "args": [
-            {
-              "$card": "owner:885"
-            }
-          ]
-        },
-        {
-          "op": "set",
-          "path": "state.instances.${subject}.marks",
-          "value": {}
-        },
-        {
-          "op": "set",
-          "path": "state.instances.${sponsor}.rotated",
-          "value": false
-        },
-        {
-          "op": "action",
-          "actor": "seat-human",
-          "option": "promote:${subject}"
-        },
-        {
-          "op": "expect",
-          "path": "state.instances.${subject}.zone",
-          "equals": "innerCircle"
-        },
-        {
-          "op": "set",
-          "path": "state.instances.${sponsor}.rotated",
-          "value": false
-        },
-        {
-          "op": "save",
-          "name": "snap"
-        },
-        {
-          "op": "inject",
-          "seat": "seat-human",
-          "definition": "owner:160",
-          "zone": "hand",
-          "as": "enh",
-          "set": {
-            "marks": {}
-          }
-        },
-        {
-          "op": "bind",
-          "path": "state.factions[seatId=seat-human].appliedInfluence",
-          "as": "before"
-        },
-        {
-          "op": "action",
-          "actor": "seat-human",
-          "option": "sponsor:${enh}"
-        },
-        {
-          "op": "choose",
-          "actor": "seat-human",
-          "option": "${subject}"
-        },
-        {
-          "op": "expect",
-          "path": "state.instances.${enh}.attachedTo",
-          "equals": "${subject}"
-        },
-        {
-          "op": "invoke",
-          "method": "snapshot",
-          "args": [],
-          "as": "first"
-        },
-        {
-          "op": "delete",
-          "path": "$first.receipts"
-        },
-        {
-          "op": "restore",
-          "name": "snap"
-        },
-        {
-          "op": "inject",
-          "seat": "seat-human",
-          "definition": "owner:160",
-          "zone": "hand",
-          "as": "enh",
-          "set": {
-            "marks": {}
-          }
-        },
-        {
-          "op": "bind",
-          "path": "state.factions[seatId=seat-human].appliedInfluence",
-          "as": "before"
-        },
-        {
-          "op": "action",
-          "actor": "seat-human",
-          "option": "sponsor:${enh}"
-        },
-        {
-          "op": "choose",
-          "actor": "seat-human",
-          "option": "${subject}"
-        },
-        {
-          "op": "expect",
-          "path": "state.instances.${enh}.attachedTo",
-          "equals": "${subject}"
-        },
-        {
-          "op": "invoke",
-          "method": "snapshot",
-          "args": [],
-          "as": "second"
-        },
-        {
-          "op": "delete",
-          "path": "$second.receipts"
-        },
-        {
-          "op": "expect",
-          "path": "$second",
-          "equals": "${first}"
-        }
-      ]
-    },
-    {
-      "name": "sponsorship permissions / R1 entry and draw; R2 Max 2000-08-22, Bester 1998-11-23 > owner:886: real sponsorship and complete printed behavior",
-      "steps": [
-        {
-          "op": "base",
-          "fixture": "character-count-fixtures#characterCountSetup",
-          "args": [
-            {
-              "$card": "owner:886"
-            }
-          ]
-        },
-        {
-          "op": "set",
-          "path": "state.instances.${subject}.marks",
-          "value": {}
-        },
-        {
-          "op": "set",
-          "path": "state.instances.${sponsor}.rotated",
-          "value": false
-        },
-        {
-          "op": "action",
-          "actor": "seat-human",
-          "option": "promote:${subject}"
-        },
-        {
-          "op": "expect",
-          "path": "state.instances.${subject}.zone",
-          "equals": "innerCircle"
-        },
-        {
-          "op": "set",
-          "path": "state.instances.${sponsor}.rotated",
-          "value": false
-        },
-        {
-          "op": "inject",
-          "seat": "seat-human",
-          "definition": "owner:160",
-          "zone": "hand",
-          "as": "enh",
-          "set": {
-            "marks": {}
-          }
-        },
-        {
-          "op": "bind",
-          "path": "state.factions[seatId=seat-human].appliedInfluence",
-          "as": "before"
-        },
-        {
-          "op": "action",
-          "actor": "seat-human",
-          "option": "sponsor:${enh}"
-        },
-        {
-          "op": "choose",
-          "actor": "seat-human",
-          "option": "${subject}"
-        },
-        {
-          "op": "expect",
-          "path": "state.instances.${enh}.attachedTo",
-          "equals": "${subject}"
-        },
-        {
-          "op": "expect",
-          "path": "state.factions[seatId=seat-human].appliedInfluence",
-          "equals": {
-            "$add": [
-              "${before}",
-              8
-            ]
-          }
-        },
-        {
-          "op": "expect",
-          "path": "state.instances.${subject}.marks",
-          "equals": {}
-        },
-        {
-          "op": "expect",
-          "path": "catalog.owner:886.printedRace",
-          "equals": "Neutral"
-        }
-      ]
-    },
-    {
-      "name": "sponsorship permissions / R1 entry and draw; R2 Max 2000-08-22, Bester 1998-11-23 > owner:886: blanked source removes its permission",
-      "steps": [
-        {
-          "op": "base",
-          "fixture": "character-count-fixtures#characterCountSetup",
-          "args": [
-            {
-              "$card": "owner:886"
-            }
-          ]
-        },
-        {
-          "op": "set",
-          "path": "state.instances.${subject}.marks",
-          "value": {}
-        },
-        {
-          "op": "set",
-          "path": "state.instances.${sponsor}.rotated",
-          "value": false
-        },
-        {
-          "op": "action",
-          "actor": "seat-human",
-          "option": "promote:${subject}"
-        },
-        {
-          "op": "expect",
-          "path": "state.instances.${subject}.zone",
-          "equals": "innerCircle"
-        },
-        {
-          "op": "set",
-          "path": "state.instances.${sponsor}.rotated",
-          "value": false
-        },
-        {
-          "op": "set",
-          "path": "state.instances.${subject}.suppressed",
-          "value": true
-        },
-        {
-          "op": "inject",
-          "seat": "seat-human",
-          "definition": "owner:160",
-          "zone": "hand",
-          "as": "book"
-        },
-        {
-          "op": "invoke",
-          "method": "enhancementSponsorLegal",
-          "args": [
-            {
-              "$ref": "state.instances.${book}"
-            },
-            {
-              "$ref": "state.instances.${subject}"
-            }
-          ],
-          "as": "legal"
-        },
-        {
-          "op": "expect",
-          "path": "$legal",
-          "equals": false
-        }
-      ]
-    },
-    {
-      "name": "sponsorship permissions / R1 entry and draw; R2 Max 2000-08-22, Bester 1998-11-23 > owner:886: departed source removes its permission",
-      "steps": [
-        {
-          "op": "base",
-          "fixture": "character-count-fixtures#characterCountSetup",
-          "args": [
-            {
-              "$card": "owner:886"
-            }
-          ]
-        },
-        {
-          "op": "set",
-          "path": "state.instances.${subject}.marks",
-          "value": {}
-        },
-        {
-          "op": "set",
-          "path": "state.instances.${sponsor}.rotated",
-          "value": false
-        },
-        {
-          "op": "action",
-          "actor": "seat-human",
-          "option": "promote:${subject}"
-        },
-        {
-          "op": "expect",
-          "path": "state.instances.${subject}.zone",
-          "equals": "innerCircle"
-        },
-        {
-          "op": "set",
-          "path": "state.instances.${sponsor}.rotated",
-          "value": false
-        },
-        {
-          "op": "set",
-          "path": "state.instances.${subject}.zone",
-          "value": "discard"
-        },
-        {
-          "op": "inject",
-          "seat": "seat-human",
-          "definition": "owner:160",
-          "zone": "hand",
-          "as": "book"
-        },
-        {
-          "op": "invoke",
-          "method": "enhancementSponsorLegal",
-          "args": [
-            {
-              "$ref": "state.instances.${book}"
-            },
-            {
-              "$ref": "state.instances.${subject}"
-            }
-          ],
-          "as": "legal"
-        },
-        {
-          "op": "expect",
-          "path": "$legal",
-          "equals": false
-        }
-      ]
-    },
-    {
-      "name": "sponsorship permissions / R1 entry and draw; R2 Max 2000-08-22, Bester 1998-11-23 > owner:886: snapshot replay reproduces its authoritative outcome",
-      "steps": [
-        {
-          "op": "base",
-          "fixture": "character-count-fixtures#characterCountSetup",
-          "args": [
-            {
-              "$card": "owner:886"
-            }
-          ]
-        },
-        {
-          "op": "set",
-          "path": "state.instances.${subject}.marks",
-          "value": {}
-        },
-        {
-          "op": "set",
-          "path": "state.instances.${sponsor}.rotated",
-          "value": false
-        },
-        {
-          "op": "action",
-          "actor": "seat-human",
-          "option": "promote:${subject}"
-        },
-        {
-          "op": "expect",
-          "path": "state.instances.${subject}.zone",
-          "equals": "innerCircle"
-        },
-        {
-          "op": "set",
-          "path": "state.instances.${sponsor}.rotated",
-          "value": false
-        },
-        {
-          "op": "save",
-          "name": "snap"
-        },
-        {
-          "op": "inject",
-          "seat": "seat-human",
-          "definition": "owner:160",
-          "zone": "hand",
-          "as": "enh",
-          "set": {
-            "marks": {}
-          }
-        },
-        {
-          "op": "bind",
-          "path": "state.factions[seatId=seat-human].appliedInfluence",
-          "as": "before"
-        },
-        {
-          "op": "action",
-          "actor": "seat-human",
-          "option": "sponsor:${enh}"
-        },
-        {
-          "op": "choose",
-          "actor": "seat-human",
-          "option": "${subject}"
-        },
-        {
-          "op": "expect",
-          "path": "state.instances.${enh}.attachedTo",
-          "equals": "${subject}"
-        },
-        {
-          "op": "invoke",
-          "method": "snapshot",
-          "args": [],
-          "as": "first"
-        },
-        {
-          "op": "delete",
-          "path": "$first.receipts"
-        },
-        {
-          "op": "restore",
-          "name": "snap"
-        },
-        {
-          "op": "inject",
-          "seat": "seat-human",
-          "definition": "owner:160",
-          "zone": "hand",
-          "as": "enh",
-          "set": {
-            "marks": {}
-          }
-        },
-        {
-          "op": "bind",
-          "path": "state.factions[seatId=seat-human].appliedInfluence",
-          "as": "before"
-        },
-        {
-          "op": "action",
-          "actor": "seat-human",
-          "option": "sponsor:${enh}"
-        },
-        {
-          "op": "choose",
-          "actor": "seat-human",
-          "option": "${subject}"
-        },
-        {
-          "op": "expect",
-          "path": "state.instances.${enh}.attachedTo",
-          "equals": "${subject}"
-        },
-        {
-          "op": "invoke",
-          "method": "snapshot",
-          "args": [],
-          "as": "second"
-        },
-        {
-          "op": "delete",
-          "path": "$second.receipts"
-        },
-        {
-          "op": "expect",
-          "path": "$second",
-          "equals": "${first}"
-        }
-      ]
-    },
-    {
-      "name": "sponsorship permissions / R1 entry and draw; R2 Max 2000-08-22, Bester 1998-11-23 > owner:1275: real sponsorship and complete printed behavior",
-      "steps": [
-        {
-          "op": "base",
-          "fixture": "character-count-fixtures#characterCountSetup",
-          "args": [
-            {
-              "$card": "owner:1275"
-            }
-          ]
-        },
-        {
-          "op": "set",
-          "path": "state.instances.${subject}.marks",
-          "value": {}
-        },
-        {
-          "op": "set",
-          "path": "state.instances.${sponsor}.rotated",
-          "value": false
-        },
-        {
-          "op": "inject",
-          "seat": "seat-human",
-          "definition": "owner:924",
-          "zone": "hand",
-          "as": "event"
-        },
-        {
-          "op": "set",
-          "path": "state.instances.${subject}.marks.destiny",
-          "value": 2
-        },
-        {
-          "op": "bind",
-          "path": "state.factions[seatId=seat-human].appliedInfluence",
-          "as": "before"
-        },
-        {
-          "op": "action",
-          "actor": "seat-human",
-          "option": "play:${event}"
-        },
-        {
-          "op": "choose",
-          "actor": "seat-human",
-          "option": "${subject}"
-        },
-        {
-          "op": "expect",
-          "path": "state.factions[seatId=seat-human].appliedInfluence",
-          "equals": {
-            "$add": [
-              "${before}",
-              3
-            ]
-          }
-        }
-      ]
-    },
-    {
-      "name": "sponsorship permissions / R1 entry and draw; R2 Max 2000-08-22, Bester 1998-11-23 > owner:1275: blanked source removes its permission",
-      "steps": [
-        {
-          "op": "base",
-          "fixture": "character-count-fixtures#characterCountSetup",
-          "args": [
-            {
-              "$card": "owner:1275"
-            }
-          ]
-        },
-        {
-          "op": "set",
-          "path": "state.instances.${subject}.marks",
-          "value": {}
-        },
-        {
-          "op": "set",
-          "path": "state.instances.${sponsor}.rotated",
-          "value": false
-        },
-        {
-          "op": "set",
-          "path": "state.instances.${subject}.suppressed",
-          "value": true
-        },
-        {
-          "op": "inject",
-          "seat": "seat-human",
-          "definition": "owner:924",
-          "zone": "hand",
-          "as": "event"
-        },
-        {
-          "op": "invoke",
-          "method": "eventInfluenceCost",
-          "args": [
-            "seat-human",
-            {
-              "$ref": "state.instances.${event}"
-            },
-            "${subject}"
-          ],
-          "as": "cost"
-        },
-        {
-          "op": "expect",
-          "path": "$cost",
-          "equals": 6
-        }
-      ]
-    },
-    {
-      "name": "sponsorship permissions / R1 entry and draw; R2 Max 2000-08-22, Bester 1998-11-23 > owner:1275: departed source removes its permission",
-      "steps": [
-        {
-          "op": "base",
-          "fixture": "character-count-fixtures#characterCountSetup",
-          "args": [
-            {
-              "$card": "owner:1275"
-            }
-          ]
-        },
-        {
-          "op": "set",
-          "path": "state.instances.${subject}.marks",
-          "value": {}
-        },
-        {
-          "op": "set",
-          "path": "state.instances.${sponsor}.rotated",
-          "value": false
-        },
-        {
-          "op": "set",
-          "path": "state.instances.${subject}.zone",
-          "value": "discard"
-        },
-        {
-          "op": "inject",
-          "seat": "seat-human",
-          "definition": "owner:924",
-          "zone": "hand",
-          "as": "event"
-        },
-        {
-          "op": "invoke",
-          "method": "eventInfluenceCost",
-          "args": [
-            "seat-human",
-            {
-              "$ref": "state.instances.${event}"
-            },
-            "${subject}"
-          ],
-          "as": "cost"
-        },
-        {
-          "op": "expect",
-          "path": "$cost",
-          "equals": 6
-        }
-      ]
-    },
-    {
-      "name": "sponsorship permissions / R1 entry and draw; R2 Max 2000-08-22, Bester 1998-11-23 > owner:1275: snapshot replay reproduces its authoritative outcome",
-      "steps": [
-        {
-          "op": "base",
-          "fixture": "character-count-fixtures#characterCountSetup",
-          "args": [
-            {
-              "$card": "owner:1275"
-            }
-          ]
-        },
-        {
-          "op": "set",
-          "path": "state.instances.${subject}.marks",
-          "value": {}
-        },
-        {
-          "op": "set",
-          "path": "state.instances.${sponsor}.rotated",
-          "value": false
-        },
-        {
-          "op": "save",
-          "name": "snap"
-        },
-        {
-          "op": "inject",
-          "seat": "seat-human",
-          "definition": "owner:924",
-          "zone": "hand",
-          "as": "event"
-        },
-        {
-          "op": "set",
-          "path": "state.instances.${subject}.marks.destiny",
-          "value": 2
-        },
-        {
-          "op": "bind",
-          "path": "state.factions[seatId=seat-human].appliedInfluence",
-          "as": "before"
-        },
-        {
-          "op": "action",
-          "actor": "seat-human",
-          "option": "play:${event}"
-        },
-        {
-          "op": "choose",
-          "actor": "seat-human",
-          "option": "${subject}"
-        },
-        {
-          "op": "invoke",
-          "method": "snapshot",
-          "args": [],
-          "as": "first"
-        },
-        {
-          "op": "delete",
-          "path": "$first.receipts"
-        },
-        {
-          "op": "restore",
-          "name": "snap"
-        },
-        {
-          "op": "inject",
-          "seat": "seat-human",
-          "definition": "owner:924",
-          "zone": "hand",
-          "as": "event"
-        },
-        {
-          "op": "set",
-          "path": "state.instances.${subject}.marks.destiny",
-          "value": 2
-        },
-        {
-          "op": "bind",
-          "path": "state.factions[seatId=seat-human].appliedInfluence",
-          "as": "before"
-        },
-        {
-          "op": "action",
-          "actor": "seat-human",
-          "option": "play:${event}"
-        },
-        {
-          "op": "choose",
-          "actor": "seat-human",
-          "option": "${subject}"
-        },
-        {
-          "op": "invoke",
-          "method": "snapshot",
-          "args": [],
-          "as": "second"
-        },
-        {
-          "op": "delete",
-          "path": "$second.receipts"
-        },
-        {
-          "op": "expect",
-          "path": "$second",
-          "equals": "${first}"
-        }
-      ]
-    },
-    {
-      "name": "sponsorship permissions / R1 entry and draw; R2 Max 2000-08-22, Bester 1998-11-23 > Drigo: selecting him makes a four-cost enhancement affordable with two influence",
-      "steps": [
-        {
-          "op": "base",
-          "fixture": "character-count-fixtures#characterCountSetup",
-          "args": [
-            {
-              "$card": "owner:413"
-            }
-          ]
-        },
-        {
-          "op": "set",
-          "path": "state.instances.${subject}.marks",
-          "value": {}
-        },
-        {
-          "op": "set",
-          "path": "state.instances.${sponsor}.rotated",
-          "value": false
-        },
-        {
-          "op": "set",
-          "path": "state.factions[seatId=seat-human].influenceRating",
-          "value": 2
-        },
-        {
-          "op": "set",
-          "path": "state.factions[seatId=seat-human].appliedInfluence",
-          "value": 0
-        },
-        {
-          "op": "inject",
-          "seat": "seat-human",
-          "definition": "owner:1059",
-          "zone": "hand",
-          "as": "enh",
-          "set": {
-            "marks": {}
-          }
-        },
-        {
-          "op": "bind",
-          "path": "state.factions[seatId=seat-human].appliedInfluence",
-          "as": "before"
-        },
-        {
-          "op": "action",
-          "actor": "seat-human",
-          "option": "sponsor:${enh}"
-        },
-        {
-          "op": "expect",
-          "path": "state.instances.${enh}.attachedTo",
-          "equals": "${subject}"
-        },
-        {
-          "op": "expect",
-          "path": "state.factions[seatId=seat-human].appliedInfluence",
-          "equals": {
-            "$add": [
-              "${before}",
-              2
-            ]
-          }
-        },
-        {
-          "op": "expect",
-          "path": "state.instances.${enh}.attachedTo",
-          "equals": "${subject}"
-        }
-      ]
-    },
-    {
-      "name": "sponsorship permissions / R1 entry and draw; R2 Max 2000-08-22, Bester 1998-11-23 > Drigo: target-specific price is shown before spending and survives save/resume",
-      "steps": [
-        {
-          "op": "base",
-          "fixture": "character-count-fixtures#characterCountSetup",
-          "args": [
-            {
-              "$card": "owner:413"
-            }
-          ]
-        },
-        {
-          "op": "set",
-          "path": "state.instances.${subject}.marks",
-          "value": {}
-        },
-        {
-          "op": "set",
-          "path": "state.instances.${sponsor}.rotated",
-          "value": false
-        },
-        {
-          "op": "inject",
-          "seat": "seat-human",
-          "definition": "owner:1059",
-          "zone": "hand",
-          "as": "source"
-        },
-        {
-          "op": "action",
-          "actor": "seat-human",
-          "option": "sponsor:${source}"
-        },
-        {
-          "op": "expect",
-          "path": "state.pending.resume.flow",
-          "equals": "sponsor-enhancement-host"
-        },
-        {
-          "op": "expect",
-          "path": "state.pending.options[id=${subject}].label",
-          "contains": "2 influence"
-        },
-        {
-          "op": "save",
-          "name": "snap"
-        },
-        {
-          "op": "bind",
-          "path": "state.factions[seatId=seat-human].appliedInfluence",
-          "as": "before"
-        },
-        {
-          "op": "choose",
-          "actor": "seat-human",
-          "option": "${subject}"
-        },
-        {
-          "op": "expect",
-          "path": "state.factions[seatId=seat-human].appliedInfluence",
-          "equals": {
-            "$add": [
-              "${before}",
-              2
-            ]
-          }
-        },
-        {
-          "op": "restore",
-          "name": "snap"
-        },
-        {
-          "op": "choose",
-          "actor": "seat-human",
-          "option": "${subject}"
-        },
-        {
-          "op": "expect",
-          "path": "state.factions[seatId=seat-human].appliedInfluence",
-          "equals": {
-            "$add": [
-              "${before}",
-              2
-            ]
-          }
-        }
-      ]
-    },
-    {
-      "name": "sponsorship permissions / R1 entry and draw; R2 Max 2000-08-22, Bester 1998-11-23 > Drigo: a host leaving before selection is rejected without paying or rotating",
-      "steps": [
-        {
-          "op": "base",
-          "fixture": "character-count-fixtures#characterCountSetup",
-          "args": [
-            {
-              "$card": "owner:413"
-            }
-          ]
-        },
-        {
-          "op": "set",
-          "path": "state.instances.${subject}.marks",
-          "value": {}
-        },
-        {
-          "op": "set",
-          "path": "state.instances.${sponsor}.rotated",
-          "value": false
-        },
-        {
-          "op": "inject",
-          "seat": "seat-human",
-          "definition": "owner:1059",
-          "zone": "hand",
-          "as": "source"
-        },
-        {
-          "op": "action",
-          "actor": "seat-human",
-          "option": "sponsor:${source}"
-        },
-        {
-          "op": "bind",
-          "path": "state.factions[seatId=seat-human].appliedInfluence",
-          "as": "before"
-        },
-        {
-          "op": "set",
-          "path": "state.instances.${subject}.zone",
-          "value": "discard"
-        },
-        {
-          "op": "choose",
-          "actor": "seat-human",
-          "option": "${subject}",
-          "allowError": true
-        },
-        {
-          "op": "expect",
-          "path": "result.ok",
-          "equals": false
-        },
-        {
-          "op": "expect",
-          "path": "state.factions[seatId=seat-human].appliedInfluence",
-          "equals": "${before}"
-        },
-        {
-          "op": "expect",
-          "path": "state.instances.${sponsor}.rotated",
-          "equals": false
-        }
-      ]
-    },
-    {
-      "name": "sponsorship permissions / R1 entry and draw; R2 Max 2000-08-22, Bester 1998-11-23 > Drigo: another controller does not receive the discount",
-      "steps": [
-        {
-          "op": "base",
-          "fixture": "character-count-fixtures#characterCountSetup",
-          "args": [
-            {
-              "$card": "owner:413"
-            }
-          ]
-        },
-        {
-          "op": "set",
-          "path": "state.instances.${subject}.marks",
-          "value": {}
-        },
-        {
-          "op": "set",
-          "path": "state.instances.${sponsor}.rotated",
-          "value": false
-        },
-        {
-          "op": "set",
-          "path": "state.instances.${subject}.controllerSeat",
-          "value": "seat-narn"
-        },
-        {
-          "op": "inject",
-          "seat": "seat-human",
-          "definition": "owner:1059",
-          "zone": "hand",
-          "as": "enh",
-          "set": {
-            "marks": {}
-          }
-        },
-        {
-          "op": "bind",
-          "path": "state.factions[seatId=seat-human].appliedInfluence",
-          "as": "before"
-        },
-        {
-          "op": "action",
-          "actor": "seat-human",
-          "option": "sponsor:${enh}"
-        },
-        {
-          "op": "choose",
-          "actor": "seat-human",
-          "option": "${subject}"
-        },
-        {
-          "op": "expect",
-          "path": "state.instances.${enh}.attachedTo",
-          "equals": "${subject}"
-        },
-        {
-          "op": "expect",
-          "path": "state.factions[seatId=seat-human].appliedInfluence",
-          "equals": {
-            "$add": [
-              "${before}",
-              4
-            ]
-          }
-        }
-      ]
-    },
-    {
-      "name": "sponsorship permissions / R1 entry and draw; R2 Max 2000-08-22, Bester 1998-11-23 > Sandra: own events have a zero minimum, foreign events retain their full cost",
-      "steps": [
-        {
-          "op": "base",
-          "fixture": "character-count-fixtures#characterCountSetup",
-          "args": [
-            {
-              "$card": "owner:1275"
-            }
-          ]
-        },
-        {
-          "op": "set",
-          "path": "state.instances.${subject}.marks",
-          "value": {}
-        },
-        {
-          "op": "set",
-          "path": "state.instances.${sponsor}.rotated",
-          "value": false
-        },
-        {
-          "op": "set",
-          "path": "state.factions[seatId=seat-narn].influenceRating",
-          "value": 30
-        },
-        {
-          "op": "inject",
-          "seat": "seat-narn",
-          "definition": "owner:924",
-          "zone": "hand",
-          "as": "event"
-        },
-        {
-          "op": "set",
-          "path": "state.instances.${subject}.marks.destiny",
-          "value": 2
-        },
-        {
-          "op": "bind",
-          "path": "state.factions[seatId=seat-narn].appliedInfluence",
-          "as": "before"
-        },
-        {
-          "op": "action",
-          "actor": "seat-narn",
-          "option": "play:${event}"
-        },
-        {
-          "op": "choose",
-          "actor": "seat-narn",
-          "option": "${subject}"
-        },
-        {
-          "op": "expect",
-          "path": "state.factions[seatId=seat-narn].appliedInfluence",
-          "equals": {
-            "$add": [
-              "${before}",
-              6
-            ]
-          }
-        },
-        {
-          "op": "base",
-          "fixture": "character-count-fixtures#characterCountSetup",
-          "args": [
-            {
-              "$card": "owner:1275"
-            }
-          ],
-          "as": "t"
-        },
-        {
-          "op": "set",
-          "path": "state.instances.${subject}.marks",
-          "value": {}
-        },
-        {
-          "op": "set",
-          "path": "state.instances.${sponsor}.rotated",
-          "value": false
-        },
-        {
-          "op": "inject",
-          "seat": "seat-human",
-          "definition": "owner:26",
-          "zone": "hand",
-          "as": "event2"
-        },
-        {
-          "op": "set",
-          "path": "state.instances.${subject}.marks.destiny",
-          "value": 2
-        },
-        {
-          "op": "bind",
-          "path": "state.factions[seatId=seat-human].appliedInfluence",
-          "as": "before"
-        },
-        {
-          "op": "action",
-          "actor": "seat-human",
-          "option": "play:${event2}"
-        },
-        {
-          "op": "choose",
-          "actor": "seat-human",
-          "option": "${subject}"
-        },
-        {
-          "op": "expect",
-          "path": "state.factions[seatId=seat-human].appliedInfluence",
-          "equals": "${before}"
-        }
-      ]
-    },
-    {
-      "name": "sponsorship permissions / R1 entry and draw; R2 Max 2000-08-22, Bester 1998-11-23 > Sandra: Not Meant to Be pays the discounted actual cost and restores the marks",
-      "steps": [
-        {
-          "op": "base",
-          "fixture": "character-count-fixtures#characterCountSetup",
-          "args": [
-            {
-              "$card": "owner:1275"
-            }
-          ]
-        },
-        {
-          "op": "set",
-          "path": "state.instances.${subject}.marks",
-          "value": {}
-        },
-        {
-          "op": "set",
-          "path": "state.instances.${sponsor}.rotated",
-          "value": false
-        },
-        {
-          "op": "inject",
-          "seat": "seat-human",
-          "definition": "owner:924",
-          "zone": "hand",
-          "as": "event"
-        },
-        {
-          "op": "set",
-          "path": "state.instances.${subject}.marks.destiny",
-          "value": 2
-        },
-        {
-          "op": "bind",
-          "path": "state.factions[seatId=seat-human].appliedInfluence",
-          "as": "before"
-        },
-        {
-          "op": "action",
-          "actor": "seat-human",
-          "option": "play:${event}"
-        },
-        {
-          "op": "choose",
-          "actor": "seat-human",
-          "option": "${subject}"
-        },
-        {
-          "op": "expect",
-          "path": "state.eventPlays[-1].influencePaid",
-          "equals": 3
-        },
-        {
-          "op": "set",
-          "path": "state.lastChanceSequence.seat-narn",
-          "value": -1
-        },
-        {
-          "op": "set",
-          "path": "state.factions[seatId=seat-narn].influenceRating",
-          "value": 30
-        },
-        {
-          "op": "inject",
-          "seat": "seat-narn",
-          "definition": "published.not-meant-to-be",
-          "zone": "hand",
-          "as": "reversal"
-        },
-        {
-          "op": "action",
-          "actor": "seat-narn",
-          "option": "play:${reversal}"
-        },
-        {
-          "op": "expect",
-          "path": "state.factions[seatId=seat-narn].appliedInfluence",
-          "equals": 3
-        },
-        {
-          "op": "expect",
-          "path": "state.instances.${subject}.marks.destiny",
-          "equals": 2
-        }
-      ]
-    },
-    {
-      "name": "sponsorship permissions / R1 entry and draw; R2 Max 2000-08-22, Bester 1998-11-23 > owner:885: cannot sponsor while rotated, but still can receive racial enhancements",
-      "steps": [
-        {
-          "op": "base",
-          "fixture": "character-count-fixtures#characterCountSetup",
-          "args": [
-            {
-              "$card": "owner:885"
-            }
-          ]
-        },
-        {
-          "op": "set",
-          "path": "state.instances.${subject}.marks",
-          "value": {}
-        },
-        {
-          "op": "set",
-          "path": "state.instances.${sponsor}.rotated",
-          "value": false
-        },
-        {
-          "op": "action",
-          "actor": "seat-human",
-          "option": "promote:${subject}"
-        },
-        {
-          "op": "expect",
-          "path": "state.instances.${subject}.zone",
-          "equals": "innerCircle"
-        },
-        {
-          "op": "set",
-          "path": "state.instances.${sponsor}.rotated",
-          "value": false
-        },
-        {
-          "op": "set",
-          "path": "state.instances.${subject}.rotated",
-          "value": true
-        },
-        {
-          "op": "inject",
-          "seat": "seat-human",
-          "definition": "owner:160",
-          "zone": "hand",
-          "as": "book"
-        },
-        {
-          "op": "action",
-          "actor": "seat-human",
-          "option": "sponsor:${book}",
-          "allowError": true
-        },
-        {
-          "op": "expect",
-          "path": "result.ok",
-          "equals": false
-        },
-        {
-          "op": "invoke",
-          "method": "enhancementAttachmentLegal",
-          "args": [
-            {
-              "$ref": "state.instances.${book}"
-            },
-            {
-              "$ref": "state.instances.${subject}"
-            }
-          ],
-          "as": "legal"
-        },
-        {
-          "op": "expect",
-          "path": "$legal",
-          "equals": true
-        }
-      ]
-    },
-    {
-      "name": "sponsorship permissions / R1 entry and draw; R2 Max 2000-08-22, Bester 1998-11-23 > owner:885: racial permission does not bypass a Ranger trait requirement",
-      "steps": [
-        {
-          "op": "base",
-          "fixture": "character-count-fixtures#characterCountSetup",
-          "args": [
-            {
-              "$card": "owner:885"
-            }
-          ]
-        },
-        {
-          "op": "set",
-          "path": "state.instances.${subject}.marks",
-          "value": {}
-        },
-        {
-          "op": "set",
-          "path": "state.instances.${sponsor}.rotated",
-          "value": false
-        },
-        {
-          "op": "action",
-          "actor": "seat-human",
-          "option": "promote:${subject}"
-        },
-        {
-          "op": "expect",
-          "path": "state.instances.${subject}.zone",
-          "equals": "innerCircle"
-        },
-        {
-          "op": "set",
-          "path": "state.instances.${sponsor}.rotated",
-          "value": false
-        },
-        {
-          "op": "inject",
-          "seat": "seat-human",
-          "definition": "owner:36",
-          "zone": "hand",
-          "as": "source"
-        },
-        {
-          "op": "invoke",
-          "method": "enhancementAttachmentLegal",
-          "args": [
-            {
-              "$ref": "state.instances.${source}"
-            },
-            {
-              "$ref": "state.instances.${subject}"
-            }
-          ],
-          "as": "legal"
-        },
-        {
-          "op": "expect",
-          "path": "$legal",
-          "equals": false
-        }
-      ]
-    },
-    {
-      "name": "sponsorship permissions / R1 entry and draw; R2 Max 2000-08-22, Bester 1998-11-23 > owner:886: cannot sponsor while rotated, but still can receive racial enhancements",
-      "steps": [
-        {
-          "op": "base",
-          "fixture": "character-count-fixtures#characterCountSetup",
-          "args": [
-            {
-              "$card": "owner:886"
-            }
-          ]
-        },
-        {
-          "op": "set",
-          "path": "state.instances.${subject}.marks",
-          "value": {}
-        },
-        {
-          "op": "set",
-          "path": "state.instances.${sponsor}.rotated",
-          "value": false
-        },
-        {
-          "op": "action",
-          "actor": "seat-human",
-          "option": "promote:${subject}"
-        },
-        {
-          "op": "expect",
-          "path": "state.instances.${subject}.zone",
-          "equals": "innerCircle"
-        },
-        {
-          "op": "set",
-          "path": "state.instances.${sponsor}.rotated",
-          "value": false
-        },
-        {
-          "op": "set",
-          "path": "state.instances.${subject}.rotated",
-          "value": true
-        },
-        {
-          "op": "inject",
-          "seat": "seat-human",
-          "definition": "owner:160",
-          "zone": "hand",
-          "as": "book"
-        },
-        {
-          "op": "action",
-          "actor": "seat-human",
-          "option": "sponsor:${book}",
-          "allowError": true
-        },
-        {
-          "op": "expect",
-          "path": "result.ok",
-          "equals": false
-        },
-        {
-          "op": "invoke",
-          "method": "enhancementAttachmentLegal",
-          "args": [
-            {
-              "$ref": "state.instances.${book}"
-            },
-            {
-              "$ref": "state.instances.${subject}"
-            }
-          ],
-          "as": "legal"
-        },
-        {
-          "op": "expect",
-          "path": "$legal",
-          "equals": true
-        }
-      ]
-    },
-    {
-      "name": "sponsorship permissions / R1 entry and draw; R2 Max 2000-08-22, Bester 1998-11-23 > owner:886: racial permission does not bypass a Ranger trait requirement",
-      "steps": [
-        {
-          "op": "base",
-          "fixture": "character-count-fixtures#characterCountSetup",
-          "args": [
-            {
-              "$card": "owner:886"
-            }
-          ]
-        },
-        {
-          "op": "set",
-          "path": "state.instances.${subject}.marks",
-          "value": {}
-        },
-        {
-          "op": "set",
-          "path": "state.instances.${sponsor}.rotated",
-          "value": false
-        },
-        {
-          "op": "action",
-          "actor": "seat-human",
-          "option": "promote:${subject}"
-        },
-        {
-          "op": "expect",
-          "path": "state.instances.${subject}.zone",
-          "equals": "innerCircle"
-        },
-        {
-          "op": "set",
-          "path": "state.instances.${sponsor}.rotated",
-          "value": false
-        },
-        {
-          "op": "inject",
-          "seat": "seat-human",
-          "definition": "owner:36",
-          "zone": "hand",
-          "as": "source"
-        },
-        {
-          "op": "invoke",
-          "method": "enhancementAttachmentLegal",
-          "args": [
-            {
-              "$ref": "state.instances.${source}"
-            },
-            {
-              "$ref": "state.instances.${subject}"
-            }
-          ],
-          "as": "legal"
-        },
-        {
-          "op": "expect",
-          "path": "$legal",
-          "equals": false
-        }
-      ]
-    },
-    {
-      "name": "sponsorship permissions / R1 entry and draw; R2 Max 2000-08-22, Bester 1998-11-23 > Max: blanking after sponsorship does not discard an already legal racial enhancement",
-      "steps": [
-        {
-          "op": "base",
-          "fixture": "character-count-fixtures#characterCountSetup",
-          "args": [
-            {
-              "$card": "owner:885"
-            }
-          ]
-        },
-        {
-          "op": "set",
-          "path": "state.instances.${subject}.marks",
-          "value": {}
-        },
-        {
-          "op": "set",
-          "path": "state.instances.${sponsor}.rotated",
-          "value": false
-        },
-        {
-          "op": "action",
-          "actor": "seat-human",
-          "option": "promote:${subject}"
-        },
-        {
-          "op": "expect",
-          "path": "state.instances.${subject}.zone",
-          "equals": "innerCircle"
-        },
-        {
-          "op": "set",
-          "path": "state.instances.${sponsor}.rotated",
-          "value": false
-        },
-        {
-          "op": "inject",
-          "seat": "seat-human",
-          "definition": "owner:160",
-          "zone": "hand",
-          "as": "enh",
-          "set": {
-            "marks": {}
-          }
-        },
-        {
-          "op": "bind",
-          "path": "state.factions[seatId=seat-human].appliedInfluence",
-          "as": "before"
-        },
-        {
-          "op": "action",
-          "actor": "seat-human",
-          "option": "sponsor:${enh}"
-        },
-        {
-          "op": "choose",
-          "actor": "seat-human",
-          "option": "${subject}"
-        },
-        {
-          "op": "expect",
-          "path": "state.instances.${enh}.attachedTo",
-          "equals": "${subject}"
-        },
-        {
-          "op": "set",
-          "path": "state.instances.${subject}.suppressed",
-          "value": true
-        },
-        {
-          "op": "expect",
-          "path": "state.instances.${enh}.attachedTo",
-          "equals": "${subject}"
-        },
-        {
-          "op": "expect",
-          "path": "state.instances.${enh}.zone",
-          "equals": "support"
-        },
-        {
-          "op": "invoke",
-          "method": "enhancementAttachmentLegal",
-          "args": [
-            {
-              "$ref": "state.instances.${enh}"
-            },
-            {
-              "$ref": "state.instances.${subject}"
-            }
-          ],
-          "as": "legal"
-        },
-        {
-          "op": "expect",
-          "path": "$legal",
-          "equals": false
-        }
-      ]
-    },
-    {
-      "name": "sponsorship permissions / R1 entry and draw; R2 Max 2000-08-22, Bester 1998-11-23 > Max: both printings share one card identity and personality while preserving printing ids",
-      "steps": [
-        {
-          "op": "base",
-          "fixture": "character-count-fixtures#characterCountSetup",
-          "args": [
-            {
-              "$card": "owner:885"
-            }
-          ]
-        },
-        {
-          "op": "bind",
-          "path": "catalog.owner:885.identityKey",
-          "as": "keyA"
-        },
-        {
-          "op": "expect",
-          "path": "catalog.owner:886.identityKey",
-          "equals": "${keyA}"
-        },
-        {
-          "op": "bind",
-          "path": "catalog.owner:885.personalityKey",
-          "as": "personA"
-        },
-        {
-          "op": "expect",
-          "path": "catalog.owner:886.personalityKey",
-          "equals": "${personA}"
-        },
-        {
-          "op": "bind",
-          "path": "catalog.owner:885.printingIds",
-          "as": "printA"
-        },
-        {
-          "op": "expect",
-          "path": "catalog.owner:886.printingIds",
-          "notEquals": "${printA}"
-        },
-        {
-          "op": "set",
-          "path": "state.instances.${subject}.marks",
-          "value": {}
-        },
-        {
-          "op": "set",
-          "path": "state.instances.${sponsor}.rotated",
-          "value": false
-        },
-        {
-          "op": "action",
-          "actor": "seat-human",
-          "option": "promote:${subject}"
-        },
-        {
-          "op": "expect",
-          "path": "state.instances.${subject}.zone",
-          "equals": "innerCircle"
-        },
-        {
-          "op": "set",
-          "path": "state.instances.${sponsor}.rotated",
-          "value": false
-        },
-        {
-          "op": "inject",
-          "seat": "seat-human",
-          "definition": "owner:886",
-          "zone": "hand",
-          "as": "duplicate"
-        },
-        {
-          "op": "action",
-          "actor": "seat-human",
-          "option": "sponsor:${duplicate}",
-          "allowError": true
-        },
-        {
-          "op": "expect",
-          "path": "result.ok",
-          "equals": false
-        }
-      ]
-    },
-    {
-      "name": "sponsorship permissions / R1 entry and draw; R2 Max 2000-08-22, Bester 1998-11-23 > Bester: promotion is prohibited and two cards are mandatory before any paid draw",
-      "steps": [
-        {
-          "op": "base",
-          "fixture": "character-count-fixtures#characterCountSetup",
-          "args": [
-            {
-              "$card": "owner:127"
-            }
-          ]
-        },
-        {
-          "op": "set",
-          "path": "state.instances.${subject}.marks",
-          "value": {}
-        },
-        {
-          "op": "set",
-          "path": "state.instances.${sponsor}.rotated",
-          "value": false
-        },
-        {
-          "op": "action",
-          "actor": "seat-human",
-          "option": "promote:${subject}",
-          "allowError": true
-        },
-        {
-          "op": "expect",
-          "path": "result.ok",
-          "equals": false
-        },
-        {
-          "op": "bind",
-          "path": "state.factions[seatId=seat-human].appliedInfluence",
-          "as": "before"
-        },
-        {
-          "op": "set",
-          "path": "state.preferences.seat-human",
-          "value": {
-            "autoDeclineOptional": false
-          }
-        },
-        {
-          "op": "invoke",
-          "method": "beginDraw",
-          "args": []
-        },
-        {
-          "op": "choose",
-          "actor": "seat-human",
-          "option": "none"
-        },
-        {
-          "op": "expect",
-          "path": "state.pending.kind",
-          "equals": "buy"
-        },
-        {
-          "op": "expect",
-          "path": "state.factions[seatId=seat-human].appliedInfluence",
-          "equals": "${before}"
-        }
-      ]
-    },
-    {
-      "name": "sponsorship permissions / R1 entry and draw; R2 Max 2000-08-22, Bester 1998-11-23 > Drigo: losing the discount after target selection rechecks payment before spending",
-      "steps": [
-        {
-          "op": "base",
-          "fixture": "character-count-fixtures#characterCountSetup",
-          "args": [
-            {
-              "$card": "owner:413"
-            }
-          ]
-        },
-        {
-          "op": "set",
-          "path": "state.instances.${subject}.marks",
-          "value": {}
-        },
-        {
-          "op": "set",
-          "path": "state.instances.${sponsor}.rotated",
-          "value": false
-        },
-        {
-          "op": "inject",
-          "seat": "seat-human",
-          "definition": "fixture.human.diplomat",
-          "zone": "innerCircle",
-          "as": "extra"
-        },
-        {
-          "op": "inject",
-          "seat": "seat-human",
-          "definition": "owner:1059",
-          "zone": "hand",
-          "as": "source"
-        },
-        {
-          "op": "set",
-          "path": "state.factions[seatId=seat-human].influenceRating",
-          "value": 2
-        },
-        {
-          "op": "set",
-          "path": "state.factions[seatId=seat-human].appliedInfluence",
-          "value": 0
-        },
-        {
-          "op": "action",
-          "actor": "seat-human",
-          "option": "sponsor:${source}"
-        },
-        {
-          "op": "expect",
-          "path": "state.pending.resume.flow",
-          "equals": "sponsor-pick"
-        },
-        {
-          "op": "set",
-          "path": "state.instances.${subject}.suppressed",
-          "value": true
-        },
-        {
-          "op": "choose",
-          "actor": "seat-human",
-          "option": "${extra}",
-          "allowError": true
-        },
-        {
-          "op": "expect",
-          "path": "result.ok",
-          "equals": false
-        },
-        {
-          "op": "expect",
-          "path": "state.factions[seatId=seat-human].appliedInfluence",
-          "equals": 0
-        }
-      ]
-    },
-    {
-      "name": "sponsorship permissions / R1 entry and draw; R2 Max 2000-08-22, Bester 1998-11-23 > Bester: two replacement free-draw sources use a maximum rather than adding",
-      "steps": [
-        {
-          "op": "base",
-          "fixture": "character-count-fixtures#characterCountSetup",
-          "args": [
-            {
-              "$card": "owner:127"
-            }
-          ]
-        },
-        {
-          "op": "set",
-          "path": "state.instances.${subject}.marks",
-          "value": {}
-        },
-        {
-          "op": "set",
-          "path": "state.instances.${sponsor}.rotated",
-          "value": false
-        },
-        {
-          "op": "inject",
-          "seat": "seat-human",
-          "definition": "owner:127",
-          "zone": "support",
-          "as": "peer"
-        },
-        {
-          "op": "bind",
-          "path": "state.instances[*ownerSeat=seat-human&zone=hand].length",
-          "as": "before"
-        },
-        {
-          "op": "set",
-          "path": "state.preferences.seat-human",
-          "value": {
-            "autoDeclineOptional": false
-          }
-        },
-        {
-          "op": "invoke",
-          "method": "beginDraw",
-          "args": []
-        },
-        {
-          "op": "choose",
-          "actor": "seat-human",
-          "option": "none"
-        },
-        {
-          "op": "expect",
-          "path": "state.instances[*ownerSeat=seat-human&zone=hand].length",
-          "equals": {
-            "$add": [
-              "${before}",
-              2
-            ]
-          }
-        }
-      ]
-    },
-    {
-      "name": "sponsorship permissions / R1 entry and draw; R2 Max 2000-08-22, Bester 1998-11-23 > Bester: neutralized supporting Bester leaves in Draw cleanup before the free draw",
-      "steps": [
-        {
-          "op": "base",
-          "fixture": "character-count-fixtures#characterCountSetup",
-          "args": [
-            {
-              "$card": "owner:127"
-            }
-          ]
-        },
-        {
-          "op": "set",
-          "path": "state.instances.${subject}.marks",
-          "value": {}
-        },
-        {
-          "op": "set",
-          "path": "state.instances.${sponsor}.rotated",
-          "value": false
-        },
-        {
-          "op": "set",
-          "path": "state.instances.${subject}.neutralized",
-          "value": true
-        },
-        {
-          "op": "invoke",
-          "method": "beginDraw",
-          "args": []
-        },
-        {
-          "op": "expect",
-          "path": "state.instances.${subject}.zone",
-          "equals": "discard"
-        }
-      ]
+     }
     }
-  ],
-  "outOfScope": []
+   ]
+  },
+  {
+   "name": "sponsorship permissions / R1 entry and draw; R2 Max 2000-08-22, Bester 1998-11-23 > owner:127: blanked source removes its permission",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "character-count-fixtures#characterCountSetup",
+     "args": [
+      {
+       "$card": "owner:127"
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.marks",
+     "value": {}
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsor}.rotated",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": true
+    },
+    {
+     "op": "bind",
+     "path": "state.instances[*ownerSeat=seat-human&zone=hand].length",
+     "as": "before"
+    },
+    {
+     "op": "set",
+     "path": "state.preferences.seat-human",
+     "value": {
+      "autoDeclineOptional": false
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "beginDraw",
+     "args": []
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "none"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances[*ownerSeat=seat-human&zone=hand].length",
+     "equals": {
+      "$add": [
+       "${before}",
+       1
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "sponsorship permissions / R1 entry and draw; R2 Max 2000-08-22, Bester 1998-11-23 > owner:127: departed source removes its permission",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "character-count-fixtures#characterCountSetup",
+     "args": [
+      {
+       "$card": "owner:127"
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.marks",
+     "value": {}
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsor}.rotated",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.zone",
+     "value": "discard"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances[*ownerSeat=seat-human&zone=hand].length",
+     "as": "before"
+    },
+    {
+     "op": "set",
+     "path": "state.preferences.seat-human",
+     "value": {
+      "autoDeclineOptional": false
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "beginDraw",
+     "args": []
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "none"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances[*ownerSeat=seat-human&zone=hand].length",
+     "equals": {
+      "$add": [
+       "${before}",
+       1
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "sponsorship permissions / R1 entry and draw; R2 Max 2000-08-22, Bester 1998-11-23 > owner:127: snapshot replay reproduces its authoritative outcome",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "character-count-fixtures#characterCountSetup",
+     "args": [
+      {
+       "$card": "owner:127"
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.marks",
+     "value": {}
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsor}.rotated",
+     "value": false
+    },
+    {
+     "op": "save",
+     "name": "snap"
+    },
+    {
+     "op": "set",
+     "path": "state.preferences.seat-human",
+     "value": {
+      "autoDeclineOptional": false
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "beginDraw",
+     "args": []
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "none"
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "args": [],
+     "as": "first"
+    },
+    {
+     "op": "delete",
+     "path": "$first.receipts"
+    },
+    {
+     "op": "restore",
+     "name": "snap"
+    },
+    {
+     "op": "set",
+     "path": "state.preferences.seat-human",
+     "value": {
+      "autoDeclineOptional": false
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "beginDraw",
+     "args": []
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "none"
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "args": [],
+     "as": "second"
+    },
+    {
+     "op": "delete",
+     "path": "$second.receipts"
+    },
+    {
+     "op": "expect",
+     "path": "$second",
+     "equals": "${first}"
+    }
+   ]
+  },
+  {
+   "name": "sponsorship permissions / R1 entry and draw; R2 Max 2000-08-22, Bester 1998-11-23 > owner:413: real sponsorship and complete printed behavior",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "character-count-fixtures#characterCountSetup",
+     "args": [
+      {
+       "$card": "owner:413"
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.marks",
+     "value": {}
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsor}.rotated",
+     "value": false
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1059",
+     "zone": "hand",
+     "as": "enh",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "as": "before"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${enh}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${enh}.attachedTo",
+     "equals": "${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": {
+      "$add": [
+       "${before}",
+       2
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "sponsorship permissions / R1 entry and draw; R2 Max 2000-08-22, Bester 1998-11-23 > owner:413: blanked source removes its permission",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "character-count-fixtures#characterCountSetup",
+     "args": [
+      {
+       "$card": "owner:413"
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.marks",
+     "value": {}
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsor}.rotated",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": true
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1059",
+     "zone": "hand",
+     "as": "source"
+    },
+    {
+     "op": "invoke",
+     "method": "sponsorCost",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$card": "owner:1059"
+      },
+      "${subject}"
+     ],
+     "as": "cost"
+    },
+    {
+     "op": "expect",
+     "path": "$cost",
+     "equals": 4
+    }
+   ]
+  },
+  {
+   "name": "sponsorship permissions / R1 entry and draw; R2 Max 2000-08-22, Bester 1998-11-23 > owner:413: departed source removes its permission",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "character-count-fixtures#characterCountSetup",
+     "args": [
+      {
+       "$card": "owner:413"
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.marks",
+     "value": {}
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsor}.rotated",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.zone",
+     "value": "discard"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1059",
+     "zone": "hand",
+     "as": "source"
+    },
+    {
+     "op": "invoke",
+     "method": "sponsorCost",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$card": "owner:1059"
+      },
+      "${subject}"
+     ],
+     "as": "cost"
+    },
+    {
+     "op": "expect",
+     "path": "$cost",
+     "equals": 4
+    }
+   ]
+  },
+  {
+   "name": "sponsorship permissions / R1 entry and draw; R2 Max 2000-08-22, Bester 1998-11-23 > owner:413: snapshot replay reproduces its authoritative outcome",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "character-count-fixtures#characterCountSetup",
+     "args": [
+      {
+       "$card": "owner:413"
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.marks",
+     "value": {}
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsor}.rotated",
+     "value": false
+    },
+    {
+     "op": "save",
+     "name": "snap"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1059",
+     "zone": "hand",
+     "as": "enh",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "as": "before"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${enh}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${enh}.attachedTo",
+     "equals": "${subject}"
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "args": [],
+     "as": "first"
+    },
+    {
+     "op": "delete",
+     "path": "$first.receipts"
+    },
+    {
+     "op": "restore",
+     "name": "snap"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1059",
+     "zone": "hand",
+     "as": "enh",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "as": "before"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${enh}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${enh}.attachedTo",
+     "equals": "${subject}"
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "args": [],
+     "as": "second"
+    },
+    {
+     "op": "delete",
+     "path": "$second.receipts"
+    },
+    {
+     "op": "expect",
+     "path": "$second",
+     "equals": "${first}"
+    }
+   ]
+  },
+  {
+   "name": "sponsorship permissions / R1 entry and draw; R2 Max 2000-08-22, Bester 1998-11-23 > owner:885: real sponsorship and complete printed behavior",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "character-count-fixtures#characterCountSetup",
+     "args": [
+      {
+       "$card": "owner:885"
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.marks",
+     "value": {}
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsor}.rotated",
+     "value": false
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "promote:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "innerCircle"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsor}.rotated",
+     "value": false
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:160",
+     "zone": "hand",
+     "as": "enh",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "as": "before"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${enh}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${enh}.attachedTo",
+     "equals": "${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": {
+      "$add": [
+       "${before}",
+       8
+      ]
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.marks",
+     "equals": {}
+    },
+    {
+     "op": "expect",
+     "path": "catalog.owner:885.printedRace",
+     "equals": "Neutral"
+    }
+   ]
+  },
+  {
+   "name": "sponsorship permissions / R1 entry and draw; R2 Max 2000-08-22, Bester 1998-11-23 > owner:885: blanked source removes its permission",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "character-count-fixtures#characterCountSetup",
+     "args": [
+      {
+       "$card": "owner:885"
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.marks",
+     "value": {}
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsor}.rotated",
+     "value": false
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "promote:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "innerCircle"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsor}.rotated",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": true
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:160",
+     "zone": "hand",
+     "as": "book"
+    },
+    {
+     "op": "invoke",
+     "method": "enhancementSponsorLegal",
+     "args": [
+      {
+       "$ref": "state.instances.${book}"
+      },
+      {
+       "$ref": "state.instances.${subject}"
+      }
+     ],
+     "as": "legal"
+    },
+    {
+     "op": "expect",
+     "path": "$legal",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "sponsorship permissions / R1 entry and draw; R2 Max 2000-08-22, Bester 1998-11-23 > owner:885: departed source removes its permission",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "character-count-fixtures#characterCountSetup",
+     "args": [
+      {
+       "$card": "owner:885"
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.marks",
+     "value": {}
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsor}.rotated",
+     "value": false
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "promote:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "innerCircle"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsor}.rotated",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.zone",
+     "value": "discard"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:160",
+     "zone": "hand",
+     "as": "book"
+    },
+    {
+     "op": "invoke",
+     "method": "enhancementSponsorLegal",
+     "args": [
+      {
+       "$ref": "state.instances.${book}"
+      },
+      {
+       "$ref": "state.instances.${subject}"
+      }
+     ],
+     "as": "legal"
+    },
+    {
+     "op": "expect",
+     "path": "$legal",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "sponsorship permissions / R1 entry and draw; R2 Max 2000-08-22, Bester 1998-11-23 > owner:885: snapshot replay reproduces its authoritative outcome",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "character-count-fixtures#characterCountSetup",
+     "args": [
+      {
+       "$card": "owner:885"
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.marks",
+     "value": {}
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsor}.rotated",
+     "value": false
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "promote:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "innerCircle"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsor}.rotated",
+     "value": false
+    },
+    {
+     "op": "save",
+     "name": "snap"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:160",
+     "zone": "hand",
+     "as": "enh",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "as": "before"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${enh}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${enh}.attachedTo",
+     "equals": "${subject}"
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "args": [],
+     "as": "first"
+    },
+    {
+     "op": "delete",
+     "path": "$first.receipts"
+    },
+    {
+     "op": "restore",
+     "name": "snap"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:160",
+     "zone": "hand",
+     "as": "enh",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "as": "before"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${enh}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${enh}.attachedTo",
+     "equals": "${subject}"
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "args": [],
+     "as": "second"
+    },
+    {
+     "op": "delete",
+     "path": "$second.receipts"
+    },
+    {
+     "op": "expect",
+     "path": "$second",
+     "equals": "${first}"
+    }
+   ]
+  },
+  {
+   "name": "sponsorship permissions / R1 entry and draw; R2 Max 2000-08-22, Bester 1998-11-23 > owner:886: real sponsorship and complete printed behavior",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "character-count-fixtures#characterCountSetup",
+     "args": [
+      {
+       "$card": "owner:886"
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.marks",
+     "value": {}
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsor}.rotated",
+     "value": false
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "promote:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "innerCircle"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsor}.rotated",
+     "value": false
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:160",
+     "zone": "hand",
+     "as": "enh",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "as": "before"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${enh}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${enh}.attachedTo",
+     "equals": "${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": {
+      "$add": [
+       "${before}",
+       8
+      ]
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.marks",
+     "equals": {}
+    },
+    {
+     "op": "expect",
+     "path": "catalog.owner:886.printedRace",
+     "equals": "Neutral"
+    }
+   ]
+  },
+  {
+   "name": "sponsorship permissions / R1 entry and draw; R2 Max 2000-08-22, Bester 1998-11-23 > owner:886: blanked source removes its permission",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "character-count-fixtures#characterCountSetup",
+     "args": [
+      {
+       "$card": "owner:886"
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.marks",
+     "value": {}
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsor}.rotated",
+     "value": false
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "promote:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "innerCircle"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsor}.rotated",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": true
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:160",
+     "zone": "hand",
+     "as": "book"
+    },
+    {
+     "op": "invoke",
+     "method": "enhancementSponsorLegal",
+     "args": [
+      {
+       "$ref": "state.instances.${book}"
+      },
+      {
+       "$ref": "state.instances.${subject}"
+      }
+     ],
+     "as": "legal"
+    },
+    {
+     "op": "expect",
+     "path": "$legal",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "sponsorship permissions / R1 entry and draw; R2 Max 2000-08-22, Bester 1998-11-23 > owner:886: departed source removes its permission",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "character-count-fixtures#characterCountSetup",
+     "args": [
+      {
+       "$card": "owner:886"
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.marks",
+     "value": {}
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsor}.rotated",
+     "value": false
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "promote:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "innerCircle"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsor}.rotated",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.zone",
+     "value": "discard"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:160",
+     "zone": "hand",
+     "as": "book"
+    },
+    {
+     "op": "invoke",
+     "method": "enhancementSponsorLegal",
+     "args": [
+      {
+       "$ref": "state.instances.${book}"
+      },
+      {
+       "$ref": "state.instances.${subject}"
+      }
+     ],
+     "as": "legal"
+    },
+    {
+     "op": "expect",
+     "path": "$legal",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "sponsorship permissions / R1 entry and draw; R2 Max 2000-08-22, Bester 1998-11-23 > owner:886: snapshot replay reproduces its authoritative outcome",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "character-count-fixtures#characterCountSetup",
+     "args": [
+      {
+       "$card": "owner:886"
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.marks",
+     "value": {}
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsor}.rotated",
+     "value": false
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "promote:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "innerCircle"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsor}.rotated",
+     "value": false
+    },
+    {
+     "op": "save",
+     "name": "snap"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:160",
+     "zone": "hand",
+     "as": "enh",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "as": "before"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${enh}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${enh}.attachedTo",
+     "equals": "${subject}"
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "args": [],
+     "as": "first"
+    },
+    {
+     "op": "delete",
+     "path": "$first.receipts"
+    },
+    {
+     "op": "restore",
+     "name": "snap"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:160",
+     "zone": "hand",
+     "as": "enh",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "as": "before"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${enh}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${enh}.attachedTo",
+     "equals": "${subject}"
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "args": [],
+     "as": "second"
+    },
+    {
+     "op": "delete",
+     "path": "$second.receipts"
+    },
+    {
+     "op": "expect",
+     "path": "$second",
+     "equals": "${first}"
+    }
+   ]
+  },
+  {
+   "name": "sponsorship permissions / R1 entry and draw; R2 Max 2000-08-22, Bester 1998-11-23 > owner:1275: real sponsorship and complete printed behavior",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "character-count-fixtures#characterCountSetup",
+     "args": [
+      {
+       "$card": "owner:1275"
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.marks",
+     "value": {}
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsor}.rotated",
+     "value": false
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:924",
+     "zone": "hand",
+     "as": "event"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.marks.destiny",
+     "value": 2
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "as": "before"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${event}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": {
+      "$add": [
+       "${before}",
+       3
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "sponsorship permissions / R1 entry and draw; R2 Max 2000-08-22, Bester 1998-11-23 > owner:1275: blanked source removes its permission",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "character-count-fixtures#characterCountSetup",
+     "args": [
+      {
+       "$card": "owner:1275"
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.marks",
+     "value": {}
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsor}.rotated",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": true
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:924",
+     "zone": "hand",
+     "as": "event"
+    },
+    {
+     "op": "invoke",
+     "method": "eventInfluenceCost",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.instances.${event}"
+      },
+      "${subject}"
+     ],
+     "as": "cost"
+    },
+    {
+     "op": "expect",
+     "path": "$cost",
+     "equals": 6
+    }
+   ]
+  },
+  {
+   "name": "sponsorship permissions / R1 entry and draw; R2 Max 2000-08-22, Bester 1998-11-23 > owner:1275: departed source removes its permission",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "character-count-fixtures#characterCountSetup",
+     "args": [
+      {
+       "$card": "owner:1275"
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.marks",
+     "value": {}
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsor}.rotated",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.zone",
+     "value": "discard"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:924",
+     "zone": "hand",
+     "as": "event"
+    },
+    {
+     "op": "invoke",
+     "method": "eventInfluenceCost",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.instances.${event}"
+      },
+      "${subject}"
+     ],
+     "as": "cost"
+    },
+    {
+     "op": "expect",
+     "path": "$cost",
+     "equals": 6
+    }
+   ]
+  },
+  {
+   "name": "sponsorship permissions / R1 entry and draw; R2 Max 2000-08-22, Bester 1998-11-23 > owner:1275: snapshot replay reproduces its authoritative outcome",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "character-count-fixtures#characterCountSetup",
+     "args": [
+      {
+       "$card": "owner:1275"
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.marks",
+     "value": {}
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsor}.rotated",
+     "value": false
+    },
+    {
+     "op": "save",
+     "name": "snap"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:924",
+     "zone": "hand",
+     "as": "event"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.marks.destiny",
+     "value": 2
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "as": "before"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${event}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${subject}"
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "args": [],
+     "as": "first"
+    },
+    {
+     "op": "delete",
+     "path": "$first.receipts"
+    },
+    {
+     "op": "restore",
+     "name": "snap"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:924",
+     "zone": "hand",
+     "as": "event"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.marks.destiny",
+     "value": 2
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "as": "before"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${event}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${subject}"
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "args": [],
+     "as": "second"
+    },
+    {
+     "op": "delete",
+     "path": "$second.receipts"
+    },
+    {
+     "op": "expect",
+     "path": "$second",
+     "equals": "${first}"
+    }
+   ]
+  },
+  {
+   "name": "sponsorship permissions / R1 entry and draw; R2 Max 2000-08-22, Bester 1998-11-23 > Drigo: selecting him makes a four-cost enhancement affordable with two influence",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "character-count-fixtures#characterCountSetup",
+     "args": [
+      {
+       "$card": "owner:413"
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.marks",
+     "value": {}
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsor}.rotated",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 2
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 0
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1059",
+     "zone": "hand",
+     "as": "enh",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "as": "before"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${enh}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${enh}.attachedTo",
+     "equals": "${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": {
+      "$add": [
+       "${before}",
+       2
+      ]
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${enh}.attachedTo",
+     "equals": "${subject}"
+    }
+   ]
+  },
+  {
+   "name": "sponsorship permissions / R1 entry and draw; R2 Max 2000-08-22, Bester 1998-11-23 > Drigo: target-specific price is shown before spending and survives save/resume",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "character-count-fixtures#characterCountSetup",
+     "args": [
+      {
+       "$card": "owner:413"
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.marks",
+     "value": {}
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsor}.rotated",
+     "value": false
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1059",
+     "zone": "hand",
+     "as": "source"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${source}"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "sponsor-enhancement-host"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.options[id=${subject}].label",
+     "contains": "2 influence"
+    },
+    {
+     "op": "save",
+     "name": "snap"
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "as": "before"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": {
+      "$add": [
+       "${before}",
+       2
+      ]
+     }
+    },
+    {
+     "op": "restore",
+     "name": "snap"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": {
+      "$add": [
+       "${before}",
+       2
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "sponsorship permissions / R1 entry and draw; R2 Max 2000-08-22, Bester 1998-11-23 > Drigo: a host leaving before selection is rejected without paying or rotating",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "character-count-fixtures#characterCountSetup",
+     "args": [
+      {
+       "$card": "owner:413"
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.marks",
+     "value": {}
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsor}.rotated",
+     "value": false
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1059",
+     "zone": "hand",
+     "as": "source"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${source}"
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "as": "before"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.zone",
+     "value": "discard"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": "${before}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${sponsor}.rotated",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "sponsorship permissions / R1 entry and draw; R2 Max 2000-08-22, Bester 1998-11-23 > Drigo: another controller does not receive the discount",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "character-count-fixtures#characterCountSetup",
+     "args": [
+      {
+       "$card": "owner:413"
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.marks",
+     "value": {}
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsor}.rotated",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.controllerSeat",
+     "value": "seat-narn"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1059",
+     "zone": "hand",
+     "as": "enh",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "as": "before"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${enh}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${enh}.attachedTo",
+     "equals": "${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": {
+      "$add": [
+       "${before}",
+       4
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "sponsorship permissions / R1 entry and draw; R2 Max 2000-08-22, Bester 1998-11-23 > Sandra: own events have a zero minimum, foreign events retain their full cost",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "character-count-fixtures#characterCountSetup",
+     "args": [
+      {
+       "$card": "owner:1275"
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.marks",
+     "value": {}
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsor}.rotated",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "value": 30
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:924",
+     "zone": "hand",
+     "as": "event"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.marks.destiny",
+     "value": 2
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-narn].appliedInfluence",
+     "as": "before"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "play:${event}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-narn].appliedInfluence",
+     "equals": {
+      "$add": [
+       "${before}",
+       6
+      ]
+     }
+    },
+    {
+     "op": "base",
+     "fixture": "character-count-fixtures#characterCountSetup",
+     "args": [
+      {
+       "$card": "owner:1275"
+      }
+     ],
+     "as": "t"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.marks",
+     "value": {}
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsor}.rotated",
+     "value": false
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:26",
+     "zone": "hand",
+     "as": "event2"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.marks.destiny",
+     "value": 2
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "as": "before"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${event2}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": "${before}"
+    }
+   ]
+  },
+  {
+   "name": "sponsorship permissions / R1 entry and draw; R2 Max 2000-08-22, Bester 1998-11-23 > Sandra: Not Meant to Be pays the discounted actual cost and restores the marks",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "character-count-fixtures#characterCountSetup",
+     "args": [
+      {
+       "$card": "owner:1275"
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.marks",
+     "value": {}
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsor}.rotated",
+     "value": false
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:924",
+     "zone": "hand",
+     "as": "event"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.marks.destiny",
+     "value": 2
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "as": "before"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${event}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.eventPlays[-1].influencePaid",
+     "equals": 3
+    },
+    {
+     "op": "set",
+     "path": "state.lastChanceSequence.seat-narn",
+     "value": -1
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "value": 30
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "published.not-meant-to-be",
+     "zone": "hand",
+     "as": "reversal"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "play:${reversal}"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-narn].appliedInfluence",
+     "equals": 3
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.marks.destiny",
+     "equals": 2
+    }
+   ]
+  },
+  {
+   "name": "sponsorship permissions / R1 entry and draw; R2 Max 2000-08-22, Bester 1998-11-23 > owner:885: cannot sponsor while rotated, but still can receive racial enhancements",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "character-count-fixtures#characterCountSetup",
+     "args": [
+      {
+       "$card": "owner:885"
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.marks",
+     "value": {}
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsor}.rotated",
+     "value": false
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "promote:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "innerCircle"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsor}.rotated",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.rotated",
+     "value": true
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:160",
+     "zone": "hand",
+     "as": "book"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${book}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "invoke",
+     "method": "enhancementAttachmentLegal",
+     "args": [
+      {
+       "$ref": "state.instances.${book}"
+      },
+      {
+       "$ref": "state.instances.${subject}"
+      }
+     ],
+     "as": "legal"
+    },
+    {
+     "op": "expect",
+     "path": "$legal",
+     "equals": true
+    }
+   ]
+  },
+  {
+   "name": "sponsorship permissions / R1 entry and draw; R2 Max 2000-08-22, Bester 1998-11-23 > owner:885: racial permission does not bypass a Ranger trait requirement",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "character-count-fixtures#characterCountSetup",
+     "args": [
+      {
+       "$card": "owner:885"
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.marks",
+     "value": {}
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsor}.rotated",
+     "value": false
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "promote:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "innerCircle"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsor}.rotated",
+     "value": false
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:36",
+     "zone": "hand",
+     "as": "source"
+    },
+    {
+     "op": "invoke",
+     "method": "enhancementAttachmentLegal",
+     "args": [
+      {
+       "$ref": "state.instances.${source}"
+      },
+      {
+       "$ref": "state.instances.${subject}"
+      }
+     ],
+     "as": "legal"
+    },
+    {
+     "op": "expect",
+     "path": "$legal",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "sponsorship permissions / R1 entry and draw; R2 Max 2000-08-22, Bester 1998-11-23 > owner:886: cannot sponsor while rotated, but still can receive racial enhancements",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "character-count-fixtures#characterCountSetup",
+     "args": [
+      {
+       "$card": "owner:886"
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.marks",
+     "value": {}
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsor}.rotated",
+     "value": false
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "promote:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "innerCircle"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsor}.rotated",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.rotated",
+     "value": true
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:160",
+     "zone": "hand",
+     "as": "book"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${book}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "invoke",
+     "method": "enhancementAttachmentLegal",
+     "args": [
+      {
+       "$ref": "state.instances.${book}"
+      },
+      {
+       "$ref": "state.instances.${subject}"
+      }
+     ],
+     "as": "legal"
+    },
+    {
+     "op": "expect",
+     "path": "$legal",
+     "equals": true
+    }
+   ]
+  },
+  {
+   "name": "sponsorship permissions / R1 entry and draw; R2 Max 2000-08-22, Bester 1998-11-23 > owner:886: racial permission does not bypass a Ranger trait requirement",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "character-count-fixtures#characterCountSetup",
+     "args": [
+      {
+       "$card": "owner:886"
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.marks",
+     "value": {}
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsor}.rotated",
+     "value": false
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "promote:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "innerCircle"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsor}.rotated",
+     "value": false
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:36",
+     "zone": "hand",
+     "as": "source"
+    },
+    {
+     "op": "invoke",
+     "method": "enhancementAttachmentLegal",
+     "args": [
+      {
+       "$ref": "state.instances.${source}"
+      },
+      {
+       "$ref": "state.instances.${subject}"
+      }
+     ],
+     "as": "legal"
+    },
+    {
+     "op": "expect",
+     "path": "$legal",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "sponsorship permissions / R1 entry and draw; R2 Max 2000-08-22, Bester 1998-11-23 > Max: blanking after sponsorship does not discard an already legal racial enhancement",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "character-count-fixtures#characterCountSetup",
+     "args": [
+      {
+       "$card": "owner:885"
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.marks",
+     "value": {}
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsor}.rotated",
+     "value": false
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "promote:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "innerCircle"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsor}.rotated",
+     "value": false
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:160",
+     "zone": "hand",
+     "as": "enh",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "as": "before"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${enh}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${enh}.attachedTo",
+     "equals": "${subject}"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": true
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${enh}.attachedTo",
+     "equals": "${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${enh}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "invoke",
+     "method": "enhancementAttachmentLegal",
+     "args": [
+      {
+       "$ref": "state.instances.${enh}"
+      },
+      {
+       "$ref": "state.instances.${subject}"
+      }
+     ],
+     "as": "legal"
+    },
+    {
+     "op": "expect",
+     "path": "$legal",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "sponsorship permissions / R1 entry and draw; R2 Max 2000-08-22, Bester 1998-11-23 > Max: both printings share one card identity and personality while preserving printing ids",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "character-count-fixtures#characterCountSetup",
+     "args": [
+      {
+       "$card": "owner:885"
+      }
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "catalog.owner:885.identityKey",
+     "as": "keyA"
+    },
+    {
+     "op": "expect",
+     "path": "catalog.owner:886.identityKey",
+     "equals": "${keyA}"
+    },
+    {
+     "op": "bind",
+     "path": "catalog.owner:885.personalityKey",
+     "as": "personA"
+    },
+    {
+     "op": "expect",
+     "path": "catalog.owner:886.personalityKey",
+     "equals": "${personA}"
+    },
+    {
+     "op": "bind",
+     "path": "catalog.owner:885.printingIds",
+     "as": "printA"
+    },
+    {
+     "op": "expect",
+     "path": "catalog.owner:886.printingIds",
+     "notEquals": "${printA}"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.marks",
+     "value": {}
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsor}.rotated",
+     "value": false
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "promote:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "innerCircle"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsor}.rotated",
+     "value": false
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:886",
+     "zone": "hand",
+     "as": "duplicate"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${duplicate}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "sponsorship permissions / R1 entry and draw; R2 Max 2000-08-22, Bester 1998-11-23 > Bester: promotion is prohibited and two cards are mandatory before any paid draw",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "character-count-fixtures#characterCountSetup",
+     "args": [
+      {
+       "$card": "owner:127"
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.marks",
+     "value": {}
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsor}.rotated",
+     "value": false
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "promote:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "as": "before"
+    },
+    {
+     "op": "set",
+     "path": "state.preferences.seat-human",
+     "value": {
+      "autoDeclineOptional": false
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "beginDraw",
+     "args": []
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "none"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.kind",
+     "equals": "buy"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": "${before}"
+    }
+   ]
+  },
+  {
+   "name": "sponsorship permissions / R1 entry and draw; R2 Max 2000-08-22, Bester 1998-11-23 > Drigo: losing the discount after target selection rechecks payment before spending",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "character-count-fixtures#characterCountSetup",
+     "args": [
+      {
+       "$card": "owner:413"
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.marks",
+     "value": {}
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsor}.rotated",
+     "value": false
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.human.diplomat",
+     "zone": "innerCircle",
+     "as": "extra"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1059",
+     "zone": "hand",
+     "as": "source"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 2
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 0
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${source}"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "sponsor-pick"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": true
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${extra}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 0
+    }
+   ]
+  },
+  {
+   "name": "sponsorship permissions / R1 entry and draw; R2 Max 2000-08-22, Bester 1998-11-23 > Bester: two replacement free-draw sources use a maximum rather than adding",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "character-count-fixtures#characterCountSetup",
+     "args": [
+      {
+       "$card": "owner:127"
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.marks",
+     "value": {}
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsor}.rotated",
+     "value": false
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:127",
+     "zone": "support",
+     "as": "peer"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances[*ownerSeat=seat-human&zone=hand].length",
+     "as": "before"
+    },
+    {
+     "op": "set",
+     "path": "state.preferences.seat-human",
+     "value": {
+      "autoDeclineOptional": false
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "beginDraw",
+     "args": []
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "none"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances[*ownerSeat=seat-human&zone=hand].length",
+     "equals": {
+      "$add": [
+       "${before}",
+       2
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "sponsorship permissions / R1 entry and draw; R2 Max 2000-08-22, Bester 1998-11-23 > Bester: neutralized supporting Bester leaves in Draw cleanup before the free draw",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "character-count-fixtures#characterCountSetup",
+     "args": [
+      {
+       "$card": "owner:127"
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.marks",
+     "value": {}
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsor}.rotated",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.neutralized",
+     "value": true
+    },
+    {
+     "op": "invoke",
+     "method": "beginDraw",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    }
+   ]
+  },
+  {
+   "name": "sponsorship permissions / R1 entry and draw; R2 Max 2000-08-22, Bester 1998-11-23 > Bester: an empty deck costs one Inner Circle discard for the unfulfilled mandatory draw (R1 Draw Step 3)",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "character-count-fixtures#characterCountSetup",
+     "args": [
+      {
+       "$card": "owner:127"
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.marks",
+     "value": {}
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsor}.rotated",
+     "value": false
+    },
+    {
+     "op": "set",
+     "each": "state.instances[*ownerSeat=seat-human&zone=deck].$map:id",
+     "path": "state.instances.${item}.zone",
+     "value": "discard"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.human.diplomat",
+     "zone": "innerCircle",
+     "as": "first"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.narn.diplomat",
+     "zone": "innerCircle",
+     "as": "second"
+    },
+    {
+     "op": "set",
+     "path": "state.preferences.seat-human",
+     "value": {
+      "autoDeclineOptional": false
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "beginDraw",
+     "args": []
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "none"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.remaining",
+     "equals": 2
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${first}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${first}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${second}.zone",
+     "equals": "innerCircle"
+    },
+    {
+     "op": "expect",
+     "anyOf": [
+      {
+       "path": "state.pending.chooserSeat",
+       "notEquals": "seat-human"
+      },
+      {
+       "path": "state.pending.resume.flow",
+       "notEquals": "forfeit-pick"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "sponsorship permissions / R1 entry and draw; R2 Max 2000-08-22, Bester 1998-11-23 > Bester: a missing second mandatory draw retains the exhaustion continuation",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "character-count-fixtures#characterCountSetup",
+     "args": [
+      {
+       "$card": "owner:127"
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.marks",
+     "value": {}
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsor}.rotated",
+     "value": false
+    },
+    {
+     "op": "bind",
+     "path": "state.instances[*ownerSeat=seat-human&zone=deck].$map:id",
+     "as": "deckIds"
+    },
+    {
+     "op": "bind",
+     "path": "$deckIds.$from:1",
+     "as": "rest"
+    },
+    {
+     "op": "set",
+     "each": "$rest",
+     "path": "state.instances.${item}.zone",
+     "value": "discard"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.human.diplomat",
+     "zone": "innerCircle",
+     "as": "sacrifice"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.narn.diplomat",
+     "zone": "innerCircle"
+    },
+    {
+     "op": "set",
+     "path": "state.preferences.seat-human",
+     "value": {
+      "autoDeclineOptional": false
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "beginDraw",
+     "args": []
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "none"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "forfeit-pick"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.remaining",
+     "equals": 1
+    },
+    {
+     "op": "save",
+     "name": "snapshot"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${sacrifice}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${sacrifice}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "restore",
+     "name": "snapshot"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${sacrifice}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${sacrifice}.zone",
+     "equals": "discard"
+    }
+   ]
+  }
+ ],
+ "outOfScope": []
 }

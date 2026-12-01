@@ -1,0 +1,185 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/normalized-character-roles.test.ts",
+  "tests": [
+    {
+      "name": "normalized character roles / R1 Non-Aligned and assistants > exactly the fifteen reviewed printed species-ambassador titles qualify without ID matching",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "requested-five-fixtures#requestedSetup",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "catalog[*normalizedTraits~=Species Ambassador].$map:name.$sorted",
+          "equals": [
+            "Hyach Patriarch",
+            "Juphar Trkider",
+            "Kalika Qwal'mizra",
+            "Kullenbrak",
+            "Lemm Uh'Ekim",
+            "Lethke Zum Bartrado",
+            "Milashi Voktal",
+            "Miziri Tal",
+            "Nug/Ulg",
+            "She'lah",
+            "Suarez Cil'tlakh",
+            "Vizak",
+            "Vlur/Nhar",
+            "Wushmeshkeshlep Fo",
+            "Yabc Ftoba"
+          ]
+        },
+        {
+          "op": "for",
+          "over": {
+            "card": "catalog[*normalizedTraits~=Species Ambassador].$map:id"
+          },
+          "steps": [
+            {
+              "op": "call",
+              "function": "stats.hasCharacterTrait",
+              "args": [
+                {
+                  "$undefined": true
+                },
+                {
+                  "$card": "${card}"
+                },
+                "Species Ambassador"
+              ],
+              "as": "has"
+            },
+            {
+              "op": "expect",
+              "path": "$has",
+              "equals": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "normalized character roles / R1 Non-Aligned and assistants > race-qualified printed assistants get a generic role without losing the printed qualifier",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "requested-five-fixtures#requestedSetup",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "catalog[*normalizedTraits~=Ambassador's Assistant]",
+          "length": 12
+        },
+        {
+          "op": "expect",
+          "path": "catalog[*normalizedTraits~=Ambassador's Assistant]",
+          "some": {
+            "id": "owner:967",
+            "boldTraits": {
+              "$some": "Drakh Ambassador's Assistant."
+            }
+          }
+        },
+        {
+          "op": "for",
+          "over": {
+            "card": "catalog[*normalizedTraits~=Ambassador's Assistant].$map:id"
+          },
+          "steps": [
+            {
+              "op": "call",
+              "function": "stats.hasCharacterTrait",
+              "args": [
+                {
+                  "$undefined": true
+                },
+                {
+                  "$card": "${card}"
+                },
+                "Ambassador's Assistant"
+              ],
+              "as": "has"
+            },
+            {
+              "op": "expect",
+              "path": "$has",
+              "equals": true
+            },
+            {
+              "op": "expect",
+              "path": "catalog[id=${card}].boldTraits.$json",
+              "matches": "Ambassador['’]s Assistant",
+              "flags": "i"
+            },
+            {
+              "op": "expect",
+              "path": "catalog[id=${card}].normalizedTraits",
+              "notContains": "Species Ambassador"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "normalized character roles / R1 Non-Aligned and assistants > species role never silently changes the faction ambassador position",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "requested-five-fixtures#requestedSetup",
+          "args": []
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1628",
+          "zone": "innerCircle",
+          "as": "card"
+        },
+        {
+          "op": "call",
+          "function": "stats.hasCharacterTrait",
+          "args": [
+            {
+              "$ref": "state.instances.${card}"
+            },
+            {
+              "$card": "owner:1628"
+            },
+            "Species Ambassador",
+            {
+              "$ref": "state"
+            },
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "has"
+        },
+        {
+          "op": "expect",
+          "path": "$has",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "notEquals": "${card}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+          "notEquals": "${card}"
+        }
+      ]
+    }
+  ],
+  "outOfScope": [
+    {
+      "name": "normalized character roles / R1 Non-Aligned and assistants > titles, not name or incidental prose, determine roles",
+      "reason": "calls the pure function normalizedCharacterRoles from @b5/rules-api on literal inputs; it never builds an engine (0 engines, 0 commands)"
+    }
+  ]
+}

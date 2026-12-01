@@ -1,0 +1,27 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/heuristic-conflict-plan.test.ts",
+  "tests": [],
+  "outOfScope": [
+    {
+      "name": "conflict reward and recruitment plan > does not treat ten influence as sufficient when the reward margin is unreachable",
+      "reason": "computer-player test: asserts HeuristicAgent decisions (decide) on a legal observation; that is not an engine rule. No agent op exists and none is requested."
+    },
+    {
+      "name": "conflict reward and recruitment plan > follows a declared reward plan before recruiting with its only supporter",
+      "reason": "computer-player test: asserts HeuristicAgent decisions (decide) and the baseline computer player's decision on a legal observation; that is not an engine rule. No agent op exists and none is requested."
+    },
+    {
+      "name": "conflict reward and recruitment plan > can recruit first when faction sponsorship preserves all planned support",
+      "reason": "computer-player test: asserts HeuristicAgent decisions (decide) on a legal observation; that is not an engine rule. No agent op exists and none is requested."
+    },
+    {
+      "name": "conflict reward and recruitment plan > pays a small extra sponsorship cost to preserve a live supporter",
+      "reason": "computer-player test: asserts HeuristicAgent decisions (decide) on a legal observation; that is not an engine rule. No agent op exists and none is requested."
+    },
+    {
+      "name": "conflict reward and recruitment plan > registers the new policy while retaining the original version",
+      "reason": "computer-player test: checks the agentVersion of createComputerPlayer for the built-in players and never builds an engine; that is not an engine rule. No agent op exists and none is requested."
+    }
+  ]
+}

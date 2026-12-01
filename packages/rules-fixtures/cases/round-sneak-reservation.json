@@ -1,0 +1,3098 @@
+{
+ "schema": "b5.engine-case.v1",
+ "source": "packages/rules-fixtures/src/round-sneak-reservation.test.ts",
+ "tests": [
+  {
+   "name": "Own Sharrukin lose pays only ordinary ability liability after Morden funds the event restart=false",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "round-event-fixtures#roundEventSetup",
+     "args": [
+      "owner:264"
+     ]
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:947",
+     "zone": "innerCircle",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+     "as": "amb"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${amb}.marks.shadow",
+     "value": 5
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1349",
+     "zone": "innerCircle",
+     "as": "sharr",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sharr}.rotated",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 5
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 5
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].temporaryInfluence",
+     "value": 0
+    },
+    {
+     "op": "invoke",
+     "method": "actionOptions",
+     "args": [
+      "seat-human",
+      false
+     ],
+     "as": "opts"
+    },
+    {
+     "op": "expect",
+     "path": "$opts",
+     "some": {
+      "id": "play:${subjectId}"
+     }
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subjectId}",
+     "prefix": "service-action"
+    },
+    {
+     "op": "choose",
+     "option": "5"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "card-play-negation"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending",
+     "defined": true
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.options",
+     "some": {
+      "id": "${sharr}|sharrukin-lose"
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "playNegationOffers",
+     "args": [
+      {
+       "$ref": "state.cardPlayWindow"
+      },
+      "seat-human"
+     ],
+     "as": "offers"
+    },
+    {
+     "op": "expect",
+     "path": "$offers",
+     "some": {
+      "id": "${sharr}|sharrukin-lose"
+     }
+    },
+    {
+     "op": "bind",
+     "path": "state",
+     "as": "before"
+    },
+    {
+     "op": "invoke",
+     "method": "roundNegationRemaining",
+     "args": [
+      {
+       "$ref": "state.cardPlayWindow"
+      },
+      "seat-human",
+      true
+     ],
+     "as": "remaining"
+    },
+    {
+     "op": "expect",
+     "path": "$remaining",
+     "equals": 0
+    },
+    {
+     "op": "expect",
+     "path": "state",
+     "equals": "${before}"
+    },
+    {
+     "op": "choose",
+     "option": "${sharr}|sharrukin-lose"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${sharr}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].reactionShadowUses.$sum:amount",
+     "equals": 5
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "equals": 3
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 3
+    },
+    {
+     "op": "expect",
+     "path": "state.phase",
+     "equals": "action"
+    },
+    {
+     "op": "expect",
+     "path": "state.roundForcedEnd",
+     "absent": true
+    }
+   ]
+  },
+  {
+   "name": "Own Sharrukin apply pays only ordinary ability liability after Morden funds the event restart=false",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "round-event-fixtures#roundEventSetup",
+     "args": [
+      "owner:264"
+     ]
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:947",
+     "zone": "innerCircle",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+     "as": "amb"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${amb}.marks.shadow",
+     "value": 5
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1349",
+     "zone": "innerCircle",
+     "as": "sharr",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sharr}.rotated",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 5
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].temporaryInfluence",
+     "value": 0
+    },
+    {
+     "op": "invoke",
+     "method": "actionOptions",
+     "args": [
+      "seat-human",
+      false
+     ],
+     "as": "opts"
+    },
+    {
+     "op": "expect",
+     "path": "$opts",
+     "some": {
+      "id": "play:${subjectId}"
+     }
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subjectId}",
+     "prefix": "service-action"
+    },
+    {
+     "op": "choose",
+     "option": "5"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "card-play-negation"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending",
+     "defined": true
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.options",
+     "some": {
+      "id": "${sharr}|sharrukin-apply"
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "playNegationOffers",
+     "args": [
+      {
+       "$ref": "state.cardPlayWindow"
+      },
+      "seat-human"
+     ],
+     "as": "offers"
+    },
+    {
+     "op": "expect",
+     "path": "$offers",
+     "some": {
+      "id": "${sharr}|sharrukin-apply"
+     }
+    },
+    {
+     "op": "bind",
+     "path": "state",
+     "as": "before"
+    },
+    {
+     "op": "invoke",
+     "method": "roundNegationRemaining",
+     "args": [
+      {
+       "$ref": "state.cardPlayWindow"
+      },
+      "seat-human",
+      false
+     ],
+     "as": "remaining"
+    },
+    {
+     "op": "expect",
+     "path": "$remaining",
+     "equals": 5
+    },
+    {
+     "op": "expect",
+     "path": "state",
+     "equals": "${before}"
+    },
+    {
+     "op": "choose",
+     "option": "${sharr}|sharrukin-apply"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${sharr}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].reactionShadowUses.$sum:amount",
+     "equals": 5
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "equals": 5
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 5
+    },
+    {
+     "op": "expect",
+     "path": "state.phase",
+     "equals": "action"
+    },
+    {
+     "op": "expect",
+     "path": "state.roundForcedEnd",
+     "absent": true
+    }
+   ]
+  },
+  {
+   "name": "Negation quote keeps restricted applications inside Balance and leaves live budget untouched restart=false",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "round-event-fixtures#roundEventSetup",
+     "args": [
+      "owner:264"
+     ]
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:947",
+     "zone": "innerCircle",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+     "as": "amb"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${amb}.marks.shadow",
+     "value": 5
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1349",
+     "zone": "innerCircle",
+     "as": "sharr",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sharr}.rotated",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 5
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].temporaryInfluence",
+     "value": 0
+    },
+    {
+     "op": "invoke",
+     "method": "actionOptions",
+     "args": [
+      "seat-human",
+      false
+     ],
+     "as": "opts"
+    },
+    {
+     "op": "expect",
+     "path": "$opts",
+     "some": {
+      "id": "play:${subjectId}"
+     }
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subjectId}",
+     "prefix": "service-action"
+    },
+    {
+     "op": "choose",
+     "option": "5"
+    },
+    {
+     "op": "bind",
+     "path": "state.turn",
+     "as": "turn"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].continuityApplication",
+     "value": {
+      "turn": "${turn}",
+      "limit": 5,
+      "applied": 0
+     }
+    },
+    {
+     "op": "bind",
+     "path": "state",
+     "as": "before"
+    },
+    {
+     "op": "invoke",
+     "method": "roundNegationRemaining",
+     "args": [
+      {
+       "$ref": "state.cardPlayWindow"
+      },
+      "seat-human"
+     ],
+     "as": "r1"
+    },
+    {
+     "op": "expect",
+     "path": "$r1",
+     "equals": 0
+    },
+    {
+     "op": "invoke",
+     "method": "roundNegationRemaining",
+     "args": [
+      {
+       "$ref": "state.cardPlayWindow"
+      },
+      "seat-human",
+      true
+     ],
+     "as": "r2"
+    },
+    {
+     "op": "expect",
+     "path": "$r2",
+     "equals": 0
+    },
+    {
+     "op": "expect",
+     "path": "state",
+     "equals": "${before}"
+    }
+   ]
+  },
+  {
+   "name": "Sneak reserves actual Irrelevant leader participation fee before offering target restart=false",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "round-event-fixtures#roundEventSetup",
+     "args": [
+      "owner:1370"
+     ]
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1021",
+     "zone": "support",
+     "as": "fleet",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:1286",
+     "zone": "support",
+     "as": "target",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1437",
+     "zone": "support",
+     "as": "leader",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:715",
+     "zone": "support",
+     "as": "provider",
+     "set": {
+      "marks": {},
+      "enhancedFactionSeat": "seat-narn"
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.vorlonInfluence",
+     "value": 20
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 11
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].temporaryInfluence",
+     "value": 0
+    },
+    {
+     "op": "invoke",
+     "method": "actionOptions",
+     "args": [
+      "seat-human",
+      false
+     ],
+     "as": "opts"
+    },
+    {
+     "op": "expect",
+     "path": "$opts",
+     "some": {
+      "id": "lead:${leader}:${fleet}"
+     }
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "lead:${leader}:${fleet}",
+     "prefix": "service-action"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:79",
+     "zone": "support",
+     "as": "card"
+    },
+    {
+     "op": "call",
+     "function": "card-behaviors.getBehavior",
+     "args": [
+      "conflict.annex-neutral-world"
+     ],
+     "as": "beh"
+    },
+    {
+     "op": "bind",
+     "path": "$beh.conflict.conflictType",
+     "default": "military",
+     "as": "ctype"
+    },
+    {
+     "op": "bind",
+     "path": "$beh.conflict.multiSide",
+     "default": false,
+     "as": "multi"
+    },
+    {
+     "op": "bind",
+     "path": "$beh.conflict.automaticOpposition",
+     "default": 0,
+     "as": "aopp"
+    },
+    {
+     "op": "invoke",
+     "method": "addConflict",
+     "args": [
+      {
+       "origin": "card",
+       "cardInstanceId": "${card}",
+       "behaviorId": "conflict.annex-neutral-world",
+       "type": "${ctype}",
+       "initiatorSeat": "seat-narn",
+       "war": false,
+       "multiSide": "${multi}",
+       "automaticOpposition": "${aopp}",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "faceDown": false
+      }
+     ],
+     "as": "c"
+    },
+    {
+     "op": "bind",
+     "path": "$c.id",
+     "as": "conflict"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict}].status",
+     "value": "initiated"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict}].targetFactionSeat",
+     "value": "seat-human"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict}].targetFactionSeat",
+     "value": null
+    },
+    {
+     "op": "invoke",
+     "method": "ongoingParticipationFee",
+     "args": [
+      {
+       "$ref": "state.instances.${fleet}"
+      },
+      {
+       "$ref": "state.conflicts[id=${conflict}]"
+      }
+     ],
+     "as": "fee"
+    },
+    {
+     "op": "expect",
+     "path": "$fee",
+     "equals": 3
+    },
+    {
+     "op": "invoke",
+     "method": "actionOptions",
+     "args": [
+      "seat-human",
+      false
+     ],
+     "as": "opts"
+    },
+    {
+     "op": "expect",
+     "path": "$opts",
+     "some": {
+      "id": "support:${fleet}:${conflict}"
+     }
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "support:${fleet}:${conflict}",
+     "prefix": "service-action"
+    },
+    {
+     "op": "expect",
+     "path": "state.continuityRuleChoice.kind",
+     "notEquals": "round-sneak"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "hand"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${fleet}.rotated",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.rotated",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 3
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=${conflict}]",
+     "defined": true
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=${conflict}].commitments",
+     "some": {
+      "instanceId": "${fleet}",
+      "role": "support"
+     }
+    }
+   ]
+  },
+  {
+   "name": "Own Sharrukin apply offer cannot consume Sneak parent support reserve restart=false",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "round-event-fixtures#roundEventSetup",
+     "args": [
+      "owner:1370"
+     ]
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1021",
+     "zone": "support",
+     "as": "fleet",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:1286",
+     "zone": "support",
+     "as": "target",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1437",
+     "zone": "support",
+     "as": "leader",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:715",
+     "zone": "support",
+     "as": "provider",
+     "set": {
+      "marks": {},
+      "enhancedFactionSeat": "seat-narn"
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.vorlonInfluence",
+     "value": 20
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 22
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].temporaryInfluence",
+     "value": 0
+    },
+    {
+     "op": "invoke",
+     "method": "actionOptions",
+     "args": [
+      "seat-human",
+      false
+     ],
+     "as": "opts"
+    },
+    {
+     "op": "expect",
+     "path": "$opts",
+     "some": {
+      "id": "lead:${leader}:${fleet}"
+     }
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "lead:${leader}:${fleet}",
+     "prefix": "service-action"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:79",
+     "zone": "support",
+     "as": "card"
+    },
+    {
+     "op": "call",
+     "function": "card-behaviors.getBehavior",
+     "args": [
+      "conflict.annex-neutral-world"
+     ],
+     "as": "beh"
+    },
+    {
+     "op": "bind",
+     "path": "$beh.conflict.conflictType",
+     "default": "military",
+     "as": "ctype"
+    },
+    {
+     "op": "bind",
+     "path": "$beh.conflict.multiSide",
+     "default": false,
+     "as": "multi"
+    },
+    {
+     "op": "bind",
+     "path": "$beh.conflict.automaticOpposition",
+     "default": 0,
+     "as": "aopp"
+    },
+    {
+     "op": "invoke",
+     "method": "addConflict",
+     "args": [
+      {
+       "origin": "card",
+       "cardInstanceId": "${card}",
+       "behaviorId": "conflict.annex-neutral-world",
+       "type": "${ctype}",
+       "initiatorSeat": "seat-narn",
+       "war": false,
+       "multiSide": "${multi}",
+       "automaticOpposition": "${aopp}",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "faceDown": false
+      }
+     ],
+     "as": "c"
+    },
+    {
+     "op": "bind",
+     "path": "$c.id",
+     "as": "conflict"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict}].status",
+     "value": "initiated"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict}].targetFactionSeat",
+     "value": "seat-human"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict}].targetFactionSeat",
+     "value": null
+    },
+    {
+     "op": "invoke",
+     "method": "ongoingParticipationFee",
+     "args": [
+      {
+       "$ref": "state.instances.${fleet}"
+      },
+      {
+       "$ref": "state.conflicts[id=${conflict}]"
+      }
+     ],
+     "as": "fee"
+    },
+    {
+     "op": "expect",
+     "path": "$fee",
+     "equals": 3
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1349",
+     "zone": "innerCircle",
+     "as": "sharr",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sharr}.rotated",
+     "value": true
+    },
+    {
+     "op": "bind",
+     "path": "state.conflicts[-1].id",
+     "as": "lastConflict"
+    },
+    {
+     "op": "invoke",
+     "method": "actionOptions",
+     "args": [
+      "seat-human",
+      false
+     ],
+     "as": "opts"
+    },
+    {
+     "op": "expect",
+     "path": "$opts",
+     "some": {
+      "id": "support:${fleet}:${lastConflict}"
+     }
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "support:${fleet}:${lastConflict}",
+     "prefix": "service-action"
+    },
+    {
+     "op": "choose",
+     "option": "${target}"
+    },
+    {
+     "op": "expect",
+     "path": "state.roundSneak.supportCost",
+     "equals": 3
+    },
+    {
+     "op": "expect",
+     "path": "state.pending",
+     "defined": true
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "card-play-negation"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.options",
+     "none": {
+      "id": "${sharr}|sharrukin-apply"
+     }
+    },
+    {
+     "op": "choose",
+     "option": "${sharr}|sharrukin-apply",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "choose",
+     "option": "decline"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${fleet}.rotated",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.rotated",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 13
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    }
+   ]
+  },
+  {
+   "name": "Own Sharrukin loss consumes the original applied event tokens before pending support restart=false",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "round-event-fixtures#roundEventSetup",
+     "args": [
+      "owner:1370"
+     ]
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1021",
+     "zone": "support",
+     "as": "fleet",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:1286",
+     "zone": "support",
+     "as": "target",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1437",
+     "zone": "support",
+     "as": "leader",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:715",
+     "zone": "support",
+     "as": "provider",
+     "set": {
+      "marks": {},
+      "enhancedFactionSeat": "seat-narn"
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.vorlonInfluence",
+     "value": 20
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 13
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].temporaryInfluence",
+     "value": 0
+    },
+    {
+     "op": "invoke",
+     "method": "actionOptions",
+     "args": [
+      "seat-human",
+      false
+     ],
+     "as": "opts"
+    },
+    {
+     "op": "expect",
+     "path": "$opts",
+     "some": {
+      "id": "lead:${leader}:${fleet}"
+     }
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "lead:${leader}:${fleet}",
+     "prefix": "service-action"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:79",
+     "zone": "support",
+     "as": "card"
+    },
+    {
+     "op": "call",
+     "function": "card-behaviors.getBehavior",
+     "args": [
+      "conflict.annex-neutral-world"
+     ],
+     "as": "beh"
+    },
+    {
+     "op": "bind",
+     "path": "$beh.conflict.conflictType",
+     "default": "military",
+     "as": "ctype"
+    },
+    {
+     "op": "bind",
+     "path": "$beh.conflict.multiSide",
+     "default": false,
+     "as": "multi"
+    },
+    {
+     "op": "bind",
+     "path": "$beh.conflict.automaticOpposition",
+     "default": 0,
+     "as": "aopp"
+    },
+    {
+     "op": "invoke",
+     "method": "addConflict",
+     "args": [
+      {
+       "origin": "card",
+       "cardInstanceId": "${card}",
+       "behaviorId": "conflict.annex-neutral-world",
+       "type": "${ctype}",
+       "initiatorSeat": "seat-narn",
+       "war": false,
+       "multiSide": "${multi}",
+       "automaticOpposition": "${aopp}",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "faceDown": false
+      }
+     ],
+     "as": "c"
+    },
+    {
+     "op": "bind",
+     "path": "$c.id",
+     "as": "conflict"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict}].status",
+     "value": "initiated"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict}].targetFactionSeat",
+     "value": "seat-human"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict}].targetFactionSeat",
+     "value": null
+    },
+    {
+     "op": "invoke",
+     "method": "ongoingParticipationFee",
+     "args": [
+      {
+       "$ref": "state.instances.${fleet}"
+      },
+      {
+       "$ref": "state.conflicts[id=${conflict}]"
+      }
+     ],
+     "as": "fee"
+    },
+    {
+     "op": "expect",
+     "path": "$fee",
+     "equals": 3
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1349",
+     "zone": "innerCircle",
+     "as": "sharr",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sharr}.rotated",
+     "value": true
+    },
+    {
+     "op": "invoke",
+     "method": "actionOptions",
+     "args": [
+      "seat-human",
+      false
+     ],
+     "as": "opts"
+    },
+    {
+     "op": "expect",
+     "path": "$opts",
+     "some": {
+      "id": "support:${fleet}:${conflict}"
+     }
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "support:${fleet}:${conflict}",
+     "prefix": "service-action"
+    },
+    {
+     "op": "choose",
+     "option": "${target}"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "card-play-negation"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending",
+     "defined": true
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.options",
+     "some": {
+      "id": "${sharr}|sharrukin-lose"
+     }
+    },
+    {
+     "op": "choose",
+     "option": "${sharr}|sharrukin-lose"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${sharr}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${fleet}.rotated",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.rotated",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "equals": 11
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 11
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    }
+   ]
+  },
+  {
+   "name": "Predestination directing a foreign fleet does not offer the director's Sneak Attack restart=false",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "round-event-fixtures#roundEventSetup",
+     "args": [
+      "owner:1370"
+     ]
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:1286",
+     "zone": "support",
+     "as": "fleet",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1125",
+     "zone": "hand",
+     "as": "pred",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:1523",
+     "zone": "support",
+     "as": "card"
+    },
+    {
+     "op": "call",
+     "function": "card-behaviors.getBehavior",
+     "args": [
+      "conflict.theyre-killing-us"
+     ],
+     "as": "beh"
+    },
+    {
+     "op": "bind",
+     "path": "$beh.conflict.conflictType",
+     "default": "military",
+     "as": "ctype"
+    },
+    {
+     "op": "bind",
+     "path": "$beh.conflict.multiSide",
+     "default": false,
+     "as": "multi"
+    },
+    {
+     "op": "bind",
+     "path": "$beh.conflict.automaticOpposition",
+     "default": 0,
+     "as": "aopp"
+    },
+    {
+     "op": "invoke",
+     "method": "addConflict",
+     "args": [
+      {
+       "origin": "card",
+       "cardInstanceId": "${card}",
+       "behaviorId": "conflict.theyre-killing-us",
+       "type": "${ctype}",
+       "initiatorSeat": "seat-narn",
+       "war": false,
+       "multiSide": "${multi}",
+       "automaticOpposition": "${aopp}",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "faceDown": false
+      }
+     ],
+     "as": "c"
+    },
+    {
+     "op": "bind",
+     "path": "$c.id",
+     "as": "conflict"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict}].status",
+     "value": "initiated"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict}].targetFactionSeat",
+     "value": "seat-human"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict}].initiatorSeat",
+     "value": "seat-human"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict}].targetFactionSeat",
+     "value": null
+    },
+    {
+     "op": "bind",
+     "path": "state.turn",
+     "as": "turn"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict}].initiatedTurn",
+     "value": "${turn}"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict}].initiatingCardTraits",
+     "value": [
+      "Babylon 4."
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "as": "paid"
+    },
+    {
+     "op": "invoke",
+     "method": "actionOptions",
+     "args": [
+      "seat-human",
+      false
+     ],
+     "as": "opts"
+    },
+    {
+     "op": "expect",
+     "path": "$opts",
+     "some": {
+      "id": "play:${pred}"
+     }
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${pred}",
+     "prefix": "service-action"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${fleet}.controllerSeat",
+     "equals": "seat-narn"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${fleet}.rotated",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "hand"
+    },
+    {
+     "op": "expect",
+     "path": "state.roundSneak",
+     "absent": true
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": {
+      "$add": [
+       "${paid}",
+       5
+      ]
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=${conflict}].commitments",
+     "some": {
+      "instanceId": "${fleet}",
+      "role": "support",
+      "seatId": "seat-narn"
+     }
+    }
+   ]
+  },
+  {
+   "name": "Own Sharrukin lose pays only ordinary ability liability after Morden funds the event restart=true",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "round-event-fixtures#roundEventSetup",
+     "args": [
+      "owner:264"
+     ]
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:947",
+     "zone": "innerCircle",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+     "as": "amb"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${amb}.marks.shadow",
+     "value": 5
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1349",
+     "zone": "innerCircle",
+     "as": "sharr",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sharr}.rotated",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 5
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 5
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].temporaryInfluence",
+     "value": 0
+    },
+    {
+     "op": "invoke",
+     "method": "actionOptions",
+     "args": [
+      "seat-human",
+      false
+     ],
+     "as": "opts"
+    },
+    {
+     "op": "expect",
+     "path": "$opts",
+     "some": {
+      "id": "play:${subjectId}"
+     }
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subjectId}",
+     "prefix": "service-action"
+    },
+    {
+     "op": "restart"
+    },
+    {
+     "op": "choose",
+     "option": "5"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "card-play-negation"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending",
+     "defined": true
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.options",
+     "some": {
+      "id": "${sharr}|sharrukin-lose"
+     }
+    },
+    {
+     "op": "restart"
+    },
+    {
+     "op": "invoke",
+     "method": "playNegationOffers",
+     "args": [
+      {
+       "$ref": "state.cardPlayWindow"
+      },
+      "seat-human"
+     ],
+     "as": "offers"
+    },
+    {
+     "op": "expect",
+     "path": "$offers",
+     "some": {
+      "id": "${sharr}|sharrukin-lose"
+     }
+    },
+    {
+     "op": "bind",
+     "path": "state",
+     "as": "before"
+    },
+    {
+     "op": "invoke",
+     "method": "roundNegationRemaining",
+     "args": [
+      {
+       "$ref": "state.cardPlayWindow"
+      },
+      "seat-human",
+      true
+     ],
+     "as": "remaining"
+    },
+    {
+     "op": "expect",
+     "path": "$remaining",
+     "equals": 0
+    },
+    {
+     "op": "expect",
+     "path": "state",
+     "equals": "${before}"
+    },
+    {
+     "op": "restart"
+    },
+    {
+     "op": "choose",
+     "option": "${sharr}|sharrukin-lose"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${sharr}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].reactionShadowUses.$sum:amount",
+     "equals": 5
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "equals": 3
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 3
+    },
+    {
+     "op": "expect",
+     "path": "state.phase",
+     "equals": "action"
+    },
+    {
+     "op": "expect",
+     "path": "state.roundForcedEnd",
+     "absent": true
+    }
+   ]
+  },
+  {
+   "name": "Own Sharrukin apply pays only ordinary ability liability after Morden funds the event restart=true",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "round-event-fixtures#roundEventSetup",
+     "args": [
+      "owner:264"
+     ]
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:947",
+     "zone": "innerCircle",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+     "as": "amb"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${amb}.marks.shadow",
+     "value": 5
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1349",
+     "zone": "innerCircle",
+     "as": "sharr",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sharr}.rotated",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 5
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].temporaryInfluence",
+     "value": 0
+    },
+    {
+     "op": "invoke",
+     "method": "actionOptions",
+     "args": [
+      "seat-human",
+      false
+     ],
+     "as": "opts"
+    },
+    {
+     "op": "expect",
+     "path": "$opts",
+     "some": {
+      "id": "play:${subjectId}"
+     }
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subjectId}",
+     "prefix": "service-action"
+    },
+    {
+     "op": "restart"
+    },
+    {
+     "op": "choose",
+     "option": "5"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "card-play-negation"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending",
+     "defined": true
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.options",
+     "some": {
+      "id": "${sharr}|sharrukin-apply"
+     }
+    },
+    {
+     "op": "restart"
+    },
+    {
+     "op": "invoke",
+     "method": "playNegationOffers",
+     "args": [
+      {
+       "$ref": "state.cardPlayWindow"
+      },
+      "seat-human"
+     ],
+     "as": "offers"
+    },
+    {
+     "op": "expect",
+     "path": "$offers",
+     "some": {
+      "id": "${sharr}|sharrukin-apply"
+     }
+    },
+    {
+     "op": "bind",
+     "path": "state",
+     "as": "before"
+    },
+    {
+     "op": "invoke",
+     "method": "roundNegationRemaining",
+     "args": [
+      {
+       "$ref": "state.cardPlayWindow"
+      },
+      "seat-human",
+      false
+     ],
+     "as": "remaining"
+    },
+    {
+     "op": "expect",
+     "path": "$remaining",
+     "equals": 5
+    },
+    {
+     "op": "expect",
+     "path": "state",
+     "equals": "${before}"
+    },
+    {
+     "op": "restart"
+    },
+    {
+     "op": "choose",
+     "option": "${sharr}|sharrukin-apply"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${sharr}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].reactionShadowUses.$sum:amount",
+     "equals": 5
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "equals": 5
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 5
+    },
+    {
+     "op": "expect",
+     "path": "state.phase",
+     "equals": "action"
+    },
+    {
+     "op": "expect",
+     "path": "state.roundForcedEnd",
+     "absent": true
+    }
+   ]
+  },
+  {
+   "name": "Negation quote keeps restricted applications inside Balance and leaves live budget untouched restart=true",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "round-event-fixtures#roundEventSetup",
+     "args": [
+      "owner:264"
+     ]
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:947",
+     "zone": "innerCircle",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+     "as": "amb"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${amb}.marks.shadow",
+     "value": 5
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1349",
+     "zone": "innerCircle",
+     "as": "sharr",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sharr}.rotated",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 5
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].temporaryInfluence",
+     "value": 0
+    },
+    {
+     "op": "invoke",
+     "method": "actionOptions",
+     "args": [
+      "seat-human",
+      false
+     ],
+     "as": "opts"
+    },
+    {
+     "op": "expect",
+     "path": "$opts",
+     "some": {
+      "id": "play:${subjectId}"
+     }
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subjectId}",
+     "prefix": "service-action"
+    },
+    {
+     "op": "restart"
+    },
+    {
+     "op": "choose",
+     "option": "5"
+    },
+    {
+     "op": "restart"
+    },
+    {
+     "op": "bind",
+     "path": "state.turn",
+     "as": "turn"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].continuityApplication",
+     "value": {
+      "turn": "${turn}",
+      "limit": 5,
+      "applied": 0
+     }
+    },
+    {
+     "op": "bind",
+     "path": "state",
+     "as": "before"
+    },
+    {
+     "op": "invoke",
+     "method": "roundNegationRemaining",
+     "args": [
+      {
+       "$ref": "state.cardPlayWindow"
+      },
+      "seat-human"
+     ],
+     "as": "r1"
+    },
+    {
+     "op": "expect",
+     "path": "$r1",
+     "equals": 0
+    },
+    {
+     "op": "invoke",
+     "method": "roundNegationRemaining",
+     "args": [
+      {
+       "$ref": "state.cardPlayWindow"
+      },
+      "seat-human",
+      true
+     ],
+     "as": "r2"
+    },
+    {
+     "op": "expect",
+     "path": "$r2",
+     "equals": 0
+    },
+    {
+     "op": "expect",
+     "path": "state",
+     "equals": "${before}"
+    }
+   ]
+  },
+  {
+   "name": "Sneak reserves actual Irrelevant leader participation fee before offering target restart=true",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "round-event-fixtures#roundEventSetup",
+     "args": [
+      "owner:1370"
+     ]
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1021",
+     "zone": "support",
+     "as": "fleet",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:1286",
+     "zone": "support",
+     "as": "target",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1437",
+     "zone": "support",
+     "as": "leader",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:715",
+     "zone": "support",
+     "as": "provider",
+     "set": {
+      "marks": {},
+      "enhancedFactionSeat": "seat-narn"
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.vorlonInfluence",
+     "value": 20
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 11
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].temporaryInfluence",
+     "value": 0
+    },
+    {
+     "op": "invoke",
+     "method": "actionOptions",
+     "args": [
+      "seat-human",
+      false
+     ],
+     "as": "opts"
+    },
+    {
+     "op": "expect",
+     "path": "$opts",
+     "some": {
+      "id": "lead:${leader}:${fleet}"
+     }
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "lead:${leader}:${fleet}",
+     "prefix": "service-action"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:79",
+     "zone": "support",
+     "as": "card"
+    },
+    {
+     "op": "call",
+     "function": "card-behaviors.getBehavior",
+     "args": [
+      "conflict.annex-neutral-world"
+     ],
+     "as": "beh"
+    },
+    {
+     "op": "bind",
+     "path": "$beh.conflict.conflictType",
+     "default": "military",
+     "as": "ctype"
+    },
+    {
+     "op": "bind",
+     "path": "$beh.conflict.multiSide",
+     "default": false,
+     "as": "multi"
+    },
+    {
+     "op": "bind",
+     "path": "$beh.conflict.automaticOpposition",
+     "default": 0,
+     "as": "aopp"
+    },
+    {
+     "op": "invoke",
+     "method": "addConflict",
+     "args": [
+      {
+       "origin": "card",
+       "cardInstanceId": "${card}",
+       "behaviorId": "conflict.annex-neutral-world",
+       "type": "${ctype}",
+       "initiatorSeat": "seat-narn",
+       "war": false,
+       "multiSide": "${multi}",
+       "automaticOpposition": "${aopp}",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "faceDown": false
+      }
+     ],
+     "as": "c"
+    },
+    {
+     "op": "bind",
+     "path": "$c.id",
+     "as": "conflict"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict}].status",
+     "value": "initiated"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict}].targetFactionSeat",
+     "value": "seat-human"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict}].targetFactionSeat",
+     "value": null
+    },
+    {
+     "op": "invoke",
+     "method": "ongoingParticipationFee",
+     "args": [
+      {
+       "$ref": "state.instances.${fleet}"
+      },
+      {
+       "$ref": "state.conflicts[id=${conflict}]"
+      }
+     ],
+     "as": "fee"
+    },
+    {
+     "op": "expect",
+     "path": "$fee",
+     "equals": 3
+    },
+    {
+     "op": "restart"
+    },
+    {
+     "op": "invoke",
+     "method": "actionOptions",
+     "args": [
+      "seat-human",
+      false
+     ],
+     "as": "opts"
+    },
+    {
+     "op": "expect",
+     "path": "$opts",
+     "some": {
+      "id": "support:${fleet}:${conflict}"
+     }
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "support:${fleet}:${conflict}",
+     "prefix": "service-action"
+    },
+    {
+     "op": "expect",
+     "path": "state.continuityRuleChoice.kind",
+     "notEquals": "round-sneak"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "hand"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${fleet}.rotated",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.rotated",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 3
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=${conflict}]",
+     "defined": true
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=${conflict}].commitments",
+     "some": {
+      "instanceId": "${fleet}",
+      "role": "support"
+     }
+    }
+   ]
+  },
+  {
+   "name": "Own Sharrukin apply offer cannot consume Sneak parent support reserve restart=true",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "round-event-fixtures#roundEventSetup",
+     "args": [
+      "owner:1370"
+     ]
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1021",
+     "zone": "support",
+     "as": "fleet",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:1286",
+     "zone": "support",
+     "as": "target",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1437",
+     "zone": "support",
+     "as": "leader",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:715",
+     "zone": "support",
+     "as": "provider",
+     "set": {
+      "marks": {},
+      "enhancedFactionSeat": "seat-narn"
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.vorlonInfluence",
+     "value": 20
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 22
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].temporaryInfluence",
+     "value": 0
+    },
+    {
+     "op": "invoke",
+     "method": "actionOptions",
+     "args": [
+      "seat-human",
+      false
+     ],
+     "as": "opts"
+    },
+    {
+     "op": "expect",
+     "path": "$opts",
+     "some": {
+      "id": "lead:${leader}:${fleet}"
+     }
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "lead:${leader}:${fleet}",
+     "prefix": "service-action"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:79",
+     "zone": "support",
+     "as": "card"
+    },
+    {
+     "op": "call",
+     "function": "card-behaviors.getBehavior",
+     "args": [
+      "conflict.annex-neutral-world"
+     ],
+     "as": "beh"
+    },
+    {
+     "op": "bind",
+     "path": "$beh.conflict.conflictType",
+     "default": "military",
+     "as": "ctype"
+    },
+    {
+     "op": "bind",
+     "path": "$beh.conflict.multiSide",
+     "default": false,
+     "as": "multi"
+    },
+    {
+     "op": "bind",
+     "path": "$beh.conflict.automaticOpposition",
+     "default": 0,
+     "as": "aopp"
+    },
+    {
+     "op": "invoke",
+     "method": "addConflict",
+     "args": [
+      {
+       "origin": "card",
+       "cardInstanceId": "${card}",
+       "behaviorId": "conflict.annex-neutral-world",
+       "type": "${ctype}",
+       "initiatorSeat": "seat-narn",
+       "war": false,
+       "multiSide": "${multi}",
+       "automaticOpposition": "${aopp}",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "faceDown": false
+      }
+     ],
+     "as": "c"
+    },
+    {
+     "op": "bind",
+     "path": "$c.id",
+     "as": "conflict"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict}].status",
+     "value": "initiated"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict}].targetFactionSeat",
+     "value": "seat-human"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict}].targetFactionSeat",
+     "value": null
+    },
+    {
+     "op": "invoke",
+     "method": "ongoingParticipationFee",
+     "args": [
+      {
+       "$ref": "state.instances.${fleet}"
+      },
+      {
+       "$ref": "state.conflicts[id=${conflict}]"
+      }
+     ],
+     "as": "fee"
+    },
+    {
+     "op": "expect",
+     "path": "$fee",
+     "equals": 3
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1349",
+     "zone": "innerCircle",
+     "as": "sharr",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sharr}.rotated",
+     "value": true
+    },
+    {
+     "op": "bind",
+     "path": "state.conflicts[-1].id",
+     "as": "lastConflict"
+    },
+    {
+     "op": "invoke",
+     "method": "actionOptions",
+     "args": [
+      "seat-human",
+      false
+     ],
+     "as": "opts"
+    },
+    {
+     "op": "expect",
+     "path": "$opts",
+     "some": {
+      "id": "support:${fleet}:${lastConflict}"
+     }
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "support:${fleet}:${lastConflict}",
+     "prefix": "service-action"
+    },
+    {
+     "op": "restart"
+    },
+    {
+     "op": "choose",
+     "option": "${target}"
+    },
+    {
+     "op": "expect",
+     "path": "state.roundSneak.supportCost",
+     "equals": 3
+    },
+    {
+     "op": "expect",
+     "path": "state.pending",
+     "defined": true
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "card-play-negation"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.options",
+     "none": {
+      "id": "${sharr}|sharrukin-apply"
+     }
+    },
+    {
+     "op": "restart"
+    },
+    {
+     "op": "choose",
+     "option": "${sharr}|sharrukin-apply",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "restart"
+    },
+    {
+     "op": "choose",
+     "option": "decline"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${fleet}.rotated",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.rotated",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 13
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    }
+   ]
+  },
+  {
+   "name": "Own Sharrukin loss consumes the original applied event tokens before pending support restart=true",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "round-event-fixtures#roundEventSetup",
+     "args": [
+      "owner:1370"
+     ]
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1021",
+     "zone": "support",
+     "as": "fleet",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:1286",
+     "zone": "support",
+     "as": "target",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1437",
+     "zone": "support",
+     "as": "leader",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:715",
+     "zone": "support",
+     "as": "provider",
+     "set": {
+      "marks": {},
+      "enhancedFactionSeat": "seat-narn"
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.vorlonInfluence",
+     "value": 20
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 13
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].temporaryInfluence",
+     "value": 0
+    },
+    {
+     "op": "invoke",
+     "method": "actionOptions",
+     "args": [
+      "seat-human",
+      false
+     ],
+     "as": "opts"
+    },
+    {
+     "op": "expect",
+     "path": "$opts",
+     "some": {
+      "id": "lead:${leader}:${fleet}"
+     }
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "lead:${leader}:${fleet}",
+     "prefix": "service-action"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:79",
+     "zone": "support",
+     "as": "card"
+    },
+    {
+     "op": "call",
+     "function": "card-behaviors.getBehavior",
+     "args": [
+      "conflict.annex-neutral-world"
+     ],
+     "as": "beh"
+    },
+    {
+     "op": "bind",
+     "path": "$beh.conflict.conflictType",
+     "default": "military",
+     "as": "ctype"
+    },
+    {
+     "op": "bind",
+     "path": "$beh.conflict.multiSide",
+     "default": false,
+     "as": "multi"
+    },
+    {
+     "op": "bind",
+     "path": "$beh.conflict.automaticOpposition",
+     "default": 0,
+     "as": "aopp"
+    },
+    {
+     "op": "invoke",
+     "method": "addConflict",
+     "args": [
+      {
+       "origin": "card",
+       "cardInstanceId": "${card}",
+       "behaviorId": "conflict.annex-neutral-world",
+       "type": "${ctype}",
+       "initiatorSeat": "seat-narn",
+       "war": false,
+       "multiSide": "${multi}",
+       "automaticOpposition": "${aopp}",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "faceDown": false
+      }
+     ],
+     "as": "c"
+    },
+    {
+     "op": "bind",
+     "path": "$c.id",
+     "as": "conflict"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict}].status",
+     "value": "initiated"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict}].targetFactionSeat",
+     "value": "seat-human"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict}].targetFactionSeat",
+     "value": null
+    },
+    {
+     "op": "invoke",
+     "method": "ongoingParticipationFee",
+     "args": [
+      {
+       "$ref": "state.instances.${fleet}"
+      },
+      {
+       "$ref": "state.conflicts[id=${conflict}]"
+      }
+     ],
+     "as": "fee"
+    },
+    {
+     "op": "expect",
+     "path": "$fee",
+     "equals": 3
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1349",
+     "zone": "innerCircle",
+     "as": "sharr",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sharr}.rotated",
+     "value": true
+    },
+    {
+     "op": "invoke",
+     "method": "actionOptions",
+     "args": [
+      "seat-human",
+      false
+     ],
+     "as": "opts"
+    },
+    {
+     "op": "expect",
+     "path": "$opts",
+     "some": {
+      "id": "support:${fleet}:${conflict}"
+     }
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "support:${fleet}:${conflict}",
+     "prefix": "service-action"
+    },
+    {
+     "op": "restart"
+    },
+    {
+     "op": "choose",
+     "option": "${target}"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "card-play-negation"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending",
+     "defined": true
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.options",
+     "some": {
+      "id": "${sharr}|sharrukin-lose"
+     }
+    },
+    {
+     "op": "restart"
+    },
+    {
+     "op": "choose",
+     "option": "${sharr}|sharrukin-lose"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${sharr}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${fleet}.rotated",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.rotated",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "equals": 11
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 11
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    }
+   ]
+  },
+  {
+   "name": "Predestination directing a foreign fleet does not offer the director's Sneak Attack restart=true",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "round-event-fixtures#roundEventSetup",
+     "args": [
+      "owner:1370"
+     ]
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:1286",
+     "zone": "support",
+     "as": "fleet",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1125",
+     "zone": "hand",
+     "as": "pred",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:1523",
+     "zone": "support",
+     "as": "card"
+    },
+    {
+     "op": "call",
+     "function": "card-behaviors.getBehavior",
+     "args": [
+      "conflict.theyre-killing-us"
+     ],
+     "as": "beh"
+    },
+    {
+     "op": "bind",
+     "path": "$beh.conflict.conflictType",
+     "default": "military",
+     "as": "ctype"
+    },
+    {
+     "op": "bind",
+     "path": "$beh.conflict.multiSide",
+     "default": false,
+     "as": "multi"
+    },
+    {
+     "op": "bind",
+     "path": "$beh.conflict.automaticOpposition",
+     "default": 0,
+     "as": "aopp"
+    },
+    {
+     "op": "invoke",
+     "method": "addConflict",
+     "args": [
+      {
+       "origin": "card",
+       "cardInstanceId": "${card}",
+       "behaviorId": "conflict.theyre-killing-us",
+       "type": "${ctype}",
+       "initiatorSeat": "seat-narn",
+       "war": false,
+       "multiSide": "${multi}",
+       "automaticOpposition": "${aopp}",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "faceDown": false
+      }
+     ],
+     "as": "c"
+    },
+    {
+     "op": "bind",
+     "path": "$c.id",
+     "as": "conflict"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict}].status",
+     "value": "initiated"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict}].targetFactionSeat",
+     "value": "seat-human"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict}].initiatorSeat",
+     "value": "seat-human"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict}].targetFactionSeat",
+     "value": null
+    },
+    {
+     "op": "bind",
+     "path": "state.turn",
+     "as": "turn"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict}].initiatedTurn",
+     "value": "${turn}"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict}].initiatingCardTraits",
+     "value": [
+      "Babylon 4."
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "as": "paid"
+    },
+    {
+     "op": "invoke",
+     "method": "actionOptions",
+     "args": [
+      "seat-human",
+      false
+     ],
+     "as": "opts"
+    },
+    {
+     "op": "expect",
+     "path": "$opts",
+     "some": {
+      "id": "play:${pred}"
+     }
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${pred}",
+     "prefix": "service-action"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${fleet}.controllerSeat",
+     "equals": "seat-narn"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${fleet}.rotated",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "hand"
+    },
+    {
+     "op": "expect",
+     "path": "state.roundSneak",
+     "absent": true
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": {
+      "$add": [
+       "${paid}",
+       5
+      ]
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=${conflict}].commitments",
+     "some": {
+      "instanceId": "${fleet}",
+      "role": "support",
+      "seatId": "seat-narn"
+     }
+    }
+   ]
+  }
+ ]
+}

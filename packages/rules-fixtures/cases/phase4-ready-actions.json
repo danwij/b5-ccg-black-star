@@ -2519,18 +2519,39 @@
           "path": "view.seat-narn"
         },
         {
+          "op": "bind",
+          "as": "snapRun",
+          "value": {
+            "state": "${expState}",
+            "view": "${expView}"
+          }
+        },
+        {
           "op": "restore",
           "name": "saved"
         },
         {
-          "op": "expect",
-          "path": "state",
-          "equals": "${expState}"
+          "op": "bind",
+          "as": "expStateAgain",
+          "path": "state"
+        },
+        {
+          "op": "bind",
+          "as": "expViewAgain",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "snapRunAgain",
+          "value": {
+            "state": "${expStateAgain}",
+            "view": "${expViewAgain}"
+          }
         },
         {
           "op": "expect",
-          "path": "view.seat-narn",
-          "equals": "${expView}"
+          "path": "$snapRunAgain",
+          "equals": "${snapRun}"
         }
       ]
     },
@@ -2569,18 +2590,39 @@
           "path": "view.seat-narn"
         },
         {
+          "op": "bind",
+          "as": "snapRun",
+          "value": {
+            "state": "${expState}",
+            "view": "${expView}"
+          }
+        },
+        {
           "op": "restore",
           "name": "saved"
         },
         {
-          "op": "expect",
-          "path": "state",
-          "equals": "${expState}"
+          "op": "bind",
+          "as": "expStateAgain",
+          "path": "state"
+        },
+        {
+          "op": "bind",
+          "as": "expViewAgain",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "snapRunAgain",
+          "value": {
+            "state": "${expStateAgain}",
+            "view": "${expViewAgain}"
+          }
         },
         {
           "op": "expect",
-          "path": "view.seat-narn",
-          "equals": "${expView}"
+          "path": "$snapRunAgain",
+          "equals": "${snapRun}"
         }
       ]
     },
@@ -2619,18 +2661,39 @@
           "path": "view.seat-narn"
         },
         {
+          "op": "bind",
+          "as": "snapRun",
+          "value": {
+            "state": "${expState}",
+            "view": "${expView}"
+          }
+        },
+        {
           "op": "restore",
           "name": "saved"
         },
         {
-          "op": "expect",
-          "path": "state",
-          "equals": "${expState}"
+          "op": "bind",
+          "as": "expStateAgain",
+          "path": "state"
+        },
+        {
+          "op": "bind",
+          "as": "expViewAgain",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "snapRunAgain",
+          "value": {
+            "state": "${expStateAgain}",
+            "view": "${expViewAgain}"
+          }
         },
         {
           "op": "expect",
-          "path": "view.seat-narn",
-          "equals": "${expView}"
+          "path": "$snapRunAgain",
+          "equals": "${snapRun}"
         }
       ]
     },
@@ -2669,18 +2732,39 @@
           "path": "view.seat-narn"
         },
         {
+          "op": "bind",
+          "as": "snapRun",
+          "value": {
+            "state": "${expState}",
+            "view": "${expView}"
+          }
+        },
+        {
           "op": "restore",
           "name": "saved"
         },
         {
-          "op": "expect",
-          "path": "state",
-          "equals": "${expState}"
+          "op": "bind",
+          "as": "expStateAgain",
+          "path": "state"
+        },
+        {
+          "op": "bind",
+          "as": "expViewAgain",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "snapRunAgain",
+          "value": {
+            "state": "${expStateAgain}",
+            "view": "${expViewAgain}"
+          }
         },
         {
           "op": "expect",
-          "path": "view.seat-narn",
-          "equals": "${expView}"
+          "path": "$snapRunAgain",
+          "equals": "${snapRun}"
         }
       ]
     },
@@ -2719,18 +2803,39 @@
           "path": "view.seat-narn"
         },
         {
+          "op": "bind",
+          "as": "snapRun",
+          "value": {
+            "state": "${expState}",
+            "view": "${expView}"
+          }
+        },
+        {
           "op": "restore",
           "name": "saved"
         },
         {
-          "op": "expect",
-          "path": "state",
-          "equals": "${expState}"
+          "op": "bind",
+          "as": "expStateAgain",
+          "path": "state"
+        },
+        {
+          "op": "bind",
+          "as": "expViewAgain",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "snapRunAgain",
+          "value": {
+            "state": "${expStateAgain}",
+            "view": "${expViewAgain}"
+          }
         },
         {
           "op": "expect",
-          "path": "view.seat-narn",
-          "equals": "${expView}"
+          "path": "$snapRunAgain",
+          "equals": "${snapRun}"
         }
       ]
     },
@@ -4864,6 +4969,15 @@
           "path": "view.seat-narn"
         },
         {
+          "op": "bind",
+          "as": "snapRun",
+          "value": {
+            "state": "${expState}",
+            "human": "${expHuman}",
+            "narn": "${expNarn}"
+          }
+        },
+        {
           "op": "restore",
           "name": "saved"
         },
@@ -4874,19 +4988,33 @@
           "commandId": "ready-replay-pay"
         },
         {
-          "op": "expect",
-          "path": "state",
-          "equals": "${expState}"
+          "op": "bind",
+          "as": "expStateAgain",
+          "path": "state"
+        },
+        {
+          "op": "bind",
+          "as": "expHumanAgain",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "expNarnAgain",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "snapRunAgain",
+          "value": {
+            "state": "${expStateAgain}",
+            "human": "${expHumanAgain}",
+            "narn": "${expNarnAgain}"
+          }
         },
         {
           "op": "expect",
-          "path": "view.seat-human",
-          "equals": "${expHuman}"
-        },
-        {
-          "op": "expect",
-          "path": "view.seat-narn",
-          "equals": "${expNarn}"
+          "path": "$snapRunAgain",
+          "equals": "${snapRun}"
         }
       ]
     },
@@ -5035,6 +5163,14 @@
           "path": "view.seat-narn"
         },
         {
+          "op": "bind",
+          "as": "snapRun",
+          "value": {
+            "state": "${expState}",
+            "view": "${expView}"
+          }
+        },
+        {
           "op": "restore",
           "name": "saved"
         },
@@ -5065,14 +5201,27 @@
           ]
         },
         {
-          "op": "expect",
-          "path": "state",
-          "equals": "${expState}"
+          "op": "bind",
+          "as": "expStateAgain",
+          "path": "state"
+        },
+        {
+          "op": "bind",
+          "as": "expViewAgain",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "snapRunAgain",
+          "value": {
+            "state": "${expStateAgain}",
+            "view": "${expViewAgain}"
+          }
         },
         {
           "op": "expect",
-          "path": "view.seat-narn",
-          "equals": "${expView}"
+          "path": "$snapRunAgain",
+          "equals": "${snapRun}"
         }
       ]
     },
@@ -5235,6 +5384,14 @@
           "path": "view.seat-narn"
         },
         {
+          "op": "bind",
+          "as": "snapRun",
+          "value": {
+            "state": "${expState}",
+            "view": "${expView}"
+          }
+        },
+        {
           "op": "restore",
           "name": "saved"
         },
@@ -5255,14 +5412,27 @@
           "lessThan": 3
         },
         {
-          "op": "expect",
-          "path": "state",
-          "equals": "${expState}"
+          "op": "bind",
+          "as": "expStateAgain",
+          "path": "state"
+        },
+        {
+          "op": "bind",
+          "as": "expViewAgain",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "snapRunAgain",
+          "value": {
+            "state": "${expStateAgain}",
+            "view": "${expViewAgain}"
+          }
         },
         {
           "op": "expect",
-          "path": "view.seat-narn",
-          "equals": "${expView}"
+          "path": "$snapRunAgain",
+          "equals": "${snapRun}"
         }
       ]
     },

@@ -2601,6 +2601,11 @@
     {
      "op": "expect",
      "path": "state.pending.options",
+     "defined": true
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.options",
      "none": {
       "id": "${nAmb}"
      }

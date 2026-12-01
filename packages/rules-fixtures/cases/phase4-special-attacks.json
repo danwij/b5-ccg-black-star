@@ -477,6 +477,15 @@
           "path": "view.seat-narn"
         },
         {
+          "op": "bind",
+          "as": "snapRun",
+          "value": {
+            "state": "${after1}",
+            "human": "${h1}",
+            "narn": "${n1}"
+          }
+        },
+        {
           "op": "restore",
           "name": "saved"
         },
@@ -487,19 +496,33 @@
           "commandId": "special-replay-special-saved-menu"
         },
         {
-          "op": "expect",
-          "path": "state",
-          "equals": "${after1}"
+          "op": "bind",
+          "as": "after1Again",
+          "path": "state"
+        },
+        {
+          "op": "bind",
+          "as": "h1Again",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "n1Again",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "snapRunAgain",
+          "value": {
+            "state": "${after1Again}",
+            "human": "${h1Again}",
+            "narn": "${n1Again}"
+          }
         },
         {
           "op": "expect",
-          "path": "view.seat-human",
-          "equals": "${h1}"
-        },
-        {
-          "op": "expect",
-          "path": "view.seat-narn",
-          "equals": "${n1}"
+          "path": "$snapRunAgain",
+          "equals": "${snapRun}"
         }
       ]
     },
@@ -978,6 +1001,15 @@
           "path": "view.seat-narn"
         },
         {
+          "op": "bind",
+          "as": "snapRun",
+          "value": {
+            "state": "${after1}",
+            "human": "${h1}",
+            "narn": "${n1}"
+          }
+        },
+        {
           "op": "restore",
           "name": "saved"
         },
@@ -988,19 +1020,33 @@
           "commandId": "special-replay-special-saved-menu"
         },
         {
-          "op": "expect",
-          "path": "state",
-          "equals": "${after1}"
+          "op": "bind",
+          "as": "after1Again",
+          "path": "state"
+        },
+        {
+          "op": "bind",
+          "as": "h1Again",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "n1Again",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "snapRunAgain",
+          "value": {
+            "state": "${after1Again}",
+            "human": "${h1Again}",
+            "narn": "${n1Again}"
+          }
         },
         {
           "op": "expect",
-          "path": "view.seat-human",
-          "equals": "${h1}"
-        },
-        {
-          "op": "expect",
-          "path": "view.seat-narn",
-          "equals": "${n1}"
+          "path": "$snapRunAgain",
+          "equals": "${snapRun}"
         }
       ]
     },
@@ -1495,6 +1541,15 @@
           "path": "view.seat-narn"
         },
         {
+          "op": "bind",
+          "as": "snapRun",
+          "value": {
+            "state": "${after1}",
+            "human": "${h1}",
+            "narn": "${n1}"
+          }
+        },
+        {
           "op": "restore",
           "name": "saved"
         },
@@ -1511,19 +1566,33 @@
           "commandId": "special-replay-dec-14-281"
         },
         {
-          "op": "expect",
-          "path": "state",
-          "equals": "${after1}"
+          "op": "bind",
+          "as": "after1Again",
+          "path": "state"
+        },
+        {
+          "op": "bind",
+          "as": "h1Again",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "n1Again",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "snapRunAgain",
+          "value": {
+            "state": "${after1Again}",
+            "human": "${h1Again}",
+            "narn": "${n1Again}"
+          }
         },
         {
           "op": "expect",
-          "path": "view.seat-human",
-          "equals": "${h1}"
-        },
-        {
-          "op": "expect",
-          "path": "view.seat-narn",
-          "equals": "${n1}"
+          "path": "$snapRunAgain",
+          "equals": "${snapRun}"
         }
       ]
     },
@@ -2007,6 +2076,15 @@
           "path": "view.seat-narn"
         },
         {
+          "op": "bind",
+          "as": "snapRun",
+          "value": {
+            "state": "${after1}",
+            "human": "${h1}",
+            "narn": "${n1}"
+          }
+        },
+        {
           "op": "restore",
           "name": "saved"
         },
@@ -2017,19 +2095,33 @@
           "commandId": "special-replay-special-saved-menu"
         },
         {
-          "op": "expect",
-          "path": "state",
-          "equals": "${after1}"
+          "op": "bind",
+          "as": "after1Again",
+          "path": "state"
+        },
+        {
+          "op": "bind",
+          "as": "h1Again",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "n1Again",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "snapRunAgain",
+          "value": {
+            "state": "${after1Again}",
+            "human": "${h1Again}",
+            "narn": "${n1Again}"
+          }
         },
         {
           "op": "expect",
-          "path": "view.seat-human",
-          "equals": "${h1}"
-        },
-        {
-          "op": "expect",
-          "path": "view.seat-narn",
-          "equals": "${n1}"
+          "path": "$snapRunAgain",
+          "equals": "${snapRun}"
         }
       ]
     },
@@ -2519,6 +2611,15 @@
           "path": "view.seat-narn"
         },
         {
+          "op": "bind",
+          "as": "snapRun",
+          "value": {
+            "state": "${after1}",
+            "human": "${h1}",
+            "narn": "${n1}"
+          }
+        },
+        {
           "op": "restore",
           "name": "saved"
         },
@@ -2535,19 +2636,33 @@
           "commandId": "special-replay-dec-13-275"
         },
         {
-          "op": "expect",
-          "path": "state",
-          "equals": "${after1}"
+          "op": "bind",
+          "as": "after1Again",
+          "path": "state"
+        },
+        {
+          "op": "bind",
+          "as": "h1Again",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "n1Again",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "snapRunAgain",
+          "value": {
+            "state": "${after1Again}",
+            "human": "${h1Again}",
+            "narn": "${n1Again}"
+          }
         },
         {
           "op": "expect",
-          "path": "view.seat-human",
-          "equals": "${h1}"
-        },
-        {
-          "op": "expect",
-          "path": "view.seat-narn",
-          "equals": "${n1}"
+          "path": "$snapRunAgain",
+          "equals": "${snapRun}"
         }
       ]
     },

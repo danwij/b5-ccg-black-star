@@ -1,0 +1,6836 @@
+{
+ "schema": "b5.engine-case.v1",
+ "source": "packages/rules-fixtures/src/threshold-query-scope.test.ts",
+ "tests": [
+  {
+   "name": "short-lived threshold and pressure query scopes > preserves milestone state and war bookkeeping: ordinary",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "save",
+     "name": "before"
+    },
+    {
+     "op": "set",
+     "path": "state.babylon5Influence",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.shadowInfluence",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.shadowWar",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.shadowWarHasBegun",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.shadowVorlonInfluenceLocked",
+     "value": false
+    },
+    {
+     "op": "push",
+     "path": "state.relations",
+     "value": {
+      "id": "test-war",
+      "kind": "war",
+      "parties": [
+       "seat-human",
+       "seat-narn"
+      ]
+     }
+    },
+    {
+     "op": "restart",
+     "as": "reference"
+    },
+    {
+     "op": "bind",
+     "path": "state.turn",
+     "as": "turn"
+    },
+    {
+     "op": "set",
+     "path": "state.warObservedTurn",
+     "value": "${turn}"
+    },
+    {
+     "op": "bind",
+     "path": "state",
+     "as": "referenceA"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "invoke",
+     "method": "recordBabylonMilestone"
+    },
+    {
+     "op": "expect",
+     "path": "state",
+     "equals": "${referenceA}"
+    },
+    {
+     "op": "use",
+     "engine": "reference"
+    },
+    {
+     "op": "bind",
+     "path": "state",
+     "as": "referenceB"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "invoke",
+     "method": "checkShadowWarThreshold"
+    },
+    {
+     "op": "expect",
+     "path": "state",
+     "equals": "${referenceB}"
+    },
+    {
+     "op": "restore",
+     "name": "before"
+    },
+    {
+     "op": "save",
+     "name": "before"
+    },
+    {
+     "op": "set",
+     "path": "state.babylon5Influence",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.shadowInfluence",
+     "value": 19
+    },
+    {
+     "op": "set",
+     "path": "state.shadowWar",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.shadowWarHasBegun",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.shadowVorlonInfluenceLocked",
+     "value": false
+    },
+    {
+     "op": "push",
+     "path": "state.relations",
+     "value": {
+      "id": "test-war",
+      "kind": "war",
+      "parties": [
+       "seat-human",
+       "seat-narn"
+      ]
+     }
+    },
+    {
+     "op": "restart",
+     "as": "reference"
+    },
+    {
+     "op": "bind",
+     "path": "state.turn",
+     "as": "turn"
+    },
+    {
+     "op": "set",
+     "path": "state.warObservedTurn",
+     "value": "${turn}"
+    },
+    {
+     "op": "bind",
+     "path": "state",
+     "as": "referenceA"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "invoke",
+     "method": "recordBabylonMilestone"
+    },
+    {
+     "op": "expect",
+     "path": "state",
+     "equals": "${referenceA}"
+    },
+    {
+     "op": "use",
+     "engine": "reference"
+    },
+    {
+     "op": "bind",
+     "path": "state",
+     "as": "referenceB"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "invoke",
+     "method": "checkShadowWarThreshold"
+    },
+    {
+     "op": "expect",
+     "path": "state",
+     "equals": "${referenceB}"
+    },
+    {
+     "op": "restore",
+     "name": "before"
+    },
+    {
+     "op": "save",
+     "name": "before"
+    },
+    {
+     "op": "set",
+     "path": "state.babylon5Influence",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.shadowInfluence",
+     "value": 20
+    },
+    {
+     "op": "set",
+     "path": "state.shadowWar",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.shadowWarHasBegun",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.shadowVorlonInfluenceLocked",
+     "value": false
+    },
+    {
+     "op": "push",
+     "path": "state.relations",
+     "value": {
+      "id": "test-war",
+      "kind": "war",
+      "parties": [
+       "seat-human",
+       "seat-narn"
+      ]
+     }
+    },
+    {
+     "op": "restart",
+     "as": "reference"
+    },
+    {
+     "op": "bind",
+     "path": "state.turn",
+     "as": "turn"
+    },
+    {
+     "op": "set",
+     "path": "state.warObservedTurn",
+     "value": "${turn}"
+    },
+    {
+     "op": "bind",
+     "path": "state",
+     "as": "referenceA"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "invoke",
+     "method": "recordBabylonMilestone"
+    },
+    {
+     "op": "expect",
+     "path": "state",
+     "equals": "${referenceA}"
+    },
+    {
+     "op": "use",
+     "engine": "reference"
+    },
+    {
+     "op": "set",
+     "path": "state.shadowWar",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.shadowWarHasBegun",
+     "value": true
+    },
+    {
+     "op": "invoke",
+     "method": "log",
+     "args": [
+      "public",
+      "The Shadow War begins."
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state",
+     "as": "referenceB"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "invoke",
+     "method": "checkShadowWarThreshold"
+    },
+    {
+     "op": "expect",
+     "path": "state",
+     "equals": "${referenceB}"
+    },
+    {
+     "op": "restore",
+     "name": "before"
+    },
+    {
+     "op": "save",
+     "name": "before"
+    },
+    {
+     "op": "set",
+     "path": "state.babylon5Influence",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.shadowInfluence",
+     "value": 21
+    },
+    {
+     "op": "set",
+     "path": "state.shadowWar",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.shadowWarHasBegun",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.shadowVorlonInfluenceLocked",
+     "value": false
+    },
+    {
+     "op": "push",
+     "path": "state.relations",
+     "value": {
+      "id": "test-war",
+      "kind": "war",
+      "parties": [
+       "seat-human",
+       "seat-narn"
+      ]
+     }
+    },
+    {
+     "op": "restart",
+     "as": "reference"
+    },
+    {
+     "op": "bind",
+     "path": "state.turn",
+     "as": "turn"
+    },
+    {
+     "op": "set",
+     "path": "state.warObservedTurn",
+     "value": "${turn}"
+    },
+    {
+     "op": "bind",
+     "path": "state",
+     "as": "referenceA"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "invoke",
+     "method": "recordBabylonMilestone"
+    },
+    {
+     "op": "expect",
+     "path": "state",
+     "equals": "${referenceA}"
+    },
+    {
+     "op": "use",
+     "engine": "reference"
+    },
+    {
+     "op": "set",
+     "path": "state.shadowWar",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.shadowWarHasBegun",
+     "value": true
+    },
+    {
+     "op": "invoke",
+     "method": "log",
+     "args": [
+      "public",
+      "The Shadow War begins."
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state",
+     "as": "referenceB"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "invoke",
+     "method": "checkShadowWarThreshold"
+    },
+    {
+     "op": "expect",
+     "path": "state",
+     "equals": "${referenceB}"
+    },
+    {
+     "op": "restore",
+     "name": "before"
+    },
+    {
+     "op": "save",
+     "name": "before"
+    },
+    {
+     "op": "set",
+     "path": "state.babylon5Influence",
+     "value": 19
+    },
+    {
+     "op": "set",
+     "path": "state.shadowInfluence",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.shadowWar",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.shadowWarHasBegun",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.shadowVorlonInfluenceLocked",
+     "value": false
+    },
+    {
+     "op": "push",
+     "path": "state.relations",
+     "value": {
+      "id": "test-war",
+      "kind": "war",
+      "parties": [
+       "seat-human",
+       "seat-narn"
+      ]
+     }
+    },
+    {
+     "op": "restart",
+     "as": "reference"
+    },
+    {
+     "op": "bind",
+     "path": "state.turn",
+     "as": "turn"
+    },
+    {
+     "op": "set",
+     "path": "state.warObservedTurn",
+     "value": "${turn}"
+    },
+    {
+     "op": "bind",
+     "path": "state",
+     "as": "referenceA"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "invoke",
+     "method": "recordBabylonMilestone"
+    },
+    {
+     "op": "expect",
+     "path": "state",
+     "equals": "${referenceA}"
+    },
+    {
+     "op": "use",
+     "engine": "reference"
+    },
+    {
+     "op": "bind",
+     "path": "state",
+     "as": "referenceB"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "invoke",
+     "method": "checkShadowWarThreshold"
+    },
+    {
+     "op": "expect",
+     "path": "state",
+     "equals": "${referenceB}"
+    },
+    {
+     "op": "restore",
+     "name": "before"
+    },
+    {
+     "op": "save",
+     "name": "before"
+    },
+    {
+     "op": "set",
+     "path": "state.babylon5Influence",
+     "value": 19
+    },
+    {
+     "op": "set",
+     "path": "state.shadowInfluence",
+     "value": 19
+    },
+    {
+     "op": "set",
+     "path": "state.shadowWar",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.shadowWarHasBegun",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.shadowVorlonInfluenceLocked",
+     "value": false
+    },
+    {
+     "op": "push",
+     "path": "state.relations",
+     "value": {
+      "id": "test-war",
+      "kind": "war",
+      "parties": [
+       "seat-human",
+       "seat-narn"
+      ]
+     }
+    },
+    {
+     "op": "restart",
+     "as": "reference"
+    },
+    {
+     "op": "bind",
+     "path": "state.turn",
+     "as": "turn"
+    },
+    {
+     "op": "set",
+     "path": "state.warObservedTurn",
+     "value": "${turn}"
+    },
+    {
+     "op": "bind",
+     "path": "state",
+     "as": "referenceA"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "invoke",
+     "method": "recordBabylonMilestone"
+    },
+    {
+     "op": "expect",
+     "path": "state",
+     "equals": "${referenceA}"
+    },
+    {
+     "op": "use",
+     "engine": "reference"
+    },
+    {
+     "op": "bind",
+     "path": "state",
+     "as": "referenceB"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "invoke",
+     "method": "checkShadowWarThreshold"
+    },
+    {
+     "op": "expect",
+     "path": "state",
+     "equals": "${referenceB}"
+    },
+    {
+     "op": "restore",
+     "name": "before"
+    },
+    {
+     "op": "save",
+     "name": "before"
+    },
+    {
+     "op": "set",
+     "path": "state.babylon5Influence",
+     "value": 19
+    },
+    {
+     "op": "set",
+     "path": "state.shadowInfluence",
+     "value": 20
+    },
+    {
+     "op": "set",
+     "path": "state.shadowWar",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.shadowWarHasBegun",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.shadowVorlonInfluenceLocked",
+     "value": false
+    },
+    {
+     "op": "push",
+     "path": "state.relations",
+     "value": {
+      "id": "test-war",
+      "kind": "war",
+      "parties": [
+       "seat-human",
+       "seat-narn"
+      ]
+     }
+    },
+    {
+     "op": "restart",
+     "as": "reference"
+    },
+    {
+     "op": "bind",
+     "path": "state.turn",
+     "as": "turn"
+    },
+    {
+     "op": "set",
+     "path": "state.warObservedTurn",
+     "value": "${turn}"
+    },
+    {
+     "op": "bind",
+     "path": "state",
+     "as": "referenceA"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "invoke",
+     "method": "recordBabylonMilestone"
+    },
+    {
+     "op": "expect",
+     "path": "state",
+     "equals": "${referenceA}"
+    },
+    {
+     "op": "use",
+     "engine": "reference"
+    },
+    {
+     "op": "set",
+     "path": "state.shadowWar",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.shadowWarHasBegun",
+     "value": true
+    },
+    {
+     "op": "invoke",
+     "method": "log",
+     "args": [
+      "public",
+      "The Shadow War begins."
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state",
+     "as": "referenceB"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "invoke",
+     "method": "checkShadowWarThreshold"
+    },
+    {
+     "op": "expect",
+     "path": "state",
+     "equals": "${referenceB}"
+    },
+    {
+     "op": "restore",
+     "name": "before"
+    },
+    {
+     "op": "save",
+     "name": "before"
+    },
+    {
+     "op": "set",
+     "path": "state.babylon5Influence",
+     "value": 19
+    },
+    {
+     "op": "set",
+     "path": "state.shadowInfluence",
+     "value": 21
+    },
+    {
+     "op": "set",
+     "path": "state.shadowWar",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.shadowWarHasBegun",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.shadowVorlonInfluenceLocked",
+     "value": false
+    },
+    {
+     "op": "push",
+     "path": "state.relations",
+     "value": {
+      "id": "test-war",
+      "kind": "war",
+      "parties": [
+       "seat-human",
+       "seat-narn"
+      ]
+     }
+    },
+    {
+     "op": "restart",
+     "as": "reference"
+    },
+    {
+     "op": "bind",
+     "path": "state.turn",
+     "as": "turn"
+    },
+    {
+     "op": "set",
+     "path": "state.warObservedTurn",
+     "value": "${turn}"
+    },
+    {
+     "op": "bind",
+     "path": "state",
+     "as": "referenceA"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "invoke",
+     "method": "recordBabylonMilestone"
+    },
+    {
+     "op": "expect",
+     "path": "state",
+     "equals": "${referenceA}"
+    },
+    {
+     "op": "use",
+     "engine": "reference"
+    },
+    {
+     "op": "set",
+     "path": "state.shadowWar",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.shadowWarHasBegun",
+     "value": true
+    },
+    {
+     "op": "invoke",
+     "method": "log",
+     "args": [
+      "public",
+      "The Shadow War begins."
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state",
+     "as": "referenceB"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "invoke",
+     "method": "checkShadowWarThreshold"
+    },
+    {
+     "op": "expect",
+     "path": "state",
+     "equals": "${referenceB}"
+    },
+    {
+     "op": "restore",
+     "name": "before"
+    },
+    {
+     "op": "save",
+     "name": "before"
+    },
+    {
+     "op": "set",
+     "path": "state.babylon5Influence",
+     "value": 20
+    },
+    {
+     "op": "set",
+     "path": "state.shadowInfluence",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.shadowWar",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.shadowWarHasBegun",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.shadowVorlonInfluenceLocked",
+     "value": false
+    },
+    {
+     "op": "push",
+     "path": "state.relations",
+     "value": {
+      "id": "test-war",
+      "kind": "war",
+      "parties": [
+       "seat-human",
+       "seat-narn"
+      ]
+     }
+    },
+    {
+     "op": "restart",
+     "as": "reference"
+    },
+    {
+     "op": "bind",
+     "path": "state.turn",
+     "as": "turn"
+    },
+    {
+     "op": "set",
+     "path": "state.warObservedTurn",
+     "value": "${turn}"
+    },
+    {
+     "op": "set",
+     "path": "state.babylonReachedTwentyBeforeShadowWar",
+     "value": true
+    },
+    {
+     "op": "bind",
+     "path": "state",
+     "as": "referenceA"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "invoke",
+     "method": "recordBabylonMilestone"
+    },
+    {
+     "op": "expect",
+     "path": "state",
+     "equals": "${referenceA}"
+    },
+    {
+     "op": "use",
+     "engine": "reference"
+    },
+    {
+     "op": "bind",
+     "path": "state",
+     "as": "referenceB"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "invoke",
+     "method": "checkShadowWarThreshold"
+    },
+    {
+     "op": "expect",
+     "path": "state",
+     "equals": "${referenceB}"
+    },
+    {
+     "op": "restore",
+     "name": "before"
+    },
+    {
+     "op": "save",
+     "name": "before"
+    },
+    {
+     "op": "set",
+     "path": "state.babylon5Influence",
+     "value": 20
+    },
+    {
+     "op": "set",
+     "path": "state.shadowInfluence",
+     "value": 19
+    },
+    {
+     "op": "set",
+     "path": "state.shadowWar",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.shadowWarHasBegun",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.shadowVorlonInfluenceLocked",
+     "value": false
+    },
+    {
+     "op": "push",
+     "path": "state.relations",
+     "value": {
+      "id": "test-war",
+      "kind": "war",
+      "parties": [
+       "seat-human",
+       "seat-narn"
+      ]
+     }
+    },
+    {
+     "op": "restart",
+     "as": "reference"
+    },
+    {
+     "op": "bind",
+     "path": "state.turn",
+     "as": "turn"
+    },
+    {
+     "op": "set",
+     "path": "state.warObservedTurn",
+     "value": "${turn}"
+    },
+    {
+     "op": "set",
+     "path": "state.babylonReachedTwentyBeforeShadowWar",
+     "value": true
+    },
+    {
+     "op": "bind",
+     "path": "state",
+     "as": "referenceA"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "invoke",
+     "method": "recordBabylonMilestone"
+    },
+    {
+     "op": "expect",
+     "path": "state",
+     "equals": "${referenceA}"
+    },
+    {
+     "op": "use",
+     "engine": "reference"
+    },
+    {
+     "op": "bind",
+     "path": "state",
+     "as": "referenceB"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "invoke",
+     "method": "checkShadowWarThreshold"
+    },
+    {
+     "op": "expect",
+     "path": "state",
+     "equals": "${referenceB}"
+    },
+    {
+     "op": "restore",
+     "name": "before"
+    },
+    {
+     "op": "save",
+     "name": "before"
+    },
+    {
+     "op": "set",
+     "path": "state.babylon5Influence",
+     "value": 20
+    },
+    {
+     "op": "set",
+     "path": "state.shadowInfluence",
+     "value": 20
+    },
+    {
+     "op": "set",
+     "path": "state.shadowWar",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.shadowWarHasBegun",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.shadowVorlonInfluenceLocked",
+     "value": false
+    },
+    {
+     "op": "push",
+     "path": "state.relations",
+     "value": {
+      "id": "test-war",
+      "kind": "war",
+      "parties": [
+       "seat-human",
+       "seat-narn"
+      ]
+     }
+    },
+    {
+     "op": "restart",
+     "as": "reference"
+    },
+    {
+     "op": "bind",
+     "path": "state.turn",
+     "as": "turn"
+    },
+    {
+     "op": "set",
+     "path": "state.warObservedTurn",
+     "value": "${turn}"
+    },
+    {
+     "op": "bind",
+     "path": "state",
+     "as": "referenceA"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "invoke",
+     "method": "recordBabylonMilestone"
+    },
+    {
+     "op": "expect",
+     "path": "state",
+     "equals": "${referenceA}"
+    },
+    {
+     "op": "use",
+     "engine": "reference"
+    },
+    {
+     "op": "set",
+     "path": "state.shadowWar",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.shadowWarHasBegun",
+     "value": true
+    },
+    {
+     "op": "invoke",
+     "method": "log",
+     "args": [
+      "public",
+      "The Shadow War begins."
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state",
+     "as": "referenceB"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "invoke",
+     "method": "checkShadowWarThreshold"
+    },
+    {
+     "op": "expect",
+     "path": "state",
+     "equals": "${referenceB}"
+    },
+    {
+     "op": "restore",
+     "name": "before"
+    },
+    {
+     "op": "save",
+     "name": "before"
+    },
+    {
+     "op": "set",
+     "path": "state.babylon5Influence",
+     "value": 20
+    },
+    {
+     "op": "set",
+     "path": "state.shadowInfluence",
+     "value": 21
+    },
+    {
+     "op": "set",
+     "path": "state.shadowWar",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.shadowWarHasBegun",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.shadowVorlonInfluenceLocked",
+     "value": false
+    },
+    {
+     "op": "push",
+     "path": "state.relations",
+     "value": {
+      "id": "test-war",
+      "kind": "war",
+      "parties": [
+       "seat-human",
+       "seat-narn"
+      ]
+     }
+    },
+    {
+     "op": "restart",
+     "as": "reference"
+    },
+    {
+     "op": "bind",
+     "path": "state.turn",
+     "as": "turn"
+    },
+    {
+     "op": "set",
+     "path": "state.warObservedTurn",
+     "value": "${turn}"
+    },
+    {
+     "op": "bind",
+     "path": "state",
+     "as": "referenceA"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "invoke",
+     "method": "recordBabylonMilestone"
+    },
+    {
+     "op": "expect",
+     "path": "state",
+     "equals": "${referenceA}"
+    },
+    {
+     "op": "use",
+     "engine": "reference"
+    },
+    {
+     "op": "set",
+     "path": "state.shadowWar",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.shadowWarHasBegun",
+     "value": true
+    },
+    {
+     "op": "invoke",
+     "method": "log",
+     "args": [
+      "public",
+      "The Shadow War begins."
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state",
+     "as": "referenceB"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "invoke",
+     "method": "checkShadowWarThreshold"
+    },
+    {
+     "op": "expect",
+     "path": "state",
+     "equals": "${referenceB}"
+    },
+    {
+     "op": "restore",
+     "name": "before"
+    },
+    {
+     "op": "save",
+     "name": "before"
+    },
+    {
+     "op": "set",
+     "path": "state.babylon5Influence",
+     "value": 23
+    },
+    {
+     "op": "set",
+     "path": "state.shadowInfluence",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.shadowWar",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.shadowWarHasBegun",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.shadowVorlonInfluenceLocked",
+     "value": false
+    },
+    {
+     "op": "push",
+     "path": "state.relations",
+     "value": {
+      "id": "test-war",
+      "kind": "war",
+      "parties": [
+       "seat-human",
+       "seat-narn"
+      ]
+     }
+    },
+    {
+     "op": "restart",
+     "as": "reference"
+    },
+    {
+     "op": "bind",
+     "path": "state.turn",
+     "as": "turn"
+    },
+    {
+     "op": "set",
+     "path": "state.warObservedTurn",
+     "value": "${turn}"
+    },
+    {
+     "op": "set",
+     "path": "state.babylonReachedTwentyBeforeShadowWar",
+     "value": true
+    },
+    {
+     "op": "bind",
+     "path": "state",
+     "as": "referenceA"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "invoke",
+     "method": "recordBabylonMilestone"
+    },
+    {
+     "op": "expect",
+     "path": "state",
+     "equals": "${referenceA}"
+    },
+    {
+     "op": "use",
+     "engine": "reference"
+    },
+    {
+     "op": "bind",
+     "path": "state",
+     "as": "referenceB"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "invoke",
+     "method": "checkShadowWarThreshold"
+    },
+    {
+     "op": "expect",
+     "path": "state",
+     "equals": "${referenceB}"
+    },
+    {
+     "op": "restore",
+     "name": "before"
+    },
+    {
+     "op": "save",
+     "name": "before"
+    },
+    {
+     "op": "set",
+     "path": "state.babylon5Influence",
+     "value": 23
+    },
+    {
+     "op": "set",
+     "path": "state.shadowInfluence",
+     "value": 19
+    },
+    {
+     "op": "set",
+     "path": "state.shadowWar",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.shadowWarHasBegun",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.shadowVorlonInfluenceLocked",
+     "value": false
+    },
+    {
+     "op": "push",
+     "path": "state.relations",
+     "value": {
+      "id": "test-war",
+      "kind": "war",
+      "parties": [
+       "seat-human",
+       "seat-narn"
+      ]
+     }
+    },
+    {
+     "op": "restart",
+     "as": "reference"
+    },
+    {
+     "op": "bind",
+     "path": "state.turn",
+     "as": "turn"
+    },
+    {
+     "op": "set",
+     "path": "state.warObservedTurn",
+     "value": "${turn}"
+    },
+    {
+     "op": "set",
+     "path": "state.babylonReachedTwentyBeforeShadowWar",
+     "value": true
+    },
+    {
+     "op": "bind",
+     "path": "state",
+     "as": "referenceA"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "invoke",
+     "method": "recordBabylonMilestone"
+    },
+    {
+     "op": "expect",
+     "path": "state",
+     "equals": "${referenceA}"
+    },
+    {
+     "op": "use",
+     "engine": "reference"
+    },
+    {
+     "op": "bind",
+     "path": "state",
+     "as": "referenceB"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "invoke",
+     "method": "checkShadowWarThreshold"
+    },
+    {
+     "op": "expect",
+     "path": "state",
+     "equals": "${referenceB}"
+    },
+    {
+     "op": "restore",
+     "name": "before"
+    },
+    {
+     "op": "save",
+     "name": "before"
+    },
+    {
+     "op": "set",
+     "path": "state.babylon5Influence",
+     "value": 23
+    },
+    {
+     "op": "set",
+     "path": "state.shadowInfluence",
+     "value": 20
+    },
+    {
+     "op": "set",
+     "path": "state.shadowWar",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.shadowWarHasBegun",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.shadowVorlonInfluenceLocked",
+     "value": false
+    },
+    {
+     "op": "push",
+     "path": "state.relations",
+     "value": {
+      "id": "test-war",
+      "kind": "war",
+      "parties": [
+       "seat-human",
+       "seat-narn"
+      ]
+     }
+    },
+    {
+     "op": "restart",
+     "as": "reference"
+    },
+    {
+     "op": "bind",
+     "path": "state.turn",
+     "as": "turn"
+    },
+    {
+     "op": "set",
+     "path": "state.warObservedTurn",
+     "value": "${turn}"
+    },
+    {
+     "op": "bind",
+     "path": "state",
+     "as": "referenceA"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "invoke",
+     "method": "recordBabylonMilestone"
+    },
+    {
+     "op": "expect",
+     "path": "state",
+     "equals": "${referenceA}"
+    },
+    {
+     "op": "use",
+     "engine": "reference"
+    },
+    {
+     "op": "set",
+     "path": "state.shadowWar",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.shadowWarHasBegun",
+     "value": true
+    },
+    {
+     "op": "invoke",
+     "method": "log",
+     "args": [
+      "public",
+      "The Shadow War begins."
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state",
+     "as": "referenceB"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "invoke",
+     "method": "checkShadowWarThreshold"
+    },
+    {
+     "op": "expect",
+     "path": "state",
+     "equals": "${referenceB}"
+    },
+    {
+     "op": "restore",
+     "name": "before"
+    },
+    {
+     "op": "save",
+     "name": "before"
+    },
+    {
+     "op": "set",
+     "path": "state.babylon5Influence",
+     "value": 23
+    },
+    {
+     "op": "set",
+     "path": "state.shadowInfluence",
+     "value": 21
+    },
+    {
+     "op": "set",
+     "path": "state.shadowWar",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.shadowWarHasBegun",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.shadowVorlonInfluenceLocked",
+     "value": false
+    },
+    {
+     "op": "push",
+     "path": "state.relations",
+     "value": {
+      "id": "test-war",
+      "kind": "war",
+      "parties": [
+       "seat-human",
+       "seat-narn"
+      ]
+     }
+    },
+    {
+     "op": "restart",
+     "as": "reference"
+    },
+    {
+     "op": "bind",
+     "path": "state.turn",
+     "as": "turn"
+    },
+    {
+     "op": "set",
+     "path": "state.warObservedTurn",
+     "value": "${turn}"
+    },
+    {
+     "op": "bind",
+     "path": "state",
+     "as": "referenceA"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "invoke",
+     "method": "recordBabylonMilestone"
+    },
+    {
+     "op": "expect",
+     "path": "state",
+     "equals": "${referenceA}"
+    },
+    {
+     "op": "use",
+     "engine": "reference"
+    },
+    {
+     "op": "set",
+     "path": "state.shadowWar",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.shadowWarHasBegun",
+     "value": true
+    },
+    {
+     "op": "invoke",
+     "method": "log",
+     "args": [
+      "public",
+      "The Shadow War begins."
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state",
+     "as": "referenceB"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "invoke",
+     "method": "checkShadowWarThreshold"
+    },
+    {
+     "op": "expect",
+     "path": "state",
+     "equals": "${referenceB}"
+    },
+    {
+     "op": "restore",
+     "name": "before"
+    }
+   ]
+  },
+  {
+   "name": "short-lived threshold and pressure query scopes > preserves milestone state and war bookkeeping: war",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "save",
+     "name": "before"
+    },
+    {
+     "op": "set",
+     "path": "state.babylon5Influence",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.shadowInfluence",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.shadowWar",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.shadowWarHasBegun",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.shadowVorlonInfluenceLocked",
+     "value": false
+    },
+    {
+     "op": "push",
+     "path": "state.relations",
+     "value": {
+      "id": "test-war",
+      "kind": "war",
+      "parties": [
+       "seat-human",
+       "seat-narn"
+      ]
+     }
+    },
+    {
+     "op": "restart",
+     "as": "reference"
+    },
+    {
+     "op": "bind",
+     "path": "state.turn",
+     "as": "turn"
+    },
+    {
+     "op": "set",
+     "path": "state.warObservedTurn",
+     "value": "${turn}"
+    },
+    {
+     "op": "bind",
+     "path": "state",
+     "as": "referenceA"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "invoke",
+     "method": "recordBabylonMilestone"
+    },
+    {
+     "op": "expect",
+     "path": "state",
+     "equals": "${referenceA}"
+    },
+    {
+     "op": "use",
+     "engine": "reference"
+    },
+    {
+     "op": "bind",
+     "path": "state",
+     "as": "referenceB"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "invoke",
+     "method": "checkShadowWarThreshold"
+    },
+    {
+     "op": "expect",
+     "path": "state",
+     "equals": "${referenceB}"
+    },
+    {
+     "op": "restore",
+     "name": "before"
+    },
+    {
+     "op": "save",
+     "name": "before"
+    },
+    {
+     "op": "set",
+     "path": "state.babylon5Influence",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.shadowInfluence",
+     "value": 19
+    },
+    {
+     "op": "set",
+     "path": "state.shadowWar",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.shadowWarHasBegun",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.shadowVorlonInfluenceLocked",
+     "value": false
+    },
+    {
+     "op": "push",
+     "path": "state.relations",
+     "value": {
+      "id": "test-war",
+      "kind": "war",
+      "parties": [
+       "seat-human",
+       "seat-narn"
+      ]
+     }
+    },
+    {
+     "op": "restart",
+     "as": "reference"
+    },
+    {
+     "op": "bind",
+     "path": "state.turn",
+     "as": "turn"
+    },
+    {
+     "op": "set",
+     "path": "state.warObservedTurn",
+     "value": "${turn}"
+    },
+    {
+     "op": "bind",
+     "path": "state",
+     "as": "referenceA"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "invoke",
+     "method": "recordBabylonMilestone"
+    },
+    {
+     "op": "expect",
+     "path": "state",
+     "equals": "${referenceA}"
+    },
+    {
+     "op": "use",
+     "engine": "reference"
+    },
+    {
+     "op": "bind",
+     "path": "state",
+     "as": "referenceB"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "invoke",
+     "method": "checkShadowWarThreshold"
+    },
+    {
+     "op": "expect",
+     "path": "state",
+     "equals": "${referenceB}"
+    },
+    {
+     "op": "restore",
+     "name": "before"
+    },
+    {
+     "op": "save",
+     "name": "before"
+    },
+    {
+     "op": "set",
+     "path": "state.babylon5Influence",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.shadowInfluence",
+     "value": 20
+    },
+    {
+     "op": "set",
+     "path": "state.shadowWar",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.shadowWarHasBegun",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.shadowVorlonInfluenceLocked",
+     "value": false
+    },
+    {
+     "op": "push",
+     "path": "state.relations",
+     "value": {
+      "id": "test-war",
+      "kind": "war",
+      "parties": [
+       "seat-human",
+       "seat-narn"
+      ]
+     }
+    },
+    {
+     "op": "restart",
+     "as": "reference"
+    },
+    {
+     "op": "bind",
+     "path": "state.turn",
+     "as": "turn"
+    },
+    {
+     "op": "set",
+     "path": "state.warObservedTurn",
+     "value": "${turn}"
+    },
+    {
+     "op": "bind",
+     "path": "state",
+     "as": "referenceA"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "invoke",
+     "method": "recordBabylonMilestone"
+    },
+    {
+     "op": "expect",
+     "path": "state",
+     "equals": "${referenceA}"
+    },
+    {
+     "op": "use",
+     "engine": "reference"
+    },
+    {
+     "op": "bind",
+     "path": "state",
+     "as": "referenceB"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "invoke",
+     "method": "checkShadowWarThreshold"
+    },
+    {
+     "op": "expect",
+     "path": "state",
+     "equals": "${referenceB}"
+    },
+    {
+     "op": "restore",
+     "name": "before"
+    },
+    {
+     "op": "save",
+     "name": "before"
+    },
+    {
+     "op": "set",
+     "path": "state.babylon5Influence",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.shadowInfluence",
+     "value": 21
+    },
+    {
+     "op": "set",
+     "path": "state.shadowWar",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.shadowWarHasBegun",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.shadowVorlonInfluenceLocked",
+     "value": false
+    },
+    {
+     "op": "push",
+     "path": "state.relations",
+     "value": {
+      "id": "test-war",
+      "kind": "war",
+      "parties": [
+       "seat-human",
+       "seat-narn"
+      ]
+     }
+    },
+    {
+     "op": "restart",
+     "as": "reference"
+    },
+    {
+     "op": "bind",
+     "path": "state.turn",
+     "as": "turn"
+    },
+    {
+     "op": "set",
+     "path": "state.warObservedTurn",
+     "value": "${turn}"
+    },
+    {
+     "op": "bind",
+     "path": "state",
+     "as": "referenceA"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "invoke",
+     "method": "recordBabylonMilestone"
+    },
+    {
+     "op": "expect",
+     "path": "state",
+     "equals": "${referenceA}"
+    },
+    {
+     "op": "use",
+     "engine": "reference"
+    },
+    {
+     "op": "bind",
+     "path": "state",
+     "as": "referenceB"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "invoke",
+     "method": "checkShadowWarThreshold"
+    },
+    {
+     "op": "expect",
+     "path": "state",
+     "equals": "${referenceB}"
+    },
+    {
+     "op": "restore",
+     "name": "before"
+    },
+    {
+     "op": "save",
+     "name": "before"
+    },
+    {
+     "op": "set",
+     "path": "state.babylon5Influence",
+     "value": 19
+    },
+    {
+     "op": "set",
+     "path": "state.shadowInfluence",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.shadowWar",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.shadowWarHasBegun",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.shadowVorlonInfluenceLocked",
+     "value": false
+    },
+    {
+     "op": "push",
+     "path": "state.relations",
+     "value": {
+      "id": "test-war",
+      "kind": "war",
+      "parties": [
+       "seat-human",
+       "seat-narn"
+      ]
+     }
+    },
+    {
+     "op": "restart",
+     "as": "reference"
+    },
+    {
+     "op": "bind",
+     "path": "state.turn",
+     "as": "turn"
+    },
+    {
+     "op": "set",
+     "path": "state.warObservedTurn",
+     "value": "${turn}"
+    },
+    {
+     "op": "bind",
+     "path": "state",
+     "as": "referenceA"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "invoke",
+     "method": "recordBabylonMilestone"
+    },
+    {
+     "op": "expect",
+     "path": "state",
+     "equals": "${referenceA}"
+    },
+    {
+     "op": "use",
+     "engine": "reference"
+    },
+    {
+     "op": "bind",
+     "path": "state",
+     "as": "referenceB"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "invoke",
+     "method": "checkShadowWarThreshold"
+    },
+    {
+     "op": "expect",
+     "path": "state",
+     "equals": "${referenceB}"
+    },
+    {
+     "op": "restore",
+     "name": "before"
+    },
+    {
+     "op": "save",
+     "name": "before"
+    },
+    {
+     "op": "set",
+     "path": "state.babylon5Influence",
+     "value": 19
+    },
+    {
+     "op": "set",
+     "path": "state.shadowInfluence",
+     "value": 19
+    },
+    {
+     "op": "set",
+     "path": "state.shadowWar",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.shadowWarHasBegun",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.shadowVorlonInfluenceLocked",
+     "value": false
+    },
+    {
+     "op": "push",
+     "path": "state.relations",
+     "value": {
+      "id": "test-war",
+      "kind": "war",
+      "parties": [
+       "seat-human",
+       "seat-narn"
+      ]
+     }
+    },
+    {
+     "op": "restart",
+     "as": "reference"
+    },
+    {
+     "op": "bind",
+     "path": "state.turn",
+     "as": "turn"
+    },
+    {
+     "op": "set",
+     "path": "state.warObservedTurn",
+     "value": "${turn}"
+    },
+    {
+     "op": "bind",
+     "path": "state",
+     "as": "referenceA"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "invoke",
+     "method": "recordBabylonMilestone"
+    },
+    {
+     "op": "expect",
+     "path": "state",
+     "equals": "${referenceA}"
+    },
+    {
+     "op": "use",
+     "engine": "reference"
+    },
+    {
+     "op": "bind",
+     "path": "state",
+     "as": "referenceB"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "invoke",
+     "method": "checkShadowWarThreshold"
+    },
+    {
+     "op": "expect",
+     "path": "state",
+     "equals": "${referenceB}"
+    },
+    {
+     "op": "restore",
+     "name": "before"
+    },
+    {
+     "op": "save",
+     "name": "before"
+    },
+    {
+     "op": "set",
+     "path": "state.babylon5Influence",
+     "value": 19
+    },
+    {
+     "op": "set",
+     "path": "state.shadowInfluence",
+     "value": 20
+    },
+    {
+     "op": "set",
+     "path": "state.shadowWar",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.shadowWarHasBegun",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.shadowVorlonInfluenceLocked",
+     "value": false
+    },
+    {
+     "op": "push",
+     "path": "state.relations",
+     "value": {
+      "id": "test-war",
+      "kind": "war",
+      "parties": [
+       "seat-human",
+       "seat-narn"
+      ]
+     }
+    },
+    {
+     "op": "restart",
+     "as": "reference"
+    },
+    {
+     "op": "bind",
+     "path": "state.turn",
+     "as": "turn"
+    },
+    {
+     "op": "set",
+     "path": "state.warObservedTurn",
+     "value": "${turn}"
+    },
+    {
+     "op": "bind",
+     "path": "state",
+     "as": "referenceA"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "invoke",
+     "method": "recordBabylonMilestone"
+    },
+    {
+     "op": "expect",
+     "path": "state",
+     "equals": "${referenceA}"
+    },
+    {
+     "op": "use",
+     "engine": "reference"
+    },
+    {
+     "op": "bind",
+     "path": "state",
+     "as": "referenceB"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "invoke",
+     "method": "checkShadowWarThreshold"
+    },
+    {
+     "op": "expect",
+     "path": "state",
+     "equals": "${referenceB}"
+    },
+    {
+     "op": "restore",
+     "name": "before"
+    },
+    {
+     "op": "save",
+     "name": "before"
+    },
+    {
+     "op": "set",
+     "path": "state.babylon5Influence",
+     "value": 19
+    },
+    {
+     "op": "set",
+     "path": "state.shadowInfluence",
+     "value": 21
+    },
+    {
+     "op": "set",
+     "path": "state.shadowWar",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.shadowWarHasBegun",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.shadowVorlonInfluenceLocked",
+     "value": false
+    },
+    {
+     "op": "push",
+     "path": "state.relations",
+     "value": {
+      "id": "test-war",
+      "kind": "war",
+      "parties": [
+       "seat-human",
+       "seat-narn"
+      ]
+     }
+    },
+    {
+     "op": "restart",
+     "as": "reference"
+    },
+    {
+     "op": "bind",
+     "path": "state.turn",
+     "as": "turn"
+    },
+    {
+     "op": "set",
+     "path": "state.warObservedTurn",
+     "value": "${turn}"
+    },
+    {
+     "op": "bind",
+     "path": "state",
+     "as": "referenceA"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "invoke",
+     "method": "recordBabylonMilestone"
+    },
+    {
+     "op": "expect",
+     "path": "state",
+     "equals": "${referenceA}"
+    },
+    {
+     "op": "use",
+     "engine": "reference"
+    },
+    {
+     "op": "bind",
+     "path": "state",
+     "as": "referenceB"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "invoke",
+     "method": "checkShadowWarThreshold"
+    },
+    {
+     "op": "expect",
+     "path": "state",
+     "equals": "${referenceB}"
+    },
+    {
+     "op": "restore",
+     "name": "before"
+    },
+    {
+     "op": "save",
+     "name": "before"
+    },
+    {
+     "op": "set",
+     "path": "state.babylon5Influence",
+     "value": 20
+    },
+    {
+     "op": "set",
+     "path": "state.shadowInfluence",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.shadowWar",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.shadowWarHasBegun",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.shadowVorlonInfluenceLocked",
+     "value": false
+    },
+    {
+     "op": "push",
+     "path": "state.relations",
+     "value": {
+      "id": "test-war",
+      "kind": "war",
+      "parties": [
+       "seat-human",
+       "seat-narn"
+      ]
+     }
+    },
+    {
+     "op": "restart",
+     "as": "reference"
+    },
+    {
+     "op": "bind",
+     "path": "state.turn",
+     "as": "turn"
+    },
+    {
+     "op": "set",
+     "path": "state.warObservedTurn",
+     "value": "${turn}"
+    },
+    {
+     "op": "bind",
+     "path": "state",
+     "as": "referenceA"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "invoke",
+     "method": "recordBabylonMilestone"
+    },
+    {
+     "op": "expect",
+     "path": "state",
+     "equals": "${referenceA}"
+    },
+    {
+     "op": "use",
+     "engine": "reference"
+    },
+    {
+     "op": "bind",
+     "path": "state",
+     "as": "referenceB"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "invoke",
+     "method": "checkShadowWarThreshold"
+    },
+    {
+     "op": "expect",
+     "path": "state",
+     "equals": "${referenceB}"
+    },
+    {
+     "op": "restore",
+     "name": "before"
+    },
+    {
+     "op": "save",
+     "name": "before"
+    },
+    {
+     "op": "set",
+     "path": "state.babylon5Influence",
+     "value": 20
+    },
+    {
+     "op": "set",
+     "path": "state.shadowInfluence",
+     "value": 19
+    },
+    {
+     "op": "set",
+     "path": "state.shadowWar",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.shadowWarHasBegun",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.shadowVorlonInfluenceLocked",
+     "value": false
+    },
+    {
+     "op": "push",
+     "path": "state.relations",
+     "value": {
+      "id": "test-war",
+      "kind": "war",
+      "parties": [
+       "seat-human",
+       "seat-narn"
+      ]
+     }
+    },
+    {
+     "op": "restart",
+     "as": "reference"
+    },
+    {
+     "op": "bind",
+     "path": "state.turn",
+     "as": "turn"
+    },
+    {
+     "op": "set",
+     "path": "state.warObservedTurn",
+     "value": "${turn}"
+    },
+    {
+     "op": "bind",
+     "path": "state",
+     "as": "referenceA"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "invoke",
+     "method": "recordBabylonMilestone"
+    },
+    {
+     "op": "expect",
+     "path": "state",
+     "equals": "${referenceA}"
+    },
+    {
+     "op": "use",
+     "engine": "reference"
+    },
+    {
+     "op": "bind",
+     "path": "state",
+     "as": "referenceB"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "invoke",
+     "method": "checkShadowWarThreshold"
+    },
+    {
+     "op": "expect",
+     "path": "state",
+     "equals": "${referenceB}"
+    },
+    {
+     "op": "restore",
+     "name": "before"
+    },
+    {
+     "op": "save",
+     "name": "before"
+    },
+    {
+     "op": "set",
+     "path": "state.babylon5Influence",
+     "value": 20
+    },
+    {
+     "op": "set",
+     "path": "state.shadowInfluence",
+     "value": 20
+    },
+    {
+     "op": "set",
+     "path": "state.shadowWar",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.shadowWarHasBegun",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.shadowVorlonInfluenceLocked",
+     "value": false
+    },
+    {
+     "op": "push",
+     "path": "state.relations",
+     "value": {
+      "id": "test-war",
+      "kind": "war",
+      "parties": [
+       "seat-human",
+       "seat-narn"
+      ]
+     }
+    },
+    {
+     "op": "restart",
+     "as": "reference"
+    },
+    {
+     "op": "bind",
+     "path": "state.turn",
+     "as": "turn"
+    },
+    {
+     "op": "set",
+     "path": "state.warObservedTurn",
+     "value": "${turn}"
+    },
+    {
+     "op": "bind",
+     "path": "state",
+     "as": "referenceA"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "invoke",
+     "method": "recordBabylonMilestone"
+    },
+    {
+     "op": "expect",
+     "path": "state",
+     "equals": "${referenceA}"
+    },
+    {
+     "op": "use",
+     "engine": "reference"
+    },
+    {
+     "op": "bind",
+     "path": "state",
+     "as": "referenceB"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "invoke",
+     "method": "checkShadowWarThreshold"
+    },
+    {
+     "op": "expect",
+     "path": "state",
+     "equals": "${referenceB}"
+    },
+    {
+     "op": "restore",
+     "name": "before"
+    },
+    {
+     "op": "save",
+     "name": "before"
+    },
+    {
+     "op": "set",
+     "path": "state.babylon5Influence",
+     "value": 20
+    },
+    {
+     "op": "set",
+     "path": "state.shadowInfluence",
+     "value": 21
+    },
+    {
+     "op": "set",
+     "path": "state.shadowWar",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.shadowWarHasBegun",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.shadowVorlonInfluenceLocked",
+     "value": false
+    },
+    {
+     "op": "push",
+     "path": "state.relations",
+     "value": {
+      "id": "test-war",
+      "kind": "war",
+      "parties": [
+       "seat-human",
+       "seat-narn"
+      ]
+     }
+    },
+    {
+     "op": "restart",
+     "as": "reference"
+    },
+    {
+     "op": "bind",
+     "path": "state.turn",
+     "as": "turn"
+    },
+    {
+     "op": "set",
+     "path": "state.warObservedTurn",
+     "value": "${turn}"
+    },
+    {
+     "op": "bind",
+     "path": "state",
+     "as": "referenceA"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "invoke",
+     "method": "recordBabylonMilestone"
+    },
+    {
+     "op": "expect",
+     "path": "state",
+     "equals": "${referenceA}"
+    },
+    {
+     "op": "use",
+     "engine": "reference"
+    },
+    {
+     "op": "bind",
+     "path": "state",
+     "as": "referenceB"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "invoke",
+     "method": "checkShadowWarThreshold"
+    },
+    {
+     "op": "expect",
+     "path": "state",
+     "equals": "${referenceB}"
+    },
+    {
+     "op": "restore",
+     "name": "before"
+    },
+    {
+     "op": "save",
+     "name": "before"
+    },
+    {
+     "op": "set",
+     "path": "state.babylon5Influence",
+     "value": 23
+    },
+    {
+     "op": "set",
+     "path": "state.shadowInfluence",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.shadowWar",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.shadowWarHasBegun",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.shadowVorlonInfluenceLocked",
+     "value": false
+    },
+    {
+     "op": "push",
+     "path": "state.relations",
+     "value": {
+      "id": "test-war",
+      "kind": "war",
+      "parties": [
+       "seat-human",
+       "seat-narn"
+      ]
+     }
+    },
+    {
+     "op": "restart",
+     "as": "reference"
+    },
+    {
+     "op": "bind",
+     "path": "state.turn",
+     "as": "turn"
+    },
+    {
+     "op": "set",
+     "path": "state.warObservedTurn",
+     "value": "${turn}"
+    },
+    {
+     "op": "bind",
+     "path": "state",
+     "as": "referenceA"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "invoke",
+     "method": "recordBabylonMilestone"
+    },
+    {
+     "op": "expect",
+     "path": "state",
+     "equals": "${referenceA}"
+    },
+    {
+     "op": "use",
+     "engine": "reference"
+    },
+    {
+     "op": "bind",
+     "path": "state",
+     "as": "referenceB"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "invoke",
+     "method": "checkShadowWarThreshold"
+    },
+    {
+     "op": "expect",
+     "path": "state",
+     "equals": "${referenceB}"
+    },
+    {
+     "op": "restore",
+     "name": "before"
+    },
+    {
+     "op": "save",
+     "name": "before"
+    },
+    {
+     "op": "set",
+     "path": "state.babylon5Influence",
+     "value": 23
+    },
+    {
+     "op": "set",
+     "path": "state.shadowInfluence",
+     "value": 19
+    },
+    {
+     "op": "set",
+     "path": "state.shadowWar",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.shadowWarHasBegun",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.shadowVorlonInfluenceLocked",
+     "value": false
+    },
+    {
+     "op": "push",
+     "path": "state.relations",
+     "value": {
+      "id": "test-war",
+      "kind": "war",
+      "parties": [
+       "seat-human",
+       "seat-narn"
+      ]
+     }
+    },
+    {
+     "op": "restart",
+     "as": "reference"
+    },
+    {
+     "op": "bind",
+     "path": "state.turn",
+     "as": "turn"
+    },
+    {
+     "op": "set",
+     "path": "state.warObservedTurn",
+     "value": "${turn}"
+    },
+    {
+     "op": "bind",
+     "path": "state",
+     "as": "referenceA"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "invoke",
+     "method": "recordBabylonMilestone"
+    },
+    {
+     "op": "expect",
+     "path": "state",
+     "equals": "${referenceA}"
+    },
+    {
+     "op": "use",
+     "engine": "reference"
+    },
+    {
+     "op": "bind",
+     "path": "state",
+     "as": "referenceB"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "invoke",
+     "method": "checkShadowWarThreshold"
+    },
+    {
+     "op": "expect",
+     "path": "state",
+     "equals": "${referenceB}"
+    },
+    {
+     "op": "restore",
+     "name": "before"
+    },
+    {
+     "op": "save",
+     "name": "before"
+    },
+    {
+     "op": "set",
+     "path": "state.babylon5Influence",
+     "value": 23
+    },
+    {
+     "op": "set",
+     "path": "state.shadowInfluence",
+     "value": 20
+    },
+    {
+     "op": "set",
+     "path": "state.shadowWar",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.shadowWarHasBegun",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.shadowVorlonInfluenceLocked",
+     "value": false
+    },
+    {
+     "op": "push",
+     "path": "state.relations",
+     "value": {
+      "id": "test-war",
+      "kind": "war",
+      "parties": [
+       "seat-human",
+       "seat-narn"
+      ]
+     }
+    },
+    {
+     "op": "restart",
+     "as": "reference"
+    },
+    {
+     "op": "bind",
+     "path": "state.turn",
+     "as": "turn"
+    },
+    {
+     "op": "set",
+     "path": "state.warObservedTurn",
+     "value": "${turn}"
+    },
+    {
+     "op": "bind",
+     "path": "state",
+     "as": "referenceA"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "invoke",
+     "method": "recordBabylonMilestone"
+    },
+    {
+     "op": "expect",
+     "path": "state",
+     "equals": "${referenceA}"
+    },
+    {
+     "op": "use",
+     "engine": "reference"
+    },
+    {
+     "op": "bind",
+     "path": "state",
+     "as": "referenceB"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "invoke",
+     "method": "checkShadowWarThreshold"
+    },
+    {
+     "op": "expect",
+     "path": "state",
+     "equals": "${referenceB}"
+    },
+    {
+     "op": "restore",
+     "name": "before"
+    },
+    {
+     "op": "save",
+     "name": "before"
+    },
+    {
+     "op": "set",
+     "path": "state.babylon5Influence",
+     "value": 23
+    },
+    {
+     "op": "set",
+     "path": "state.shadowInfluence",
+     "value": 21
+    },
+    {
+     "op": "set",
+     "path": "state.shadowWar",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.shadowWarHasBegun",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.shadowVorlonInfluenceLocked",
+     "value": false
+    },
+    {
+     "op": "push",
+     "path": "state.relations",
+     "value": {
+      "id": "test-war",
+      "kind": "war",
+      "parties": [
+       "seat-human",
+       "seat-narn"
+      ]
+     }
+    },
+    {
+     "op": "restart",
+     "as": "reference"
+    },
+    {
+     "op": "bind",
+     "path": "state.turn",
+     "as": "turn"
+    },
+    {
+     "op": "set",
+     "path": "state.warObservedTurn",
+     "value": "${turn}"
+    },
+    {
+     "op": "bind",
+     "path": "state",
+     "as": "referenceA"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "invoke",
+     "method": "recordBabylonMilestone"
+    },
+    {
+     "op": "expect",
+     "path": "state",
+     "equals": "${referenceA}"
+    },
+    {
+     "op": "use",
+     "engine": "reference"
+    },
+    {
+     "op": "bind",
+     "path": "state",
+     "as": "referenceB"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "invoke",
+     "method": "checkShadowWarThreshold"
+    },
+    {
+     "op": "expect",
+     "path": "state",
+     "equals": "${referenceB}"
+    },
+    {
+     "op": "restore",
+     "name": "before"
+    }
+   ]
+  },
+  {
+   "name": "short-lived threshold and pressure query scopes > preserves milestone state and war bookkeeping: begun",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "save",
+     "name": "before"
+    },
+    {
+     "op": "set",
+     "path": "state.babylon5Influence",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.shadowInfluence",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.shadowWar",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.shadowWarHasBegun",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.shadowVorlonInfluenceLocked",
+     "value": false
+    },
+    {
+     "op": "push",
+     "path": "state.relations",
+     "value": {
+      "id": "test-war",
+      "kind": "war",
+      "parties": [
+       "seat-human",
+       "seat-narn"
+      ]
+     }
+    },
+    {
+     "op": "restart",
+     "as": "reference"
+    },
+    {
+     "op": "bind",
+     "path": "state.turn",
+     "as": "turn"
+    },
+    {
+     "op": "set",
+     "path": "state.warObservedTurn",
+     "value": "${turn}"
+    },
+    {
+     "op": "bind",
+     "path": "state",
+     "as": "referenceA"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "invoke",
+     "method": "recordBabylonMilestone"
+    },
+    {
+     "op": "expect",
+     "path": "state",
+     "equals": "${referenceA}"
+    },
+    {
+     "op": "use",
+     "engine": "reference"
+    },
+    {
+     "op": "bind",
+     "path": "state",
+     "as": "referenceB"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "invoke",
+     "method": "checkShadowWarThreshold"
+    },
+    {
+     "op": "expect",
+     "path": "state",
+     "equals": "${referenceB}"
+    },
+    {
+     "op": "restore",
+     "name": "before"
+    },
+    {
+     "op": "save",
+     "name": "before"
+    },
+    {
+     "op": "set",
+     "path": "state.babylon5Influence",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.shadowInfluence",
+     "value": 19
+    },
+    {
+     "op": "set",
+     "path": "state.shadowWar",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.shadowWarHasBegun",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.shadowVorlonInfluenceLocked",
+     "value": false
+    },
+    {
+     "op": "push",
+     "path": "state.relations",
+     "value": {
+      "id": "test-war",
+      "kind": "war",
+      "parties": [
+       "seat-human",
+       "seat-narn"
+      ]
+     }
+    },
+    {
+     "op": "restart",
+     "as": "reference"
+    },
+    {
+     "op": "bind",
+     "path": "state.turn",
+     "as": "turn"
+    },
+    {
+     "op": "set",
+     "path": "state.warObservedTurn",
+     "value": "${turn}"
+    },
+    {
+     "op": "bind",
+     "path": "state",
+     "as": "referenceA"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "invoke",
+     "method": "recordBabylonMilestone"
+    },
+    {
+     "op": "expect",
+     "path": "state",
+     "equals": "${referenceA}"
+    },
+    {
+     "op": "use",
+     "engine": "reference"
+    },
+    {
+     "op": "bind",
+     "path": "state",
+     "as": "referenceB"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "invoke",
+     "method": "checkShadowWarThreshold"
+    },
+    {
+     "op": "expect",
+     "path": "state",
+     "equals": "${referenceB}"
+    },
+    {
+     "op": "restore",
+     "name": "before"
+    },
+    {
+     "op": "save",
+     "name": "before"
+    },
+    {
+     "op": "set",
+     "path": "state.babylon5Influence",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.shadowInfluence",
+     "value": 20
+    },
+    {
+     "op": "set",
+     "path": "state.shadowWar",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.shadowWarHasBegun",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.shadowVorlonInfluenceLocked",
+     "value": false
+    },
+    {
+     "op": "push",
+     "path": "state.relations",
+     "value": {
+      "id": "test-war",
+      "kind": "war",
+      "parties": [
+       "seat-human",
+       "seat-narn"
+      ]
+     }
+    },
+    {
+     "op": "restart",
+     "as": "reference"
+    },
+    {
+     "op": "bind",
+     "path": "state.turn",
+     "as": "turn"
+    },
+    {
+     "op": "set",
+     "path": "state.warObservedTurn",
+     "value": "${turn}"
+    },
+    {
+     "op": "bind",
+     "path": "state",
+     "as": "referenceA"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "invoke",
+     "method": "recordBabylonMilestone"
+    },
+    {
+     "op": "expect",
+     "path": "state",
+     "equals": "${referenceA}"
+    },
+    {
+     "op": "use",
+     "engine": "reference"
+    },
+    {
+     "op": "set",
+     "path": "state.shadowWar",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.shadowWarHasBegun",
+     "value": true
+    },
+    {
+     "op": "invoke",
+     "method": "log",
+     "args": [
+      "public",
+      "The Shadow War begins."
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state",
+     "as": "referenceB"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "invoke",
+     "method": "checkShadowWarThreshold"
+    },
+    {
+     "op": "expect",
+     "path": "state",
+     "equals": "${referenceB}"
+    },
+    {
+     "op": "restore",
+     "name": "before"
+    },
+    {
+     "op": "save",
+     "name": "before"
+    },
+    {
+     "op": "set",
+     "path": "state.babylon5Influence",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.shadowInfluence",
+     "value": 21
+    },
+    {
+     "op": "set",
+     "path": "state.shadowWar",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.shadowWarHasBegun",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.shadowVorlonInfluenceLocked",
+     "value": false
+    },
+    {
+     "op": "push",
+     "path": "state.relations",
+     "value": {
+      "id": "test-war",
+      "kind": "war",
+      "parties": [
+       "seat-human",
+       "seat-narn"
+      ]
+     }
+    },
+    {
+     "op": "restart",
+     "as": "reference"
+    },
+    {
+     "op": "bind",
+     "path": "state.turn",
+     "as": "turn"
+    },
+    {
+     "op": "set",
+     "path": "state.warObservedTurn",
+     "value": "${turn}"
+    },
+    {
+     "op": "bind",
+     "path": "state",
+     "as": "referenceA"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "invoke",
+     "method": "recordBabylonMilestone"
+    },
+    {
+     "op": "expect",
+     "path": "state",
+     "equals": "${referenceA}"
+    },
+    {
+     "op": "use",
+     "engine": "reference"
+    },
+    {
+     "op": "set",
+     "path": "state.shadowWar",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.shadowWarHasBegun",
+     "value": true
+    },
+    {
+     "op": "invoke",
+     "method": "log",
+     "args": [
+      "public",
+      "The Shadow War begins."
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state",
+     "as": "referenceB"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "invoke",
+     "method": "checkShadowWarThreshold"
+    },
+    {
+     "op": "expect",
+     "path": "state",
+     "equals": "${referenceB}"
+    },
+    {
+     "op": "restore",
+     "name": "before"
+    },
+    {
+     "op": "save",
+     "name": "before"
+    },
+    {
+     "op": "set",
+     "path": "state.babylon5Influence",
+     "value": 19
+    },
+    {
+     "op": "set",
+     "path": "state.shadowInfluence",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.shadowWar",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.shadowWarHasBegun",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.shadowVorlonInfluenceLocked",
+     "value": false
+    },
+    {
+     "op": "push",
+     "path": "state.relations",
+     "value": {
+      "id": "test-war",
+      "kind": "war",
+      "parties": [
+       "seat-human",
+       "seat-narn"
+      ]
+     }
+    },
+    {
+     "op": "restart",
+     "as": "reference"
+    },
+    {
+     "op": "bind",
+     "path": "state.turn",
+     "as": "turn"
+    },
+    {
+     "op": "set",
+     "path": "state.warObservedTurn",
+     "value": "${turn}"
+    },
+    {
+     "op": "bind",
+     "path": "state",
+     "as": "referenceA"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "invoke",
+     "method": "recordBabylonMilestone"
+    },
+    {
+     "op": "expect",
+     "path": "state",
+     "equals": "${referenceA}"
+    },
+    {
+     "op": "use",
+     "engine": "reference"
+    },
+    {
+     "op": "bind",
+     "path": "state",
+     "as": "referenceB"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "invoke",
+     "method": "checkShadowWarThreshold"
+    },
+    {
+     "op": "expect",
+     "path": "state",
+     "equals": "${referenceB}"
+    },
+    {
+     "op": "restore",
+     "name": "before"
+    },
+    {
+     "op": "save",
+     "name": "before"
+    },
+    {
+     "op": "set",
+     "path": "state.babylon5Influence",
+     "value": 19
+    },
+    {
+     "op": "set",
+     "path": "state.shadowInfluence",
+     "value": 19
+    },
+    {
+     "op": "set",
+     "path": "state.shadowWar",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.shadowWarHasBegun",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.shadowVorlonInfluenceLocked",
+     "value": false
+    },
+    {
+     "op": "push",
+     "path": "state.relations",
+     "value": {
+      "id": "test-war",
+      "kind": "war",
+      "parties": [
+       "seat-human",
+       "seat-narn"
+      ]
+     }
+    },
+    {
+     "op": "restart",
+     "as": "reference"
+    },
+    {
+     "op": "bind",
+     "path": "state.turn",
+     "as": "turn"
+    },
+    {
+     "op": "set",
+     "path": "state.warObservedTurn",
+     "value": "${turn}"
+    },
+    {
+     "op": "bind",
+     "path": "state",
+     "as": "referenceA"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "invoke",
+     "method": "recordBabylonMilestone"
+    },
+    {
+     "op": "expect",
+     "path": "state",
+     "equals": "${referenceA}"
+    },
+    {
+     "op": "use",
+     "engine": "reference"
+    },
+    {
+     "op": "bind",
+     "path": "state",
+     "as": "referenceB"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "invoke",
+     "method": "checkShadowWarThreshold"
+    },
+    {
+     "op": "expect",
+     "path": "state",
+     "equals": "${referenceB}"
+    },
+    {
+     "op": "restore",
+     "name": "before"
+    },
+    {
+     "op": "save",
+     "name": "before"
+    },
+    {
+     "op": "set",
+     "path": "state.babylon5Influence",
+     "value": 19
+    },
+    {
+     "op": "set",
+     "path": "state.shadowInfluence",
+     "value": 20
+    },
+    {
+     "op": "set",
+     "path": "state.shadowWar",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.shadowWarHasBegun",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.shadowVorlonInfluenceLocked",
+     "value": false
+    },
+    {
+     "op": "push",
+     "path": "state.relations",
+     "value": {
+      "id": "test-war",
+      "kind": "war",
+      "parties": [
+       "seat-human",
+       "seat-narn"
+      ]
+     }
+    },
+    {
+     "op": "restart",
+     "as": "reference"
+    },
+    {
+     "op": "bind",
+     "path": "state.turn",
+     "as": "turn"
+    },
+    {
+     "op": "set",
+     "path": "state.warObservedTurn",
+     "value": "${turn}"
+    },
+    {
+     "op": "bind",
+     "path": "state",
+     "as": "referenceA"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "invoke",
+     "method": "recordBabylonMilestone"
+    },
+    {
+     "op": "expect",
+     "path": "state",
+     "equals": "${referenceA}"
+    },
+    {
+     "op": "use",
+     "engine": "reference"
+    },
+    {
+     "op": "set",
+     "path": "state.shadowWar",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.shadowWarHasBegun",
+     "value": true
+    },
+    {
+     "op": "invoke",
+     "method": "log",
+     "args": [
+      "public",
+      "The Shadow War begins."
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state",
+     "as": "referenceB"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "invoke",
+     "method": "checkShadowWarThreshold"
+    },
+    {
+     "op": "expect",
+     "path": "state",
+     "equals": "${referenceB}"
+    },
+    {
+     "op": "restore",
+     "name": "before"
+    },
+    {
+     "op": "save",
+     "name": "before"
+    },
+    {
+     "op": "set",
+     "path": "state.babylon5Influence",
+     "value": 19
+    },
+    {
+     "op": "set",
+     "path": "state.shadowInfluence",
+     "value": 21
+    },
+    {
+     "op": "set",
+     "path": "state.shadowWar",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.shadowWarHasBegun",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.shadowVorlonInfluenceLocked",
+     "value": false
+    },
+    {
+     "op": "push",
+     "path": "state.relations",
+     "value": {
+      "id": "test-war",
+      "kind": "war",
+      "parties": [
+       "seat-human",
+       "seat-narn"
+      ]
+     }
+    },
+    {
+     "op": "restart",
+     "as": "reference"
+    },
+    {
+     "op": "bind",
+     "path": "state.turn",
+     "as": "turn"
+    },
+    {
+     "op": "set",
+     "path": "state.warObservedTurn",
+     "value": "${turn}"
+    },
+    {
+     "op": "bind",
+     "path": "state",
+     "as": "referenceA"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "invoke",
+     "method": "recordBabylonMilestone"
+    },
+    {
+     "op": "expect",
+     "path": "state",
+     "equals": "${referenceA}"
+    },
+    {
+     "op": "use",
+     "engine": "reference"
+    },
+    {
+     "op": "set",
+     "path": "state.shadowWar",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.shadowWarHasBegun",
+     "value": true
+    },
+    {
+     "op": "invoke",
+     "method": "log",
+     "args": [
+      "public",
+      "The Shadow War begins."
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state",
+     "as": "referenceB"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "invoke",
+     "method": "checkShadowWarThreshold"
+    },
+    {
+     "op": "expect",
+     "path": "state",
+     "equals": "${referenceB}"
+    },
+    {
+     "op": "restore",
+     "name": "before"
+    },
+    {
+     "op": "save",
+     "name": "before"
+    },
+    {
+     "op": "set",
+     "path": "state.babylon5Influence",
+     "value": 20
+    },
+    {
+     "op": "set",
+     "path": "state.shadowInfluence",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.shadowWar",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.shadowWarHasBegun",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.shadowVorlonInfluenceLocked",
+     "value": false
+    },
+    {
+     "op": "push",
+     "path": "state.relations",
+     "value": {
+      "id": "test-war",
+      "kind": "war",
+      "parties": [
+       "seat-human",
+       "seat-narn"
+      ]
+     }
+    },
+    {
+     "op": "restart",
+     "as": "reference"
+    },
+    {
+     "op": "bind",
+     "path": "state.turn",
+     "as": "turn"
+    },
+    {
+     "op": "set",
+     "path": "state.warObservedTurn",
+     "value": "${turn}"
+    },
+    {
+     "op": "bind",
+     "path": "state",
+     "as": "referenceA"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "invoke",
+     "method": "recordBabylonMilestone"
+    },
+    {
+     "op": "expect",
+     "path": "state",
+     "equals": "${referenceA}"
+    },
+    {
+     "op": "use",
+     "engine": "reference"
+    },
+    {
+     "op": "bind",
+     "path": "state",
+     "as": "referenceB"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "invoke",
+     "method": "checkShadowWarThreshold"
+    },
+    {
+     "op": "expect",
+     "path": "state",
+     "equals": "${referenceB}"
+    },
+    {
+     "op": "restore",
+     "name": "before"
+    },
+    {
+     "op": "save",
+     "name": "before"
+    },
+    {
+     "op": "set",
+     "path": "state.babylon5Influence",
+     "value": 20
+    },
+    {
+     "op": "set",
+     "path": "state.shadowInfluence",
+     "value": 19
+    },
+    {
+     "op": "set",
+     "path": "state.shadowWar",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.shadowWarHasBegun",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.shadowVorlonInfluenceLocked",
+     "value": false
+    },
+    {
+     "op": "push",
+     "path": "state.relations",
+     "value": {
+      "id": "test-war",
+      "kind": "war",
+      "parties": [
+       "seat-human",
+       "seat-narn"
+      ]
+     }
+    },
+    {
+     "op": "restart",
+     "as": "reference"
+    },
+    {
+     "op": "bind",
+     "path": "state.turn",
+     "as": "turn"
+    },
+    {
+     "op": "set",
+     "path": "state.warObservedTurn",
+     "value": "${turn}"
+    },
+    {
+     "op": "bind",
+     "path": "state",
+     "as": "referenceA"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "invoke",
+     "method": "recordBabylonMilestone"
+    },
+    {
+     "op": "expect",
+     "path": "state",
+     "equals": "${referenceA}"
+    },
+    {
+     "op": "use",
+     "engine": "reference"
+    },
+    {
+     "op": "bind",
+     "path": "state",
+     "as": "referenceB"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "invoke",
+     "method": "checkShadowWarThreshold"
+    },
+    {
+     "op": "expect",
+     "path": "state",
+     "equals": "${referenceB}"
+    },
+    {
+     "op": "restore",
+     "name": "before"
+    },
+    {
+     "op": "save",
+     "name": "before"
+    },
+    {
+     "op": "set",
+     "path": "state.babylon5Influence",
+     "value": 20
+    },
+    {
+     "op": "set",
+     "path": "state.shadowInfluence",
+     "value": 20
+    },
+    {
+     "op": "set",
+     "path": "state.shadowWar",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.shadowWarHasBegun",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.shadowVorlonInfluenceLocked",
+     "value": false
+    },
+    {
+     "op": "push",
+     "path": "state.relations",
+     "value": {
+      "id": "test-war",
+      "kind": "war",
+      "parties": [
+       "seat-human",
+       "seat-narn"
+      ]
+     }
+    },
+    {
+     "op": "restart",
+     "as": "reference"
+    },
+    {
+     "op": "bind",
+     "path": "state.turn",
+     "as": "turn"
+    },
+    {
+     "op": "set",
+     "path": "state.warObservedTurn",
+     "value": "${turn}"
+    },
+    {
+     "op": "bind",
+     "path": "state",
+     "as": "referenceA"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "invoke",
+     "method": "recordBabylonMilestone"
+    },
+    {
+     "op": "expect",
+     "path": "state",
+     "equals": "${referenceA}"
+    },
+    {
+     "op": "use",
+     "engine": "reference"
+    },
+    {
+     "op": "set",
+     "path": "state.shadowWar",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.shadowWarHasBegun",
+     "value": true
+    },
+    {
+     "op": "invoke",
+     "method": "log",
+     "args": [
+      "public",
+      "The Shadow War begins."
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state",
+     "as": "referenceB"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "invoke",
+     "method": "checkShadowWarThreshold"
+    },
+    {
+     "op": "expect",
+     "path": "state",
+     "equals": "${referenceB}"
+    },
+    {
+     "op": "restore",
+     "name": "before"
+    },
+    {
+     "op": "save",
+     "name": "before"
+    },
+    {
+     "op": "set",
+     "path": "state.babylon5Influence",
+     "value": 20
+    },
+    {
+     "op": "set",
+     "path": "state.shadowInfluence",
+     "value": 21
+    },
+    {
+     "op": "set",
+     "path": "state.shadowWar",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.shadowWarHasBegun",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.shadowVorlonInfluenceLocked",
+     "value": false
+    },
+    {
+     "op": "push",
+     "path": "state.relations",
+     "value": {
+      "id": "test-war",
+      "kind": "war",
+      "parties": [
+       "seat-human",
+       "seat-narn"
+      ]
+     }
+    },
+    {
+     "op": "restart",
+     "as": "reference"
+    },
+    {
+     "op": "bind",
+     "path": "state.turn",
+     "as": "turn"
+    },
+    {
+     "op": "set",
+     "path": "state.warObservedTurn",
+     "value": "${turn}"
+    },
+    {
+     "op": "bind",
+     "path": "state",
+     "as": "referenceA"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "invoke",
+     "method": "recordBabylonMilestone"
+    },
+    {
+     "op": "expect",
+     "path": "state",
+     "equals": "${referenceA}"
+    },
+    {
+     "op": "use",
+     "engine": "reference"
+    },
+    {
+     "op": "set",
+     "path": "state.shadowWar",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.shadowWarHasBegun",
+     "value": true
+    },
+    {
+     "op": "invoke",
+     "method": "log",
+     "args": [
+      "public",
+      "The Shadow War begins."
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state",
+     "as": "referenceB"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "invoke",
+     "method": "checkShadowWarThreshold"
+    },
+    {
+     "op": "expect",
+     "path": "state",
+     "equals": "${referenceB}"
+    },
+    {
+     "op": "restore",
+     "name": "before"
+    },
+    {
+     "op": "save",
+     "name": "before"
+    },
+    {
+     "op": "set",
+     "path": "state.babylon5Influence",
+     "value": 23
+    },
+    {
+     "op": "set",
+     "path": "state.shadowInfluence",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.shadowWar",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.shadowWarHasBegun",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.shadowVorlonInfluenceLocked",
+     "value": false
+    },
+    {
+     "op": "push",
+     "path": "state.relations",
+     "value": {
+      "id": "test-war",
+      "kind": "war",
+      "parties": [
+       "seat-human",
+       "seat-narn"
+      ]
+     }
+    },
+    {
+     "op": "restart",
+     "as": "reference"
+    },
+    {
+     "op": "bind",
+     "path": "state.turn",
+     "as": "turn"
+    },
+    {
+     "op": "set",
+     "path": "state.warObservedTurn",
+     "value": "${turn}"
+    },
+    {
+     "op": "bind",
+     "path": "state",
+     "as": "referenceA"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "invoke",
+     "method": "recordBabylonMilestone"
+    },
+    {
+     "op": "expect",
+     "path": "state",
+     "equals": "${referenceA}"
+    },
+    {
+     "op": "use",
+     "engine": "reference"
+    },
+    {
+     "op": "bind",
+     "path": "state",
+     "as": "referenceB"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "invoke",
+     "method": "checkShadowWarThreshold"
+    },
+    {
+     "op": "expect",
+     "path": "state",
+     "equals": "${referenceB}"
+    },
+    {
+     "op": "restore",
+     "name": "before"
+    },
+    {
+     "op": "save",
+     "name": "before"
+    },
+    {
+     "op": "set",
+     "path": "state.babylon5Influence",
+     "value": 23
+    },
+    {
+     "op": "set",
+     "path": "state.shadowInfluence",
+     "value": 19
+    },
+    {
+     "op": "set",
+     "path": "state.shadowWar",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.shadowWarHasBegun",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.shadowVorlonInfluenceLocked",
+     "value": false
+    },
+    {
+     "op": "push",
+     "path": "state.relations",
+     "value": {
+      "id": "test-war",
+      "kind": "war",
+      "parties": [
+       "seat-human",
+       "seat-narn"
+      ]
+     }
+    },
+    {
+     "op": "restart",
+     "as": "reference"
+    },
+    {
+     "op": "bind",
+     "path": "state.turn",
+     "as": "turn"
+    },
+    {
+     "op": "set",
+     "path": "state.warObservedTurn",
+     "value": "${turn}"
+    },
+    {
+     "op": "bind",
+     "path": "state",
+     "as": "referenceA"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "invoke",
+     "method": "recordBabylonMilestone"
+    },
+    {
+     "op": "expect",
+     "path": "state",
+     "equals": "${referenceA}"
+    },
+    {
+     "op": "use",
+     "engine": "reference"
+    },
+    {
+     "op": "bind",
+     "path": "state",
+     "as": "referenceB"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "invoke",
+     "method": "checkShadowWarThreshold"
+    },
+    {
+     "op": "expect",
+     "path": "state",
+     "equals": "${referenceB}"
+    },
+    {
+     "op": "restore",
+     "name": "before"
+    },
+    {
+     "op": "save",
+     "name": "before"
+    },
+    {
+     "op": "set",
+     "path": "state.babylon5Influence",
+     "value": 23
+    },
+    {
+     "op": "set",
+     "path": "state.shadowInfluence",
+     "value": 20
+    },
+    {
+     "op": "set",
+     "path": "state.shadowWar",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.shadowWarHasBegun",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.shadowVorlonInfluenceLocked",
+     "value": false
+    },
+    {
+     "op": "push",
+     "path": "state.relations",
+     "value": {
+      "id": "test-war",
+      "kind": "war",
+      "parties": [
+       "seat-human",
+       "seat-narn"
+      ]
+     }
+    },
+    {
+     "op": "restart",
+     "as": "reference"
+    },
+    {
+     "op": "bind",
+     "path": "state.turn",
+     "as": "turn"
+    },
+    {
+     "op": "set",
+     "path": "state.warObservedTurn",
+     "value": "${turn}"
+    },
+    {
+     "op": "bind",
+     "path": "state",
+     "as": "referenceA"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "invoke",
+     "method": "recordBabylonMilestone"
+    },
+    {
+     "op": "expect",
+     "path": "state",
+     "equals": "${referenceA}"
+    },
+    {
+     "op": "use",
+     "engine": "reference"
+    },
+    {
+     "op": "set",
+     "path": "state.shadowWar",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.shadowWarHasBegun",
+     "value": true
+    },
+    {
+     "op": "invoke",
+     "method": "log",
+     "args": [
+      "public",
+      "The Shadow War begins."
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state",
+     "as": "referenceB"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "invoke",
+     "method": "checkShadowWarThreshold"
+    },
+    {
+     "op": "expect",
+     "path": "state",
+     "equals": "${referenceB}"
+    },
+    {
+     "op": "restore",
+     "name": "before"
+    },
+    {
+     "op": "save",
+     "name": "before"
+    },
+    {
+     "op": "set",
+     "path": "state.babylon5Influence",
+     "value": 23
+    },
+    {
+     "op": "set",
+     "path": "state.shadowInfluence",
+     "value": 21
+    },
+    {
+     "op": "set",
+     "path": "state.shadowWar",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.shadowWarHasBegun",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.shadowVorlonInfluenceLocked",
+     "value": false
+    },
+    {
+     "op": "push",
+     "path": "state.relations",
+     "value": {
+      "id": "test-war",
+      "kind": "war",
+      "parties": [
+       "seat-human",
+       "seat-narn"
+      ]
+     }
+    },
+    {
+     "op": "restart",
+     "as": "reference"
+    },
+    {
+     "op": "bind",
+     "path": "state.turn",
+     "as": "turn"
+    },
+    {
+     "op": "set",
+     "path": "state.warObservedTurn",
+     "value": "${turn}"
+    },
+    {
+     "op": "bind",
+     "path": "state",
+     "as": "referenceA"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "invoke",
+     "method": "recordBabylonMilestone"
+    },
+    {
+     "op": "expect",
+     "path": "state",
+     "equals": "${referenceA}"
+    },
+    {
+     "op": "use",
+     "engine": "reference"
+    },
+    {
+     "op": "set",
+     "path": "state.shadowWar",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.shadowWarHasBegun",
+     "value": true
+    },
+    {
+     "op": "invoke",
+     "method": "log",
+     "args": [
+      "public",
+      "The Shadow War begins."
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state",
+     "as": "referenceB"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "invoke",
+     "method": "checkShadowWarThreshold"
+    },
+    {
+     "op": "expect",
+     "path": "state",
+     "equals": "${referenceB}"
+    },
+    {
+     "op": "restore",
+     "name": "before"
+    }
+   ]
+  },
+  {
+   "name": "short-lived threshold and pressure query scopes > preserves milestone state and war bookkeeping: locked",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "save",
+     "name": "before"
+    },
+    {
+     "op": "set",
+     "path": "state.babylon5Influence",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.shadowInfluence",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.shadowWar",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.shadowWarHasBegun",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.shadowVorlonInfluenceLocked",
+     "value": true
+    },
+    {
+     "op": "push",
+     "path": "state.relations",
+     "value": {
+      "id": "test-war",
+      "kind": "war",
+      "parties": [
+       "seat-human",
+       "seat-narn"
+      ]
+     }
+    },
+    {
+     "op": "restart",
+     "as": "reference"
+    },
+    {
+     "op": "bind",
+     "path": "state.turn",
+     "as": "turn"
+    },
+    {
+     "op": "set",
+     "path": "state.warObservedTurn",
+     "value": "${turn}"
+    },
+    {
+     "op": "bind",
+     "path": "state",
+     "as": "referenceA"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "invoke",
+     "method": "recordBabylonMilestone"
+    },
+    {
+     "op": "expect",
+     "path": "state",
+     "equals": "${referenceA}"
+    },
+    {
+     "op": "use",
+     "engine": "reference"
+    },
+    {
+     "op": "bind",
+     "path": "state",
+     "as": "referenceB"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "invoke",
+     "method": "checkShadowWarThreshold"
+    },
+    {
+     "op": "expect",
+     "path": "state",
+     "equals": "${referenceB}"
+    },
+    {
+     "op": "restore",
+     "name": "before"
+    },
+    {
+     "op": "save",
+     "name": "before"
+    },
+    {
+     "op": "set",
+     "path": "state.babylon5Influence",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.shadowInfluence",
+     "value": 19
+    },
+    {
+     "op": "set",
+     "path": "state.shadowWar",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.shadowWarHasBegun",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.shadowVorlonInfluenceLocked",
+     "value": true
+    },
+    {
+     "op": "push",
+     "path": "state.relations",
+     "value": {
+      "id": "test-war",
+      "kind": "war",
+      "parties": [
+       "seat-human",
+       "seat-narn"
+      ]
+     }
+    },
+    {
+     "op": "restart",
+     "as": "reference"
+    },
+    {
+     "op": "bind",
+     "path": "state.turn",
+     "as": "turn"
+    },
+    {
+     "op": "set",
+     "path": "state.warObservedTurn",
+     "value": "${turn}"
+    },
+    {
+     "op": "bind",
+     "path": "state",
+     "as": "referenceA"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "invoke",
+     "method": "recordBabylonMilestone"
+    },
+    {
+     "op": "expect",
+     "path": "state",
+     "equals": "${referenceA}"
+    },
+    {
+     "op": "use",
+     "engine": "reference"
+    },
+    {
+     "op": "bind",
+     "path": "state",
+     "as": "referenceB"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "invoke",
+     "method": "checkShadowWarThreshold"
+    },
+    {
+     "op": "expect",
+     "path": "state",
+     "equals": "${referenceB}"
+    },
+    {
+     "op": "restore",
+     "name": "before"
+    },
+    {
+     "op": "save",
+     "name": "before"
+    },
+    {
+     "op": "set",
+     "path": "state.babylon5Influence",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.shadowInfluence",
+     "value": 20
+    },
+    {
+     "op": "set",
+     "path": "state.shadowWar",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.shadowWarHasBegun",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.shadowVorlonInfluenceLocked",
+     "value": true
+    },
+    {
+     "op": "push",
+     "path": "state.relations",
+     "value": {
+      "id": "test-war",
+      "kind": "war",
+      "parties": [
+       "seat-human",
+       "seat-narn"
+      ]
+     }
+    },
+    {
+     "op": "restart",
+     "as": "reference"
+    },
+    {
+     "op": "bind",
+     "path": "state.turn",
+     "as": "turn"
+    },
+    {
+     "op": "set",
+     "path": "state.warObservedTurn",
+     "value": "${turn}"
+    },
+    {
+     "op": "bind",
+     "path": "state",
+     "as": "referenceA"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "invoke",
+     "method": "recordBabylonMilestone"
+    },
+    {
+     "op": "expect",
+     "path": "state",
+     "equals": "${referenceA}"
+    },
+    {
+     "op": "use",
+     "engine": "reference"
+    },
+    {
+     "op": "set",
+     "path": "state.shadowWar",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.shadowWarHasBegun",
+     "value": true
+    },
+    {
+     "op": "invoke",
+     "method": "log",
+     "args": [
+      "public",
+      "The Shadow War begins."
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state",
+     "as": "referenceB"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "invoke",
+     "method": "checkShadowWarThreshold"
+    },
+    {
+     "op": "expect",
+     "path": "state",
+     "equals": "${referenceB}"
+    },
+    {
+     "op": "restore",
+     "name": "before"
+    },
+    {
+     "op": "save",
+     "name": "before"
+    },
+    {
+     "op": "set",
+     "path": "state.babylon5Influence",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.shadowInfluence",
+     "value": 21
+    },
+    {
+     "op": "set",
+     "path": "state.shadowWar",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.shadowWarHasBegun",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.shadowVorlonInfluenceLocked",
+     "value": true
+    },
+    {
+     "op": "push",
+     "path": "state.relations",
+     "value": {
+      "id": "test-war",
+      "kind": "war",
+      "parties": [
+       "seat-human",
+       "seat-narn"
+      ]
+     }
+    },
+    {
+     "op": "restart",
+     "as": "reference"
+    },
+    {
+     "op": "bind",
+     "path": "state.turn",
+     "as": "turn"
+    },
+    {
+     "op": "set",
+     "path": "state.warObservedTurn",
+     "value": "${turn}"
+    },
+    {
+     "op": "bind",
+     "path": "state",
+     "as": "referenceA"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "invoke",
+     "method": "recordBabylonMilestone"
+    },
+    {
+     "op": "expect",
+     "path": "state",
+     "equals": "${referenceA}"
+    },
+    {
+     "op": "use",
+     "engine": "reference"
+    },
+    {
+     "op": "set",
+     "path": "state.shadowWar",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.shadowWarHasBegun",
+     "value": true
+    },
+    {
+     "op": "invoke",
+     "method": "log",
+     "args": [
+      "public",
+      "The Shadow War begins."
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state",
+     "as": "referenceB"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "invoke",
+     "method": "checkShadowWarThreshold"
+    },
+    {
+     "op": "expect",
+     "path": "state",
+     "equals": "${referenceB}"
+    },
+    {
+     "op": "restore",
+     "name": "before"
+    },
+    {
+     "op": "save",
+     "name": "before"
+    },
+    {
+     "op": "set",
+     "path": "state.babylon5Influence",
+     "value": 19
+    },
+    {
+     "op": "set",
+     "path": "state.shadowInfluence",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.shadowWar",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.shadowWarHasBegun",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.shadowVorlonInfluenceLocked",
+     "value": true
+    },
+    {
+     "op": "push",
+     "path": "state.relations",
+     "value": {
+      "id": "test-war",
+      "kind": "war",
+      "parties": [
+       "seat-human",
+       "seat-narn"
+      ]
+     }
+    },
+    {
+     "op": "restart",
+     "as": "reference"
+    },
+    {
+     "op": "bind",
+     "path": "state.turn",
+     "as": "turn"
+    },
+    {
+     "op": "set",
+     "path": "state.warObservedTurn",
+     "value": "${turn}"
+    },
+    {
+     "op": "bind",
+     "path": "state",
+     "as": "referenceA"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "invoke",
+     "method": "recordBabylonMilestone"
+    },
+    {
+     "op": "expect",
+     "path": "state",
+     "equals": "${referenceA}"
+    },
+    {
+     "op": "use",
+     "engine": "reference"
+    },
+    {
+     "op": "bind",
+     "path": "state",
+     "as": "referenceB"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "invoke",
+     "method": "checkShadowWarThreshold"
+    },
+    {
+     "op": "expect",
+     "path": "state",
+     "equals": "${referenceB}"
+    },
+    {
+     "op": "restore",
+     "name": "before"
+    },
+    {
+     "op": "save",
+     "name": "before"
+    },
+    {
+     "op": "set",
+     "path": "state.babylon5Influence",
+     "value": 19
+    },
+    {
+     "op": "set",
+     "path": "state.shadowInfluence",
+     "value": 19
+    },
+    {
+     "op": "set",
+     "path": "state.shadowWar",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.shadowWarHasBegun",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.shadowVorlonInfluenceLocked",
+     "value": true
+    },
+    {
+     "op": "push",
+     "path": "state.relations",
+     "value": {
+      "id": "test-war",
+      "kind": "war",
+      "parties": [
+       "seat-human",
+       "seat-narn"
+      ]
+     }
+    },
+    {
+     "op": "restart",
+     "as": "reference"
+    },
+    {
+     "op": "bind",
+     "path": "state.turn",
+     "as": "turn"
+    },
+    {
+     "op": "set",
+     "path": "state.warObservedTurn",
+     "value": "${turn}"
+    },
+    {
+     "op": "bind",
+     "path": "state",
+     "as": "referenceA"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "invoke",
+     "method": "recordBabylonMilestone"
+    },
+    {
+     "op": "expect",
+     "path": "state",
+     "equals": "${referenceA}"
+    },
+    {
+     "op": "use",
+     "engine": "reference"
+    },
+    {
+     "op": "bind",
+     "path": "state",
+     "as": "referenceB"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "invoke",
+     "method": "checkShadowWarThreshold"
+    },
+    {
+     "op": "expect",
+     "path": "state",
+     "equals": "${referenceB}"
+    },
+    {
+     "op": "restore",
+     "name": "before"
+    },
+    {
+     "op": "save",
+     "name": "before"
+    },
+    {
+     "op": "set",
+     "path": "state.babylon5Influence",
+     "value": 19
+    },
+    {
+     "op": "set",
+     "path": "state.shadowInfluence",
+     "value": 20
+    },
+    {
+     "op": "set",
+     "path": "state.shadowWar",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.shadowWarHasBegun",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.shadowVorlonInfluenceLocked",
+     "value": true
+    },
+    {
+     "op": "push",
+     "path": "state.relations",
+     "value": {
+      "id": "test-war",
+      "kind": "war",
+      "parties": [
+       "seat-human",
+       "seat-narn"
+      ]
+     }
+    },
+    {
+     "op": "restart",
+     "as": "reference"
+    },
+    {
+     "op": "bind",
+     "path": "state.turn",
+     "as": "turn"
+    },
+    {
+     "op": "set",
+     "path": "state.warObservedTurn",
+     "value": "${turn}"
+    },
+    {
+     "op": "bind",
+     "path": "state",
+     "as": "referenceA"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "invoke",
+     "method": "recordBabylonMilestone"
+    },
+    {
+     "op": "expect",
+     "path": "state",
+     "equals": "${referenceA}"
+    },
+    {
+     "op": "use",
+     "engine": "reference"
+    },
+    {
+     "op": "set",
+     "path": "state.shadowWar",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.shadowWarHasBegun",
+     "value": true
+    },
+    {
+     "op": "invoke",
+     "method": "log",
+     "args": [
+      "public",
+      "The Shadow War begins."
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state",
+     "as": "referenceB"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "invoke",
+     "method": "checkShadowWarThreshold"
+    },
+    {
+     "op": "expect",
+     "path": "state",
+     "equals": "${referenceB}"
+    },
+    {
+     "op": "restore",
+     "name": "before"
+    },
+    {
+     "op": "save",
+     "name": "before"
+    },
+    {
+     "op": "set",
+     "path": "state.babylon5Influence",
+     "value": 19
+    },
+    {
+     "op": "set",
+     "path": "state.shadowInfluence",
+     "value": 21
+    },
+    {
+     "op": "set",
+     "path": "state.shadowWar",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.shadowWarHasBegun",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.shadowVorlonInfluenceLocked",
+     "value": true
+    },
+    {
+     "op": "push",
+     "path": "state.relations",
+     "value": {
+      "id": "test-war",
+      "kind": "war",
+      "parties": [
+       "seat-human",
+       "seat-narn"
+      ]
+     }
+    },
+    {
+     "op": "restart",
+     "as": "reference"
+    },
+    {
+     "op": "bind",
+     "path": "state.turn",
+     "as": "turn"
+    },
+    {
+     "op": "set",
+     "path": "state.warObservedTurn",
+     "value": "${turn}"
+    },
+    {
+     "op": "bind",
+     "path": "state",
+     "as": "referenceA"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "invoke",
+     "method": "recordBabylonMilestone"
+    },
+    {
+     "op": "expect",
+     "path": "state",
+     "equals": "${referenceA}"
+    },
+    {
+     "op": "use",
+     "engine": "reference"
+    },
+    {
+     "op": "set",
+     "path": "state.shadowWar",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.shadowWarHasBegun",
+     "value": true
+    },
+    {
+     "op": "invoke",
+     "method": "log",
+     "args": [
+      "public",
+      "The Shadow War begins."
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state",
+     "as": "referenceB"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "invoke",
+     "method": "checkShadowWarThreshold"
+    },
+    {
+     "op": "expect",
+     "path": "state",
+     "equals": "${referenceB}"
+    },
+    {
+     "op": "restore",
+     "name": "before"
+    },
+    {
+     "op": "save",
+     "name": "before"
+    },
+    {
+     "op": "set",
+     "path": "state.babylon5Influence",
+     "value": 20
+    },
+    {
+     "op": "set",
+     "path": "state.shadowInfluence",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.shadowWar",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.shadowWarHasBegun",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.shadowVorlonInfluenceLocked",
+     "value": true
+    },
+    {
+     "op": "push",
+     "path": "state.relations",
+     "value": {
+      "id": "test-war",
+      "kind": "war",
+      "parties": [
+       "seat-human",
+       "seat-narn"
+      ]
+     }
+    },
+    {
+     "op": "restart",
+     "as": "reference"
+    },
+    {
+     "op": "bind",
+     "path": "state.turn",
+     "as": "turn"
+    },
+    {
+     "op": "set",
+     "path": "state.warObservedTurn",
+     "value": "${turn}"
+    },
+    {
+     "op": "bind",
+     "path": "state",
+     "as": "referenceA"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "invoke",
+     "method": "recordBabylonMilestone"
+    },
+    {
+     "op": "expect",
+     "path": "state",
+     "equals": "${referenceA}"
+    },
+    {
+     "op": "use",
+     "engine": "reference"
+    },
+    {
+     "op": "bind",
+     "path": "state",
+     "as": "referenceB"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "invoke",
+     "method": "checkShadowWarThreshold"
+    },
+    {
+     "op": "expect",
+     "path": "state",
+     "equals": "${referenceB}"
+    },
+    {
+     "op": "restore",
+     "name": "before"
+    },
+    {
+     "op": "save",
+     "name": "before"
+    },
+    {
+     "op": "set",
+     "path": "state.babylon5Influence",
+     "value": 20
+    },
+    {
+     "op": "set",
+     "path": "state.shadowInfluence",
+     "value": 19
+    },
+    {
+     "op": "set",
+     "path": "state.shadowWar",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.shadowWarHasBegun",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.shadowVorlonInfluenceLocked",
+     "value": true
+    },
+    {
+     "op": "push",
+     "path": "state.relations",
+     "value": {
+      "id": "test-war",
+      "kind": "war",
+      "parties": [
+       "seat-human",
+       "seat-narn"
+      ]
+     }
+    },
+    {
+     "op": "restart",
+     "as": "reference"
+    },
+    {
+     "op": "bind",
+     "path": "state.turn",
+     "as": "turn"
+    },
+    {
+     "op": "set",
+     "path": "state.warObservedTurn",
+     "value": "${turn}"
+    },
+    {
+     "op": "bind",
+     "path": "state",
+     "as": "referenceA"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "invoke",
+     "method": "recordBabylonMilestone"
+    },
+    {
+     "op": "expect",
+     "path": "state",
+     "equals": "${referenceA}"
+    },
+    {
+     "op": "use",
+     "engine": "reference"
+    },
+    {
+     "op": "bind",
+     "path": "state",
+     "as": "referenceB"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "invoke",
+     "method": "checkShadowWarThreshold"
+    },
+    {
+     "op": "expect",
+     "path": "state",
+     "equals": "${referenceB}"
+    },
+    {
+     "op": "restore",
+     "name": "before"
+    },
+    {
+     "op": "save",
+     "name": "before"
+    },
+    {
+     "op": "set",
+     "path": "state.babylon5Influence",
+     "value": 20
+    },
+    {
+     "op": "set",
+     "path": "state.shadowInfluence",
+     "value": 20
+    },
+    {
+     "op": "set",
+     "path": "state.shadowWar",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.shadowWarHasBegun",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.shadowVorlonInfluenceLocked",
+     "value": true
+    },
+    {
+     "op": "push",
+     "path": "state.relations",
+     "value": {
+      "id": "test-war",
+      "kind": "war",
+      "parties": [
+       "seat-human",
+       "seat-narn"
+      ]
+     }
+    },
+    {
+     "op": "restart",
+     "as": "reference"
+    },
+    {
+     "op": "bind",
+     "path": "state.turn",
+     "as": "turn"
+    },
+    {
+     "op": "set",
+     "path": "state.warObservedTurn",
+     "value": "${turn}"
+    },
+    {
+     "op": "bind",
+     "path": "state",
+     "as": "referenceA"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "invoke",
+     "method": "recordBabylonMilestone"
+    },
+    {
+     "op": "expect",
+     "path": "state",
+     "equals": "${referenceA}"
+    },
+    {
+     "op": "use",
+     "engine": "reference"
+    },
+    {
+     "op": "set",
+     "path": "state.shadowWar",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.shadowWarHasBegun",
+     "value": true
+    },
+    {
+     "op": "invoke",
+     "method": "log",
+     "args": [
+      "public",
+      "The Shadow War begins."
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state",
+     "as": "referenceB"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "invoke",
+     "method": "checkShadowWarThreshold"
+    },
+    {
+     "op": "expect",
+     "path": "state",
+     "equals": "${referenceB}"
+    },
+    {
+     "op": "restore",
+     "name": "before"
+    },
+    {
+     "op": "save",
+     "name": "before"
+    },
+    {
+     "op": "set",
+     "path": "state.babylon5Influence",
+     "value": 20
+    },
+    {
+     "op": "set",
+     "path": "state.shadowInfluence",
+     "value": 21
+    },
+    {
+     "op": "set",
+     "path": "state.shadowWar",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.shadowWarHasBegun",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.shadowVorlonInfluenceLocked",
+     "value": true
+    },
+    {
+     "op": "push",
+     "path": "state.relations",
+     "value": {
+      "id": "test-war",
+      "kind": "war",
+      "parties": [
+       "seat-human",
+       "seat-narn"
+      ]
+     }
+    },
+    {
+     "op": "restart",
+     "as": "reference"
+    },
+    {
+     "op": "bind",
+     "path": "state.turn",
+     "as": "turn"
+    },
+    {
+     "op": "set",
+     "path": "state.warObservedTurn",
+     "value": "${turn}"
+    },
+    {
+     "op": "bind",
+     "path": "state",
+     "as": "referenceA"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "invoke",
+     "method": "recordBabylonMilestone"
+    },
+    {
+     "op": "expect",
+     "path": "state",
+     "equals": "${referenceA}"
+    },
+    {
+     "op": "use",
+     "engine": "reference"
+    },
+    {
+     "op": "set",
+     "path": "state.shadowWar",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.shadowWarHasBegun",
+     "value": true
+    },
+    {
+     "op": "invoke",
+     "method": "log",
+     "args": [
+      "public",
+      "The Shadow War begins."
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state",
+     "as": "referenceB"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "invoke",
+     "method": "checkShadowWarThreshold"
+    },
+    {
+     "op": "expect",
+     "path": "state",
+     "equals": "${referenceB}"
+    },
+    {
+     "op": "restore",
+     "name": "before"
+    },
+    {
+     "op": "save",
+     "name": "before"
+    },
+    {
+     "op": "set",
+     "path": "state.babylon5Influence",
+     "value": 23
+    },
+    {
+     "op": "set",
+     "path": "state.shadowInfluence",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.shadowWar",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.shadowWarHasBegun",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.shadowVorlonInfluenceLocked",
+     "value": true
+    },
+    {
+     "op": "push",
+     "path": "state.relations",
+     "value": {
+      "id": "test-war",
+      "kind": "war",
+      "parties": [
+       "seat-human",
+       "seat-narn"
+      ]
+     }
+    },
+    {
+     "op": "restart",
+     "as": "reference"
+    },
+    {
+     "op": "bind",
+     "path": "state.turn",
+     "as": "turn"
+    },
+    {
+     "op": "set",
+     "path": "state.warObservedTurn",
+     "value": "${turn}"
+    },
+    {
+     "op": "bind",
+     "path": "state",
+     "as": "referenceA"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "invoke",
+     "method": "recordBabylonMilestone"
+    },
+    {
+     "op": "expect",
+     "path": "state",
+     "equals": "${referenceA}"
+    },
+    {
+     "op": "use",
+     "engine": "reference"
+    },
+    {
+     "op": "bind",
+     "path": "state",
+     "as": "referenceB"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "invoke",
+     "method": "checkShadowWarThreshold"
+    },
+    {
+     "op": "expect",
+     "path": "state",
+     "equals": "${referenceB}"
+    },
+    {
+     "op": "restore",
+     "name": "before"
+    },
+    {
+     "op": "save",
+     "name": "before"
+    },
+    {
+     "op": "set",
+     "path": "state.babylon5Influence",
+     "value": 23
+    },
+    {
+     "op": "set",
+     "path": "state.shadowInfluence",
+     "value": 19
+    },
+    {
+     "op": "set",
+     "path": "state.shadowWar",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.shadowWarHasBegun",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.shadowVorlonInfluenceLocked",
+     "value": true
+    },
+    {
+     "op": "push",
+     "path": "state.relations",
+     "value": {
+      "id": "test-war",
+      "kind": "war",
+      "parties": [
+       "seat-human",
+       "seat-narn"
+      ]
+     }
+    },
+    {
+     "op": "restart",
+     "as": "reference"
+    },
+    {
+     "op": "bind",
+     "path": "state.turn",
+     "as": "turn"
+    },
+    {
+     "op": "set",
+     "path": "state.warObservedTurn",
+     "value": "${turn}"
+    },
+    {
+     "op": "bind",
+     "path": "state",
+     "as": "referenceA"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "invoke",
+     "method": "recordBabylonMilestone"
+    },
+    {
+     "op": "expect",
+     "path": "state",
+     "equals": "${referenceA}"
+    },
+    {
+     "op": "use",
+     "engine": "reference"
+    },
+    {
+     "op": "bind",
+     "path": "state",
+     "as": "referenceB"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "invoke",
+     "method": "checkShadowWarThreshold"
+    },
+    {
+     "op": "expect",
+     "path": "state",
+     "equals": "${referenceB}"
+    },
+    {
+     "op": "restore",
+     "name": "before"
+    },
+    {
+     "op": "save",
+     "name": "before"
+    },
+    {
+     "op": "set",
+     "path": "state.babylon5Influence",
+     "value": 23
+    },
+    {
+     "op": "set",
+     "path": "state.shadowInfluence",
+     "value": 20
+    },
+    {
+     "op": "set",
+     "path": "state.shadowWar",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.shadowWarHasBegun",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.shadowVorlonInfluenceLocked",
+     "value": true
+    },
+    {
+     "op": "push",
+     "path": "state.relations",
+     "value": {
+      "id": "test-war",
+      "kind": "war",
+      "parties": [
+       "seat-human",
+       "seat-narn"
+      ]
+     }
+    },
+    {
+     "op": "restart",
+     "as": "reference"
+    },
+    {
+     "op": "bind",
+     "path": "state.turn",
+     "as": "turn"
+    },
+    {
+     "op": "set",
+     "path": "state.warObservedTurn",
+     "value": "${turn}"
+    },
+    {
+     "op": "bind",
+     "path": "state",
+     "as": "referenceA"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "invoke",
+     "method": "recordBabylonMilestone"
+    },
+    {
+     "op": "expect",
+     "path": "state",
+     "equals": "${referenceA}"
+    },
+    {
+     "op": "use",
+     "engine": "reference"
+    },
+    {
+     "op": "set",
+     "path": "state.shadowWar",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.shadowWarHasBegun",
+     "value": true
+    },
+    {
+     "op": "invoke",
+     "method": "log",
+     "args": [
+      "public",
+      "The Shadow War begins."
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state",
+     "as": "referenceB"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "invoke",
+     "method": "checkShadowWarThreshold"
+    },
+    {
+     "op": "expect",
+     "path": "state",
+     "equals": "${referenceB}"
+    },
+    {
+     "op": "restore",
+     "name": "before"
+    },
+    {
+     "op": "save",
+     "name": "before"
+    },
+    {
+     "op": "set",
+     "path": "state.babylon5Influence",
+     "value": 23
+    },
+    {
+     "op": "set",
+     "path": "state.shadowInfluence",
+     "value": 21
+    },
+    {
+     "op": "set",
+     "path": "state.shadowWar",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.shadowWarHasBegun",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.shadowVorlonInfluenceLocked",
+     "value": true
+    },
+    {
+     "op": "push",
+     "path": "state.relations",
+     "value": {
+      "id": "test-war",
+      "kind": "war",
+      "parties": [
+       "seat-human",
+       "seat-narn"
+      ]
+     }
+    },
+    {
+     "op": "restart",
+     "as": "reference"
+    },
+    {
+     "op": "bind",
+     "path": "state.turn",
+     "as": "turn"
+    },
+    {
+     "op": "set",
+     "path": "state.warObservedTurn",
+     "value": "${turn}"
+    },
+    {
+     "op": "bind",
+     "path": "state",
+     "as": "referenceA"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "invoke",
+     "method": "recordBabylonMilestone"
+    },
+    {
+     "op": "expect",
+     "path": "state",
+     "equals": "${referenceA}"
+    },
+    {
+     "op": "use",
+     "engine": "reference"
+    },
+    {
+     "op": "set",
+     "path": "state.shadowWar",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.shadowWarHasBegun",
+     "value": true
+    },
+    {
+     "op": "invoke",
+     "method": "log",
+     "args": [
+      "public",
+      "The Shadow War begins."
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state",
+     "as": "referenceB"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "invoke",
+     "method": "checkShadowWarThreshold"
+    },
+    {
+     "op": "expect",
+     "path": "state",
+     "equals": "${referenceB}"
+    },
+    {
+     "op": "restore",
+     "name": "before"
+    }
+   ]
+  }
+ ],
+ "outOfScope": [
+  {
+   "name": "short-lived threshold and pressure query scopes > does not compute an unused milestone threshold",
+   "reason": "replaces stats.shadowWarThreshold with vi.spyOn and asserts on the stub's call count, not on the engine's state"
+  }
+ ]
+}

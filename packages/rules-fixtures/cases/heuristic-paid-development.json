@@ -1,0 +1,47 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/heuristic-paid-development.test.ts",
+  "tests": [],
+  "outOfScope": [
+    {
+      "name": "paid Diplomacy and committed event boosts > pays only the amount needed for Miagi, already participating=false",
+      "reason": "computer-player test: every decision is HeuristicAgent.decide (activate, payment, pass); the engine reads sit beside agent decisions, and the case vocabulary has no agent op"
+    },
+    {
+      "name": "paid Diplomacy and committed event boosts > pays only the amount needed for Miagi, already participating=true",
+      "reason": "computer-player test: every decision is HeuristicAgent.decide (activate, payment, pass); the engine reads sit beside agent decisions, and the case vocabulary has no agent op"
+    },
+    {
+      "name": "paid Diplomacy and committed event boosts > uses native payment caps and does not begin an unreachable boost",
+      "reason": "computer-player test: asserts the HeuristicAgent decision (pass) on the observation, alongside engine payment quotes; the case vocabulary has no agent op"
+    },
+    {
+      "name": "paid Diplomacy and committed event boosts > preserves influence when the payment is unaffordable",
+      "reason": "computer-player test: asserts the HeuristicAgent decision (pass) on the observation, alongside engine payment quotes; the case vocabulary has no agent op"
+    },
+    {
+      "name": "paid Diplomacy and committed event boosts > can choose zero after the public position changes during a payment prompt",
+      "reason": "computer-player test: the payment choice comes from HeuristicAgent.decide; the case vocabulary has no agent op"
+    },
+    {
+      "name": "paid Diplomacy and committed event boosts > replays the paid choice from a snapshot and hides it from another seat",
+      "reason": "computer-player test: both engines apply HeuristicAgent.decide commands; the case vocabulary has no agent op"
+    },
+    {
+      "name": "paid Diplomacy and committed event boosts > pays one point of extra opposition to deny a rival near victory",
+      "reason": "computer-player test: the activation and payment choices come from HeuristicAgent.decide; the case vocabulary has no agent op"
+    },
+    {
+      "name": "paid Diplomacy and committed event boosts > uses Popular Support on a rotated participant and counts Destiny marks",
+      "reason": "computer-player test: the play and target choices come from HeuristicAgent.decide; the case vocabulary has no agent op"
+    },
+    {
+      "name": "paid Diplomacy and committed event boosts > does not loop on zero payments when passing is forbidden",
+      "reason": "computer-player test: the oppose choice comes from HeuristicAgent.decide; the case vocabulary has no agent op"
+    },
+    {
+      "name": "paid Diplomacy and committed event boosts > does not value payments without a visible live conflict or through blanked text",
+      "reason": "computer-player test: asserts HeuristicAgent decisions (pass) and the valuation of developmentChoices; the case vocabulary has no agent op"
+    }
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/rollback-copy-isolation.test.ts",
+  "tests": [],
+  "outOfScope": [
+    {
+      "name": "authoritative command checkpoints > matches the old checkpoint while retaining receipt ownership and deep gameplay isolation",
+      "reason": "Tests the JavaScript checkpoint clone itself: object identity of the copied receipts record (toBe / not.toBe), and that mutating the copy's events, factions, instances and deck order does not reach the engine. These are copy-ownership properties of the JS implementation, not game behaviour; the engine-level snapshot detachment is covered by command-checkpoint.json."
+    },
+    {
+      "name": "authoritative command checkpoints > deep-copies mutable operation history and nested continuation checkpoints",
+      "reason": "Tests the JavaScript checkpoint clone's deep copy of operation history and nested continuation frames (in-place mutation of the copy must not reach the original objects). A copy-ownership property of the JS implementation, not game behaviour."
+    },
+    {
+      "name": "authoritative command checkpoints > handles own special keys and whole-graph native fallback without losing aliases",
+      "reason": "Tests the JavaScript clone's handling of own __proto__ keys, prototype chains, Map and Date fallback, shared-reference aliases and a thrown error on functions. Prototype-built objects and JS object identity; no game behaviour is involved."
+    },
+    {
+      "name": "authoritative command checkpoints > checks speculative deadlines during a large copy before any authoritative mutation",
+      "reason": "Replaces performance.now with vi.spyOn to drive the planning deadline. The assertions are about the stub's clock and the clone's timing hook, not the engine."
+    },
+    {
+      "name": "authoritative command checkpoints > rolls back partial nested gameplay and history mutations on throw",
+      "reason": "Replaces the engine's executeCommandBody with vi.spyOn so it mutates state and then throws. The rollback assertions check the stub's writes, not a real command. The engine's rejected-command restore is covered by the other command-checkpoint cases."
+    },
+    {
+      "name": "authoritative command checkpoints > rolls back partial nested gameplay and history mutations on return",
+      "reason": "Replaces the engine's executeCommandBody with vi.spyOn so it mutates state and returns an illegal result. The assertions check the stub's writes, not a real command."
+    },
+    {
+      "name": "authoritative command checkpoints > restarts damage protection and matches old checkpoints through stale and valid answers",
+      "reason": "Replaces the module export cloneCommandCheckpoint with an oracle via vi.spyOn and asserts that the stubbed run's trace equals the unstubbed run's trace. The comparison's result is about the stub, not the engine alone, so the test is out of scope as a whole. Its unstubbed half (damage-protection restart, stale and valid answers) is not translated here and is not covered by this file."
+    }
+  ]
+}

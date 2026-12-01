@@ -1,0 +1,59 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/heuristic-replacement-development.test.ts",
+  "tests": [],
+  "outOfScope": [
+    {
+      "name": "named replacement policy > values Alyt Neroon, pays the quoted price and retains attachments and marks",
+      "reason": "computer player: asserts the HeuristicAgent's decide() choice for the replace option and applies that agent command; pairs an engine read with an agent decision"
+    },
+    {
+      "name": "named replacement policy > values Prime Minister Refa, pays the quoted price and retains attachments and marks",
+      "reason": "computer player: asserts the HeuristicAgent's decide() choice for the replace option and applies that agent command; pairs an engine read with an agent decision"
+    },
+    {
+      "name": "named replacement policy > preserves a character's current conflict duty and avoids unmodeled transfers",
+      "reason": "computer player: asserts HeuristicAgent rank() scores for the replace option (negative score, -100 when not fully modeled)"
+    },
+    {
+      "name": "agenda activation policy > uses Growth in Chaos to cross a military margin, through a legal character target",
+      "reason": "computer player: asserts the HeuristicAgent's decide() choice for the activate option and applies that agent command"
+    },
+    {
+      "name": "agenda activation policy > does not invent a benefit when leadership is ignored or the margin is unreachable",
+      "reason": "computer player: asserts HeuristicAgent rank() score for the activate option"
+    },
+    {
+      "name": "agenda activation policy > boosts zero Leadership, then takes the newly legal lead action to cross the margin",
+      "reason": "computer player: asserts HeuristicAgent decide() choices for the activate and lead options and applies those agent commands"
+    },
+    {
+      "name": "agenda activation policy > does not boost when leading alone suffices, or plan with a rotated or same-turn neutralized leader",
+      "reason": "computer player: asserts HeuristicAgent rank() score for the activate option"
+    },
+    {
+      "name": "agenda activation policy > spends a surplus odd mark for Servants, then preserves the remaining power pair",
+      "reason": "computer player: asserts HeuristicAgent decide() and rank() results for the Servants of Order activate option"
+    },
+    {
+      "name": "agenda activation policy > declines Servants for empty decks and broken prerequisites without revealing hidden deck order",
+      "reason": "computer player: asserts HeuristicAgent rank() scores for the Servants of Order activate option"
+    },
+    {
+      "name": "agenda activation policy > values a search from a clogged hand but protects a held prerequisite and exhausted public composition",
+      "reason": "computer player: asserts HeuristicAgent rank() scores and factors (entryGateLoss, expectedAcquisition)"
+    },
+    {
+      "name": "agenda activation policy > preserves surplus marks when the hand already contains several usable recruits",
+      "reason": "computer player: asserts HeuristicAgent rank() score and factors (expectedAcquisition) for the activate option"
+    },
+    {
+      "name": "conspiracy mark development > buys Badge & Gloves toward a held Drake gate, selects an own Psi Corps host, and retains the mark",
+      "reason": "computer player: asserts the HeuristicAgent's decide() choice for the Badge & Gloves sponsor option and applies those agent commands"
+    },
+    {
+      "name": "conspiracy mark development > values Be Seeing You's legal own participant mark without treating its optional veto as a penalty",
+      "reason": "computer player: asserts HeuristicAgent decide() and rank() results for the Be Seeing You aftermath option"
+    }
+  ]
+}

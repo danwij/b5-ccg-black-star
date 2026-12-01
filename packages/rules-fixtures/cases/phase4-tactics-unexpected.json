@@ -1,0 +1,387 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/phase4-tactics-unexpected.test.ts",
+  "tests": [
+    {
+      "name": "Unexpected Activity gives a foreign-owned conflict to the native target initiator (restart=false)",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "tactics-unexpected-fixtures#unexpectedSetup",
+          "args": []
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.services.unexpected-conflict",
+          "from": "fixture.human.officer",
+          "set": {
+            "name": "unexpected-conflict",
+            "primaryType": "conflict",
+            "subtypes": [],
+            "printedRace": "Human",
+            "printedAbilities": {},
+            "printedMarks": {},
+            "boldTraits": [],
+            "normalizedTraits": [],
+            "printedCost": 2,
+            "personalityKey": null,
+            "identityKey": "fixture.services.unexpected-conflict",
+            "identityClass": "multiple",
+            "raceRestricted": false,
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "conflict.diplomacy"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.services.unexpected-conflict",
+          "zone": "hand",
+          "as": "witness",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "as": "paid"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human",
+            false
+          ],
+          "as": "opts1"
+        },
+        {
+          "op": "expect",
+          "path": "$opts1",
+          "some": {
+            "id": "play:${subjectId}"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subjectId}",
+          "prefix": "service-action"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${paid}",
+              5
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.turn",
+          "as": "turn"
+        },
+        {
+          "op": "expect",
+          "path": "state.unexpectedActivities[-1]",
+          "partial": {
+            "actor": "seat-human",
+            "target": "seat-narn",
+            "turn": {
+              "$add": [
+                "${turn}",
+                1
+              ]
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "draw"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "args": [],
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "path": "$order.$indexOf:seat-narn",
+          "as": "cursorN"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursorN}"
+        },
+        {
+          "op": "invoke",
+          "method": "offerBuy",
+          "args": [
+            "seat-narn"
+          ]
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "decline"
+        },
+        {
+          "op": "expect",
+          "path": "state.phase",
+          "equals": "conflict"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.chooserSeat",
+          "equals": "seat-human"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.visibility",
+          "equals": "chooser"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn.$json",
+          "notContains": "${witness}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${witness}"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[cardInstanceId=${witness}].initiatorSeat",
+          "equals": "seat-narn"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${witness}.ownerSeat",
+          "equals": "seat-human"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${witness}.controllerSeat",
+          "equals": "seat-narn"
+        },
+        {
+          "op": "expect",
+          "path": "state.unexpectedDeclaration",
+          "absent": true
+        },
+        {
+          "op": "expect",
+          "path": "state.unexpectedActivities[-1].used",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "Unexpected Activity gives a foreign-owned conflict to the native target initiator (restart=true)",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "tactics-unexpected-fixtures#unexpectedSetup",
+          "args": []
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.services.unexpected-conflict",
+          "from": "fixture.human.officer",
+          "set": {
+            "name": "unexpected-conflict",
+            "primaryType": "conflict",
+            "subtypes": [],
+            "printedRace": "Human",
+            "printedAbilities": {},
+            "printedMarks": {},
+            "boldTraits": [],
+            "normalizedTraits": [],
+            "printedCost": 2,
+            "personalityKey": null,
+            "identityKey": "fixture.services.unexpected-conflict",
+            "identityClass": "multiple",
+            "raceRestricted": false,
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "conflict.diplomacy"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.services.unexpected-conflict",
+          "zone": "hand",
+          "as": "witness",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "as": "paid"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human",
+            false
+          ],
+          "as": "opts2"
+        },
+        {
+          "op": "expect",
+          "path": "$opts2",
+          "some": {
+            "id": "play:${subjectId}"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subjectId}",
+          "prefix": "service-action"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${paid}",
+              5
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.turn",
+          "as": "turn"
+        },
+        {
+          "op": "expect",
+          "path": "state.unexpectedActivities[-1]",
+          "partial": {
+            "actor": "seat-human",
+            "target": "seat-narn",
+            "turn": {
+              "$add": [
+                "${turn}",
+                1
+              ]
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "draw"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "args": [],
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "path": "$order.$indexOf:seat-narn",
+          "as": "cursorN"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursorN}"
+        },
+        {
+          "op": "invoke",
+          "method": "offerBuy",
+          "args": [
+            "seat-narn"
+          ]
+        },
+        {
+          "op": "restart"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "decline"
+        },
+        {
+          "op": "expect",
+          "path": "state.phase",
+          "equals": "conflict"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.chooserSeat",
+          "equals": "seat-human"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.visibility",
+          "equals": "chooser"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn.$json",
+          "notContains": "${witness}"
+        },
+        {
+          "op": "restart"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${witness}"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[cardInstanceId=${witness}].initiatorSeat",
+          "equals": "seat-narn"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${witness}.ownerSeat",
+          "equals": "seat-human"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${witness}.controllerSeat",
+          "equals": "seat-narn"
+        },
+        {
+          "op": "expect",
+          "path": "state.unexpectedDeclaration",
+          "absent": true
+        },
+        {
+          "op": "expect",
+          "path": "state.unexpectedActivities[-1].used",
+          "equals": true
+        }
+      ]
+    }
+  ],
+  "outOfScope": []
+}

@@ -7308,6 +7308,126 @@
     {
       "name": "conditional leadership executes only after the future conflict was natively declared",
       "reason": "wraps an Engine prototype method with vi.spyOn to observe its calls; the assertions are about the stub, not the engine"
+    },
+    {
+      "name": "owner:247 contextual permanent participant ability > uses already committed native strength to cross a later reward margin",
+      "reason": "pairs an engine read with a HeuristicAgent score or decision (computer player); no agent op requested"
+    },
+    {
+      "name": "owner:247 contextual permanent participant ability > does not assume another participation action during resolution",
+      "reason": "pairs an engine read with a HeuristicAgent score or decision (computer player); no agent op requested"
+    },
+    {
+      "name": "owner:247 contextual permanent participant ability > recognizes a conditional held income plan after a native uncomplicated Ready",
+      "reason": "pairs an engine read with a HeuristicAgent score or decision (computer player); no agent op requested"
+    },
+    {
+      "name": "owner:247 contextual permanent participant ability > withholds the future projection when native Ready asks for payment",
+      "reason": "pairs an engine read with a HeuristicAgent score or decision (computer player); no agent op requested"
+    },
+    {
+      "name": "owner:247 contextual permanent participant ability > withholds future plans when the intervening mandatory draw would exhaust the deck",
+      "reason": "pairs an engine read with a HeuristicAgent score or decision (computer player); no agent op requested"
+    },
+    {
+      "name": "owner:247 contextual permanent participant ability > respects Nowhere but Down instead of forecasting a prevented stat gain",
+      "reason": "pairs an engine read with a HeuristicAgent score or decision (computer player); no agent op requested"
+    },
+    {
+      "name": "owner:247 contextual permanent participant ability > withholds a future estimate across a foreign optional sustain decision",
+      "reason": "pairs an engine read with a HeuristicAgent score or decision (computer player); no agent op requested"
+    },
+    {
+      "name": "owner:247 contextual permanent participant ability > keeps forecast metadata chooser-only and withholds concealed-table quotes",
+      "reason": "pairs an engine read with a HeuristicAgent score or decision (computer player); no agent op requested"
+    },
+    {
+      "name": "owner:785 contextual permanent participant ability > uses already committed native strength to cross a later reward margin",
+      "reason": "pairs an engine read with a HeuristicAgent score or decision (computer player); no agent op requested"
+    },
+    {
+      "name": "owner:785 contextual permanent participant ability > does not assume another participation action during resolution",
+      "reason": "pairs an engine read with a HeuristicAgent score or decision (computer player); no agent op requested"
+    },
+    {
+      "name": "owner:785 contextual permanent participant ability > recognizes a conditional held income plan after a native uncomplicated Ready",
+      "reason": "pairs an engine read with a HeuristicAgent score or decision (computer player); no agent op requested"
+    },
+    {
+      "name": "owner:785 contextual permanent participant ability > withholds the future projection when native Ready asks for payment",
+      "reason": "pairs an engine read with a HeuristicAgent score or decision (computer player); no agent op requested"
+    },
+    {
+      "name": "owner:785 contextual permanent participant ability > withholds future plans when the intervening mandatory draw would exhaust the deck",
+      "reason": "pairs an engine read with a HeuristicAgent score or decision (computer player); no agent op requested"
+    },
+    {
+      "name": "owner:785 contextual permanent participant ability > respects Nowhere but Down instead of forecasting a prevented stat gain",
+      "reason": "pairs an engine read with a HeuristicAgent score or decision (computer player); no agent op requested"
+    },
+    {
+      "name": "owner:785 contextual permanent participant ability > withholds a future estimate across a foreign optional sustain decision",
+      "reason": "pairs an engine read with a HeuristicAgent score or decision (computer player); no agent op requested"
+    },
+    {
+      "name": "owner:785 contextual permanent participant ability > keeps forecast metadata chooser-only and withholds concealed-table quotes",
+      "reason": "pairs an engine read with a HeuristicAgent score or decision (computer player); no agent op requested"
+    },
+    {
+      "name": "owner:1035 contextual permanent participant ability > uses already committed native strength to cross a later reward margin",
+      "reason": "pairs an engine read with a HeuristicAgent score or decision (computer player); no agent op requested"
+    },
+    {
+      "name": "owner:1035 contextual permanent participant ability > does not assume another participation action during resolution",
+      "reason": "pairs an engine read with a HeuristicAgent score or decision (computer player); no agent op requested"
+    },
+    {
+      "name": "owner:1035 contextual permanent participant ability > recognizes a conditional held income plan after a native uncomplicated Ready",
+      "reason": "pairs an engine read with a HeuristicAgent score or decision (computer player); no agent op requested"
+    },
+    {
+      "name": "owner:1035 contextual permanent participant ability > withholds the future projection when native Ready asks for payment",
+      "reason": "pairs an engine read with a HeuristicAgent score or decision (computer player); no agent op requested"
+    },
+    {
+      "name": "owner:1035 contextual permanent participant ability > withholds future plans when the intervening mandatory draw would exhaust the deck",
+      "reason": "pairs an engine read with a HeuristicAgent score or decision (computer player); no agent op requested"
+    },
+    {
+      "name": "owner:1035 contextual permanent participant ability > respects Nowhere but Down instead of forecasting a prevented stat gain",
+      "reason": "pairs an engine read with a HeuristicAgent score or decision (computer player); no agent op requested"
+    },
+    {
+      "name": "owner:1035 contextual permanent participant ability > withholds a future estimate across a foreign optional sustain decision",
+      "reason": "pairs an engine read with a HeuristicAgent score or decision (computer player); no agent op requested"
+    },
+    {
+      "name": "owner:1035 contextual permanent participant ability > keeps forecast metadata chooser-only and withholds concealed-table quotes",
+      "reason": "pairs an engine read with a HeuristicAgent score or decision (computer player); no agent op requested"
+    },
+    {
+      "name": "does not turn an already successful uncontested war into a new reward",
+      "reason": "pairs an engine read with a HeuristicAgent score or decision (computer player); no agent op requested"
+    },
+    {
+      "name": "withholds conditional leadership branches with an extra rotation payment",
+      "reason": "pairs an engine read with a HeuristicAgent score or decision (computer player); no agent op requested"
+    },
+    {
+      "name": "Older but Wiser includes VaKal's native secondary permanent Intrigue gain",
+      "reason": "pairs an engine read with a HeuristicAgent score or decision (computer player); no agent op requested"
+    },
+    {
+      "name": "Older but Wiser prices an actual ready-Diplomacy agenda victory",
+      "reason": "pairs an engine read with a HeuristicAgent score or decision (computer player); no agent op requested"
+    },
+    {
+      "name": "Combat Experience prices ready-based power lost by future leadership",
+      "reason": "pairs an engine read with a HeuristicAgent score or decision (computer player); no agent op requested"
+    },
+    {
+      "name": "withholds future leadership that inflicts native rotation damage",
+      "reason": "pairs an engine read with a HeuristicAgent score or decision (computer player); no agent op requested"
     }
   ]
 }

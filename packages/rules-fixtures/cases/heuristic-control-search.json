@@ -1,0 +1,59 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/heuristic-control-search.test.ts",
+  "tests": [
+    {
+      "name": "Thought Police opposition > projects authoritative public contributions but withholds them with concealed sources",
+      "steps": [
+        { "op": "base", "base": "action/human-narn" },
+        { "op": "inject", "seat": "seat-human", "definition": "owner:1534", "zone": "agenda" },
+        { "op": "inject", "seat": "seat-narn", "definition": "fixture.conflict.diplomacy", "zone": "support", "as": "source" },
+        {
+          "op": "invoke",
+          "method": "addConflict",
+          "live": true,
+          "as": "conflict",
+          "args": [
+            {
+              "origin": "card",
+              "initiatorSeat": "seat-narn",
+              "type": "diplomacy",
+              "cardInstanceId": "${source}",
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 3
+            }
+          ]
+        },
+        { "op": "bind", "path": "$conflict.id", "as": "conflictId" },
+        { "op": "set", "path": "state.conflicts[id=${conflictId}].status", "value": "initiated" },
+        { "op": "bind", "path": "state.$json", "as": "before" },
+        {
+          "op": "expect",
+          "path": "view.seat-human.conflicts[id=${conflictId}].currentStrength",
+          "partial": { "opposition": 3, "oppositionBySeat": {}, "oppositionPowerSeats": ["seat-human"] }
+        },
+        { "op": "expect", "path": "state.$json", "equals": "${before}" },
+        { "op": "inject", "seat": "seat-narn", "definition": "owner:608", "zone": "agenda", "set": { "faceDown": true }, "as": "hidden" },
+        { "op": "expect", "path": "view.seat-human.conflicts[id=${conflictId}].currentStrength", "absent": true }
+      ]
+    }
+  ],
+  "outOfScope": [
+    { "name": "search prerequisite previews > keeps Drake searchable but chooses an accessible Psi Cop, then values Drake after meeting the gate", "reason": "computer player: HeuristicAgent rank and decide scores are asserted alongside engine reads" },
+    { "name": "search prerequisite previews > keeps the ranking for a mandatory search when every candidate scores below zero", "reason": "computer player: tests HeuristicAgent scores and decisions over a hand-built observation" },
+    { "name": "search prerequisite previews > does not disclose concealed in-play prerequisites, and never treats direct entry as sponsorship", "reason": "computer player: pairs engine reads with HeuristicAgent rank equality" },
+    { "name": "control conflict policy > declares Attacking Pawns for a reachable useful rival target and follows the legal target prompt", "reason": "computer player: HeuristicAgent rank scores and decide choice drive the assertions" },
+    { "name": "control conflict policy > declares Forced Impairment for a reachable useful rival target and follows the legal target prompt", "reason": "computer player: HeuristicAgent rank scores and decide choice drive the assertions" },
+    { "name": "control conflict policy > declares Sponsor Rebels for a reachable useful rival target and follows the legal target prompt", "reason": "computer player: HeuristicAgent rank scores and decide choice drive the assertions" },
+    { "name": "control conflict policy > declares Telepathic Scan for a reachable useful rival target and follows the legal target prompt", "reason": "computer player: HeuristicAgent rank scores and decide choice drive the assertions" },
+    { "name": "control conflict policy > declares Blackmail for a reachable useful rival target and follows the legal target prompt", "reason": "computer player: HeuristicAgent rank scores and decide choice drive the assertions" },
+    { "name": "control conflict policy > declares Psi Attack for a reachable useful rival target and follows the legal target prompt", "reason": "computer player: HeuristicAgent rank scores and decide choice drive the assertions" },
+    { "name": "control conflict policy > does not declare removal into overwhelming defense, or blank a textless friendly body", "reason": "computer player: HeuristicAgent rank scores over hand-edited observations" },
+    { "name": "Thought Police opposition > pursues a reachable loss and majority share, conserving readiness once earned or unreachable", "reason": "computer player: every assertion is a HeuristicAgent decision over a constructed observation" }
+  ]
+}

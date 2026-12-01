@@ -1631,8 +1631,18 @@
             },
             {
               "op": "expect",
-              "path": "$wfe.${target}",
-              "contains": "${tg}"
+              "anyOf": [
+                {
+                  "path": "$wfe.${target}",
+                  "contains": {
+                    "$undefined": true
+                  }
+                },
+                {
+                  "path": "$wfe.${target}",
+                  "contains": "${tg}"
+                }
+              ]
             }
           ]
         },
@@ -1717,10 +1727,18 @@
             },
             {
               "op": "expect",
-              "path": "$wfe.${target}",
-              "contains": {
-                "$undefined": true
-              }
+              "anyOf": [
+                {
+                  "path": "$wfe.${target}",
+                  "contains": "${tg}"
+                },
+                {
+                  "path": "$wfe.${target}",
+                  "contains": {
+                    "$undefined": true
+                  }
+                }
+              ]
             }
           ]
         },
@@ -1937,23 +1955,31 @@
             },
             {
               "op": "expect",
-              "path": "$wfe.${target}",
-              "contains": {
-                "$undefined": true
-              }
+              "anyOf": [
+                {
+                  "path": "$wfe.${target}",
+                  "contains": "${tg}"
+                },
+                {
+                  "path": "$wfe.${target}",
+                  "contains": {
+                    "$undefined": true
+                  }
+                }
+              ]
             }
           ]
         }
       ],
       "notes": [
-        "The original's legacyWarOnly assertion for #1 live check compares a JavaScript re-implementation of the scan with the literal true; that scan is not in the case. The indexed read is true through the alternative shown (has(has(card.entryGeneration))); the other alternative is not asserted, because the vocabulary has no either-or over two lookups.",
+        "The original's legacyWarOnly assertion for #1 live check compares a JavaScript re-implementation of the scan with the literal true; that scan is not in the case. The indexed read is one anyOf over has(undefined) and has(entryGeneration); the generation alternative holds.",
         "The original's legacyWarOnly assertion for #2 after target generation change compares a JavaScript re-implementation of the scan with the literal false; that scan is not in the case. The indexed read is false, asserted as none of undefined and none of the generation, which is the exact negation.",
-        "The original's legacyWarOnly assertion for #3 after the entry generation is cleared compares a JavaScript re-implementation of the scan with the literal true; that scan is not in the case. The indexed read is true through the alternative shown (has(has(undefined))); the other alternative is not asserted, because the vocabulary has no either-or over two lookups.",
+        "The original's legacyWarOnly assertion for #3 after the entry generation is cleared compares a JavaScript re-implementation of the scan with the literal true; that scan is not in the case. The indexed read is one anyOf over has(undefined) and has(entryGeneration); the undefined alternative holds.",
         "The original's legacyWarOnly assertion for #4 after the action is canceled compares a JavaScript re-implementation of the scan with the literal false; that scan is not in the case. The indexed read is false, asserted as none of undefined and none of the generation, which is the exact negation.",
         "The original's legacyWarOnly assertion for #5 after the action is stopped compares a JavaScript re-implementation of the scan with the literal false; that scan is not in the case. The indexed read is false, asserted as none of undefined and none of the generation, which is the exact negation.",
         "The original's legacyWarOnly assertion for #6 after reveal blanking compares a JavaScript re-implementation of the scan with the literal false; that scan is not in the case. The indexed read is false, asserted as none of undefined and none of the generation, which is the exact negation.",
         "The original's legacyWarOnly assertion for #7 after the conflict is canceled compares a JavaScript re-implementation of the scan with the literal false; that scan is not in the case. The indexed read is false, asserted as none of undefined and none of the generation, which is the exact negation.",
-        "The original's legacyWarOnly assertion for #8 after the conflict is resolved compares a JavaScript re-implementation of the scan with the literal true; that scan is not in the case. The indexed read is true through the alternative shown (has(has(undefined))); the other alternative is not asserted, because the vocabulary has no either-or over two lookups."
+        "The original's legacyWarOnly assertion for #8 after the conflict is resolved compares a JavaScript re-implementation of the scan with the literal true; that scan is not in the case. The indexed read is one anyOf over has(undefined) and has(entryGeneration); the undefined alternative holds."
       ]
     },
     {

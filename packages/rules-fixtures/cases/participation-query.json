@@ -1,0 +1,27 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/participation-query.test.ts",
+  "tests": [],
+  "outOfScope": [
+    {
+      "name": "read-only participation query > owner:248 matches unscoped rules after state changes and with overrides",
+      "reason": "wraps engine.calculateParticipation with vi.spyOn and asserts on the stub's call log (every query unique); the test's assertions include stub observations, which are not engine behaviour"
+    },
+    {
+      "name": "read-only participation query > owner:595 matches unscoped rules after state changes and with overrides",
+      "reason": "wraps engine.calculateParticipation with vi.spyOn and asserts on the stub's call log (every query unique); the test's assertions include stub observations, which are not engine behaviour"
+    },
+    {
+      "name": "read-only participation query > owner:620 matches unscoped rules after state changes and with overrides",
+      "reason": "wraps engine.calculateParticipation with vi.spyOn and asserts on the stub's call log (every query unique); the test's assertions include stub observations, which are not engine behaviour"
+    },
+    {
+      "name": "read-only participation query > owner:932 matches unscoped rules after state changes and with overrides",
+      "reason": "wraps engine.calculateParticipation with vi.spyOn and asserts on the stub's call log (every query unique); the test's assertions include stub observations, which are not engine behaviour"
+    },
+    {
+      "name": "read-only participation query > owner:1424 matches unscoped rules after state changes and with overrides",
+      "reason": "wraps engine.calculateParticipation with vi.spyOn and asserts on the stub's call log (every query unique); the test's assertions include stub observations, which are not engine behaviour"
+    }
+  ]
+}

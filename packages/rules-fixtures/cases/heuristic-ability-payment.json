@@ -1,0 +1,287 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/heuristic-ability-payment.test.ts",
+  "tests": [
+    {
+      "name": "Shared ability-payment planning and Rise strategy > quotes current abilities and taxes, and exposes staged payment details only to the chooser",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "rise-republic-fixtures#setup",
+          "args": []
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 10
+        },
+        {
+          "op": "set",
+          "path": "state.tensions.Centauri->Narn",
+          "value": 3
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "as": "payer1"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            { "$ref": "state" },
+            { "$ref": "state.instances.${payer1}" },
+            { "$card": "fixture.human.diplomat" },
+            "diplomacy",
+            { "$catalog": true }
+          ],
+          "as": "before1"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${payer1}.printedDelta.diplomacy",
+          "default": 0,
+          "as": "pd1"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${payer1}.printedDelta.diplomacy",
+          "value": { "$add": [ { "$add": ["${pd1}", 8] }, { "$mul": ["${before1}", -1] } ] }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${payer1}.rotated",
+          "value": false
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "as": "payer2"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            { "$ref": "state" },
+            { "$ref": "state.instances.${payer2}" },
+            { "$card": "fixture.human.diplomat" },
+            "diplomacy",
+            { "$catalog": true }
+          ],
+          "as": "before2"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${payer2}.printedDelta.diplomacy",
+          "default": 0,
+          "as": "pd2"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${payer2}.printedDelta.diplomacy",
+          "value": { "$add": [ { "$add": ["${pd2}", 7] }, { "$mul": ["${before2}", -1] } ] }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${payer2}.rotated",
+          "value": false
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "as": "payer3"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            { "$ref": "state" },
+            { "$ref": "state.instances.${payer3}" },
+            { "$card": "fixture.human.diplomat" },
+            "diplomacy",
+            { "$catalog": true }
+          ],
+          "as": "before3"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${payer3}.printedDelta.diplomacy",
+          "default": 0,
+          "as": "pd3"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${payer3}.printedDelta.diplomacy",
+          "value": { "$add": [ { "$add": ["${pd3}", 7] }, { "$mul": ["${before3}", -1] } ] }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${payer3}.rotated",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [false]
+        },
+        {
+          "op": "bind",
+          "path": "state.instances[*controllerSeat=seat-human&!rotated&zone=support][0].id",
+          "as": "candidate"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[behaviorRefsByRuleset.published-original-v1=aftermath.personal-enemies].id",
+          "as": "taxId"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${taxId}",
+          "zone": "support",
+          "set": { "attachedTo": "${candidate}" },
+          "as": "tax"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [false]
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.pending.decision.options[id=activate:${subject}].abilityPayment.candidates[cardRef=${candidate}].influenceCost",
+          "equals": 1
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.pending.decision.options[id=activate:${subject}].abilityPayment.candidates.$sum:ability",
+          "equals": 22
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn.pending.decision.abilityPayment",
+          "absent": true
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "race:Narn"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.pending.decision.abilityPayment.selectedAbility",
+          "equals": 0
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${candidate}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.pending.decision.abilityPayment.selectedRefs",
+          "equals": ["${candidate}"]
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.pending.decision.abilityPayment.selectedInfluenceCost",
+          "equals": 1
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "humanView"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-narn",
+          "as": "narnView"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-league",
+          "as": "leagueView"
+        },
+        {
+          "op": "bind",
+          "path": "view.spectator",
+          "as": "spectatorView"
+        },
+        {
+          "op": "restart",
+          "as": "restored"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${humanView}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${narnView}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-league",
+          "equals": "${leagueView}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${spectatorView}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${humanView}"
+        }
+      ]
+    }
+  ],
+  "outOfScope": [
+    {
+      "name": "Shared ability-payment planning and Rise strategy > optimizes a complete group rather than greedily selecting the cheapest individual",
+      "reason": "Calls the pure planAbilityPayment function on hand-built previews; never builds an engine."
+    },
+    {
+      "name": "Shared ability-payment planning and Rise strategy > matches exhaustive affordable payment costs on small groups",
+      "reason": "Calls the pure planAbilityPayment function against a brute-force oracle; never builds an engine."
+    },
+    {
+      "name": "Shared ability-payment planning and Rise strategy > preserves the versatile conflict participant when another complete group is available",
+      "reason": "Its assertions are on HeuristicAgent.decide's chosen command (computer-player decision), not on engine behaviour."
+    },
+    {
+      "name": "Shared ability-payment planning and Rise strategy > retains activated-ability opportunity value after the action menu disappears",
+      "reason": "Its assertion is on HeuristicAgent.decide's chosen command (computer-player decision), not on engine behaviour."
+    },
+    {
+      "name": "Shared ability-payment planning and Rise strategy > values an affordable lasting power gain and refuses a capped or non-highest increase",
+      "reason": "Its assertions are on HeuristicAgent.rank scores (computer-player evaluation), not on engine behaviour."
+    },
+    {
+      "name": "Shared ability-payment planning and Rise strategy > reserves live conflict participants unless the increase offers a plausible finish",
+      "reason": "Its assertions are on HeuristicAgent.rank scores and factors (computer-player evaluation), not on engine behaviour."
+    },
+    {
+      "name": "Shared ability-payment planning and Rise strategy > weighs rotation taxes against power rather than treating affordability as value",
+      "reason": "Its assertions are on HeuristicAgent.rank scores (computer-player evaluation), not on engine behaviour."
+    },
+    {
+      "name": "Shared ability-payment planning and Rise strategy > selects the highest outgoing destination and completes real commands after snapshot",
+      "reason": "The commands applied are chosen by HeuristicAgent.decide (computer-player decisions); the case format cannot express an agent op."
+    }
+  ]
+}

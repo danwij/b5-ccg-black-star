@@ -2499,6 +2499,1427 @@
       ]
     },
     {
+      "name": "John Sheridan native extra-conflict scoring > strictly reconstructs Sheridan's reveal boolean at the public target boundary: undefined",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "helpers#newPhase3Engine",
+          "args": [
+            [
+              {
+                "seatId": "seat-human",
+                "factionId": "faction-0",
+                "race": "Human",
+                "displayName": "seat-human",
+                "designations": []
+              },
+              {
+                "seatId": "seat-narn",
+                "factionId": "faction-1",
+                "race": "Narn",
+                "displayName": "seat-narn",
+                "designations": []
+              },
+              {
+                "seatId": "seat-minbari",
+                "factionId": "faction-2",
+                "race": "Minbari",
+                "displayName": "seat-minbari",
+                "designations": []
+              }
+            ]
+          ]
+        },
+        {
+          "op": "call",
+          "function": "card-behaviors.getBehavior",
+          "args": [
+            "conflict.dip-win-inf-1"
+          ],
+          "as": "beh",
+          "live": true
+        },
+        {
+          "op": "set",
+          "path": "$beh.conflict.targetFaction",
+          "value": {
+            "otherFaction": true
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.status",
+          "value": "playing"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.actionOrdinal.seat-human",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.actionChances",
+          "value": {}
+        },
+        {
+          "op": "set",
+          "each": "state.factions.$map:seatId",
+          "path": "state.factions[seatId=${item}].influenceRating",
+          "value": 15
+        },
+        {
+          "op": "set",
+          "each": "state.factions.$map:seatId",
+          "path": "state.factions[seatId=${item}].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "each": "state.instances[*zone=innerCircle].$map:id",
+          "path": "state.instances.${item}.rotated",
+          "value": true
+        },
+        {
+          "op": "set",
+          "each": "state.instances[*zone=support].$map:id",
+          "path": "state.instances.${item}.rotated",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "each": "state.instances[*ownerSeat=seat-human&zone=hand].$map:id",
+          "method": "moveZone",
+          "args": [
+            {
+              "$ref": "state.instances.${item}"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:735",
+          "zone": "support",
+          "set": {
+            "marks": {},
+            "rotated": false
+          },
+          "as": "source"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.conflict.diplomacy",
+          "from": "fixture.conflict.diplomacy",
+          "set": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "conflict.dip-win-inf-1"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.conflict.diplomacy",
+          "zone": "hand",
+          "set": {
+            "marks": {}
+          },
+          "as": "card"
+        },
+        {
+          "op": "defineCard",
+          "id": "sheridan-support",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "sheridan-support",
+            "printedAbilities": {
+              "diplomacy": 20
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "sheridan-support",
+          "zone": "support",
+          "set": {
+            "marks": {}
+          },
+          "as": "supporter"
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "args": [],
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "path": "$order.$indexOf:seat-human",
+          "as": "cursor"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursor}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "bind",
+          "value": [
+            "pass",
+            "activate:${source}"
+          ],
+          "as": "ids"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.options[*id in ${ids}]",
+          "as": "opts"
+        },
+        {
+          "op": "set",
+          "path": "state.pending.options",
+          "value": "${opts}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "activate:${source}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "faction-conflict-target"
+        },
+        {
+          "op": "delete",
+          "path": "state.pending.resume.partial.agendaRoundSeparateReveal"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.pending.decision.options[*!actionOpportunity].length",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn.pending.decision.options[*actionOpportunity].length",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator.pending.decision.options[*actionOpportunity].length",
+          "equals": 0
+        },
+        {
+          "op": "delete",
+          "path": "$beh.conflict.targetFaction"
+        }
+      ]
+    },
+    {
+      "name": "John Sheridan native extra-conflict scoring > strictly reconstructs Sheridan's reveal boolean at the public target boundary: false",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "helpers#newPhase3Engine",
+          "args": [
+            [
+              {
+                "seatId": "seat-human",
+                "factionId": "faction-0",
+                "race": "Human",
+                "displayName": "seat-human",
+                "designations": []
+              },
+              {
+                "seatId": "seat-narn",
+                "factionId": "faction-1",
+                "race": "Narn",
+                "displayName": "seat-narn",
+                "designations": []
+              },
+              {
+                "seatId": "seat-minbari",
+                "factionId": "faction-2",
+                "race": "Minbari",
+                "displayName": "seat-minbari",
+                "designations": []
+              }
+            ]
+          ]
+        },
+        {
+          "op": "call",
+          "function": "card-behaviors.getBehavior",
+          "args": [
+            "conflict.dip-win-inf-1"
+          ],
+          "as": "beh",
+          "live": true
+        },
+        {
+          "op": "set",
+          "path": "$beh.conflict.targetFaction",
+          "value": {
+            "otherFaction": true
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.status",
+          "value": "playing"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.actionOrdinal.seat-human",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.actionChances",
+          "value": {}
+        },
+        {
+          "op": "set",
+          "each": "state.factions.$map:seatId",
+          "path": "state.factions[seatId=${item}].influenceRating",
+          "value": 15
+        },
+        {
+          "op": "set",
+          "each": "state.factions.$map:seatId",
+          "path": "state.factions[seatId=${item}].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "each": "state.instances[*zone=innerCircle].$map:id",
+          "path": "state.instances.${item}.rotated",
+          "value": true
+        },
+        {
+          "op": "set",
+          "each": "state.instances[*zone=support].$map:id",
+          "path": "state.instances.${item}.rotated",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "each": "state.instances[*ownerSeat=seat-human&zone=hand].$map:id",
+          "method": "moveZone",
+          "args": [
+            {
+              "$ref": "state.instances.${item}"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:735",
+          "zone": "support",
+          "set": {
+            "marks": {},
+            "rotated": false
+          },
+          "as": "source"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.conflict.diplomacy",
+          "from": "fixture.conflict.diplomacy",
+          "set": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "conflict.dip-win-inf-1"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.conflict.diplomacy",
+          "zone": "hand",
+          "set": {
+            "marks": {}
+          },
+          "as": "card"
+        },
+        {
+          "op": "defineCard",
+          "id": "sheridan-support",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "sheridan-support",
+            "printedAbilities": {
+              "diplomacy": 20
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "sheridan-support",
+          "zone": "support",
+          "set": {
+            "marks": {}
+          },
+          "as": "supporter"
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "args": [],
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "path": "$order.$indexOf:seat-human",
+          "as": "cursor"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursor}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "bind",
+          "value": [
+            "pass",
+            "activate:${source}"
+          ],
+          "as": "ids"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.options[*id in ${ids}]",
+          "as": "opts"
+        },
+        {
+          "op": "set",
+          "path": "state.pending.options",
+          "value": "${opts}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "activate:${source}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "faction-conflict-target"
+        },
+        {
+          "op": "set",
+          "path": "state.pending.resume.partial.agendaRoundSeparateReveal",
+          "value": false
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.pending.decision.options[*!actionOpportunity].length",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn.pending.decision.options[*actionOpportunity].length",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator.pending.decision.options[*actionOpportunity].length",
+          "equals": 0
+        },
+        {
+          "op": "delete",
+          "path": "$beh.conflict.targetFaction"
+        }
+      ]
+    },
+    {
+      "name": "John Sheridan native extra-conflict scoring > strictly reconstructs Sheridan's reveal boolean at the public target boundary: true",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "helpers#newPhase3Engine",
+          "args": [
+            [
+              {
+                "seatId": "seat-human",
+                "factionId": "faction-0",
+                "race": "Human",
+                "displayName": "seat-human",
+                "designations": []
+              },
+              {
+                "seatId": "seat-narn",
+                "factionId": "faction-1",
+                "race": "Narn",
+                "displayName": "seat-narn",
+                "designations": []
+              },
+              {
+                "seatId": "seat-minbari",
+                "factionId": "faction-2",
+                "race": "Minbari",
+                "displayName": "seat-minbari",
+                "designations": []
+              }
+            ]
+          ]
+        },
+        {
+          "op": "call",
+          "function": "card-behaviors.getBehavior",
+          "args": [
+            "conflict.dip-win-inf-1"
+          ],
+          "as": "beh",
+          "live": true
+        },
+        {
+          "op": "set",
+          "path": "$beh.conflict.targetFaction",
+          "value": {
+            "otherFaction": true
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.status",
+          "value": "playing"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.actionOrdinal.seat-human",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.actionChances",
+          "value": {}
+        },
+        {
+          "op": "set",
+          "each": "state.factions.$map:seatId",
+          "path": "state.factions[seatId=${item}].influenceRating",
+          "value": 15
+        },
+        {
+          "op": "set",
+          "each": "state.factions.$map:seatId",
+          "path": "state.factions[seatId=${item}].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "each": "state.instances[*zone=innerCircle].$map:id",
+          "path": "state.instances.${item}.rotated",
+          "value": true
+        },
+        {
+          "op": "set",
+          "each": "state.instances[*zone=support].$map:id",
+          "path": "state.instances.${item}.rotated",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "each": "state.instances[*ownerSeat=seat-human&zone=hand].$map:id",
+          "method": "moveZone",
+          "args": [
+            {
+              "$ref": "state.instances.${item}"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:735",
+          "zone": "support",
+          "set": {
+            "marks": {},
+            "rotated": false
+          },
+          "as": "source"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.conflict.diplomacy",
+          "from": "fixture.conflict.diplomacy",
+          "set": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "conflict.dip-win-inf-1"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.conflict.diplomacy",
+          "zone": "hand",
+          "set": {
+            "marks": {}
+          },
+          "as": "card"
+        },
+        {
+          "op": "defineCard",
+          "id": "sheridan-support",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "sheridan-support",
+            "printedAbilities": {
+              "diplomacy": 20
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "sheridan-support",
+          "zone": "support",
+          "set": {
+            "marks": {}
+          },
+          "as": "supporter"
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "args": [],
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "path": "$order.$indexOf:seat-human",
+          "as": "cursor"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursor}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "bind",
+          "value": [
+            "pass",
+            "activate:${source}"
+          ],
+          "as": "ids"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.options[*id in ${ids}]",
+          "as": "opts"
+        },
+        {
+          "op": "set",
+          "path": "state.pending.options",
+          "value": "${opts}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "activate:${source}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "faction-conflict-target"
+        },
+        {
+          "op": "set",
+          "path": "state.pending.resume.partial.agendaRoundSeparateReveal",
+          "value": true
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.pending.decision.options[*!actionOpportunity].length",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn.pending.decision.options[*actionOpportunity].length",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator.pending.decision.options[*actionOpportunity].length",
+          "equals": 0
+        },
+        {
+          "op": "delete",
+          "path": "$beh.conflict.targetFaction"
+        }
+      ]
+    },
+    {
+      "name": "John Sheridan native extra-conflict scoring > strictly reconstructs Sheridan's reveal boolean at the public target boundary: true",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "helpers#newPhase3Engine",
+          "args": [
+            [
+              {
+                "seatId": "seat-human",
+                "factionId": "faction-0",
+                "race": "Human",
+                "displayName": "seat-human",
+                "designations": []
+              },
+              {
+                "seatId": "seat-narn",
+                "factionId": "faction-1",
+                "race": "Narn",
+                "displayName": "seat-narn",
+                "designations": []
+              },
+              {
+                "seatId": "seat-minbari",
+                "factionId": "faction-2",
+                "race": "Minbari",
+                "displayName": "seat-minbari",
+                "designations": []
+              }
+            ]
+          ]
+        },
+        {
+          "op": "call",
+          "function": "card-behaviors.getBehavior",
+          "args": [
+            "conflict.dip-win-inf-1"
+          ],
+          "as": "beh",
+          "live": true
+        },
+        {
+          "op": "set",
+          "path": "$beh.conflict.targetFaction",
+          "value": {
+            "otherFaction": true
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.status",
+          "value": "playing"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.actionOrdinal.seat-human",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.actionChances",
+          "value": {}
+        },
+        {
+          "op": "set",
+          "each": "state.factions.$map:seatId",
+          "path": "state.factions[seatId=${item}].influenceRating",
+          "value": 15
+        },
+        {
+          "op": "set",
+          "each": "state.factions.$map:seatId",
+          "path": "state.factions[seatId=${item}].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "each": "state.instances[*zone=innerCircle].$map:id",
+          "path": "state.instances.${item}.rotated",
+          "value": true
+        },
+        {
+          "op": "set",
+          "each": "state.instances[*zone=support].$map:id",
+          "path": "state.instances.${item}.rotated",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "each": "state.instances[*ownerSeat=seat-human&zone=hand].$map:id",
+          "method": "moveZone",
+          "args": [
+            {
+              "$ref": "state.instances.${item}"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:735",
+          "zone": "support",
+          "set": {
+            "marks": {},
+            "rotated": false
+          },
+          "as": "source"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.conflict.diplomacy",
+          "from": "fixture.conflict.diplomacy",
+          "set": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "conflict.dip-win-inf-1"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.conflict.diplomacy",
+          "zone": "hand",
+          "set": {
+            "marks": {}
+          },
+          "as": "card"
+        },
+        {
+          "op": "defineCard",
+          "id": "sheridan-support",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "sheridan-support",
+            "printedAbilities": {
+              "diplomacy": 20
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "sheridan-support",
+          "zone": "support",
+          "set": {
+            "marks": {}
+          },
+          "as": "supporter"
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "args": [],
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "path": "$order.$indexOf:seat-human",
+          "as": "cursor"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursor}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "bind",
+          "value": [
+            "pass",
+            "activate:${source}"
+          ],
+          "as": "ids"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.options[*id in ${ids}]",
+          "as": "opts"
+        },
+        {
+          "op": "set",
+          "path": "state.pending.options",
+          "value": "${opts}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "activate:${source}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "faction-conflict-target"
+        },
+        {
+          "op": "set",
+          "path": "state.pending.resume.partial.agendaRoundSeparateReveal",
+          "value": "true"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.pending.decision.options[*!actionOpportunity].length",
+          "greaterThan": 0
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn.pending.decision.options[*actionOpportunity].length",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator.pending.decision.options[*actionOpportunity].length",
+          "equals": 0
+        },
+        {
+          "op": "delete",
+          "path": "$beh.conflict.targetFaction"
+        }
+      ]
+    },
+    {
+      "name": "John Sheridan native extra-conflict scoring > strictly reconstructs Sheridan's reveal boolean at the public target boundary: null",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "helpers#newPhase3Engine",
+          "args": [
+            [
+              {
+                "seatId": "seat-human",
+                "factionId": "faction-0",
+                "race": "Human",
+                "displayName": "seat-human",
+                "designations": []
+              },
+              {
+                "seatId": "seat-narn",
+                "factionId": "faction-1",
+                "race": "Narn",
+                "displayName": "seat-narn",
+                "designations": []
+              },
+              {
+                "seatId": "seat-minbari",
+                "factionId": "faction-2",
+                "race": "Minbari",
+                "displayName": "seat-minbari",
+                "designations": []
+              }
+            ]
+          ]
+        },
+        {
+          "op": "call",
+          "function": "card-behaviors.getBehavior",
+          "args": [
+            "conflict.dip-win-inf-1"
+          ],
+          "as": "beh",
+          "live": true
+        },
+        {
+          "op": "set",
+          "path": "$beh.conflict.targetFaction",
+          "value": {
+            "otherFaction": true
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.status",
+          "value": "playing"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.actionOrdinal.seat-human",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.actionChances",
+          "value": {}
+        },
+        {
+          "op": "set",
+          "each": "state.factions.$map:seatId",
+          "path": "state.factions[seatId=${item}].influenceRating",
+          "value": 15
+        },
+        {
+          "op": "set",
+          "each": "state.factions.$map:seatId",
+          "path": "state.factions[seatId=${item}].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "each": "state.instances[*zone=innerCircle].$map:id",
+          "path": "state.instances.${item}.rotated",
+          "value": true
+        },
+        {
+          "op": "set",
+          "each": "state.instances[*zone=support].$map:id",
+          "path": "state.instances.${item}.rotated",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "each": "state.instances[*ownerSeat=seat-human&zone=hand].$map:id",
+          "method": "moveZone",
+          "args": [
+            {
+              "$ref": "state.instances.${item}"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:735",
+          "zone": "support",
+          "set": {
+            "marks": {},
+            "rotated": false
+          },
+          "as": "source"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.conflict.diplomacy",
+          "from": "fixture.conflict.diplomacy",
+          "set": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "conflict.dip-win-inf-1"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.conflict.diplomacy",
+          "zone": "hand",
+          "set": {
+            "marks": {}
+          },
+          "as": "card"
+        },
+        {
+          "op": "defineCard",
+          "id": "sheridan-support",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "sheridan-support",
+            "printedAbilities": {
+              "diplomacy": 20
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "sheridan-support",
+          "zone": "support",
+          "set": {
+            "marks": {}
+          },
+          "as": "supporter"
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "args": [],
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "path": "$order.$indexOf:seat-human",
+          "as": "cursor"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursor}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "bind",
+          "value": [
+            "pass",
+            "activate:${source}"
+          ],
+          "as": "ids"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.options[*id in ${ids}]",
+          "as": "opts"
+        },
+        {
+          "op": "set",
+          "path": "state.pending.options",
+          "value": "${opts}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "activate:${source}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "faction-conflict-target"
+        },
+        {
+          "op": "set",
+          "path": "state.pending.resume.partial.agendaRoundSeparateReveal",
+          "value": null
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.pending.decision.options[*!actionOpportunity].length",
+          "greaterThan": 0
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn.pending.decision.options[*actionOpportunity].length",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator.pending.decision.options[*actionOpportunity].length",
+          "equals": 0
+        },
+        {
+          "op": "delete",
+          "path": "$beh.conflict.targetFaction"
+        }
+      ]
+    },
+    {
+      "name": "John Sheridan native extra-conflict scoring > strictly reconstructs Sheridan's reveal boolean at the public target boundary: 0",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "helpers#newPhase3Engine",
+          "args": [
+            [
+              {
+                "seatId": "seat-human",
+                "factionId": "faction-0",
+                "race": "Human",
+                "displayName": "seat-human",
+                "designations": []
+              },
+              {
+                "seatId": "seat-narn",
+                "factionId": "faction-1",
+                "race": "Narn",
+                "displayName": "seat-narn",
+                "designations": []
+              },
+              {
+                "seatId": "seat-minbari",
+                "factionId": "faction-2",
+                "race": "Minbari",
+                "displayName": "seat-minbari",
+                "designations": []
+              }
+            ]
+          ]
+        },
+        {
+          "op": "call",
+          "function": "card-behaviors.getBehavior",
+          "args": [
+            "conflict.dip-win-inf-1"
+          ],
+          "as": "beh",
+          "live": true
+        },
+        {
+          "op": "set",
+          "path": "$beh.conflict.targetFaction",
+          "value": {
+            "otherFaction": true
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.status",
+          "value": "playing"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.actionOrdinal.seat-human",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.actionChances",
+          "value": {}
+        },
+        {
+          "op": "set",
+          "each": "state.factions.$map:seatId",
+          "path": "state.factions[seatId=${item}].influenceRating",
+          "value": 15
+        },
+        {
+          "op": "set",
+          "each": "state.factions.$map:seatId",
+          "path": "state.factions[seatId=${item}].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "each": "state.instances[*zone=innerCircle].$map:id",
+          "path": "state.instances.${item}.rotated",
+          "value": true
+        },
+        {
+          "op": "set",
+          "each": "state.instances[*zone=support].$map:id",
+          "path": "state.instances.${item}.rotated",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "each": "state.instances[*ownerSeat=seat-human&zone=hand].$map:id",
+          "method": "moveZone",
+          "args": [
+            {
+              "$ref": "state.instances.${item}"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:735",
+          "zone": "support",
+          "set": {
+            "marks": {},
+            "rotated": false
+          },
+          "as": "source"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.conflict.diplomacy",
+          "from": "fixture.conflict.diplomacy",
+          "set": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "conflict.dip-win-inf-1"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.conflict.diplomacy",
+          "zone": "hand",
+          "set": {
+            "marks": {}
+          },
+          "as": "card"
+        },
+        {
+          "op": "defineCard",
+          "id": "sheridan-support",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "sheridan-support",
+            "printedAbilities": {
+              "diplomacy": 20
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "sheridan-support",
+          "zone": "support",
+          "set": {
+            "marks": {}
+          },
+          "as": "supporter"
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "args": [],
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "path": "$order.$indexOf:seat-human",
+          "as": "cursor"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursor}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "bind",
+          "value": [
+            "pass",
+            "activate:${source}"
+          ],
+          "as": "ids"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.options[*id in ${ids}]",
+          "as": "opts"
+        },
+        {
+          "op": "set",
+          "path": "state.pending.options",
+          "value": "${opts}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "activate:${source}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "faction-conflict-target"
+        },
+        {
+          "op": "set",
+          "path": "state.pending.resume.partial.agendaRoundSeparateReveal",
+          "value": 0
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.pending.decision.options[*!actionOpportunity].length",
+          "greaterThan": 0
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn.pending.decision.options[*actionOpportunity].length",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator.pending.decision.options[*actionOpportunity].length",
+          "equals": 0
+        },
+        {
+          "op": "delete",
+          "path": "$beh.conflict.targetFaction"
+        }
+      ]
+    },
+    {
       "name": "John Sheridan native extra-conflict scoring > withholds a mixed unsupported forest instead of ignoring an alternative",
       "steps": [
         {

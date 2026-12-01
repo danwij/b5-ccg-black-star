@@ -1,0 +1,139 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/scoped-query-reuse.test.ts",
+  "tests": [
+    {
+      "name": "scoped query indexes and completed card behaviors > refreshes actual event modes and restored snapshots between read scopes",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:354",
+          "zone": "hand",
+          "as": "card"
+        },
+        {
+          "op": "save",
+          "name": "before"
+        },
+        {
+          "op": "for",
+          "over": {
+            "mode": [
+              "0",
+              "5",
+              "10"
+            ]
+          },
+          "steps": [
+            {
+              "op": "set",
+              "path": "state.instances.${card}.eventMode",
+              "value": "${mode}"
+            },
+            {
+              "op": "scope",
+              "function": "stats.withProjectionStatCache",
+              "args": [
+                {
+                  "$ref": "state"
+                },
+                {
+                  "$catalog": true
+                }
+              ],
+              "steps": [
+                {
+                  "op": "invoke",
+                  "method": "behavior",
+                  "args": [
+                    {
+                      "$ref": "state.instances.${card}"
+                    }
+                  ],
+                  "as": "actual"
+                },
+                {
+                  "op": "invoke",
+                  "method": "calculateCardBehavior",
+                  "args": [
+                    {
+                      "$ref": "state.instances.${card}"
+                    }
+                  ],
+                  "as": "expected"
+                },
+                {
+                  "op": "expect",
+                  "path": "$actual",
+                  "equals": "${expected}"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "restore",
+          "name": "before"
+        },
+        {
+          "op": "scope",
+          "function": "stats.withProjectionStatCache",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$catalog": true
+            }
+          ],
+          "steps": [
+            {
+              "op": "invoke",
+              "method": "behavior",
+              "args": [
+                {
+                  "$ref": "state.instances.${card}"
+                }
+              ],
+              "as": "actual"
+            },
+            {
+              "op": "invoke",
+              "method": "calculateCardBehavior",
+              "args": [
+                {
+                  "$ref": "state.instances.${card}"
+                }
+              ],
+              "as": "expected"
+            },
+            {
+              "op": "expect",
+              "path": "$actual",
+              "equals": "${expected}"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "outOfScope": [
+    {
+      "name": "scoped query indexes and completed card behaviors > keeps ownership order, excludes inherited entries, and returns caller-owned arrays",
+      "reason": "Tests a JavaScript implementation detail: the state's instances map is built with a prototype (Object.create) to check inherited entries are skipped, and the test mutates the returned array in place (reverse, length = 0) to check it is caller-owned. Not game behaviour."
+    },
+    {
+      "name": "scoped query indexes and completed card behaviors > reuses completed behaviors, including absent values, and invalidates after exceptional mutation",
+      "reason": "Observes the projection cache through recording wrappers: a closure counts calls to engine calculateCardBehavior and a callback counts calls, and the assertions are about those counters. Also checks object identity (toBe) on cached results. Its assertions are about the stubs and cache internals, not the engine."
+    },
+    {
+      "name": "scoped query indexes and completed card behaviors > matches full-scan resistance readouts for every resistance provider and changed lifetime",
+      "reason": "Replaces stats.attackResistanceSources with vi.spyOn(...).mockImplementation (a full-scan stub) and compares engine readouts against the stub's output, so the assertions are about the stub, not the engine."
+    }
+  ]
+}

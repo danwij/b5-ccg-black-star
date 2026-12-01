@@ -1,0 +1,4868 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/resolution-aftermaths.test.ts",
+  "tests": [
+    {
+      "name": "owner:2 printed command path and snapshot",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "resolution-aftermath-fixtures#setupResolution",
+          "args": [
+            "owner:2",
+            true
+          ],
+          "as": "throwaway"
+        },
+        {
+          "op": "base",
+          "fixture": "resolution-aftermath-fixtures#setupResolution",
+          "args": [
+            "owner:2",
+            true
+          ]
+        },
+        {
+          "op": "serial",
+          "as": "payerSerial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.resolution-peer-${payerSerial}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.resolution-peer-${payerSerial}",
+            "personalityKey": "fixture.resolution-peer-${payerSerial}",
+            "primaryType": "character",
+            "printedAbilities": {
+              "diplomacy": 8,
+              "intrigue": 8,
+              "psi": 6
+            },
+            "behaviorRefsByRuleset": {},
+            "identityClass": "limited"
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.resolution-peer-${payerSerial}",
+          "zone": "innerCircle",
+          "set": {
+            "marks": {}
+          },
+          "as": "payer"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${payer}.entryGeneration",
+          "as": "payerGen"
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts[id=${c.id}].commitments",
+          "value": {
+            "instanceId": "${payer}",
+            "entryGeneration": "${payerGen}",
+            "seatId": "seat-human",
+            "sideSeat": "seat-human",
+            "role": "support",
+            "sourceAbility": "psi",
+            "asAbility": "psi"
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "as": "before"
+        },
+        {
+          "op": "scope",
+          "method": "withConflictBenefit",
+          "args": [
+            {
+              "$ref": "state.conflicts[id=${c.id}]"
+            }
+          ],
+          "steps": [
+            {
+              "op": "invoke",
+              "method": "applyOps",
+              "args": [
+                "seat-human",
+                {
+                  "$ref": "state.instances.${source}"
+                },
+                [
+                  {
+                    "op": "gainInfluence",
+                    "amount": 3
+                  }
+                ],
+                []
+              ]
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "args": [],
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "path": "$order.$indexOf:seat-human",
+          "as": "cursorIdx"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursorIdx}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAftermath",
+          "args": []
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${source}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${payer}.zone",
+          "equals": "removed"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "equals": "${before}"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${c.id}].won",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "mainView"
+        },
+        {
+          "op": "restart",
+          "as": "copy"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${mainView}"
+        }
+      ]
+    },
+    {
+      "name": "owner:58 printed command path and snapshot",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "resolution-aftermath-fixtures#setupResolution",
+          "args": [
+            "owner:58",
+            true
+          ],
+          "as": "throwaway"
+        },
+        {
+          "op": "base",
+          "fixture": "resolution-aftermath-fixtures#setupResolution",
+          "args": [
+            "owner:58",
+            true
+          ]
+        },
+        {
+          "op": "serial",
+          "as": "victimSerial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.resolution-peer-${victimSerial}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.resolution-peer-${victimSerial}",
+            "personalityKey": "fixture.resolution-peer-${victimSerial}",
+            "primaryType": "character",
+            "printedAbilities": {
+              "diplomacy": 8,
+              "intrigue": 8,
+              "psi": 6
+            },
+            "behaviorRefsByRuleset": {},
+            "identityClass": "limited"
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.resolution-peer-${victimSerial}",
+          "zone": "innerCircle",
+          "set": {
+            "marks": {}
+          },
+          "as": "victim"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${victim}.entryGeneration",
+          "as": "victimGen"
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts[id=${c.id}].commitments",
+          "value": {
+            "instanceId": "${victim}",
+            "entryGeneration": "${victimGen}",
+            "seatId": "seat-narn",
+            "sideSeat": "seat-narn",
+            "role": "oppose",
+            "sourceAbility": "psi",
+            "asAbility": "psi"
+          }
+        },
+        {
+          "op": "serial",
+          "as": "safeSerial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.resolution-peer-${safeSerial}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.resolution-peer-${safeSerial}",
+            "personalityKey": "fixture.resolution-peer-${safeSerial}",
+            "primaryType": "character",
+            "printedAbilities": {
+              "diplomacy": 8,
+              "intrigue": 8,
+              "psi": 6
+            },
+            "behaviorRefsByRuleset": {},
+            "identityClass": "limited"
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.resolution-peer-${safeSerial}",
+          "zone": "innerCircle",
+          "set": {
+            "marks": {}
+          },
+          "as": "safe"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${safe}.entryGeneration",
+          "as": "safeGen"
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts[id=${c.id}].commitments",
+          "value": {
+            "instanceId": "${safe}",
+            "entryGeneration": "${safeGen}",
+            "seatId": "seat-human",
+            "sideSeat": "seat-human",
+            "role": "support",
+            "sourceAbility": "psi",
+            "asAbility": "psi"
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].unrest",
+          "value": 3
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "args": [],
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "path": "$order.$indexOf:seat-human",
+          "as": "cursorIdx"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursorIdx}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAftermath",
+          "args": []
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${source}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${victim}.normalDamage",
+          "equals": 3
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${safe}.normalDamage",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "mainView"
+        },
+        {
+          "op": "restart",
+          "as": "copy"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${mainView}"
+        }
+      ]
+    },
+    {
+      "name": "owner:1169 printed command path and snapshot",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "resolution-aftermath-fixtures#setupResolution",
+          "args": [
+            "owner:1169",
+            true
+          ],
+          "as": "throwaway"
+        },
+        {
+          "op": "base",
+          "fixture": "resolution-aftermath-fixtures#setupResolution",
+          "args": [
+            "owner:1169",
+            false
+          ]
+        },
+        {
+          "op": "serial",
+          "as": "m0Serial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.media-${m0Serial}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.media-${m0Serial}",
+            "personalityKey": "fixture.media-${m0Serial}",
+            "boldTraits": [
+              "Media"
+            ],
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.media-${m0Serial}",
+          "zone": "support",
+          "set": {
+            "marks": {}
+          },
+          "as": "m0"
+        },
+        {
+          "op": "serial",
+          "as": "m1Serial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.media-${m1Serial}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.media-${m1Serial}",
+            "personalityKey": "fixture.media-${m1Serial}",
+            "boldTraits": [
+              "Media"
+            ],
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.media-${m1Serial}",
+          "zone": "support",
+          "set": {
+            "marks": {}
+          },
+          "as": "m1"
+        },
+        {
+          "op": "serial",
+          "as": "m2Serial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.media-${m2Serial}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.media-${m2Serial}",
+            "personalityKey": "fixture.media-${m2Serial}",
+            "boldTraits": [
+              "Media"
+            ],
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.media-${m2Serial}",
+          "zone": "support",
+          "set": {
+            "marks": {}
+          },
+          "as": "m2"
+        },
+        {
+          "op": "serial",
+          "as": "m3Serial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.media-${m3Serial}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.media-${m3Serial}",
+            "personalityKey": "fixture.media-${m3Serial}",
+            "boldTraits": [
+              "Media"
+            ],
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.media-${m3Serial}",
+          "zone": "support",
+          "set": {
+            "marks": {}
+          },
+          "as": "m3"
+        },
+        {
+          "op": "bind",
+          "value": [
+            "${m0}",
+            "${m1}",
+            "${m2}",
+            "${m3}"
+          ],
+          "as": "mediaIds"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "args": [],
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "path": "$order.$indexOf:seat-human",
+          "as": "cursorIdx"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursorIdx}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAftermath",
+          "args": []
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${source}"
+        },
+        {
+          "op": "restart",
+          "as": "copy"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "options": "${mediaIds}"
+        },
+        {
+          "op": "use",
+          "engine": "copy"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "options": "${mediaIds}"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${c.id}].aftermathOutcome.margin",
+          "equals": 10
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${c.id}].won",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[*id in ${mediaIds}]",
+          "every": {
+            "rotated": true
+          }
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-narn",
+          "as": "mainNarn"
+        },
+        {
+          "op": "use",
+          "engine": "copy"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${mainNarn}"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "mainHuman"
+        },
+        {
+          "op": "restart",
+          "as": "copy2"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${mainHuman}"
+        }
+      ]
+    },
+    {
+      "name": "A Better Place R2:p2:e10-e12 / p3:e1-e3 > reverses actual transfer deltas and unrest but preserves independent aftermath and homeworld income",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "resolution-aftermath-fixtures#setupResolution",
+          "args": [
+            "owner:2",
+            true
+          ]
+        },
+        {
+          "op": "serial",
+          "as": "payerSerial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.resolution-peer-${payerSerial}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.resolution-peer-${payerSerial}",
+            "personalityKey": "fixture.resolution-peer-${payerSerial}",
+            "primaryType": "character",
+            "printedAbilities": {
+              "diplomacy": 8,
+              "intrigue": 8,
+              "psi": 6
+            },
+            "behaviorRefsByRuleset": {},
+            "identityClass": "limited"
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.resolution-peer-${payerSerial}",
+          "zone": "innerCircle",
+          "set": {
+            "marks": {}
+          },
+          "as": "payer"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${payer}.entryGeneration",
+          "as": "payerGen"
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts[id=${c.id}].commitments",
+          "value": {
+            "instanceId": "${payer}",
+            "entryGeneration": "${payerGen}",
+            "seatId": "seat-human",
+            "sideSeat": "seat-human",
+            "role": "support",
+            "sourceAbility": "psi",
+            "asAbility": "psi"
+          }
+        },
+        {
+          "op": "scope",
+          "method": "withConflictBenefit",
+          "args": [
+            {
+              "$ref": "state.conflicts[id=${c.id}]"
+            }
+          ],
+          "steps": [
+            {
+              "op": "invoke",
+              "method": "applyOps",
+              "args": [
+                "seat-human",
+                {
+                  "$ref": "state.instances.${source}"
+                },
+                [
+                  {
+                    "op": "gainInfluence",
+                    "amount": 2
+                  },
+                  {
+                    "op": "loseInfluence",
+                    "amount": 2
+                  }
+                ],
+                [
+                  "seat:seat-narn"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "op": "scope",
+          "method": "withConflictBenefit",
+          "args": [
+            {
+              "$ref": "state.conflicts[id=${c.id}]"
+            }
+          ],
+          "steps": [
+            {
+              "op": "invoke",
+              "method": "applyOps",
+              "args": [
+                "seat-human",
+                {
+                  "$ref": "state.instances.${source}"
+                },
+                [
+                  {
+                    "op": "adjustUnrest",
+                    "amount": 2,
+                    "record": true
+                  }
+                ],
+                []
+              ]
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "as": "h1"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": {
+            "$add": [
+              "${h1}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "push",
+          "path": "state.operations",
+          "value": {
+            "id": "test-homeworld",
+            "kind": "gainInfluence",
+            "seatId": "seat-human",
+            "amount": 1,
+            "reversible": true,
+            "reversed": false,
+            "conflictId": "${c.id}",
+            "homeworldBonus": true
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "as": "h2"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": {
+            "$add": [
+              "${h2}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "push",
+          "path": "state.operations",
+          "value": {
+            "id": "test-aftermath",
+            "kind": "gainInfluence",
+            "seatId": "seat-human",
+            "amount": 1,
+            "reversible": true,
+            "reversed": false,
+            "conflictId": "${c.id}",
+            "homeworldBonus": false,
+            "aftermathPlayId": "other-play"
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "args": [],
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "path": "$order.$indexOf:seat-human",
+          "as": "cursorIdx"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursorIdx}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAftermath",
+          "args": []
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${source}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "equals": 42
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "equals": 40
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].unrest",
+          "equals": 1
+        },
+        {
+          "op": "expect",
+          "path": "state.operations[id=test-homeworld].reversed",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${c.id}].won",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "A Better Place R2:p2:e10-e12 / p3:e1-e3 > rejects an ineligible sacrifice: support-row",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "resolution-aftermath-fixtures#setupResolution",
+          "args": [
+            "owner:2",
+            true
+          ]
+        },
+        {
+          "op": "serial",
+          "as": "pSerial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.resolution-peer-${pSerial}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.resolution-peer-${pSerial}",
+            "personalityKey": "fixture.resolution-peer-${pSerial}",
+            "primaryType": "character",
+            "printedAbilities": {
+              "diplomacy": 8,
+              "intrigue": 8,
+              "psi": 6
+            },
+            "behaviorRefsByRuleset": {},
+            "identityClass": "limited"
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.resolution-peer-${pSerial}",
+          "zone": "innerCircle",
+          "set": {
+            "marks": {}
+          },
+          "as": "p"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${p}.entryGeneration",
+          "as": "pGen"
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts[id=${c.id}].commitments",
+          "value": {
+            "instanceId": "${p}",
+            "entryGeneration": "${pGen}",
+            "seatId": "seat-human",
+            "sideSeat": "seat-human",
+            "role": "support",
+            "sourceAbility": "psi",
+            "asAbility": "psi"
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${p}.zone",
+          "value": "support"
+        },
+        {
+          "op": "invoke",
+          "method": "aftermathLegal",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${source}"
+            },
+            {
+              "$ref": "state.conflicts[id=${c.id}]"
+            }
+          ],
+          "as": "legal"
+        },
+        {
+          "op": "expect",
+          "path": "$legal",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "A Better Place R2:p2:e10-e12 / p3:e1-e3 > rejects an ineligible sacrifice: multiple",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "resolution-aftermath-fixtures#setupResolution",
+          "args": [
+            "owner:2",
+            true
+          ]
+        },
+        {
+          "op": "serial",
+          "as": "pSerial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.resolution-peer-${pSerial}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.resolution-peer-${pSerial}",
+            "personalityKey": "fixture.resolution-peer-${pSerial}",
+            "primaryType": "character",
+            "printedAbilities": {
+              "diplomacy": 8,
+              "intrigue": 8,
+              "psi": 6
+            },
+            "behaviorRefsByRuleset": {},
+            "identityClass": "limited"
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.resolution-peer-${pSerial}",
+          "zone": "innerCircle",
+          "set": {
+            "marks": {}
+          },
+          "as": "p"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${p}.entryGeneration",
+          "as": "pGen"
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts[id=${c.id}].commitments",
+          "value": {
+            "instanceId": "${p}",
+            "entryGeneration": "${pGen}",
+            "seatId": "seat-human",
+            "sideSeat": "seat-human",
+            "role": "support",
+            "sourceAbility": "psi",
+            "asAbility": "psi"
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "fixture.resolution-peer-${pSerial}",
+          "set": {
+            "identityClass": "multiple"
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "aftermathLegal",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${source}"
+            },
+            {
+              "$ref": "state.conflicts[id=${c.id}]"
+            }
+          ],
+          "as": "legal"
+        },
+        {
+          "op": "expect",
+          "path": "$legal",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "A Better Place R2:p2:e10-e12 / p3:e1-e3 > rejects an ineligible sacrifice: non-teep",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "resolution-aftermath-fixtures#setupResolution",
+          "args": [
+            "owner:2",
+            true
+          ]
+        },
+        {
+          "op": "serial",
+          "as": "pSerial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.resolution-peer-${pSerial}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.resolution-peer-${pSerial}",
+            "personalityKey": "fixture.resolution-peer-${pSerial}",
+            "primaryType": "character",
+            "printedAbilities": {
+              "diplomacy": 8,
+              "intrigue": 8,
+              "psi": 6
+            },
+            "behaviorRefsByRuleset": {},
+            "identityClass": "limited"
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.resolution-peer-${pSerial}",
+          "zone": "innerCircle",
+          "set": {
+            "marks": {}
+          },
+          "as": "p"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${p}.entryGeneration",
+          "as": "pGen"
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts[id=${c.id}].commitments",
+          "value": {
+            "instanceId": "${p}",
+            "entryGeneration": "${pGen}",
+            "seatId": "seat-human",
+            "sideSeat": "seat-human",
+            "role": "support",
+            "sourceAbility": "psi",
+            "asAbility": "psi"
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "fixture.resolution-peer-${pSerial}",
+          "merge": {
+            "printedAbilities": {
+              "psi": 0
+            }
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "aftermathLegal",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${source}"
+            },
+            {
+              "$ref": "state.conflicts[id=${c.id}]"
+            }
+          ],
+          "as": "legal"
+        },
+        {
+          "op": "expect",
+          "path": "$legal",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "A Better Place R2:p2:e10-e12 / p3:e1-e3 > rejects an ineligible sacrifice: foreign",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "resolution-aftermath-fixtures#setupResolution",
+          "args": [
+            "owner:2",
+            true
+          ]
+        },
+        {
+          "op": "serial",
+          "as": "pSerial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.resolution-peer-${pSerial}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.resolution-peer-${pSerial}",
+            "personalityKey": "fixture.resolution-peer-${pSerial}",
+            "primaryType": "character",
+            "printedAbilities": {
+              "diplomacy": 8,
+              "intrigue": 8,
+              "psi": 6
+            },
+            "behaviorRefsByRuleset": {},
+            "identityClass": "limited"
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.resolution-peer-${pSerial}",
+          "zone": "innerCircle",
+          "set": {
+            "marks": {}
+          },
+          "as": "p"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${p}.entryGeneration",
+          "as": "pGen"
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts[id=${c.id}].commitments",
+          "value": {
+            "instanceId": "${p}",
+            "entryGeneration": "${pGen}",
+            "seatId": "seat-human",
+            "sideSeat": "seat-human",
+            "role": "support",
+            "sourceAbility": "psi",
+            "asAbility": "psi"
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${p}.controllerSeat",
+          "value": "seat-narn"
+        },
+        {
+          "op": "invoke",
+          "method": "aftermathLegal",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${source}"
+            },
+            {
+              "$ref": "state.conflicts[id=${c.id}]"
+            }
+          ],
+          "as": "legal"
+        },
+        {
+          "op": "expect",
+          "path": "$legal",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "A Better Place R2:p2:e10-e12 / p3:e1-e3 > rejects an ineligible sacrifice: not-participant",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "resolution-aftermath-fixtures#setupResolution",
+          "args": [
+            "owner:2",
+            true
+          ]
+        },
+        {
+          "op": "serial",
+          "as": "pSerial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.resolution-peer-${pSerial}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.resolution-peer-${pSerial}",
+            "personalityKey": "fixture.resolution-peer-${pSerial}",
+            "primaryType": "character",
+            "printedAbilities": {
+              "diplomacy": 8,
+              "intrigue": 8,
+              "psi": 6
+            },
+            "behaviorRefsByRuleset": {},
+            "identityClass": "limited"
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.resolution-peer-${pSerial}",
+          "zone": "innerCircle",
+          "set": {
+            "marks": {}
+          },
+          "as": "p"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${p}.entryGeneration",
+          "as": "pGen"
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts[id=${c.id}].commitments",
+          "value": {
+            "instanceId": "${p}",
+            "entryGeneration": "${pGen}",
+            "seatId": "seat-human",
+            "sideSeat": "seat-human",
+            "role": "support",
+            "sourceAbility": "psi",
+            "asAbility": "psi"
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${c.id}].commitments",
+          "value": []
+        },
+        {
+          "op": "invoke",
+          "method": "aftermathLegal",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${source}"
+            },
+            {
+              "$ref": "state.conflicts[id=${c.id}]"
+            }
+          ],
+          "as": "legal"
+        },
+        {
+          "op": "expect",
+          "path": "$legal",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "A Better Place R2:p2:e10-e12 / p3:e1-e3 > rejects an ineligible sacrifice: reentered",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "resolution-aftermath-fixtures#setupResolution",
+          "args": [
+            "owner:2",
+            true
+          ]
+        },
+        {
+          "op": "serial",
+          "as": "pSerial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.resolution-peer-${pSerial}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.resolution-peer-${pSerial}",
+            "personalityKey": "fixture.resolution-peer-${pSerial}",
+            "primaryType": "character",
+            "printedAbilities": {
+              "diplomacy": 8,
+              "intrigue": 8,
+              "psi": 6
+            },
+            "behaviorRefsByRuleset": {},
+            "identityClass": "limited"
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.resolution-peer-${pSerial}",
+          "zone": "innerCircle",
+          "set": {
+            "marks": {}
+          },
+          "as": "p"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${p}.entryGeneration",
+          "as": "pGen"
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts[id=${c.id}].commitments",
+          "value": {
+            "instanceId": "${p}",
+            "entryGeneration": "${pGen}",
+            "seatId": "seat-human",
+            "sideSeat": "seat-human",
+            "role": "support",
+            "sourceAbility": "psi",
+            "asAbility": "psi"
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${p}.entryGeneration",
+          "as": "pgen"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${p}.entryGeneration",
+          "value": {
+            "$add": [
+              "${pgen}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "aftermathLegal",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${source}"
+            },
+            {
+              "$ref": "state.conflicts[id=${c.id}]"
+            }
+          ],
+          "as": "legal"
+        },
+        {
+          "op": "expect",
+          "path": "$legal",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "A Better Place R2:p2:e10-e12 / p3:e1-e3 > rechecks a chosen teep before removal and resumes identically from a snapshot",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "resolution-aftermath-fixtures#setupResolution",
+          "args": [
+            "owner:2",
+            true
+          ]
+        },
+        {
+          "op": "serial",
+          "as": "pSerial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.resolution-peer-${pSerial}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.resolution-peer-${pSerial}",
+            "personalityKey": "fixture.resolution-peer-${pSerial}",
+            "primaryType": "character",
+            "printedAbilities": {
+              "diplomacy": 8,
+              "intrigue": 8,
+              "psi": 6
+            },
+            "behaviorRefsByRuleset": {},
+            "identityClass": "limited"
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.resolution-peer-${pSerial}",
+          "zone": "innerCircle",
+          "set": {
+            "marks": {}
+          },
+          "as": "p"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${p}.entryGeneration",
+          "as": "pGen"
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts[id=${c.id}].commitments",
+          "value": {
+            "instanceId": "${p}",
+            "entryGeneration": "${pGen}",
+            "seatId": "seat-human",
+            "sideSeat": "seat-human",
+            "role": "support",
+            "sourceAbility": "psi",
+            "asAbility": "psi"
+          }
+        },
+        {
+          "op": "serial",
+          "as": "otherSerial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.resolution-peer-${otherSerial}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.resolution-peer-${otherSerial}",
+            "personalityKey": "fixture.resolution-peer-${otherSerial}",
+            "primaryType": "character",
+            "printedAbilities": {
+              "diplomacy": 8,
+              "intrigue": 8,
+              "psi": 6
+            },
+            "behaviorRefsByRuleset": {},
+            "identityClass": "limited"
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.resolution-peer-${otherSerial}",
+          "zone": "innerCircle",
+          "set": {
+            "marks": {}
+          },
+          "as": "other"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${other}.entryGeneration",
+          "as": "otherGen"
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts[id=${c.id}].commitments",
+          "value": {
+            "instanceId": "${other}",
+            "entryGeneration": "${otherGen}",
+            "seatId": "seat-human",
+            "sideSeat": "seat-human",
+            "role": "support",
+            "sourceAbility": "psi",
+            "asAbility": "psi"
+          }
+        },
+        {
+          "op": "scope",
+          "method": "withConflictBenefit",
+          "args": [
+            {
+              "$ref": "state.conflicts[id=${c.id}]"
+            }
+          ],
+          "steps": [
+            {
+              "op": "invoke",
+              "method": "applyOps",
+              "args": [
+                "seat-human",
+                {
+                  "$ref": "state.instances.${source}"
+                },
+                [
+                  {
+                    "op": "gainInfluence",
+                    "amount": 3
+                  }
+                ],
+                []
+              ]
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "args": [],
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "path": "$order.$indexOf:seat-human",
+          "as": "cursorIdx"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursorIdx}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAftermath",
+          "args": []
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${source}"
+        },
+        {
+          "op": "restart",
+          "as": "copy"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${p}.entryGeneration",
+          "as": "pgenA"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${p}.entryGeneration",
+          "value": {
+            "$add": [
+              "${pgenA}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state",
+          "as": "before"
+        },
+        {
+          "op": "delete",
+          "path": "$before.receipts"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "options": [
+            "${p}"
+          ],
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "bind",
+          "path": "state",
+          "as": "after"
+        },
+        {
+          "op": "delete",
+          "path": "$after.receipts"
+        },
+        {
+          "op": "expect",
+          "path": "$after",
+          "equals": "${before}"
+        },
+        {
+          "op": "use",
+          "engine": "copy"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "options": [
+            "${p}"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${p}.zone",
+          "equals": "removed"
+        }
+      ]
+    },
+    {
+      "name": "A Better Place R2:p2:e10-e12 / p3:e1-e3 > pays the sacrifice but does not partially undo an irreversible shuffle conflict",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "resolution-aftermath-fixtures#setupResolution",
+          "args": [
+            "owner:2",
+            true
+          ]
+        },
+        {
+          "op": "serial",
+          "as": "payerSerial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.resolution-peer-${payerSerial}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.resolution-peer-${payerSerial}",
+            "personalityKey": "fixture.resolution-peer-${payerSerial}",
+            "primaryType": "character",
+            "printedAbilities": {
+              "diplomacy": 8,
+              "intrigue": 8,
+              "psi": 6
+            },
+            "behaviorRefsByRuleset": {},
+            "identityClass": "limited"
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.resolution-peer-${payerSerial}",
+          "zone": "innerCircle",
+          "set": {
+            "marks": {}
+          },
+          "as": "payer"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${payer}.entryGeneration",
+          "as": "payerGen"
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts[id=${c.id}].commitments",
+          "value": {
+            "instanceId": "${payer}",
+            "entryGeneration": "${payerGen}",
+            "seatId": "seat-human",
+            "sideSeat": "seat-human",
+            "role": "support",
+            "sourceAbility": "psi",
+            "asAbility": "psi"
+          }
+        },
+        {
+          "op": "scope",
+          "method": "withConflictBenefit",
+          "args": [
+            {
+              "$ref": "state.conflicts[id=${c.id}]"
+            }
+          ],
+          "steps": [
+            {
+              "op": "invoke",
+              "method": "applyOps",
+              "args": [
+                "seat-human",
+                {
+                  "$ref": "state.instances.${source}"
+                },
+                [
+                  {
+                    "op": "gainInfluence",
+                    "amount": 3
+                  }
+                ],
+                []
+              ]
+            }
+          ]
+        },
+        {
+          "op": "scope",
+          "method": "withConflictBenefit",
+          "args": [
+            {
+              "$ref": "state.conflicts[id=${c.id}]"
+            }
+          ],
+          "steps": [
+            {
+              "op": "invoke",
+              "method": "shuffleOwnedDeck",
+              "args": [
+                "seat-human",
+                "test"
+              ]
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "args": [],
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "path": "$order.$indexOf:seat-human",
+          "as": "cursorIdx"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursorIdx}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAftermath",
+          "args": []
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${source}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${payer}.zone",
+          "equals": "removed"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "equals": 43
+        }
+      ]
+    },
+    {
+      "name": "A Better Place R2:p2:e10-e12 / p3:e1-e3 > does not grant fabricated influence on a cardless conflict",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "resolution-aftermath-fixtures#setupResolution",
+          "args": [
+            "owner:2",
+            true
+          ]
+        },
+        {
+          "op": "serial",
+          "as": "payerSerial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.resolution-peer-${payerSerial}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.resolution-peer-${payerSerial}",
+            "personalityKey": "fixture.resolution-peer-${payerSerial}",
+            "primaryType": "character",
+            "printedAbilities": {
+              "diplomacy": 8,
+              "intrigue": 8,
+              "psi": 6
+            },
+            "behaviorRefsByRuleset": {},
+            "identityClass": "limited"
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.resolution-peer-${payerSerial}",
+          "zone": "innerCircle",
+          "set": {
+            "marks": {}
+          },
+          "as": "payer"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${payer}.entryGeneration",
+          "as": "payerGen"
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts[id=${c.id}].commitments",
+          "value": {
+            "instanceId": "${payer}",
+            "entryGeneration": "${payerGen}",
+            "seatId": "seat-human",
+            "sideSeat": "seat-human",
+            "role": "support",
+            "sourceAbility": "psi",
+            "asAbility": "psi"
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "args": [],
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "path": "$order.$indexOf:seat-human",
+          "as": "cursorIdx"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursorIdx}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAftermath",
+          "args": []
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${source}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "equals": 40
+        }
+      ]
+    },
+    {
+      "name": "All Alone In the Night printed outcome and role > damages exactly the losing support/oppose roles, won=true",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "resolution-aftermath-fixtures#setupResolution",
+          "args": [
+            "owner:58",
+            true
+          ]
+        },
+        {
+          "op": "serial",
+          "as": "ownSerial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.resolution-peer-${ownSerial}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.resolution-peer-${ownSerial}",
+            "personalityKey": "fixture.resolution-peer-${ownSerial}",
+            "primaryType": "character",
+            "printedAbilities": {
+              "diplomacy": 8,
+              "intrigue": 8,
+              "psi": 6
+            },
+            "behaviorRefsByRuleset": {},
+            "identityClass": "limited"
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.resolution-peer-${ownSerial}",
+          "zone": "innerCircle",
+          "set": {
+            "marks": {}
+          },
+          "as": "own"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${own}.entryGeneration",
+          "as": "ownGen"
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts[id=${c.id}].commitments",
+          "value": {
+            "instanceId": "${own}",
+            "entryGeneration": "${ownGen}",
+            "seatId": "seat-human",
+            "sideSeat": "seat-narn",
+            "role": "oppose",
+            "sourceAbility": "psi",
+            "asAbility": "psi"
+          }
+        },
+        {
+          "op": "serial",
+          "as": "rivalSerial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.resolution-peer-${rivalSerial}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.resolution-peer-${rivalSerial}",
+            "personalityKey": "fixture.resolution-peer-${rivalSerial}",
+            "primaryType": "character",
+            "printedAbilities": {
+              "diplomacy": 8,
+              "intrigue": 8,
+              "psi": 6
+            },
+            "behaviorRefsByRuleset": {},
+            "identityClass": "limited"
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.resolution-peer-${rivalSerial}",
+          "zone": "innerCircle",
+          "set": {
+            "marks": {}
+          },
+          "as": "rival"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${rival}.entryGeneration",
+          "as": "rivalGen"
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts[id=${c.id}].commitments",
+          "value": {
+            "instanceId": "${rival}",
+            "entryGeneration": "${rivalGen}",
+            "seatId": "seat-narn",
+            "sideSeat": "seat-narn",
+            "role": "oppose",
+            "sourceAbility": "psi",
+            "asAbility": "psi"
+          }
+        },
+        {
+          "op": "serial",
+          "as": "safeSerial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.resolution-peer-${safeSerial}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.resolution-peer-${safeSerial}",
+            "personalityKey": "fixture.resolution-peer-${safeSerial}",
+            "primaryType": "character",
+            "printedAbilities": {
+              "diplomacy": 8,
+              "intrigue": 8,
+              "psi": 6
+            },
+            "behaviorRefsByRuleset": {},
+            "identityClass": "limited"
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.resolution-peer-${safeSerial}",
+          "zone": "innerCircle",
+          "set": {
+            "marks": {}
+          },
+          "as": "safe"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${safe}.entryGeneration",
+          "as": "safeGen"
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts[id=${c.id}].commitments",
+          "value": {
+            "instanceId": "${safe}",
+            "entryGeneration": "${safeGen}",
+            "seatId": "seat-narn",
+            "sideSeat": "seat-human",
+            "role": "support",
+            "sourceAbility": "psi",
+            "asAbility": "psi"
+          }
+        },
+        {
+          "op": "serial",
+          "as": "attackSerial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.resolution-peer-${attackSerial}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.resolution-peer-${attackSerial}",
+            "personalityKey": "fixture.resolution-peer-${attackSerial}",
+            "primaryType": "character",
+            "printedAbilities": {
+              "diplomacy": 8,
+              "intrigue": 8,
+              "psi": 6
+            },
+            "behaviorRefsByRuleset": {},
+            "identityClass": "limited"
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.resolution-peer-${attackSerial}",
+          "zone": "innerCircle",
+          "set": {
+            "marks": {}
+          },
+          "as": "attack"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${attack}.entryGeneration",
+          "as": "attackGen"
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts[id=${c.id}].commitments",
+          "value": {
+            "instanceId": "${attack}",
+            "entryGeneration": "${attackGen}",
+            "seatId": "seat-narn",
+            "sideSeat": "seat-human",
+            "role": "attack",
+            "sourceAbility": "psi",
+            "asAbility": "psi"
+          }
+        },
+        {
+          "op": "serial",
+          "as": "goneSerial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.resolution-peer-${goneSerial}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.resolution-peer-${goneSerial}",
+            "personalityKey": "fixture.resolution-peer-${goneSerial}",
+            "primaryType": "character",
+            "printedAbilities": {
+              "diplomacy": 8,
+              "intrigue": 8,
+              "psi": 6
+            },
+            "behaviorRefsByRuleset": {},
+            "identityClass": "limited"
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.resolution-peer-${goneSerial}",
+          "zone": "innerCircle",
+          "set": {
+            "marks": {}
+          },
+          "as": "gone"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${gone}.entryGeneration",
+          "as": "goneGen"
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts[id=${c.id}].commitments",
+          "value": {
+            "instanceId": "${gone}",
+            "entryGeneration": "${goneGen}",
+            "seatId": "seat-narn",
+            "sideSeat": "seat-narn",
+            "role": "oppose",
+            "sourceAbility": "psi",
+            "asAbility": "psi"
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${gone}.entryGeneration",
+          "as": "goneGen2"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${gone}.entryGeneration",
+          "value": {
+            "$add": [
+              "${goneGen2}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].unrest",
+          "value": 1
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].unrest",
+          "value": 3
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[id=${c.id}].commitments[0]",
+          "as": "firstCommit"
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts[id=${c.id}].commitments",
+          "value": "${firstCommit}"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "args": [],
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "path": "$order.$indexOf:seat-human",
+          "as": "cursorIdx"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursorIdx}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAftermath",
+          "args": []
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${source}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${own}.normalDamage",
+          "equals": 1
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${rival}.normalDamage",
+          "equals": 3
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${safe}.normalDamage",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${attack}.normalDamage",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${gone}.normalDamage",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "All Alone In the Night printed outcome and role > damages exactly the losing support/oppose roles, won=false",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "resolution-aftermath-fixtures#setupResolution",
+          "args": [
+            "owner:58",
+            false
+          ]
+        },
+        {
+          "op": "serial",
+          "as": "ownSerial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.resolution-peer-${ownSerial}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.resolution-peer-${ownSerial}",
+            "personalityKey": "fixture.resolution-peer-${ownSerial}",
+            "primaryType": "character",
+            "printedAbilities": {
+              "diplomacy": 8,
+              "intrigue": 8,
+              "psi": 6
+            },
+            "behaviorRefsByRuleset": {},
+            "identityClass": "limited"
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.resolution-peer-${ownSerial}",
+          "zone": "innerCircle",
+          "set": {
+            "marks": {}
+          },
+          "as": "own"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${own}.entryGeneration",
+          "as": "ownGen"
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts[id=${c.id}].commitments",
+          "value": {
+            "instanceId": "${own}",
+            "entryGeneration": "${ownGen}",
+            "seatId": "seat-human",
+            "sideSeat": "seat-human",
+            "role": "support",
+            "sourceAbility": "psi",
+            "asAbility": "psi"
+          }
+        },
+        {
+          "op": "serial",
+          "as": "rivalSerial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.resolution-peer-${rivalSerial}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.resolution-peer-${rivalSerial}",
+            "personalityKey": "fixture.resolution-peer-${rivalSerial}",
+            "primaryType": "character",
+            "printedAbilities": {
+              "diplomacy": 8,
+              "intrigue": 8,
+              "psi": 6
+            },
+            "behaviorRefsByRuleset": {},
+            "identityClass": "limited"
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.resolution-peer-${rivalSerial}",
+          "zone": "innerCircle",
+          "set": {
+            "marks": {}
+          },
+          "as": "rival"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${rival}.entryGeneration",
+          "as": "rivalGen"
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts[id=${c.id}].commitments",
+          "value": {
+            "instanceId": "${rival}",
+            "entryGeneration": "${rivalGen}",
+            "seatId": "seat-narn",
+            "sideSeat": "seat-human",
+            "role": "support",
+            "sourceAbility": "psi",
+            "asAbility": "psi"
+          }
+        },
+        {
+          "op": "serial",
+          "as": "safeSerial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.resolution-peer-${safeSerial}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.resolution-peer-${safeSerial}",
+            "personalityKey": "fixture.resolution-peer-${safeSerial}",
+            "primaryType": "character",
+            "printedAbilities": {
+              "diplomacy": 8,
+              "intrigue": 8,
+              "psi": 6
+            },
+            "behaviorRefsByRuleset": {},
+            "identityClass": "limited"
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.resolution-peer-${safeSerial}",
+          "zone": "innerCircle",
+          "set": {
+            "marks": {}
+          },
+          "as": "safe"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${safe}.entryGeneration",
+          "as": "safeGen"
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts[id=${c.id}].commitments",
+          "value": {
+            "instanceId": "${safe}",
+            "entryGeneration": "${safeGen}",
+            "seatId": "seat-narn",
+            "sideSeat": "seat-narn",
+            "role": "oppose",
+            "sourceAbility": "psi",
+            "asAbility": "psi"
+          }
+        },
+        {
+          "op": "serial",
+          "as": "attackSerial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.resolution-peer-${attackSerial}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.resolution-peer-${attackSerial}",
+            "personalityKey": "fixture.resolution-peer-${attackSerial}",
+            "primaryType": "character",
+            "printedAbilities": {
+              "diplomacy": 8,
+              "intrigue": 8,
+              "psi": 6
+            },
+            "behaviorRefsByRuleset": {},
+            "identityClass": "limited"
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.resolution-peer-${attackSerial}",
+          "zone": "innerCircle",
+          "set": {
+            "marks": {}
+          },
+          "as": "attack"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${attack}.entryGeneration",
+          "as": "attackGen"
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts[id=${c.id}].commitments",
+          "value": {
+            "instanceId": "${attack}",
+            "entryGeneration": "${attackGen}",
+            "seatId": "seat-narn",
+            "sideSeat": "seat-human",
+            "role": "attack",
+            "sourceAbility": "psi",
+            "asAbility": "psi"
+          }
+        },
+        {
+          "op": "serial",
+          "as": "goneSerial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.resolution-peer-${goneSerial}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.resolution-peer-${goneSerial}",
+            "personalityKey": "fixture.resolution-peer-${goneSerial}",
+            "primaryType": "character",
+            "printedAbilities": {
+              "diplomacy": 8,
+              "intrigue": 8,
+              "psi": 6
+            },
+            "behaviorRefsByRuleset": {},
+            "identityClass": "limited"
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.resolution-peer-${goneSerial}",
+          "zone": "innerCircle",
+          "set": {
+            "marks": {}
+          },
+          "as": "gone"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${gone}.entryGeneration",
+          "as": "goneGen"
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts[id=${c.id}].commitments",
+          "value": {
+            "instanceId": "${gone}",
+            "entryGeneration": "${goneGen}",
+            "seatId": "seat-narn",
+            "sideSeat": "seat-human",
+            "role": "support",
+            "sourceAbility": "psi",
+            "asAbility": "psi"
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${gone}.entryGeneration",
+          "as": "goneGen2"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${gone}.entryGeneration",
+          "value": {
+            "$add": [
+              "${goneGen2}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].unrest",
+          "value": 1
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].unrest",
+          "value": 3
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[id=${c.id}].commitments[0]",
+          "as": "firstCommit"
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts[id=${c.id}].commitments",
+          "value": "${firstCommit}"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "args": [],
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "path": "$order.$indexOf:seat-human",
+          "as": "cursorIdx"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursorIdx}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAftermath",
+          "args": []
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${source}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${own}.normalDamage",
+          "equals": 1
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${rival}.normalDamage",
+          "equals": 3
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${safe}.normalDamage",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${attack}.normalDamage",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${gone}.normalDamage",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "All Alone In the Night printed outcome and role > uses current controllers and Unrest; records damage and preserves secondary neutralization on reversal",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "resolution-aftermath-fixtures#setupResolution",
+          "args": [
+            "owner:58",
+            true
+          ]
+        },
+        {
+          "op": "serial",
+          "as": "pSerial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.resolution-peer-${pSerial}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.resolution-peer-${pSerial}",
+            "personalityKey": "fixture.resolution-peer-${pSerial}",
+            "primaryType": "character",
+            "printedAbilities": {
+              "diplomacy": 8,
+              "intrigue": 8,
+              "psi": 6
+            },
+            "behaviorRefsByRuleset": {},
+            "identityClass": "limited"
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.resolution-peer-${pSerial}",
+          "zone": "innerCircle",
+          "set": {
+            "marks": {}
+          },
+          "as": "p"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${p}.entryGeneration",
+          "as": "pGen"
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts[id=${c.id}].commitments",
+          "value": {
+            "instanceId": "${p}",
+            "entryGeneration": "${pGen}",
+            "seatId": "seat-narn",
+            "sideSeat": "seat-narn",
+            "role": "oppose",
+            "sourceAbility": "psi",
+            "asAbility": "psi"
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${p}.controllerSeat",
+          "value": "seat-human"
+        },
+        {
+          "op": "patchCard",
+          "id": "fixture.resolution-peer-${pSerial}",
+          "set": {
+            "printedAbilities": {
+              "diplomacy": 2
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].unrest",
+          "value": 3
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].unrest",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "args": [],
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "path": "$order.$indexOf:seat-human",
+          "as": "cursorIdx"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursorIdx}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAftermath",
+          "args": []
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${source}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${p}.normalDamage",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${p}.severeDamage",
+          "equals": 1
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${p}.neutralized",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.operations[kind=damage&targetInstanceId=${p}].amount",
+          "equals": 3
+        },
+        {
+          "op": "invoke",
+          "method": "reverseBenefit",
+          "args": [
+            {
+              "$ref": "state.operations[kind=damage&targetInstanceId=${p}]"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${p}.normalDamage",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${p}.neutralized",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "All Alone In the Night printed outcome and role > cannot replay an immediate copy before this conflict's cleanup",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "resolution-aftermath-fixtures#setupResolution",
+          "args": [
+            "owner:58",
+            true
+          ]
+        },
+        {
+          "op": "serial",
+          "as": "oppSerial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.resolution-peer-${oppSerial}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.resolution-peer-${oppSerial}",
+            "personalityKey": "fixture.resolution-peer-${oppSerial}",
+            "primaryType": "character",
+            "printedAbilities": {
+              "diplomacy": 8,
+              "intrigue": 8,
+              "psi": 6
+            },
+            "behaviorRefsByRuleset": {},
+            "identityClass": "limited"
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.resolution-peer-${oppSerial}",
+          "zone": "innerCircle",
+          "set": {
+            "marks": {}
+          },
+          "as": "opp"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${opp}.entryGeneration",
+          "as": "oppGen"
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts[id=${c.id}].commitments",
+          "value": {
+            "instanceId": "${opp}",
+            "entryGeneration": "${oppGen}",
+            "seatId": "seat-narn",
+            "sideSeat": "seat-narn",
+            "role": "oppose",
+            "sourceAbility": "psi",
+            "asAbility": "psi"
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.aftermath.won",
+          "zone": "hand",
+          "set": {
+            "marks": {}
+          },
+          "as": "won"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "args": [],
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "path": "$order.$indexOf:seat-human",
+          "as": "cursorIdx"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursorIdx}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAftermath",
+          "args": []
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${source}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:58",
+          "zone": "hand",
+          "set": {
+            "marks": {}
+          },
+          "as": "another"
+        },
+        {
+          "op": "invoke",
+          "method": "aftermathLegal",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${another}"
+            },
+            {
+              "$ref": "state.conflicts[id=${c.id}]"
+            }
+          ],
+          "as": "legal"
+        },
+        {
+          "op": "expect",
+          "path": "$legal",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Pundits aftermath-only outcome > rotates 1 Media and grants only the printed threshold",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "resolution-aftermath-fixtures#setupResolution",
+          "args": [
+            "owner:1169",
+            false
+          ]
+        },
+        {
+          "op": "serial",
+          "as": "m0Serial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.media-${m0Serial}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.media-${m0Serial}",
+            "personalityKey": "fixture.media-${m0Serial}",
+            "boldTraits": [
+              "Media"
+            ],
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.media-${m0Serial}",
+          "zone": "support",
+          "set": {
+            "marks": {}
+          },
+          "as": "m0"
+        },
+        {
+          "op": "bind",
+          "value": [
+            "${m0}"
+          ],
+          "as": "mediaIds"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:362",
+          "zone": "hand",
+          "set": {
+            "marks": {}
+          },
+          "as": "draw"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.aftermath.won",
+          "zone": "hand",
+          "set": {
+            "marks": {}
+          },
+          "as": "won"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1169",
+          "zone": "hand",
+          "set": {
+            "marks": {}
+          },
+          "as": "second"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "as": "before"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "args": [],
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "path": "$order.$indexOf:seat-human",
+          "as": "cursorIdx"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursorIdx}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAftermath",
+          "args": []
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${source}"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${c.id}].won",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${c.id}].rewardThresholdMet",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${c.id}].support",
+          "equals": 2
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "equals": "${before}"
+        },
+        {
+          "op": "invoke",
+          "method": "aftermathLegal",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${won}"
+            },
+            {
+              "$ref": "state.conflicts[id=${c.id}]"
+            }
+          ],
+          "as": "legalWon"
+        },
+        {
+          "op": "expect",
+          "path": "$legalWon",
+          "equals": true
+        },
+        {
+          "op": "invoke",
+          "method": "aftermathLegal",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${draw}"
+            },
+            {
+              "$ref": "state.conflicts[id=${c.id}]"
+            }
+          ],
+          "as": "legalDraw"
+        },
+        {
+          "op": "expect",
+          "path": "$legalDraw",
+          "equals": false
+        },
+        {
+          "op": "invoke",
+          "method": "aftermathLegal",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${second}"
+            },
+            {
+              "$ref": "state.conflicts[id=${c.id}]"
+            }
+          ],
+          "as": "legalSecond"
+        },
+        {
+          "op": "expect",
+          "path": "$legalSecond",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[*id in ${mediaIds}]",
+          "every": {
+            "rotated": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Pundits aftermath-only outcome > rotates 2 Media and grants only the printed threshold",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "resolution-aftermath-fixtures#setupResolution",
+          "args": [
+            "owner:1169",
+            false
+          ]
+        },
+        {
+          "op": "serial",
+          "as": "m0Serial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.media-${m0Serial}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.media-${m0Serial}",
+            "personalityKey": "fixture.media-${m0Serial}",
+            "boldTraits": [
+              "Media"
+            ],
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.media-${m0Serial}",
+          "zone": "support",
+          "set": {
+            "marks": {}
+          },
+          "as": "m0"
+        },
+        {
+          "op": "serial",
+          "as": "m1Serial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.media-${m1Serial}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.media-${m1Serial}",
+            "personalityKey": "fixture.media-${m1Serial}",
+            "boldTraits": [
+              "Media"
+            ],
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.media-${m1Serial}",
+          "zone": "support",
+          "set": {
+            "marks": {}
+          },
+          "as": "m1"
+        },
+        {
+          "op": "bind",
+          "value": [
+            "${m0}",
+            "${m1}"
+          ],
+          "as": "mediaIds"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:362",
+          "zone": "hand",
+          "set": {
+            "marks": {}
+          },
+          "as": "draw"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.aftermath.won",
+          "zone": "hand",
+          "set": {
+            "marks": {}
+          },
+          "as": "won"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1169",
+          "zone": "hand",
+          "set": {
+            "marks": {}
+          },
+          "as": "second"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "as": "before"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "args": [],
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "path": "$order.$indexOf:seat-human",
+          "as": "cursorIdx"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursorIdx}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAftermath",
+          "args": []
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${source}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "options": "${mediaIds}"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${c.id}].won",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${c.id}].rewardThresholdMet",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${c.id}].support",
+          "equals": 2
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "equals": "${before}"
+        },
+        {
+          "op": "invoke",
+          "method": "aftermathLegal",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${won}"
+            },
+            {
+              "$ref": "state.conflicts[id=${c.id}]"
+            }
+          ],
+          "as": "legalWon"
+        },
+        {
+          "op": "expect",
+          "path": "$legalWon",
+          "equals": true
+        },
+        {
+          "op": "invoke",
+          "method": "aftermathLegal",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${draw}"
+            },
+            {
+              "$ref": "state.conflicts[id=${c.id}]"
+            }
+          ],
+          "as": "legalDraw"
+        },
+        {
+          "op": "expect",
+          "path": "$legalDraw",
+          "equals": false
+        },
+        {
+          "op": "invoke",
+          "method": "aftermathLegal",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${second}"
+            },
+            {
+              "$ref": "state.conflicts[id=${c.id}]"
+            }
+          ],
+          "as": "legalSecond"
+        },
+        {
+          "op": "expect",
+          "path": "$legalSecond",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[*id in ${mediaIds}]",
+          "every": {
+            "rotated": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Pundits aftermath-only outcome > rotates 3 Media and grants only the printed threshold",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "resolution-aftermath-fixtures#setupResolution",
+          "args": [
+            "owner:1169",
+            false
+          ]
+        },
+        {
+          "op": "serial",
+          "as": "m0Serial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.media-${m0Serial}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.media-${m0Serial}",
+            "personalityKey": "fixture.media-${m0Serial}",
+            "boldTraits": [
+              "Media"
+            ],
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.media-${m0Serial}",
+          "zone": "support",
+          "set": {
+            "marks": {}
+          },
+          "as": "m0"
+        },
+        {
+          "op": "serial",
+          "as": "m1Serial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.media-${m1Serial}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.media-${m1Serial}",
+            "personalityKey": "fixture.media-${m1Serial}",
+            "boldTraits": [
+              "Media"
+            ],
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.media-${m1Serial}",
+          "zone": "support",
+          "set": {
+            "marks": {}
+          },
+          "as": "m1"
+        },
+        {
+          "op": "serial",
+          "as": "m2Serial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.media-${m2Serial}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.media-${m2Serial}",
+            "personalityKey": "fixture.media-${m2Serial}",
+            "boldTraits": [
+              "Media"
+            ],
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.media-${m2Serial}",
+          "zone": "support",
+          "set": {
+            "marks": {}
+          },
+          "as": "m2"
+        },
+        {
+          "op": "bind",
+          "value": [
+            "${m0}",
+            "${m1}",
+            "${m2}"
+          ],
+          "as": "mediaIds"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:362",
+          "zone": "hand",
+          "set": {
+            "marks": {}
+          },
+          "as": "draw"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.aftermath.won",
+          "zone": "hand",
+          "set": {
+            "marks": {}
+          },
+          "as": "won"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1169",
+          "zone": "hand",
+          "set": {
+            "marks": {}
+          },
+          "as": "second"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "as": "before"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "args": [],
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "path": "$order.$indexOf:seat-human",
+          "as": "cursorIdx"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursorIdx}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAftermath",
+          "args": []
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${source}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "options": "${mediaIds}"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${c.id}].won",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${c.id}].rewardThresholdMet",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${c.id}].support",
+          "equals": 2
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "equals": "${before}"
+        },
+        {
+          "op": "invoke",
+          "method": "aftermathLegal",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${won}"
+            },
+            {
+              "$ref": "state.conflicts[id=${c.id}]"
+            }
+          ],
+          "as": "legalWon"
+        },
+        {
+          "op": "expect",
+          "path": "$legalWon",
+          "equals": true
+        },
+        {
+          "op": "invoke",
+          "method": "aftermathLegal",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${draw}"
+            },
+            {
+              "$ref": "state.conflicts[id=${c.id}]"
+            }
+          ],
+          "as": "legalDraw"
+        },
+        {
+          "op": "expect",
+          "path": "$legalDraw",
+          "equals": false
+        },
+        {
+          "op": "invoke",
+          "method": "aftermathLegal",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${second}"
+            },
+            {
+              "$ref": "state.conflicts[id=${c.id}]"
+            }
+          ],
+          "as": "legalSecond"
+        },
+        {
+          "op": "expect",
+          "path": "$legalSecond",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[*id in ${mediaIds}]",
+          "every": {
+            "rotated": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Pundits aftermath-only outcome > rotates 4 Media and grants only the printed threshold",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "resolution-aftermath-fixtures#setupResolution",
+          "args": [
+            "owner:1169",
+            false
+          ]
+        },
+        {
+          "op": "serial",
+          "as": "m0Serial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.media-${m0Serial}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.media-${m0Serial}",
+            "personalityKey": "fixture.media-${m0Serial}",
+            "boldTraits": [
+              "Media"
+            ],
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.media-${m0Serial}",
+          "zone": "support",
+          "set": {
+            "marks": {}
+          },
+          "as": "m0"
+        },
+        {
+          "op": "serial",
+          "as": "m1Serial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.media-${m1Serial}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.media-${m1Serial}",
+            "personalityKey": "fixture.media-${m1Serial}",
+            "boldTraits": [
+              "Media"
+            ],
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.media-${m1Serial}",
+          "zone": "support",
+          "set": {
+            "marks": {}
+          },
+          "as": "m1"
+        },
+        {
+          "op": "serial",
+          "as": "m2Serial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.media-${m2Serial}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.media-${m2Serial}",
+            "personalityKey": "fixture.media-${m2Serial}",
+            "boldTraits": [
+              "Media"
+            ],
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.media-${m2Serial}",
+          "zone": "support",
+          "set": {
+            "marks": {}
+          },
+          "as": "m2"
+        },
+        {
+          "op": "serial",
+          "as": "m3Serial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.media-${m3Serial}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.media-${m3Serial}",
+            "personalityKey": "fixture.media-${m3Serial}",
+            "boldTraits": [
+              "Media"
+            ],
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.media-${m3Serial}",
+          "zone": "support",
+          "set": {
+            "marks": {}
+          },
+          "as": "m3"
+        },
+        {
+          "op": "bind",
+          "value": [
+            "${m0}",
+            "${m1}",
+            "${m2}",
+            "${m3}"
+          ],
+          "as": "mediaIds"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:362",
+          "zone": "hand",
+          "set": {
+            "marks": {}
+          },
+          "as": "draw"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.aftermath.won",
+          "zone": "hand",
+          "set": {
+            "marks": {}
+          },
+          "as": "won"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1169",
+          "zone": "hand",
+          "set": {
+            "marks": {}
+          },
+          "as": "second"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "as": "before"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "args": [],
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "path": "$order.$indexOf:seat-human",
+          "as": "cursorIdx"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursorIdx}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAftermath",
+          "args": []
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${source}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "options": "${mediaIds}"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${c.id}].won",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${c.id}].rewardThresholdMet",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${c.id}].support",
+          "equals": 2
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "equals": "${before}"
+        },
+        {
+          "op": "invoke",
+          "method": "aftermathLegal",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${won}"
+            },
+            {
+              "$ref": "state.conflicts[id=${c.id}]"
+            }
+          ],
+          "as": "legalWon"
+        },
+        {
+          "op": "expect",
+          "path": "$legalWon",
+          "equals": true
+        },
+        {
+          "op": "invoke",
+          "method": "aftermathLegal",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${draw}"
+            },
+            {
+              "$ref": "state.conflicts[id=${c.id}]"
+            }
+          ],
+          "as": "legalDraw"
+        },
+        {
+          "op": "expect",
+          "path": "$legalDraw",
+          "equals": true
+        },
+        {
+          "op": "invoke",
+          "method": "aftermathLegal",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${second}"
+            },
+            {
+              "$ref": "state.conflicts[id=${c.id}]"
+            }
+          ],
+          "as": "legalSecond"
+        },
+        {
+          "op": "expect",
+          "path": "$legalSecond",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[*id in ${mediaIds}]",
+          "every": {
+            "rotated": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Pundits aftermath-only outcome > rotates 5 Media and grants only the printed threshold",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "resolution-aftermath-fixtures#setupResolution",
+          "args": [
+            "owner:1169",
+            false
+          ]
+        },
+        {
+          "op": "serial",
+          "as": "m0Serial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.media-${m0Serial}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.media-${m0Serial}",
+            "personalityKey": "fixture.media-${m0Serial}",
+            "boldTraits": [
+              "Media"
+            ],
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.media-${m0Serial}",
+          "zone": "support",
+          "set": {
+            "marks": {}
+          },
+          "as": "m0"
+        },
+        {
+          "op": "serial",
+          "as": "m1Serial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.media-${m1Serial}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.media-${m1Serial}",
+            "personalityKey": "fixture.media-${m1Serial}",
+            "boldTraits": [
+              "Media"
+            ],
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.media-${m1Serial}",
+          "zone": "support",
+          "set": {
+            "marks": {}
+          },
+          "as": "m1"
+        },
+        {
+          "op": "serial",
+          "as": "m2Serial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.media-${m2Serial}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.media-${m2Serial}",
+            "personalityKey": "fixture.media-${m2Serial}",
+            "boldTraits": [
+              "Media"
+            ],
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.media-${m2Serial}",
+          "zone": "support",
+          "set": {
+            "marks": {}
+          },
+          "as": "m2"
+        },
+        {
+          "op": "serial",
+          "as": "m3Serial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.media-${m3Serial}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.media-${m3Serial}",
+            "personalityKey": "fixture.media-${m3Serial}",
+            "boldTraits": [
+              "Media"
+            ],
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.media-${m3Serial}",
+          "zone": "support",
+          "set": {
+            "marks": {}
+          },
+          "as": "m3"
+        },
+        {
+          "op": "serial",
+          "as": "m4Serial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.media-${m4Serial}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.media-${m4Serial}",
+            "personalityKey": "fixture.media-${m4Serial}",
+            "boldTraits": [
+              "Media"
+            ],
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.media-${m4Serial}",
+          "zone": "support",
+          "set": {
+            "marks": {}
+          },
+          "as": "m4"
+        },
+        {
+          "op": "bind",
+          "value": [
+            "${m0}",
+            "${m1}",
+            "${m2}",
+            "${m3}",
+            "${m4}"
+          ],
+          "as": "mediaIds"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:362",
+          "zone": "hand",
+          "set": {
+            "marks": {}
+          },
+          "as": "draw"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.aftermath.won",
+          "zone": "hand",
+          "set": {
+            "marks": {}
+          },
+          "as": "won"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1169",
+          "zone": "hand",
+          "set": {
+            "marks": {}
+          },
+          "as": "second"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "as": "before"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "args": [],
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "path": "$order.$indexOf:seat-human",
+          "as": "cursorIdx"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursorIdx}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAftermath",
+          "args": []
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${source}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "options": "${mediaIds}"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${c.id}].won",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${c.id}].rewardThresholdMet",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${c.id}].support",
+          "equals": 2
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "equals": "${before}"
+        },
+        {
+          "op": "invoke",
+          "method": "aftermathLegal",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${won}"
+            },
+            {
+              "$ref": "state.conflicts[id=${c.id}]"
+            }
+          ],
+          "as": "legalWon"
+        },
+        {
+          "op": "expect",
+          "path": "$legalWon",
+          "equals": true
+        },
+        {
+          "op": "invoke",
+          "method": "aftermathLegal",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${draw}"
+            },
+            {
+              "$ref": "state.conflicts[id=${c.id}]"
+            }
+          ],
+          "as": "legalDraw"
+        },
+        {
+          "op": "expect",
+          "path": "$legalDraw",
+          "equals": true
+        },
+        {
+          "op": "invoke",
+          "method": "aftermathLegal",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${second}"
+            },
+            {
+              "$ref": "state.conflicts[id=${c.id}]"
+            }
+          ],
+          "as": "legalSecond"
+        },
+        {
+          "op": "expect",
+          "path": "$legalSecond",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[*id in ${mediaIds}]",
+          "every": {
+            "rotated": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Pundits aftermath-only outcome > requires a current rotatable own Media: rotated",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "resolution-aftermath-fixtures#setupResolution",
+          "args": [
+            "owner:1169",
+            false
+          ]
+        },
+        {
+          "op": "serial",
+          "as": "m0Serial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.media-${m0Serial}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.media-${m0Serial}",
+            "personalityKey": "fixture.media-${m0Serial}",
+            "boldTraits": [
+              "Media"
+            ],
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.media-${m0Serial}",
+          "zone": "support",
+          "set": {
+            "marks": {}
+          },
+          "as": "m0"
+        },
+        {
+          "op": "bind",
+          "value": [
+            "${m0}"
+          ],
+          "as": "mediaIds"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${m0}.rotated",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "aftermathLegal",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${source}"
+            },
+            {
+              "$ref": "state.conflicts[id=${c.id}]"
+            }
+          ],
+          "as": "legal"
+        },
+        {
+          "op": "expect",
+          "path": "$legal",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Pundits aftermath-only outcome > requires a current rotatable own Media: neutralized",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "resolution-aftermath-fixtures#setupResolution",
+          "args": [
+            "owner:1169",
+            false
+          ]
+        },
+        {
+          "op": "serial",
+          "as": "m0Serial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.media-${m0Serial}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.media-${m0Serial}",
+            "personalityKey": "fixture.media-${m0Serial}",
+            "boldTraits": [
+              "Media"
+            ],
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.media-${m0Serial}",
+          "zone": "support",
+          "set": {
+            "marks": {}
+          },
+          "as": "m0"
+        },
+        {
+          "op": "bind",
+          "value": [
+            "${m0}"
+          ],
+          "as": "mediaIds"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${m0}.neutralized",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "aftermathLegal",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${source}"
+            },
+            {
+              "$ref": "state.conflicts[id=${c.id}]"
+            }
+          ],
+          "as": "legal"
+        },
+        {
+          "op": "expect",
+          "path": "$legal",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Pundits aftermath-only outcome > requires a current rotatable own Media: foreign",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "resolution-aftermath-fixtures#setupResolution",
+          "args": [
+            "owner:1169",
+            false
+          ]
+        },
+        {
+          "op": "serial",
+          "as": "m0Serial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.media-${m0Serial}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.media-${m0Serial}",
+            "personalityKey": "fixture.media-${m0Serial}",
+            "boldTraits": [
+              "Media"
+            ],
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.media-${m0Serial}",
+          "zone": "support",
+          "set": {
+            "marks": {}
+          },
+          "as": "m0"
+        },
+        {
+          "op": "bind",
+          "value": [
+            "${m0}"
+          ],
+          "as": "mediaIds"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${m0}.controllerSeat",
+          "value": "seat-narn"
+        },
+        {
+          "op": "invoke",
+          "method": "aftermathLegal",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${source}"
+            },
+            {
+              "$ref": "state.conflicts[id=${c.id}]"
+            }
+          ],
+          "as": "legal"
+        },
+        {
+          "op": "expect",
+          "path": "$legal",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Pundits aftermath-only outcome > requires a current rotatable own Media: no-trait",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "resolution-aftermath-fixtures#setupResolution",
+          "args": [
+            "owner:1169",
+            false
+          ]
+        },
+        {
+          "op": "serial",
+          "as": "m0Serial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.media-${m0Serial}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.media-${m0Serial}",
+            "personalityKey": "fixture.media-${m0Serial}",
+            "boldTraits": [
+              "Media"
+            ],
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.media-${m0Serial}",
+          "zone": "support",
+          "set": {
+            "marks": {}
+          },
+          "as": "m0"
+        },
+        {
+          "op": "bind",
+          "value": [
+            "${m0}"
+          ],
+          "as": "mediaIds"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${m0}.definitionId",
+          "as": "mdef"
+        },
+        {
+          "op": "patchCard",
+          "id": "${mdef}",
+          "set": {
+            "boldTraits": []
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "aftermathLegal",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${source}"
+            },
+            {
+              "$ref": "state.conflicts[id=${c.id}]"
+            }
+          ],
+          "as": "legal"
+        },
+        {
+          "op": "expect",
+          "path": "$legal",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Pundits aftermath-only outcome > rejects stale payment without rotating anyone",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "resolution-aftermath-fixtures#setupResolution",
+          "args": [
+            "owner:1169",
+            false
+          ]
+        },
+        {
+          "op": "serial",
+          "as": "m0Serial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.media-${m0Serial}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.media-${m0Serial}",
+            "personalityKey": "fixture.media-${m0Serial}",
+            "boldTraits": [
+              "Media"
+            ],
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.media-${m0Serial}",
+          "zone": "support",
+          "set": {
+            "marks": {}
+          },
+          "as": "m0"
+        },
+        {
+          "op": "serial",
+          "as": "m1Serial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.media-${m1Serial}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.media-${m1Serial}",
+            "personalityKey": "fixture.media-${m1Serial}",
+            "boldTraits": [
+              "Media"
+            ],
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.media-${m1Serial}",
+          "zone": "support",
+          "set": {
+            "marks": {}
+          },
+          "as": "m1"
+        },
+        {
+          "op": "serial",
+          "as": "m2Serial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.media-${m2Serial}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.media-${m2Serial}",
+            "personalityKey": "fixture.media-${m2Serial}",
+            "boldTraits": [
+              "Media"
+            ],
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.media-${m2Serial}",
+          "zone": "support",
+          "set": {
+            "marks": {}
+          },
+          "as": "m2"
+        },
+        {
+          "op": "serial",
+          "as": "m3Serial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.media-${m3Serial}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.media-${m3Serial}",
+            "personalityKey": "fixture.media-${m3Serial}",
+            "boldTraits": [
+              "Media"
+            ],
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.media-${m3Serial}",
+          "zone": "support",
+          "set": {
+            "marks": {}
+          },
+          "as": "m3"
+        },
+        {
+          "op": "bind",
+          "value": [
+            "${m0}",
+            "${m1}",
+            "${m2}",
+            "${m3}"
+          ],
+          "as": "mediaIds"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "args": [],
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "path": "$order.$indexOf:seat-human",
+          "as": "cursorIdx"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursorIdx}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAftermath",
+          "args": []
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${source}"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${m3}.entryGeneration",
+          "as": "m3gen"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${m3}.entryGeneration",
+          "value": {
+            "$add": [
+              "${m3gen}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state",
+          "as": "before"
+        },
+        {
+          "op": "delete",
+          "path": "$before.receipts"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${m3}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "bind",
+          "path": "state",
+          "as": "after"
+        },
+        {
+          "op": "delete",
+          "path": "$after.receipts"
+        },
+        {
+          "op": "expect",
+          "path": "$after",
+          "equals": "${before}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[*id in ${mediaIds}&!rotated]",
+          "length": 4
+        }
+      ]
+    },
+    {
+      "name": "Pundits aftermath-only outcome > reverses eligibility separately from the paid rotations",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "resolution-aftermath-fixtures#setupResolution",
+          "args": [
+            "owner:1169",
+            false
+          ]
+        },
+        {
+          "op": "serial",
+          "as": "m0Serial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.media-${m0Serial}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.media-${m0Serial}",
+            "personalityKey": "fixture.media-${m0Serial}",
+            "boldTraits": [
+              "Media"
+            ],
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.media-${m0Serial}",
+          "zone": "support",
+          "set": {
+            "marks": {}
+          },
+          "as": "m0"
+        },
+        {
+          "op": "serial",
+          "as": "m1Serial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.media-${m1Serial}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.media-${m1Serial}",
+            "personalityKey": "fixture.media-${m1Serial}",
+            "boldTraits": [
+              "Media"
+            ],
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.media-${m1Serial}",
+          "zone": "support",
+          "set": {
+            "marks": {}
+          },
+          "as": "m1"
+        },
+        {
+          "op": "serial",
+          "as": "m2Serial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.media-${m2Serial}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.media-${m2Serial}",
+            "personalityKey": "fixture.media-${m2Serial}",
+            "boldTraits": [
+              "Media"
+            ],
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.media-${m2Serial}",
+          "zone": "support",
+          "set": {
+            "marks": {}
+          },
+          "as": "m2"
+        },
+        {
+          "op": "serial",
+          "as": "m3Serial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.media-${m3Serial}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.media-${m3Serial}",
+            "personalityKey": "fixture.media-${m3Serial}",
+            "boldTraits": [
+              "Media"
+            ],
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.media-${m3Serial}",
+          "zone": "support",
+          "set": {
+            "marks": {}
+          },
+          "as": "m3"
+        },
+        {
+          "op": "bind",
+          "value": [
+            "${m0}",
+            "${m1}",
+            "${m2}",
+            "${m3}"
+          ],
+          "as": "mediaIds"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "args": [],
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "path": "$order.$indexOf:seat-human",
+          "as": "cursorIdx"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursorIdx}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAftermath",
+          "args": []
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${source}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "options": "${mediaIds}"
+        },
+        {
+          "op": "invoke",
+          "method": "reverseBenefit",
+          "args": [
+            {
+              "$ref": "state.operations[kind=aftermathOutcome]"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${c.id}].aftermathOutcome",
+          "absent": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[*id in ${mediaIds}]",
+          "every": {
+            "rotated": true
+          }
+        }
+      ]
+    }
+  ],
+  "outOfScope": [
+    {
+      "name": "computer aftermath decisions > pays four Media for a held ten-point payoff",
+      "reason": "Computer-player test: its decisions come from HeuristicAgent (botInput), so it pairs an engine read with an agent decision and is not an engine case."
+    },
+    {
+      "name": "computer aftermath decisions > does not spend Media without a newly useful held payoff",
+      "reason": "Computer-player test: its decisions come from HeuristicAgent (botInput), so it pairs an engine read with an agent decision and is not an engine case."
+    },
+    {
+      "name": "computer aftermath decisions > declines damaging its own losing participants",
+      "reason": "Computer-player test: its decisions come from HeuristicAgent (botInput), so it pairs an engine read with an agent decision and is not an engine case."
+    },
+    {
+      "name": "computer aftermath decisions > plays useful rival damage through the actual command path",
+      "reason": "Computer-player test: its decisions come from HeuristicAgent (botInput), so it pairs an engine read with an agent decision and is not an engine case."
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/receipt-event-retention.test.ts",
+  "tests": [],
+  "outOfScope": [
+    {
+      "name": "receipt event ownership > reuses complete equal records but preserves changed audience, values and own properties",
+      "reason": "builds no engine; its assertions are JavaScript object identity (toBe on the object receiptEvents returns, reused from the previous log or the changed copy), i.e. which object instance is kept, not the published event contents"
+    },
+    {
+      "name": "receipt event ownership > bounds the reuse window and leaves unusual/deep data separate",
+      "reason": "builds no engine; its assertions are object identity (toBe) for reuse of Date, cyclic and deep records and an own-property check on a key holding undefined, all JavaScript implementation details of the reuse cache; only the 8-event window length is a value, and it is not separable from the identity checks in this test"
+    },
+    {
+      "name": "receipt event ownership > keeps mutable log, checkpoint and public snapshots isolated",
+      "reason": "copy-on-read and in-place mutation: it mutates a cloneCommandCheckpoint copy and a live log array and asserts that the engine snapshot and previously published events do not change; these assert JavaScript object aliasing, not game behaviour"
+    },
+    {
+      "name": "receipt event ownership > matches original receipt values, state and all views across failures, retries and restore",
+      "reason": "replaces engine methods to observe or change behaviour: vi.spyOn replaces receiptEvents with a slice stub for the original run, and the engine's executeCommandBody is overwritten by assignment; its assertions compare against the stub and count reused object identities (unique receipt events), so they are about the stub and the cache, not the engine"
+    }
+  ]
+}

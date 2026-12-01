@@ -1581,10 +1581,8 @@
         },
         {
           "op": "expect",
-          "path": "state.instances.${subject}.sustainedAbility.targets",
-          "none": {
-            "id": "${peer}"
-          }
+          "path": "state.pending.options",
+          "none": { "id": "${peer}" }
         }
       ]
     },

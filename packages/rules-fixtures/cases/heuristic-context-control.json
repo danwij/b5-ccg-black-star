@@ -1739,6 +1739,92 @@
       ]
     },
     {
+      "name": "contextual enabled-action scoring > includes payer neutralization from native rotation costs",
+      "steps": [
+        { "op": "base", "base": "action/human-narn" },
+        { "op": "set", "path": "state.factions[seatId=seat-human].influenceRating", "value": 19 },
+        { "op": "set", "path": "state.factions[seatId=seat-human].appliedInfluence", "value": 0 },
+        { "op": "set", "path": "state.factions[seatId=seat-narn].influenceRating", "value": 12 },
+        { "op": "set", "path": "state.instances.${item}.rotated", "value": true, "each": "state.instances[*zone=support||zone=innerCircle].$map:id" },
+        { "op": "inject", "seat": "seat-human", "definition": "owner:1060", "zone": "hand", "as": "source", "set": { "marks": {} } },
+        { "op": "serial", "as": "oursSerial" },
+        { "op": "defineCard", "id": "fixture.control-${oursSerial}", "from": "fixture.human.diplomat", "set": { "identityKey": "fixture.control-${oursSerial}", "personalityKey": "fixture.control-${oursSerial}", "printedRace": "Human", "printedCost": 5, "printedAbilities": { "diplomacy": 5 }, "boldTraits": [], "behaviorRefsByRuleset": {} } },
+        { "op": "inject", "seat": "seat-human", "definition": "fixture.control-${oursSerial}", "zone": "support", "as": "ours", "set": { "marks": {} } },
+        { "op": "serial", "as": "payerSerial" },
+        { "op": "defineCard", "id": "fixture.control-${payerSerial}", "from": "fixture.human.diplomat", "set": { "identityKey": "fixture.control-${payerSerial}", "personalityKey": "fixture.control-${payerSerial}", "printedRace": "Human", "printedCost": 5, "printedAbilities": { "psi": 12 }, "boldTraits": [], "behaviorRefsByRuleset": {} } },
+        { "op": "inject", "seat": "seat-human", "definition": "fixture.control-${payerSerial}", "zone": "support", "as": "payer", "set": { "marks": {} } },
+        { "op": "serial", "as": "enemySerial" },
+        { "op": "defineCard", "id": "fixture.control-${enemySerial}", "from": "fixture.human.diplomat", "set": { "identityKey": "fixture.control-${enemySerial}", "personalityKey": "fixture.control-${enemySerial}", "printedRace": "Human", "printedCost": 5, "printedAbilities": { "diplomacy": 6 }, "boldTraits": [], "behaviorRefsByRuleset": {} } },
+        { "op": "inject", "seat": "seat-narn", "definition": "fixture.control-${enemySerial}", "zone": "support", "as": "enemy", "set": { "marks": {} } },
+        { "op": "serial", "as": "cfSerial" },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cfSerial}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                { "instanceId": "${enemy}", "seatId": "seat-narn", "sideSeat": "seat-narn", "role": "oppose", "sourceAbility": "diplomacy", "asAbility": "diplomacy" }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        { "op": "bind", "as": "conflict", "path": "state.conflicts[0].id" },
+        { "op": "set", "path": "state.conflicts[id=${conflict}].commitments", "value": [] },
+        { "op": "set", "path": "state.conflicts[id=${conflict}].behaviorId", "value": "conflict.dip-win-inf-1" },
+        { "op": "set", "path": "state.phase", "value": "action" },
+        { "op": "set", "path": "state.passMarks", "value": [] },
+        { "op": "invoke", "method": "turnOrder", "as": "order" },
+        { "op": "bind", "path": "$order.$indexOf:seat-human", "as": "cursor" },
+        { "op": "set", "path": "state.cursor", "value": "${cursor}" },
+        { "op": "invoke", "method": "promptAction", "args": [false] },
+        { "op": "serial", "as": "safeSerial" },
+        { "op": "defineCard", "id": "fixture.control-${safeSerial}", "from": "fixture.human.diplomat", "set": { "identityKey": "fixture.control-${safeSerial}", "personalityKey": "fixture.control-${safeSerial}", "printedRace": "Human", "printedCost": 5, "printedAbilities": { "psi": 12 }, "boldTraits": [], "behaviorRefsByRuleset": {} } },
+        { "op": "inject", "seat": "seat-human", "definition": "fixture.control-${safeSerial}", "zone": "support", "as": "safe", "set": { "marks": {} } },
+        { "op": "inject", "seat": "seat-human", "definition": "owner:238", "zone": "discard", "as": "cloud", "set": { "marks": {} } },
+        { "op": "set", "path": "state.instances.${payer}.marks.doom", "value": 30 },
+        { "op": "invoke", "method": "applyOps", "args": ["seat-human", { "$ref": "state.instances.${cloud}" }, [{ "op": "turnRule", "kind": "doom-rotation-damage" }], []] },
+        { "op": "set", "path": "state.phase", "value": "action" },
+        { "op": "set", "path": "state.passMarks", "value": [] },
+        { "op": "invoke", "method": "turnOrder", "as": "order2" },
+        { "op": "bind", "path": "$order2.$indexOf:seat-human", "as": "cursor2" },
+        { "op": "set", "path": "state.cursor", "value": "${cursor2}" },
+        { "op": "invoke", "method": "promptAction", "args": [false] },
+        { "op": "invoke", "method": "contextualControlPreviews", "args": ["seat-human", { "$ref": "state.instances.${source}" }], "as": "qs" },
+        { "op": "expect", "path": "$qs", "some": { "payerRef": "${payer}", "losses": { "$some": { "ref": "${payer}", "neutralized": true } } } },
+        { "op": "expect", "path": "$qs", "some": { "payerRef": "${safe}", "losses": { "$none": { "neutralized": true } } } }
+      ]
+    },
+    {
       "name": "contextual enabled-action scoring > withholds Pain quotes on concealed boards",
       "steps": [
         {
@@ -4015,6 +4101,476 @@
               "defined": true
             }
           ]
+        }
+      ]
+    },
+    {
+      "name": "contextual enabled-action scoring > keeps held-recruitment context private at a public exchange choice",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 19
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 12
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${item}.rotated",
+          "value": true,
+          "each": "state.instances[*zone=support||zone=innerCircle].$map:id"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:406",
+          "zone": "support",
+          "as": "source"
+        },
+        {
+          "op": "serial",
+          "as": "sDown"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.control-${sDown}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.control-${sDown}",
+            "personalityKey": "fixture.control-${sDown}",
+            "printedRace": "Drakh",
+            "printedCost": 10,
+            "printedAbilities": {
+              "diplomacy": 1
+            },
+            "boldTraits": [],
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.control-${sDown}",
+          "zone": "innerCircle",
+          "as": "down"
+        },
+        {
+          "op": "serial",
+          "as": "sUp"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.control-${sUp}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.control-${sUp}",
+            "personalityKey": "fixture.control-${sUp}",
+            "printedRace": "Drakh",
+            "printedCost": 10,
+            "printedAbilities": {
+              "diplomacy": 12
+            },
+            "boldTraits": [],
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.control-${sUp}",
+          "zone": "support",
+          "as": "up"
+        },
+        {
+          "op": "serial",
+          "as": "sSecret"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.control-${sSecret}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.control-${sSecret}",
+            "personalityKey": "fixture.control-${sSecret}",
+            "printedRace": "Human",
+            "printedCost": 9,
+            "printedAbilities": {
+              "diplomacy": 8
+            },
+            "boldTraits": [],
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.control-${sSecret}",
+          "zone": "hand",
+          "as": "secret"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${down}.rotated",
+          "value": true
+        },
+        {
+          "op": "serial",
+          "as": "sOther"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.control-${sOther}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.control-${sOther}",
+            "personalityKey": "fixture.control-${sOther}",
+            "printedRace": "Drakh",
+            "printedCost": 10,
+            "printedAbilities": {
+              "diplomacy": 1
+            },
+            "boldTraits": [],
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.control-${sOther}",
+          "zone": "innerCircle",
+          "as": "other"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${other}.rotated",
+          "value": true
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${source}.entryGeneration",
+          "as": "gen"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "drakh-exchange:${source}:${gen}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.pending.decision.options",
+          "some": {
+            "contextualControl": {
+              "$some": {
+                "recruits": {
+                  "$some": {
+                    "cardRef": "${secret}"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "op": "for",
+          "over": {
+            "seat": [
+              "seat-narn",
+              "spectator"
+            ]
+          },
+          "steps": [
+            {
+              "op": "expect",
+              "path": "view.${seat}.pending.decision.options",
+              "noKey": "contextualControl"
+            },
+            {
+              "op": "expect",
+              "path": "view.${seat}.pending.decision.options",
+              "noKey": "nextConflictPlan"
+            },
+            {
+              "op": "expect",
+              "path": "view.${seat}.pending.decision.options.$json",
+              "notContains": "${secret}"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${up}.zone",
+          "equals": "support"
+        }
+      ]
+    },
+    {
+      "name": "contextual enabled-action scoring > keeps Pain follow-up context out of other seats' public target menus",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 19
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 12
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${item}.rotated",
+          "value": true,
+          "each": "state.instances[*zone=support||zone=innerCircle].$map:id"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1060",
+          "zone": "hand",
+          "as": "source158"
+        },
+        {
+          "op": "serial",
+          "as": "serial159"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.control-${serial159}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.control-${serial159}",
+            "personalityKey": "fixture.control-${serial159}",
+            "printedRace": "Human",
+            "printedCost": 5,
+            "printedAbilities": {
+              "diplomacy": 5
+            },
+            "boldTraits": [],
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.control-${serial159}",
+          "zone": "support",
+          "as": "person160"
+        },
+        {
+          "op": "serial",
+          "as": "serial161"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.control-${serial161}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.control-${serial161}",
+            "personalityKey": "fixture.control-${serial161}",
+            "printedRace": "Human",
+            "printedCost": 5,
+            "printedAbilities": {
+              "psi": 12
+            },
+            "boldTraits": [],
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.control-${serial161}",
+          "zone": "support",
+          "as": "person162"
+        },
+        {
+          "op": "serial",
+          "as": "serial163"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.control-${serial163}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.control-${serial163}",
+            "personalityKey": "fixture.control-${serial163}",
+            "printedRace": "Human",
+            "printedCost": 5,
+            "printedAbilities": {
+              "diplomacy": 6
+            },
+            "boldTraits": [],
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.control-${serial163}",
+          "zone": "support",
+          "as": "person164"
+        },
+        {
+          "op": "serial",
+          "as": "cfSerial165"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cfSerial165}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${person164}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "conflict166",
+          "path": "state.conflicts[0].id"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict166}].commitments",
+          "value": []
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict166}].behaviorId",
+          "value": "conflict.dip-win-inf-1"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.passMarks",
+          "value": []
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "args": [],
+          "as": "order167"
+        },
+        {
+          "op": "bind",
+          "as": "cursor168",
+          "path": "$order167.$indexOf:seat-human"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursor168}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "play:${source158}"
+        },
+        {
+          "op": "invoke",
+          "method": "abilityActionPlans",
+          "args": [
+            "seat-human"
+          ],
+          "as": "plans169"
+        },
+        {
+          "op": "bind",
+          "as": "planId170",
+          "path": "$plans169[payer.id=${person162}].id"
+        },
+        {
+          "op": "invoke",
+          "method": "beginAbilityAction",
+          "args": [
+            "seat-human",
+            "${planId170}",
+            "${person162}"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.pending.decision.options",
+          "some": {
+            "contextualControl": {
+              "$some": {}
+            }
+          }
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn.pending.decision.options",
+          "noKey": "contextualControl"
         }
       ]
     }

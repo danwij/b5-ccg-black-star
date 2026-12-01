@@ -1,0 +1,1471 @@
+{
+ "schema": "b5.engine-case.v1",
+ "source": "packages/rules-fixtures/src/phase4-tactics-apocalypse.test.ts",
+ "tests": [
+  {
+   "name": "Apocalypse Box native Ready reveal marks reorder and Draw purges restart=false",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "tactics-apocalypse-fixtures#apocalypseSetup"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.services.box-host",
+     "from": "fixture.human.officer",
+     "set": {
+      "name": "box-host",
+      "primaryType": "character",
+      "subtypes": [],
+      "printedRace": "Human",
+      "printedAbilities": {
+       "diplomacy": 6
+      },
+      "printedMarks": {},
+      "boldTraits": [],
+      "normalizedTraits": [],
+      "printedCost": 2,
+      "personalityKey": null,
+      "identityKey": "fixture.services.box-host",
+      "identityClass": "multiple",
+      "raceRestricted": false,
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.services.box-host",
+     "zone": "support",
+     "as": "host",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.services.box-foreign-host",
+     "from": "fixture.human.officer",
+     "set": {
+      "name": "box-foreign-host",
+      "primaryType": "character",
+      "subtypes": [],
+      "printedRace": "Human",
+      "printedAbilities": {
+       "diplomacy": 4
+      },
+      "printedMarks": {},
+      "boldTraits": [],
+      "normalizedTraits": [],
+      "printedCost": 2,
+      "personalityKey": null,
+      "identityKey": "fixture.services.box-foreign-host",
+      "identityClass": "multiple",
+      "raceRestricted": false,
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.services.box-foreign-host",
+     "zone": "support",
+     "as": "foreign",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "actionOptions",
+     "args": [
+      "seat-human",
+      false
+     ],
+     "as": "opts"
+    },
+    {
+     "op": "expect",
+     "path": "$opts",
+     "some": {
+      "id": "sponsor:${subjectId}"
+     }
+    },
+    {
+     "op": "action",
+     "prefix": "service-action",
+     "actor": "seat-human",
+     "option": "sponsor:${subjectId}"
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "as": "before"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.options",
+     "defined": true
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.options",
+     "none": {
+      "id": "${foreign}"
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${foreign}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": "${before}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${host}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "decline"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "decline"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subjectId}.attachedTo",
+     "equals": "${host}"
+    },
+    {
+     "op": "invoke",
+     "method": "markTotal",
+     "args": [
+      {
+       "$ref": "state.instances.${host}"
+      },
+      "doom"
+     ],
+     "as": "mark_doom"
+    },
+    {
+     "op": "expect",
+     "path": "$mark_doom",
+     "equals": 1
+    },
+    {
+     "op": "invoke",
+     "method": "moveZone",
+     "each": "state.instances[*ownerSeat=seat-human&zone=deck].$map:id",
+     "args": [
+      {
+       "$ref": "state.instances.${item}"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.services.box-peer",
+     "from": "fixture.human.officer",
+     "set": {
+      "name": "box-peer",
+      "primaryType": "event",
+      "subtypes": [],
+      "printedRace": "Human",
+      "printedAbilities": {},
+      "printedMarks": {},
+      "boldTraits": [],
+      "normalizedTraits": [],
+      "printedCost": 2,
+      "personalityKey": null,
+      "identityKey": "fixture.services.box-peer",
+      "identityClass": "multiple",
+      "raceRestricted": false,
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.services.box-peer",
+     "zone": "deck",
+     "as": "peer",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "push",
+     "path": "state.deckOrder.seat-human",
+     "value": "${peer}"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.services.box-destiny",
+     "from": "fixture.human.officer",
+     "set": {
+      "name": "box-destiny",
+      "primaryType": "event",
+      "subtypes": [],
+      "printedRace": "Human",
+      "printedAbilities": {},
+      "printedMarks": {
+       "destiny": 2
+      },
+      "boldTraits": [],
+      "normalizedTraits": [],
+      "printedCost": 2,
+      "personalityKey": null,
+      "identityKey": "fixture.services.box-destiny",
+      "identityClass": "multiple",
+      "raceRestricted": false,
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.services.box-destiny",
+     "zone": "deck",
+     "as": "destiny",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "push",
+     "path": "state.deckOrder.seat-human",
+     "value": "${destiny}"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.services.box-doom",
+     "from": "fixture.human.officer",
+     "set": {
+      "name": "box-doom",
+      "primaryType": "event",
+      "subtypes": [],
+      "printedRace": "Human",
+      "printedAbilities": {},
+      "printedMarks": {
+       "doom": 1
+      },
+      "boldTraits": [],
+      "normalizedTraits": [],
+      "printedCost": 2,
+      "personalityKey": null,
+      "identityKey": "fixture.services.box-doom",
+      "identityClass": "multiple",
+      "raceRestricted": false,
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.services.box-doom",
+     "zone": "deck",
+     "as": "doom",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "push",
+     "path": "state.deckOrder.seat-human",
+     "value": "${doom}"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.services.box-conspiracy",
+     "from": "fixture.human.officer",
+     "set": {
+      "name": "box-conspiracy",
+      "primaryType": "event",
+      "subtypes": [],
+      "printedRace": "Human",
+      "printedAbilities": {},
+      "printedMarks": {
+       "conspiracy": 1
+      },
+      "boldTraits": [],
+      "normalizedTraits": [],
+      "printedCost": 2,
+      "personalityKey": null,
+      "identityKey": "fixture.services.box-conspiracy",
+      "identityClass": "multiple",
+      "raceRestricted": false,
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.services.box-conspiracy",
+     "zone": "deck",
+     "as": "conspiracy",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "push",
+     "path": "state.deckOrder.seat-human",
+     "value": "${conspiracy}"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.services.box-strife",
+     "from": "fixture.human.officer",
+     "set": {
+      "name": "box-strife",
+      "primaryType": "event",
+      "subtypes": [],
+      "printedRace": "Human",
+      "printedAbilities": {},
+      "printedMarks": {
+       "strife": 2
+      },
+      "boldTraits": [],
+      "normalizedTraits": [],
+      "printedCost": 2,
+      "personalityKey": null,
+      "identityKey": "fixture.services.box-strife",
+      "identityClass": "multiple",
+      "raceRestricted": false,
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.services.box-strife",
+     "zone": "deck",
+     "as": "strife",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "push",
+     "path": "state.deckOrder.seat-human",
+     "value": "${strife}"
+    },
+    {
+     "op": "invoke",
+     "method": "setDeckOrder",
+     "args": [
+      "seat-human",
+      [
+       "${peer}",
+       "${destiny}",
+       "${doom}",
+       "${conspiracy}",
+       "${strife}"
+      ]
+     ]
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.services.box-conflict-hold",
+     "from": "fixture.human.officer",
+     "set": {
+      "name": "box-conflict-hold",
+      "primaryType": "conflict",
+      "subtypes": [],
+      "printedRace": "Human",
+      "printedAbilities": {},
+      "printedMarks": {},
+      "boldTraits": [],
+      "normalizedTraits": [],
+      "printedCost": 2,
+      "personalityKey": null,
+      "identityKey": "fixture.services.box-conflict-hold",
+      "identityClass": "multiple",
+      "raceRestricted": false,
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "conflict.diplomacy"
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.services.box-conflict-hold",
+     "zone": "hand",
+     "as": "hold",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "draw"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "invoke",
+     "method": "turnOrder",
+     "args": [],
+     "as": "turnOrder"
+    },
+    {
+     "op": "bind",
+     "path": "$turnOrder.$indexOf:seat-narn",
+     "as": "narnCursor"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": "${narnCursor}"
+    },
+    {
+     "op": "invoke",
+     "method": "offerBuy",
+     "args": [
+      "seat-narn"
+     ]
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "decline"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.options.$map:id",
+     "contains": "use"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "use"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${strife}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${conspiracy}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${doom}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${destiny}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${peer}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "decline"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subjectId}.rotated",
+     "equals": true
+    },
+    {
+     "op": "invoke",
+     "method": "markTotal",
+     "args": [
+      {
+       "$ref": "state.instances.${host}"
+      },
+      "destiny"
+     ],
+     "as": "mark_destiny"
+    },
+    {
+     "op": "expect",
+     "path": "$mark_destiny",
+     "equals": 2
+    },
+    {
+     "op": "invoke",
+     "method": "markTotal",
+     "args": [
+      {
+       "$ref": "state.instances.${host}"
+      },
+      "doom"
+     ],
+     "as": "mark_doom"
+    },
+    {
+     "op": "expect",
+     "path": "$mark_doom",
+     "equals": 2
+    },
+    {
+     "op": "invoke",
+     "method": "markTotal",
+     "args": [
+      {
+       "$ref": "state.instances.${host}"
+      },
+      "conspiracy"
+     ],
+     "as": "mark_conspiracy"
+    },
+    {
+     "op": "expect",
+     "path": "$mark_conspiracy",
+     "equals": 1
+    },
+    {
+     "op": "invoke",
+     "method": "markTotal",
+     "args": [
+      {
+       "$ref": "state.instances.${host}"
+      },
+      "strife"
+     ],
+     "as": "mark_strife"
+    },
+    {
+     "op": "expect",
+     "path": "$mark_strife",
+     "equals": 2
+    },
+    {
+     "op": "expect",
+     "path": "state.deckOrder.seat-human[0]",
+     "equals": "${strife}"
+    },
+    {
+     "op": "expect",
+     "path": "state.deckOrder.seat-human[1]",
+     "equals": "${conspiracy}"
+    },
+    {
+     "op": "expect",
+     "path": "state.deckOrder.seat-human[2]",
+     "equals": "${doom}"
+    },
+    {
+     "op": "expect",
+     "path": "state.deckOrder.seat-human[3]",
+     "equals": "${destiny}"
+    },
+    {
+     "op": "expect",
+     "path": "state.deckOrder.seat-human[4]",
+     "equals": "${peer}"
+    },
+    {
+     "op": "set",
+     "path": "state.passMarks",
+     "value": []
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "invoke",
+     "method": "promptAction",
+     "args": [
+      false
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "actionOptions",
+     "args": [
+      "seat-human",
+      false
+     ],
+     "as": "opts"
+    },
+    {
+     "op": "expect",
+     "path": "$opts",
+     "some": {
+      "id": "pass"
+     }
+    },
+    {
+     "op": "action",
+     "prefix": "service-action",
+     "actor": "seat-human",
+     "option": "pass"
+    },
+    {
+     "op": "invoke",
+     "method": "actionOptions",
+     "args": [
+      "seat-narn",
+      false
+     ],
+     "as": "opts"
+    },
+    {
+     "op": "expect",
+     "path": "$opts",
+     "some": {
+      "id": "pass"
+     }
+    },
+    {
+     "op": "action",
+     "prefix": "service-action",
+     "actor": "seat-narn",
+     "option": "pass"
+    },
+    {
+     "op": "expect",
+     "path": "state.phase",
+     "equals": "draw"
+    },
+    {
+     "op": "invoke",
+     "method": "markTotal",
+     "args": [
+      {
+       "$ref": "state.instances.${host}"
+      },
+      "destiny"
+     ],
+     "as": "mark_destiny"
+    },
+    {
+     "op": "expect",
+     "path": "$mark_destiny",
+     "equals": 0
+    },
+    {
+     "op": "invoke",
+     "method": "markTotal",
+     "args": [
+      {
+       "$ref": "state.instances.${host}"
+      },
+      "conspiracy"
+     ],
+     "as": "mark_conspiracy"
+    },
+    {
+     "op": "expect",
+     "path": "$mark_conspiracy",
+     "equals": 0
+    },
+    {
+     "op": "invoke",
+     "method": "markTotal",
+     "args": [
+      {
+       "$ref": "state.instances.${host}"
+      },
+      "strife"
+     ],
+     "as": "mark_strife"
+    },
+    {
+     "op": "expect",
+     "path": "$mark_strife",
+     "equals": 0
+    },
+    {
+     "op": "invoke",
+     "method": "markTotal",
+     "args": [
+      {
+       "$ref": "state.instances.${host}"
+      },
+      "doom"
+     ],
+     "as": "mark_doom"
+    },
+    {
+     "op": "expect",
+     "path": "$mark_doom",
+     "equals": 2
+    }
+   ]
+  },
+  {
+   "name": "Apocalypse Box native Ready reveal marks reorder and Draw purges restart=true",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "tactics-apocalypse-fixtures#apocalypseSetup"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.services.box-host",
+     "from": "fixture.human.officer",
+     "set": {
+      "name": "box-host",
+      "primaryType": "character",
+      "subtypes": [],
+      "printedRace": "Human",
+      "printedAbilities": {
+       "diplomacy": 6
+      },
+      "printedMarks": {},
+      "boldTraits": [],
+      "normalizedTraits": [],
+      "printedCost": 2,
+      "personalityKey": null,
+      "identityKey": "fixture.services.box-host",
+      "identityClass": "multiple",
+      "raceRestricted": false,
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.services.box-host",
+     "zone": "support",
+     "as": "host",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.services.box-foreign-host",
+     "from": "fixture.human.officer",
+     "set": {
+      "name": "box-foreign-host",
+      "primaryType": "character",
+      "subtypes": [],
+      "printedRace": "Human",
+      "printedAbilities": {
+       "diplomacy": 4
+      },
+      "printedMarks": {},
+      "boldTraits": [],
+      "normalizedTraits": [],
+      "printedCost": 2,
+      "personalityKey": null,
+      "identityKey": "fixture.services.box-foreign-host",
+      "identityClass": "multiple",
+      "raceRestricted": false,
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.services.box-foreign-host",
+     "zone": "support",
+     "as": "foreign",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "actionOptions",
+     "args": [
+      "seat-human",
+      false
+     ],
+     "as": "opts"
+    },
+    {
+     "op": "expect",
+     "path": "$opts",
+     "some": {
+      "id": "sponsor:${subjectId}"
+     }
+    },
+    {
+     "op": "action",
+     "prefix": "service-action",
+     "actor": "seat-human",
+     "option": "sponsor:${subjectId}"
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "as": "before"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.options",
+     "defined": true
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.options",
+     "none": {
+      "id": "${foreign}"
+     }
+    },
+    {
+     "op": "restart"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${foreign}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": "${before}"
+    },
+    {
+     "op": "restart"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${host}"
+    },
+    {
+     "op": "restart"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "decline"
+    },
+    {
+     "op": "restart"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "decline"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subjectId}.attachedTo",
+     "equals": "${host}"
+    },
+    {
+     "op": "invoke",
+     "method": "markTotal",
+     "args": [
+      {
+       "$ref": "state.instances.${host}"
+      },
+      "doom"
+     ],
+     "as": "mark_doom"
+    },
+    {
+     "op": "expect",
+     "path": "$mark_doom",
+     "equals": 1
+    },
+    {
+     "op": "invoke",
+     "method": "moveZone",
+     "each": "state.instances[*ownerSeat=seat-human&zone=deck].$map:id",
+     "args": [
+      {
+       "$ref": "state.instances.${item}"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.services.box-peer",
+     "from": "fixture.human.officer",
+     "set": {
+      "name": "box-peer",
+      "primaryType": "event",
+      "subtypes": [],
+      "printedRace": "Human",
+      "printedAbilities": {},
+      "printedMarks": {},
+      "boldTraits": [],
+      "normalizedTraits": [],
+      "printedCost": 2,
+      "personalityKey": null,
+      "identityKey": "fixture.services.box-peer",
+      "identityClass": "multiple",
+      "raceRestricted": false,
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.services.box-peer",
+     "zone": "deck",
+     "as": "peer",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "push",
+     "path": "state.deckOrder.seat-human",
+     "value": "${peer}"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.services.box-destiny",
+     "from": "fixture.human.officer",
+     "set": {
+      "name": "box-destiny",
+      "primaryType": "event",
+      "subtypes": [],
+      "printedRace": "Human",
+      "printedAbilities": {},
+      "printedMarks": {
+       "destiny": 2
+      },
+      "boldTraits": [],
+      "normalizedTraits": [],
+      "printedCost": 2,
+      "personalityKey": null,
+      "identityKey": "fixture.services.box-destiny",
+      "identityClass": "multiple",
+      "raceRestricted": false,
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.services.box-destiny",
+     "zone": "deck",
+     "as": "destiny",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "push",
+     "path": "state.deckOrder.seat-human",
+     "value": "${destiny}"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.services.box-doom",
+     "from": "fixture.human.officer",
+     "set": {
+      "name": "box-doom",
+      "primaryType": "event",
+      "subtypes": [],
+      "printedRace": "Human",
+      "printedAbilities": {},
+      "printedMarks": {
+       "doom": 1
+      },
+      "boldTraits": [],
+      "normalizedTraits": [],
+      "printedCost": 2,
+      "personalityKey": null,
+      "identityKey": "fixture.services.box-doom",
+      "identityClass": "multiple",
+      "raceRestricted": false,
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.services.box-doom",
+     "zone": "deck",
+     "as": "doom",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "push",
+     "path": "state.deckOrder.seat-human",
+     "value": "${doom}"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.services.box-conspiracy",
+     "from": "fixture.human.officer",
+     "set": {
+      "name": "box-conspiracy",
+      "primaryType": "event",
+      "subtypes": [],
+      "printedRace": "Human",
+      "printedAbilities": {},
+      "printedMarks": {
+       "conspiracy": 1
+      },
+      "boldTraits": [],
+      "normalizedTraits": [],
+      "printedCost": 2,
+      "personalityKey": null,
+      "identityKey": "fixture.services.box-conspiracy",
+      "identityClass": "multiple",
+      "raceRestricted": false,
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.services.box-conspiracy",
+     "zone": "deck",
+     "as": "conspiracy",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "push",
+     "path": "state.deckOrder.seat-human",
+     "value": "${conspiracy}"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.services.box-strife",
+     "from": "fixture.human.officer",
+     "set": {
+      "name": "box-strife",
+      "primaryType": "event",
+      "subtypes": [],
+      "printedRace": "Human",
+      "printedAbilities": {},
+      "printedMarks": {
+       "strife": 2
+      },
+      "boldTraits": [],
+      "normalizedTraits": [],
+      "printedCost": 2,
+      "personalityKey": null,
+      "identityKey": "fixture.services.box-strife",
+      "identityClass": "multiple",
+      "raceRestricted": false,
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.services.box-strife",
+     "zone": "deck",
+     "as": "strife",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "push",
+     "path": "state.deckOrder.seat-human",
+     "value": "${strife}"
+    },
+    {
+     "op": "invoke",
+     "method": "setDeckOrder",
+     "args": [
+      "seat-human",
+      [
+       "${peer}",
+       "${destiny}",
+       "${doom}",
+       "${conspiracy}",
+       "${strife}"
+      ]
+     ]
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.services.box-conflict-hold",
+     "from": "fixture.human.officer",
+     "set": {
+      "name": "box-conflict-hold",
+      "primaryType": "conflict",
+      "subtypes": [],
+      "printedRace": "Human",
+      "printedAbilities": {},
+      "printedMarks": {},
+      "boldTraits": [],
+      "normalizedTraits": [],
+      "printedCost": 2,
+      "personalityKey": null,
+      "identityKey": "fixture.services.box-conflict-hold",
+      "identityClass": "multiple",
+      "raceRestricted": false,
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "conflict.diplomacy"
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.services.box-conflict-hold",
+     "zone": "hand",
+     "as": "hold",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "draw"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "invoke",
+     "method": "turnOrder",
+     "args": [],
+     "as": "turnOrder"
+    },
+    {
+     "op": "bind",
+     "path": "$turnOrder.$indexOf:seat-narn",
+     "as": "narnCursor"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": "${narnCursor}"
+    },
+    {
+     "op": "invoke",
+     "method": "offerBuy",
+     "args": [
+      "seat-narn"
+     ]
+    },
+    {
+     "op": "restart"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "decline"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.options.$map:id",
+     "contains": "use"
+    },
+    {
+     "op": "restart"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "use"
+    },
+    {
+     "op": "restart"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${strife}"
+    },
+    {
+     "op": "restart"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${conspiracy}"
+    },
+    {
+     "op": "restart"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${doom}"
+    },
+    {
+     "op": "restart"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${destiny}"
+    },
+    {
+     "op": "restart"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${peer}"
+    },
+    {
+     "op": "restart"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "decline"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subjectId}.rotated",
+     "equals": true
+    },
+    {
+     "op": "invoke",
+     "method": "markTotal",
+     "args": [
+      {
+       "$ref": "state.instances.${host}"
+      },
+      "destiny"
+     ],
+     "as": "mark_destiny"
+    },
+    {
+     "op": "expect",
+     "path": "$mark_destiny",
+     "equals": 2
+    },
+    {
+     "op": "invoke",
+     "method": "markTotal",
+     "args": [
+      {
+       "$ref": "state.instances.${host}"
+      },
+      "doom"
+     ],
+     "as": "mark_doom"
+    },
+    {
+     "op": "expect",
+     "path": "$mark_doom",
+     "equals": 2
+    },
+    {
+     "op": "invoke",
+     "method": "markTotal",
+     "args": [
+      {
+       "$ref": "state.instances.${host}"
+      },
+      "conspiracy"
+     ],
+     "as": "mark_conspiracy"
+    },
+    {
+     "op": "expect",
+     "path": "$mark_conspiracy",
+     "equals": 1
+    },
+    {
+     "op": "invoke",
+     "method": "markTotal",
+     "args": [
+      {
+       "$ref": "state.instances.${host}"
+      },
+      "strife"
+     ],
+     "as": "mark_strife"
+    },
+    {
+     "op": "expect",
+     "path": "$mark_strife",
+     "equals": 2
+    },
+    {
+     "op": "expect",
+     "path": "state.deckOrder.seat-human[0]",
+     "equals": "${strife}"
+    },
+    {
+     "op": "expect",
+     "path": "state.deckOrder.seat-human[1]",
+     "equals": "${conspiracy}"
+    },
+    {
+     "op": "expect",
+     "path": "state.deckOrder.seat-human[2]",
+     "equals": "${doom}"
+    },
+    {
+     "op": "expect",
+     "path": "state.deckOrder.seat-human[3]",
+     "equals": "${destiny}"
+    },
+    {
+     "op": "expect",
+     "path": "state.deckOrder.seat-human[4]",
+     "equals": "${peer}"
+    },
+    {
+     "op": "set",
+     "path": "state.passMarks",
+     "value": []
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "invoke",
+     "method": "promptAction",
+     "args": [
+      false
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "actionOptions",
+     "args": [
+      "seat-human",
+      false
+     ],
+     "as": "opts"
+    },
+    {
+     "op": "expect",
+     "path": "$opts",
+     "some": {
+      "id": "pass"
+     }
+    },
+    {
+     "op": "action",
+     "prefix": "service-action",
+     "actor": "seat-human",
+     "option": "pass"
+    },
+    {
+     "op": "invoke",
+     "method": "actionOptions",
+     "args": [
+      "seat-narn",
+      false
+     ],
+     "as": "opts"
+    },
+    {
+     "op": "expect",
+     "path": "$opts",
+     "some": {
+      "id": "pass"
+     }
+    },
+    {
+     "op": "action",
+     "prefix": "service-action",
+     "actor": "seat-narn",
+     "option": "pass"
+    },
+    {
+     "op": "expect",
+     "path": "state.phase",
+     "equals": "draw"
+    },
+    {
+     "op": "invoke",
+     "method": "markTotal",
+     "args": [
+      {
+       "$ref": "state.instances.${host}"
+      },
+      "destiny"
+     ],
+     "as": "mark_destiny"
+    },
+    {
+     "op": "expect",
+     "path": "$mark_destiny",
+     "equals": 0
+    },
+    {
+     "op": "invoke",
+     "method": "markTotal",
+     "args": [
+      {
+       "$ref": "state.instances.${host}"
+      },
+      "conspiracy"
+     ],
+     "as": "mark_conspiracy"
+    },
+    {
+     "op": "expect",
+     "path": "$mark_conspiracy",
+     "equals": 0
+    },
+    {
+     "op": "invoke",
+     "method": "markTotal",
+     "args": [
+      {
+       "$ref": "state.instances.${host}"
+      },
+      "strife"
+     ],
+     "as": "mark_strife"
+    },
+    {
+     "op": "expect",
+     "path": "$mark_strife",
+     "equals": 0
+    },
+    {
+     "op": "invoke",
+     "method": "markTotal",
+     "args": [
+      {
+       "$ref": "state.instances.${host}"
+      },
+      "doom"
+     ],
+     "as": "mark_doom"
+    },
+    {
+     "op": "expect",
+     "path": "$mark_doom",
+     "equals": 2
+    }
+   ]
+  }
+ ],
+ "outOfScope": []
+}

@@ -1,0 +1,90 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/mark-preview-query.test.ts",
+  "tests": [
+    {
+      "name": "refreshes standalone mark previews when a prohibition is blanked, control changes, or a target leaves",
+      "steps": [
+        { "op": "base", "base": "action/human-narn" },
+        { "op": "set", "path": "state.factions[seatId=seat-human].influenceRating", "value": 20 },
+        { "op": "set", "path": "state.factions[seatId=seat-human].appliedInfluence", "value": 0 },
+        { "op": "inject", "seat": "seat-human", "definition": "owner:273", "zone": "hand", "as": "source" },
+        { "op": "for", "over": { "n": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12] }, "steps": [
+          { "op": "inject", "seat": "seat-human", "definition": "fixture.human.diplomat", "zone": "support" }
+        ] },
+        { "op": "inject", "seat": "seat-human", "definition": "owner:818", "zone": "support", "as": "target" },
+
+        { "op": "bind", "path": "state", "as": "before1" },
+        { "op": "invoke", "method": "markDevelopmentPreviews", "args": ["seat-human", { "$ref": "state.instances.${source}" }], "as": "r1" },
+        { "op": "invoke", "method": "markDevelopmentPreviewsUncached", "args": ["seat-human", { "$ref": "state.instances.${source}" }], "as": "u1" },
+        { "op": "expect", "path": "$r1", "equals": "${u1}" },
+        { "op": "expect", "path": "state", "equals": "${before1}" },
+        { "op": "expect", "path": "$r1[targetRef=${target}].amount", "equals": 0 },
+
+        { "op": "set", "path": "state.instances.${target}.suppressed", "value": true },
+        { "op": "bind", "path": "state", "as": "before2" },
+        { "op": "invoke", "method": "markDevelopmentPreviews", "args": ["seat-human", { "$ref": "state.instances.${source}" }], "as": "r2" },
+        { "op": "invoke", "method": "markDevelopmentPreviewsUncached", "args": ["seat-human", { "$ref": "state.instances.${source}" }], "as": "u2" },
+        { "op": "expect", "path": "$r2", "equals": "${u2}" },
+        { "op": "expect", "path": "state", "equals": "${before2}" },
+        { "op": "expect", "path": "$r2[targetRef=${target}].amount", "equals": 1 },
+
+        { "op": "set", "path": "state.instances.${target}.suppressed", "value": false },
+        { "op": "bind", "path": "state", "as": "before3" },
+        { "op": "invoke", "method": "markDevelopmentPreviews", "args": ["seat-human", { "$ref": "state.instances.${source}" }], "as": "r3" },
+        { "op": "invoke", "method": "markDevelopmentPreviewsUncached", "args": ["seat-human", { "$ref": "state.instances.${source}" }], "as": "u3" },
+        { "op": "expect", "path": "$r3", "equals": "${u3}" },
+        { "op": "expect", "path": "state", "equals": "${before3}" },
+        { "op": "expect", "path": "$r3[targetRef=${target}].amount", "equals": 0 },
+
+        { "op": "set", "path": "state.instances.${target}.controllerSeat", "value": "seat-narn" },
+        { "op": "bind", "path": "state", "as": "before4" },
+        { "op": "invoke", "method": "markDevelopmentPreviews", "args": ["seat-human", { "$ref": "state.instances.${source}" }], "as": "r4" },
+        { "op": "invoke", "method": "markDevelopmentPreviewsUncached", "args": ["seat-human", { "$ref": "state.instances.${source}" }], "as": "u4" },
+        { "op": "expect", "path": "$r4", "equals": "${u4}" },
+        { "op": "expect", "path": "state", "equals": "${before4}" },
+        { "op": "expect", "path": "$r4[targetRef=${target}]", "absent": true },
+
+        { "op": "set", "path": "state.instances.${target}.controllerSeat", "value": "seat-human" },
+        { "op": "set", "path": "state.instances.${target}.zone", "value": "discard" },
+        { "op": "bind", "path": "state", "as": "before5" },
+        { "op": "invoke", "method": "markDevelopmentPreviews", "args": ["seat-human", { "$ref": "state.instances.${source}" }], "as": "r5" },
+        { "op": "invoke", "method": "markDevelopmentPreviewsUncached", "args": ["seat-human", { "$ref": "state.instances.${source}" }], "as": "u5" },
+        { "op": "expect", "path": "$r5", "equals": "${u5}" },
+        { "op": "expect", "path": "state", "equals": "${before5}" },
+        { "op": "expect", "path": "$r5[targetRef=${target}]", "absent": true }
+      ]
+    },
+    {
+      "name": "still validates the chosen target after opening the menu",
+      "steps": [
+        { "op": "base", "base": "action/human-narn" },
+        { "op": "set", "path": "state.factions[seatId=seat-human].influenceRating", "value": 20 },
+        { "op": "set", "path": "state.factions[seatId=seat-human].appliedInfluence", "value": 0 },
+        { "op": "inject", "seat": "seat-human", "definition": "owner:273", "zone": "hand", "as": "source" },
+        { "op": "inject", "seat": "seat-human", "definition": "fixture.human.diplomat", "zone": "support", "as": "t0" },
+        { "op": "for", "over": { "n": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11] }, "steps": [
+          { "op": "inject", "seat": "seat-human", "definition": "fixture.human.diplomat", "zone": "support" }
+        ] },
+        { "op": "action", "actor": "seat-human", "option": "play:${source}" },
+        { "op": "set", "path": "state.instances.${t0}.controllerSeat", "value": "seat-narn" },
+        { "op": "bind", "path": "state", "as": "before" },
+        { "op": "choose", "actor": "seat-human", "option": "${t0}", "allowError": true },
+        { "op": "expect", "path": "result.ok", "equals": false },
+        { "op": "bind", "path": "state", "as": "now" },
+        { "op": "set", "path": "$now.receipts", "value": "${before.receipts}" },
+        { "op": "expect", "path": "$now", "equals": "${before}" }
+      ]
+    }
+  ],
+  "outOfScope": [
+    {
+      "name": "Contact with Shadows builds one complete mark-preview set for a large target menu and replays its choice",
+      "reason": "wraps engine.markDevelopmentPreviews with vi.spyOn to count calls; the call-count assertion is about the stub, so the test is not an engine test under the brief"
+    },
+    {
+      "name": "Contact with Vorlons builds one complete mark-preview set for a large target menu and replays its choice",
+      "reason": "wraps engine.markDevelopmentPreviews with vi.spyOn to count calls; the call-count assertion is about the stub, so the test is not an engine test under the brief"
+    }
+  ]
+}

@@ -303,12 +303,7 @@
         {
           "op": "expect",
           "path": "$pc",
-          "atLeast": -1e+308
-        },
-        {
-          "op": "expect",
-          "path": "$pc",
-          "atMost": 1e+308
+          "typeOf": "finite"
         },
         {
           "op": "invoke",

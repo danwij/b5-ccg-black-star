@@ -1,0 +1,2015 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/phase4-public-type-reveal-foundation.test.ts",
+  "tests": [
+    {
+      "name": "Public type-filtered reveal foundation (Stealing Secrets owner:1399) > reveals matching hand identities to both players and spectators, without exposing other hand cards",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "power-basis-card-fixtures#powerSetup",
+          "args": [
+            "owner:1399",
+            "hand"
+          ]
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1399",
+          "set": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "conflict.stealing-secrets"
+            }
+          }
+        },
+        {
+          "op": "bind",
+          "as": "keepHand",
+          "value": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "removeInstance",
+          "args": [
+            {
+              "$ref": "state.instances.${item}"
+            },
+            "removed"
+          ],
+          "each": "state.instances[*zone=hand&id !in ${keepHand}].$map:id"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:1643",
+          "zone": "hand",
+          "as": "handAgenda"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.narn.diplomat",
+          "zone": "hand",
+          "as": "handOther"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:1643",
+          "zone": "deck",
+          "as": "deckAgenda"
+        },
+        {
+          "op": "push",
+          "path": "state.deckOrder.seat-narn",
+          "value": "${deckAgenda}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.narn.diplomat",
+          "zone": "deck",
+          "as": "deckOther"
+        },
+        {
+          "op": "push",
+          "path": "state.deckOrder.seat-narn",
+          "value": "${deckOther}"
+        },
+        {
+          "op": "invoke",
+          "method": "applyOps",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            [
+              {
+                "op": "revealCardType",
+                "cardType": "agenda",
+                "who": "target",
+                "zones": [
+                  "hand",
+                  "deck"
+                ],
+                "shuffleDeck": true
+              }
+            ],
+            [
+              "seat:seat-narn"
+            ]
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.cards[viewRef=${handAgenda}].definitionId",
+          "equals": "owner:1643"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn.hand[viewRef=${handAgenda}].definitionId",
+          "equals": "owner:1643"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator.cards[viewRef=${handAgenda}].definitionId",
+          "equals": "owner:1643"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.cards[viewRef=${handOther}].definitionId",
+          "absent": true
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator.cards[viewRef=${handOther}].definitionId",
+          "absent": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${handOther}.revealedHandKey",
+          "absent": true
+        }
+      ]
+    },
+    {
+      "name": "Public type-filtered reveal foundation (Stealing Secrets owner:1399) > publicly records every matching deck card, shuffles the actual deck and keeps all cards in their zones",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "power-basis-card-fixtures#powerSetup",
+          "args": [
+            "owner:1399",
+            "hand"
+          ]
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1399",
+          "set": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "conflict.stealing-secrets"
+            }
+          }
+        },
+        {
+          "op": "bind",
+          "as": "keepHand",
+          "value": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "removeInstance",
+          "args": [
+            {
+              "$ref": "state.instances.${item}"
+            },
+            "removed"
+          ],
+          "each": "state.instances[*zone=hand&id !in ${keepHand}].$map:id"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:1643",
+          "zone": "hand",
+          "as": "handAgenda"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.narn.diplomat",
+          "zone": "hand",
+          "as": "handOther"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:1643",
+          "zone": "deck",
+          "as": "deckAgenda"
+        },
+        {
+          "op": "push",
+          "path": "state.deckOrder.seat-narn",
+          "value": "${deckAgenda}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.narn.diplomat",
+          "zone": "deck",
+          "as": "deckOther"
+        },
+        {
+          "op": "push",
+          "path": "state.deckOrder.seat-narn",
+          "value": "${deckOther}"
+        },
+        {
+          "op": "bind",
+          "as": "beforeSorted",
+          "path": "state.deckOrder.seat-narn.$sorted"
+        },
+        {
+          "op": "bind",
+          "as": "beforeInstances",
+          "path": "state.instances"
+        },
+        {
+          "op": "bind",
+          "as": "beforeDeck",
+          "path": "state.deckOrder.seat-narn"
+        },
+        {
+          "op": "invoke",
+          "method": "applyOps",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            [
+              {
+                "op": "revealCardType",
+                "cardType": "agenda",
+                "who": "target",
+                "zones": [
+                  "hand",
+                  "deck"
+                ],
+                "shuffleDeck": true
+              }
+            ],
+            [
+              "seat:seat-narn"
+            ]
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "agendaName",
+          "path": "catalog[\"owner:1643\"].name"
+        },
+        {
+          "op": "bind",
+          "as": "characterName",
+          "path": "catalog[\"fixture.narn.diplomat\"].name"
+        },
+        {
+          "op": "expect",
+          "path": "state.events[summary~=agenda cards from deck].type",
+          "equals": "public"
+        },
+        {
+          "op": "expect",
+          "path": "state.events[summary~=agenda cards from deck].summary",
+          "contains": "${agendaName}"
+        },
+        {
+          "op": "expect",
+          "path": "state.events[summary~=agenda cards from deck].summary",
+          "notContains": "${characterName}"
+        },
+        {
+          "op": "expect",
+          "path": "state.deckOrder.seat-narn.$sorted",
+          "equals": "${beforeSorted}"
+        },
+        {
+          "op": "for",
+          "over": {
+            "id": "$beforeDeck"
+          },
+          "steps": [
+            {
+              "op": "bind",
+              "as": "afterKey",
+              "path": "state.instances.${id}.secretKey"
+            },
+            {
+              "op": "expect",
+              "path": "$beforeInstances.${id}.secretKey",
+              "notEquals": "${afterKey}"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${deckAgenda}.zone",
+          "equals": "deck"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${handAgenda}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.cards",
+          "none": {
+            "zone": "deck",
+            "definitionId": {
+              "$matches": "."
+            }
+          }
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn.cards",
+          "none": {
+            "zone": "deck",
+            "definitionId": {
+              "$matches": "."
+            }
+          }
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator.cards",
+          "none": {
+            "zone": "deck",
+            "definitionId": {
+              "$matches": "."
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Public type-filtered reveal foundation (Stealing Secrets owner:1399) > does not shuffle the discard pile into the deck",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "power-basis-card-fixtures#powerSetup",
+          "args": [
+            "owner:1399",
+            "hand"
+          ]
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1399",
+          "set": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "conflict.stealing-secrets"
+            }
+          }
+        },
+        {
+          "op": "bind",
+          "as": "keepHand",
+          "value": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "removeInstance",
+          "args": [
+            {
+              "$ref": "state.instances.${item}"
+            },
+            "removed"
+          ],
+          "each": "state.instances[*zone=hand&id !in ${keepHand}].$map:id"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:1643",
+          "zone": "hand",
+          "as": "handAgenda"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.narn.diplomat",
+          "zone": "hand",
+          "as": "handOther"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:1643",
+          "zone": "deck",
+          "as": "deckAgenda"
+        },
+        {
+          "op": "push",
+          "path": "state.deckOrder.seat-narn",
+          "value": "${deckAgenda}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.narn.diplomat",
+          "zone": "deck",
+          "as": "deckOther"
+        },
+        {
+          "op": "push",
+          "path": "state.deckOrder.seat-narn",
+          "value": "${deckOther}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.narn.diplomat",
+          "zone": "discard",
+          "as": "discard"
+        },
+        {
+          "op": "invoke",
+          "method": "applyOps",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            [
+              {
+                "op": "revealCardType",
+                "cardType": "agenda",
+                "who": "target",
+                "zones": [
+                  "hand",
+                  "deck"
+                ],
+                "shuffleDeck": true
+              }
+            ],
+            [
+              "seat:seat-narn"
+            ]
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${discard}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.deckOrder.seat-narn",
+          "notContains": "${discard}"
+        }
+      ]
+    },
+    {
+      "name": "Public type-filtered reveal foundation (Stealing Secrets owner:1399) > explicitly reports an empty matching set without leaking nonmatching names",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "power-basis-card-fixtures#powerSetup",
+          "args": [
+            "owner:1399",
+            "hand"
+          ]
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1399",
+          "set": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "conflict.stealing-secrets"
+            }
+          }
+        },
+        {
+          "op": "bind",
+          "as": "keepHand",
+          "value": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "removeInstance",
+          "args": [
+            {
+              "$ref": "state.instances.${item}"
+            },
+            "removed"
+          ],
+          "each": "state.instances[*zone=hand&id !in ${keepHand}].$map:id"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:1643",
+          "zone": "hand",
+          "as": "handAgenda"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.narn.diplomat",
+          "zone": "hand",
+          "as": "handOther"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:1643",
+          "zone": "deck",
+          "as": "deckAgenda"
+        },
+        {
+          "op": "push",
+          "path": "state.deckOrder.seat-narn",
+          "value": "${deckAgenda}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.narn.diplomat",
+          "zone": "deck",
+          "as": "deckOther"
+        },
+        {
+          "op": "push",
+          "path": "state.deckOrder.seat-narn",
+          "value": "${deckOther}"
+        },
+        {
+          "op": "invoke",
+          "method": "removeInstance",
+          "args": [
+            {
+              "$ref": "state.instances.${handAgenda}"
+            },
+            "removed"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "removeInstance",
+          "args": [
+            {
+              "$ref": "state.instances.${deckAgenda}"
+            },
+            "removed"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "applyOps",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            [
+              {
+                "op": "revealCardType",
+                "cardType": "agenda",
+                "who": "target",
+                "zones": [
+                  "hand",
+                  "deck"
+                ],
+                "shuffleDeck": true
+              }
+            ],
+            [
+              "seat:seat-narn"
+            ]
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.events[*summary~=agenda cards from]",
+          "length": 2
+        },
+        {
+          "op": "expect",
+          "path": "state.events[*summary~=agenda cards from]",
+          "every": {
+            "summary": {
+              "$matches": "none\\.$"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Public type-filtered reveal foundation (Stealing Secrets owner:1399) > handles an empty deck without drawing, forfeiting or touching the hand",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "power-basis-card-fixtures#powerSetup",
+          "args": [
+            "owner:1399",
+            "hand"
+          ]
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1399",
+          "set": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "conflict.stealing-secrets"
+            }
+          }
+        },
+        {
+          "op": "bind",
+          "as": "keepHand",
+          "value": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "removeInstance",
+          "args": [
+            {
+              "$ref": "state.instances.${item}"
+            },
+            "removed"
+          ],
+          "each": "state.instances[*zone=hand&id !in ${keepHand}].$map:id"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:1643",
+          "zone": "hand",
+          "as": "handAgenda"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.narn.diplomat",
+          "zone": "hand",
+          "as": "handOther"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:1643",
+          "zone": "deck",
+          "as": "deckAgenda"
+        },
+        {
+          "op": "push",
+          "path": "state.deckOrder.seat-narn",
+          "value": "${deckAgenda}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.narn.diplomat",
+          "zone": "deck",
+          "as": "deckOther"
+        },
+        {
+          "op": "push",
+          "path": "state.deckOrder.seat-narn",
+          "value": "${deckOther}"
+        },
+        {
+          "op": "invoke",
+          "method": "removeInstance",
+          "args": [
+            {
+              "$ref": "state.instances.${item}"
+            },
+            "removed"
+          ],
+          "each": "state.deckOrder.seat-narn"
+        },
+        {
+          "op": "invoke",
+          "method": "applyOps",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            [
+              {
+                "op": "revealCardType",
+                "cardType": "agenda",
+                "who": "target",
+                "zones": [
+                  "hand",
+                  "deck"
+                ],
+                "shuffleDeck": true
+              }
+            ],
+            [
+              "seat:seat-narn"
+            ]
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${handAgenda}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions",
+          "none": {
+            "eliminated": true
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.deckOrder.seat-narn",
+          "equals": []
+        }
+      ]
+    },
+    {
+      "name": "Public type-filtered reveal foundation (Stealing Secrets owner:1399) > applies a hand-only descriptor without incidentally shuffling",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "power-basis-card-fixtures#powerSetup",
+          "args": [
+            "owner:1399",
+            "hand"
+          ]
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1399",
+          "set": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "conflict.stealing-secrets"
+            }
+          }
+        },
+        {
+          "op": "bind",
+          "as": "keepHand",
+          "value": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "removeInstance",
+          "args": [
+            {
+              "$ref": "state.instances.${item}"
+            },
+            "removed"
+          ],
+          "each": "state.instances[*zone=hand&id !in ${keepHand}].$map:id"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:1643",
+          "zone": "hand",
+          "as": "handAgenda"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.narn.diplomat",
+          "zone": "hand",
+          "as": "handOther"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:1643",
+          "zone": "deck",
+          "as": "deckAgenda"
+        },
+        {
+          "op": "push",
+          "path": "state.deckOrder.seat-narn",
+          "value": "${deckAgenda}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.narn.diplomat",
+          "zone": "deck",
+          "as": "deckOther"
+        },
+        {
+          "op": "push",
+          "path": "state.deckOrder.seat-narn",
+          "value": "${deckOther}"
+        },
+        {
+          "op": "bind",
+          "as": "deck",
+          "path": "state.deckOrder.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "rng",
+          "path": "state.randomState"
+        },
+        {
+          "op": "invoke",
+          "method": "applyOps",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            [
+              {
+                "op": "revealCardType",
+                "cardType": "agenda",
+                "who": "target",
+                "zones": [
+                  "hand"
+                ],
+                "shuffleDeck": false
+              }
+            ],
+            [
+              "seat:seat-narn"
+            ]
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.deckOrder.seat-narn",
+          "equals": "${deck}"
+        },
+        {
+          "op": "expect",
+          "path": "state.randomState",
+          "equals": "${rng}"
+        },
+        {
+          "op": "expect",
+          "path": "state.events",
+          "none": {
+            "summary": {
+              "$includes": "from deck"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Public type-filtered reveal foundation (Stealing Secrets owner:1399) > supports the actor's own cards through the same trusted descriptor",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "power-basis-card-fixtures#powerSetup",
+          "args": [
+            "owner:1399",
+            "hand"
+          ]
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1399",
+          "set": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "conflict.stealing-secrets"
+            }
+          }
+        },
+        {
+          "op": "bind",
+          "as": "keepHand",
+          "value": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "removeInstance",
+          "args": [
+            {
+              "$ref": "state.instances.${item}"
+            },
+            "removed"
+          ],
+          "each": "state.instances[*zone=hand&id !in ${keepHand}].$map:id"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:1643",
+          "zone": "hand",
+          "as": "handAgenda"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.narn.diplomat",
+          "zone": "hand",
+          "as": "handOther"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:1643",
+          "zone": "deck",
+          "as": "deckAgenda"
+        },
+        {
+          "op": "push",
+          "path": "state.deckOrder.seat-narn",
+          "value": "${deckAgenda}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.narn.diplomat",
+          "zone": "deck",
+          "as": "deckOther"
+        },
+        {
+          "op": "push",
+          "path": "state.deckOrder.seat-narn",
+          "value": "${deckOther}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1643",
+          "zone": "hand",
+          "as": "own"
+        },
+        {
+          "op": "invoke",
+          "method": "applyOps",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            [
+              {
+                "op": "revealCardType",
+                "cardType": "agenda",
+                "who": "actor",
+                "zones": [
+                  "hand"
+                ],
+                "shuffleDeck": false
+              }
+            ],
+            [
+              "seat:seat-narn"
+            ]
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "ownKey",
+          "path": "state.instances.${own}.secretKey"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${own}.revealedHandKey",
+          "equals": "${ownKey}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${handAgenda}.revealedHandKey",
+          "absent": true
+        }
+      ]
+    },
+    {
+      "name": "Public type-filtered reveal foundation (Stealing Secrets owner:1399) > rejects an eliminated player before revealing or changing randomness",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "power-basis-card-fixtures#powerSetup",
+          "args": [
+            "owner:1399",
+            "hand"
+          ]
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1399",
+          "set": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "conflict.stealing-secrets"
+            }
+          }
+        },
+        {
+          "op": "bind",
+          "as": "keepHand",
+          "value": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "removeInstance",
+          "args": [
+            {
+              "$ref": "state.instances.${item}"
+            },
+            "removed"
+          ],
+          "each": "state.instances[*zone=hand&id !in ${keepHand}].$map:id"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:1643",
+          "zone": "hand",
+          "as": "handAgenda"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.narn.diplomat",
+          "zone": "hand",
+          "as": "handOther"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:1643",
+          "zone": "deck",
+          "as": "deckAgenda"
+        },
+        {
+          "op": "push",
+          "path": "state.deckOrder.seat-narn",
+          "value": "${deckAgenda}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.narn.diplomat",
+          "zone": "deck",
+          "as": "deckOther"
+        },
+        {
+          "op": "push",
+          "path": "state.deckOrder.seat-narn",
+          "value": "${deckOther}"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].eliminated",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "before"
+        },
+        {
+          "op": "invoke",
+          "method": "applyOps",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            [
+              {
+                "op": "revealCardType",
+                "cardType": "agenda",
+                "who": "target",
+                "zones": [
+                  "hand",
+                  "deck"
+                ],
+                "shuffleDeck": true
+              }
+            ],
+            [
+              "seat:seat-narn"
+            ]
+          ],
+          "throws": "active player"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "after"
+        },
+        {
+          "op": "expect",
+          "path": "$after",
+          "equals": "${before}"
+        }
+      ]
+    },
+    {
+      "name": "Public type-filtered reveal foundation (Stealing Secrets owner:1399) > discloses only requested card types",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "power-basis-card-fixtures#powerSetup",
+          "args": [
+            "owner:1399",
+            "hand"
+          ]
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1399",
+          "set": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "conflict.stealing-secrets"
+            }
+          }
+        },
+        {
+          "op": "bind",
+          "as": "keepHand",
+          "value": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "removeInstance",
+          "args": [
+            {
+              "$ref": "state.instances.${item}"
+            },
+            "removed"
+          ],
+          "each": "state.instances[*zone=hand&id !in ${keepHand}].$map:id"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:1643",
+          "zone": "hand",
+          "as": "handAgenda"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.narn.diplomat",
+          "zone": "hand",
+          "as": "handOther"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:1643",
+          "zone": "deck",
+          "as": "deckAgenda"
+        },
+        {
+          "op": "push",
+          "path": "state.deckOrder.seat-narn",
+          "value": "${deckAgenda}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.narn.diplomat",
+          "zone": "deck",
+          "as": "deckOther"
+        },
+        {
+          "op": "push",
+          "path": "state.deckOrder.seat-narn",
+          "value": "${deckOther}"
+        },
+        {
+          "op": "invoke",
+          "method": "applyOps",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            [
+              {
+                "op": "revealCardType",
+                "cardType": "character",
+                "who": "target",
+                "zones": [
+                  "hand"
+                ],
+                "shuffleDeck": false
+              }
+            ],
+            [
+              "seat:seat-narn"
+            ]
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "otherKey",
+          "path": "state.instances.${handOther}.secretKey"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${handOther}.revealedHandKey",
+          "equals": "${otherKey}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${handAgenda}.revealedHandKey",
+          "absent": true
+        }
+      ]
+    },
+    {
+      "name": "Public type-filtered reveal foundation (Stealing Secrets owner:1399) > deduplicates repeated zone instructions without double revelation",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "power-basis-card-fixtures#powerSetup",
+          "args": [
+            "owner:1399",
+            "hand"
+          ]
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1399",
+          "set": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "conflict.stealing-secrets"
+            }
+          }
+        },
+        {
+          "op": "bind",
+          "as": "keepHand",
+          "value": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "removeInstance",
+          "args": [
+            {
+              "$ref": "state.instances.${item}"
+            },
+            "removed"
+          ],
+          "each": "state.instances[*zone=hand&id !in ${keepHand}].$map:id"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:1643",
+          "zone": "hand",
+          "as": "handAgenda"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.narn.diplomat",
+          "zone": "hand",
+          "as": "handOther"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:1643",
+          "zone": "deck",
+          "as": "deckAgenda"
+        },
+        {
+          "op": "push",
+          "path": "state.deckOrder.seat-narn",
+          "value": "${deckAgenda}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.narn.diplomat",
+          "zone": "deck",
+          "as": "deckOther"
+        },
+        {
+          "op": "push",
+          "path": "state.deckOrder.seat-narn",
+          "value": "${deckOther}"
+        },
+        {
+          "op": "invoke",
+          "method": "applyOps",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            [
+              {
+                "op": "revealCardType",
+                "cardType": "agenda",
+                "who": "target",
+                "zones": [
+                  "hand",
+                  "hand"
+                ],
+                "shuffleDeck": false
+              }
+            ],
+            [
+              "seat:seat-narn"
+            ]
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.events[*summary~=cards from hand]",
+          "length": 1
+        }
+      ]
+    },
+    {
+      "name": "Public type-filtered reveal foundation (Stealing Secrets owner:1399) > replays a seeded shuffle from snapshot to identical state and recipient views",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "power-basis-card-fixtures#powerSetup",
+          "args": [
+            "owner:1399",
+            "hand"
+          ]
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1399",
+          "set": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "conflict.stealing-secrets"
+            }
+          }
+        },
+        {
+          "op": "bind",
+          "as": "keepHand",
+          "value": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "removeInstance",
+          "args": [
+            {
+              "$ref": "state.instances.${item}"
+            },
+            "removed"
+          ],
+          "each": "state.instances[*zone=hand&id !in ${keepHand}].$map:id"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:1643",
+          "zone": "hand",
+          "as": "handAgenda"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.narn.diplomat",
+          "zone": "hand",
+          "as": "handOther"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:1643",
+          "zone": "deck",
+          "as": "deckAgenda"
+        },
+        {
+          "op": "push",
+          "path": "state.deckOrder.seat-narn",
+          "value": "${deckAgenda}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.narn.diplomat",
+          "zone": "deck",
+          "as": "deckOther"
+        },
+        {
+          "op": "push",
+          "path": "state.deckOrder.seat-narn",
+          "value": "${deckOther}"
+        },
+        {
+          "op": "save",
+          "name": "snapshot"
+        },
+        {
+          "op": "invoke",
+          "method": "applyOps",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            [
+              {
+                "op": "revealCardType",
+                "cardType": "agenda",
+                "who": "target",
+                "zones": [
+                  "hand",
+                  "deck"
+                ],
+                "shuffleDeck": true
+              }
+            ],
+            [
+              "seat:seat-narn"
+            ]
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "afterRaw"
+        },
+        {
+          "op": "set",
+          "path": "$afterRaw.receipts",
+          "value": {}
+        },
+        {
+          "op": "set",
+          "path": "$afterRaw.currentArgs",
+          "value": {}
+        },
+        {
+          "op": "invoke",
+          "method": "project",
+          "args": [
+            "seat-human"
+          ],
+          "as": "viewH"
+        },
+        {
+          "op": "invoke",
+          "method": "project",
+          "args": [
+            "seat-narn"
+          ],
+          "as": "viewN"
+        },
+        {
+          "op": "invoke",
+          "method": "project",
+          "args": [
+            "spectator"
+          ],
+          "as": "viewS"
+        },
+        {
+          "op": "restore",
+          "name": "snapshot"
+        },
+        {
+          "op": "invoke",
+          "method": "applyOps",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            [
+              {
+                "op": "revealCardType",
+                "cardType": "agenda",
+                "who": "target",
+                "zones": [
+                  "hand",
+                  "deck"
+                ],
+                "shuffleDeck": true
+              }
+            ],
+            [
+              "seat:seat-narn"
+            ]
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "replayRaw"
+        },
+        {
+          "op": "set",
+          "path": "$replayRaw.receipts",
+          "value": {}
+        },
+        {
+          "op": "set",
+          "path": "$replayRaw.currentArgs",
+          "value": {}
+        },
+        {
+          "op": "expect",
+          "path": "$replayRaw",
+          "equals": "${afterRaw}"
+        },
+        {
+          "op": "invoke",
+          "method": "project",
+          "args": [
+            "seat-human"
+          ],
+          "as": "replayH"
+        },
+        {
+          "op": "expect",
+          "path": "$replayH",
+          "equals": "${viewH}"
+        },
+        {
+          "op": "invoke",
+          "method": "project",
+          "args": [
+            "seat-narn"
+          ],
+          "as": "replayN"
+        },
+        {
+          "op": "expect",
+          "path": "$replayN",
+          "equals": "${viewN}"
+        },
+        {
+          "op": "invoke",
+          "method": "project",
+          "args": [
+            "spectator"
+          ],
+          "as": "replayS"
+        },
+        {
+          "op": "expect",
+          "path": "$replayS",
+          "equals": "${viewS}"
+        }
+      ]
+    },
+    {
+      "name": "Public type-filtered reveal foundation (Stealing Secrets owner:1399) > stops revealing a hand card when it re-enters with a new secret identity",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "power-basis-card-fixtures#powerSetup",
+          "args": [
+            "owner:1399",
+            "hand"
+          ]
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1399",
+          "set": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "conflict.stealing-secrets"
+            }
+          }
+        },
+        {
+          "op": "bind",
+          "as": "keepHand",
+          "value": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "removeInstance",
+          "args": [
+            {
+              "$ref": "state.instances.${item}"
+            },
+            "removed"
+          ],
+          "each": "state.instances[*zone=hand&id !in ${keepHand}].$map:id"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:1643",
+          "zone": "hand",
+          "as": "handAgenda"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.narn.diplomat",
+          "zone": "hand",
+          "as": "handOther"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:1643",
+          "zone": "deck",
+          "as": "deckAgenda"
+        },
+        {
+          "op": "push",
+          "path": "state.deckOrder.seat-narn",
+          "value": "${deckAgenda}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.narn.diplomat",
+          "zone": "deck",
+          "as": "deckOther"
+        },
+        {
+          "op": "push",
+          "path": "state.deckOrder.seat-narn",
+          "value": "${deckOther}"
+        },
+        {
+          "op": "invoke",
+          "method": "applyOps",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            [
+              {
+                "op": "revealCardType",
+                "cardType": "agenda",
+                "who": "target",
+                "zones": [
+                  "hand",
+                  "deck"
+                ],
+                "shuffleDeck": true
+              }
+            ],
+            [
+              "seat:seat-narn"
+            ]
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "moveZone",
+          "args": [
+            {
+              "$ref": "state.instances.${handAgenda}"
+            },
+            "deck"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${handAgenda}.secretKey",
+          "value": "new-entry-key"
+        },
+        {
+          "op": "invoke",
+          "method": "moveZone",
+          "args": [
+            {
+              "$ref": "state.instances.${handAgenda}"
+            },
+            "hand"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.cards[viewRef=${handAgenda}].definitionId",
+          "absent": true
+        }
+      ]
+    },
+    {
+      "name": "Public type-filtered reveal foundation (Stealing Secrets owner:1399) > uses the complete native conflict declaration, win reward and aftermath path",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "power-basis-card-fixtures#powerSetup",
+          "args": [
+            "owner:1399",
+            "hand"
+          ]
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1399",
+          "set": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "conflict.stealing-secrets"
+            }
+          }
+        },
+        {
+          "op": "bind",
+          "as": "keepHand",
+          "value": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "removeInstance",
+          "args": [
+            {
+              "$ref": "state.instances.${item}"
+            },
+            "removed"
+          ],
+          "each": "state.instances[*zone=hand&id !in ${keepHand}].$map:id"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:1643",
+          "zone": "hand",
+          "as": "handAgenda"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.narn.diplomat",
+          "zone": "hand",
+          "as": "handOther"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:1643",
+          "zone": "deck",
+          "as": "deckAgenda"
+        },
+        {
+          "op": "push",
+          "path": "state.deckOrder.seat-narn",
+          "value": "${deckAgenda}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.narn.diplomat",
+          "zone": "deck",
+          "as": "deckOther"
+        },
+        {
+          "op": "push",
+          "path": "state.deckOrder.seat-narn",
+          "value": "${deckOther}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.printedDelta.psi",
+          "value": 10
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.event.spend-three",
+          "zone": "hand"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "promptConflict",
+          "args": []
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "declare:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "faction-target:seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "conflict",
+          "path": "state.conflicts[-1].id"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict}].status",
+          "value": "initiated"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict}].faceDown",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.faceDown",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.printedDelta.psi",
+          "value": 10
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "support:${host}:${conflict}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.aftermath.destined",
+          "zone": "hand"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.resolutionQueue",
+          "value": [
+            "${conflict}"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "resolveNextConflict",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${conflict}].won",
+          "equals": true
+        },
+        {
+          "op": "bind",
+          "as": "handKey",
+          "path": "state.instances.${handAgenda}.secretKey"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${handAgenda}.revealedHandKey",
+          "equals": "${handKey}"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "snap"
+        },
+        {
+          "op": "expect",
+          "path": "$snap.pending.resume.flow",
+          "equals": "filter"
+        }
+      ]
+    },
+    {
+      "name": "Public type-filtered reveal foundation (Stealing Secrets owner:1399) > maps the completed printing to its reviewed Psi behavior",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "power-basis-card-fixtures#powerSetup",
+          "args": [
+            "owner:1399",
+            "hand"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "covPre",
+          "path": "catalog[\"owner:1399\"].coverageByRuleset.published-original-v1"
+        },
+        {
+          "op": "bind",
+          "as": "behPre",
+          "path": "catalog[\"owner:1399\"].behaviorRefsByRuleset.published-original-v1"
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1399",
+          "set": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "conflict.stealing-secrets"
+            }
+          }
+        },
+        {
+          "op": "bind",
+          "as": "keepHand",
+          "value": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "removeInstance",
+          "args": [
+            {
+              "$ref": "state.instances.${item}"
+            },
+            "removed"
+          ],
+          "each": "state.instances[*zone=hand&id !in ${keepHand}].$map:id"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:1643",
+          "zone": "hand",
+          "as": "handAgenda"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.narn.diplomat",
+          "zone": "hand",
+          "as": "handOther"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:1643",
+          "zone": "deck",
+          "as": "deckAgenda"
+        },
+        {
+          "op": "push",
+          "path": "state.deckOrder.seat-narn",
+          "value": "${deckAgenda}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.narn.diplomat",
+          "zone": "deck",
+          "as": "deckOther"
+        },
+        {
+          "op": "push",
+          "path": "state.deckOrder.seat-narn",
+          "value": "${deckOther}"
+        },
+        {
+          "op": "expect",
+          "path": "$covPre",
+          "equals": "enabled"
+        },
+        {
+          "op": "expect",
+          "path": "$behPre",
+          "equals": "conflict.stealing-secrets"
+        }
+      ]
+    }
+  ],
+  "outOfScope": []
+}

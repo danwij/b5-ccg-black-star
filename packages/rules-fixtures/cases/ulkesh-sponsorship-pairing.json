@@ -1,0 +1,1124 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/ulkesh-sponsorship-pairing.test.ts",
+  "tests": [
+    {
+      "name": "Second United Fleet enters before Ulkesh joins; the non-ambassador still cannot use Diplomacy as Leadership",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "united-fleets-fixtures#unitedTable",
+          "args": [
+            "owner:1291"
+          ]
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture-united-fleet-1",
+          "from": "owner:1189",
+          "set": {
+            "printingIds": [
+              "fixture-united-fleet-1"
+            ],
+            "name": "Fleet Human 8",
+            "printedRace": "Human",
+            "species": [],
+            "subtypes": [],
+            "printedCost": 4,
+            "undefinedInfluenceCost": false,
+            "printedAbilities": {
+              "military": 8
+            },
+            "identityKey": "fixture-united-fleet-1",
+            "identityClass": "multiple",
+            "boldTraits": [],
+            "behaviorRefsByRuleset": {},
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture-united-fleet-1",
+          "zone": "support",
+          "set": {
+            "faceDown": false,
+            "marks": {}
+          },
+          "as": "left"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture-united-fleet-2",
+          "from": "owner:1189",
+          "set": {
+            "printingIds": [
+              "fixture-united-fleet-2"
+            ],
+            "name": "Fleet Narn 8",
+            "printedRace": "Narn",
+            "species": [],
+            "subtypes": [],
+            "printedCost": 4,
+            "undefinedInfluenceCost": false,
+            "printedAbilities": {
+              "military": 8
+            },
+            "identityKey": "fixture-united-fleet-2",
+            "identityClass": "multiple",
+            "boldTraits": [],
+            "behaviorRefsByRuleset": {},
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture-united-fleet-2",
+          "zone": "support",
+          "set": {
+            "faceDown": false,
+            "marks": {}
+          },
+          "as": "right"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "as": "influence"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances[*rotated=true].$map:id",
+          "as": "rotatedBefore"
+        },
+        {
+          "op": "save",
+          "name": "snap"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "actions"
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "args": [],
+          "as": "seats"
+        },
+        {
+          "op": "bind",
+          "path": "$seats.$indexOf:seat-human",
+          "as": "seatIndex"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": {
+            "$max": [
+              0,
+              "${seatIndex}"
+            ]
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "united-fleet:${card}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "options": [
+            "${left}",
+            "${right}"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${card}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${card}.rotated",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${left}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${right}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": "${influence}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[*id !in ${rotatedBefore}]",
+          "none": {
+            "rotated": true
+          }
+        },
+        {
+          "op": "restore",
+          "name": "snap"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${card}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${left}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "actions"
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "args": [],
+          "as": "seats"
+        },
+        {
+          "op": "bind",
+          "path": "$seats.$indexOf:seat-human",
+          "as": "seatIndex"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": {
+            "$max": [
+              0,
+              "${seatIndex}"
+            ]
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "united-fleet:${card}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "options": [
+            "${left}",
+            "${right}"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1573",
+          "zone": "support",
+          "as": "sample"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${sample}.faceDown",
+          "value": false
+        },
+        {
+          "op": "merge",
+          "path": "state.instances.${sample}.printedDelta",
+          "value": {
+            "diplomacy": 6,
+            "leadership": -100
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "fleetLeaderAdmissionAllowed",
+          "args": [
+            {
+              "$ref": "state.instances.${sample}"
+            },
+            {
+              "$ref": "state.instances.${card}"
+            }
+          ],
+          "as": "admit"
+        },
+        {
+          "op": "expect",
+          "path": "$admit",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Black Market completes Ulkesh sponsorship into an already Vorlon-marked faction at the printed discounted cost",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "sponsorship-discount-fixtures#discountTable"
+        },
+        {
+          "op": "expect",
+          "path": "catalog.owner:1573.primaryType",
+          "equals": "character"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "amb"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].unrest",
+          "value": 3
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:136",
+          "zone": "hand",
+          "as": "card"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "args": [],
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "path": "$order.$indexOf:seat-human",
+          "as": "cursor"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursor}"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "invoke",
+          "method": "promptConflict",
+          "args": []
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "declare:${card}"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${card}].status",
+          "value": "initiated"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${card}].faceDown",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${card}.faceDown",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${card}].initiationAutomaticSupport",
+          "value": 5
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${card}].automaticOpposition",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "invoke",
+          "method": "scoreConflict",
+          "args": [
+            {
+              "$ref": "state.conflicts[cardInstanceId=${card}]"
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${amb}.rotated",
+          "value": false
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${amb}.marks.conspiracy",
+          "as": "consp",
+          "default": 0
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${amb}.marks.conspiracy",
+          "value": {
+            "$max": [
+              2,
+              "${consp}"
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${amb}.marks.vorlon",
+          "as": "vorlon",
+          "default": 0
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${amb}.marks.vorlon",
+          "value": {
+            "$max": [
+              1,
+              "${vorlon}"
+            ]
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1573",
+          "zone": "hand",
+          "as": "subject"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.faceDown",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${card}.suppressed",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$card": "owner:1573"
+            },
+            {
+              "$undefined": true
+            },
+            "${amb}"
+          ],
+          "as": "bare"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${card}.suppressed",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$card": "owner:1573"
+            },
+            {
+              "$undefined": true
+            },
+            "${amb}"
+          ],
+          "as": "live"
+        },
+        {
+          "op": "expect",
+          "path": "$live",
+          "equals": {
+            "$max": [
+              0,
+              {
+                "$add": [
+                  "${bare}",
+                  -1
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "as": "before"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "args": [],
+          "as": "order2"
+        },
+        {
+          "op": "bind",
+          "path": "$order2.$indexOf:seat-human",
+          "as": "cursor2"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursor2}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${before}",
+              {
+                "$max": [
+                  0,
+                  "${live}"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        }
+      ]
+    },
+    {
+      "name": "Court the Rebellious completes Ulkesh sponsorship into an already Vorlon-marked faction at the printed discounted cost",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "sponsorship-discount-fixtures#discountTable"
+        },
+        {
+          "op": "expect",
+          "path": "catalog.owner:1573.primaryType",
+          "equals": "character"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "amb"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].unrest",
+          "value": 3
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:290",
+          "zone": "hand",
+          "as": "card"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "args": [],
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "path": "$order.$indexOf:seat-human",
+          "as": "cursor"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursor}"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "invoke",
+          "method": "promptConflict",
+          "args": []
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "declare:${card}"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${card}].status",
+          "value": "initiated"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${card}].faceDown",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${card}.faceDown",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${card}].initiationAutomaticSupport",
+          "value": 5
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${card}].automaticOpposition",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "invoke",
+          "method": "scoreConflict",
+          "args": [
+            {
+              "$ref": "state.conflicts[cardInstanceId=${card}]"
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${amb}.rotated",
+          "value": false
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${amb}.marks.conspiracy",
+          "as": "consp",
+          "default": 0
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${amb}.marks.conspiracy",
+          "value": {
+            "$max": [
+              2,
+              "${consp}"
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${amb}.marks.vorlon",
+          "as": "vorlon",
+          "default": 0
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${amb}.marks.vorlon",
+          "value": {
+            "$max": [
+              1,
+              "${vorlon}"
+            ]
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1573",
+          "zone": "hand",
+          "as": "subject"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.faceDown",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${card}.suppressed",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$card": "owner:1573"
+            },
+            {
+              "$undefined": true
+            },
+            "${amb}"
+          ],
+          "as": "bare"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${card}.suppressed",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$card": "owner:1573"
+            },
+            {
+              "$undefined": true
+            },
+            "${amb}"
+          ],
+          "as": "live"
+        },
+        {
+          "op": "expect",
+          "path": "$live",
+          "equals": {
+            "$max": [
+              0,
+              {
+                "$add": [
+                  "${bare}",
+                  0
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "as": "before"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "args": [],
+          "as": "order2"
+        },
+        {
+          "op": "bind",
+          "path": "$order2.$indexOf:seat-human",
+          "as": "cursor2"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursor2}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${before}",
+              {
+                "$max": [
+                  0,
+                  "${live}"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        }
+      ]
+    },
+    {
+      "name": "Information Control completes Ulkesh sponsorship into an already Vorlon-marked faction at the printed discounted cost",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "sponsorship-discount-fixtures#discountTable"
+        },
+        {
+          "op": "expect",
+          "path": "catalog.owner:1573.primaryType",
+          "equals": "character"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "amb"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${amb}.marks",
+          "value": {
+            "conspiracy": 2
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].unrest",
+          "value": 3
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:696",
+          "zone": "hand",
+          "as": "card"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "args": [],
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "path": "$order.$indexOf:seat-human",
+          "as": "cursor"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursor}"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "invoke",
+          "method": "promptConflict",
+          "args": []
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "declare:${card}"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${card}].status",
+          "value": "initiated"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${card}].faceDown",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${card}.faceDown",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${card}].initiationAutomaticSupport",
+          "value": 5
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${card}].automaticOpposition",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "invoke",
+          "method": "scoreConflict",
+          "args": [
+            {
+              "$ref": "state.conflicts[cardInstanceId=${card}]"
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${amb}.rotated",
+          "value": false
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${amb}.marks.conspiracy",
+          "as": "consp",
+          "default": 0
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${amb}.marks.conspiracy",
+          "value": {
+            "$max": [
+              2,
+              "${consp}"
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${amb}.marks.vorlon",
+          "as": "vorlon",
+          "default": 0
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${amb}.marks.vorlon",
+          "value": {
+            "$max": [
+              1,
+              "${vorlon}"
+            ]
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1573",
+          "zone": "hand",
+          "as": "subject"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.faceDown",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${card}.suppressed",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$card": "owner:1573"
+            },
+            {
+              "$undefined": true
+            },
+            "${amb}"
+          ],
+          "as": "bare"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${card}.suppressed",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$card": "owner:1573"
+            },
+            {
+              "$undefined": true
+            },
+            "${amb}"
+          ],
+          "as": "live"
+        },
+        {
+          "op": "expect",
+          "path": "$live",
+          "equals": {
+            "$max": [
+              0,
+              {
+                "$add": [
+                  "${bare}",
+                  0
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "as": "before"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "args": [],
+          "as": "order2"
+        },
+        {
+          "op": "bind",
+          "path": "$order2.$indexOf:seat-human",
+          "as": "cursor2"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursor2}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${before}",
+              {
+                "$max": [
+                  0,
+                  "${live}"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        }
+      ]
+    }
+  ]
+}
