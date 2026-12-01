@@ -137,6 +137,7 @@ Arguments of `invoke` and `call` (also inside plain objects and arrays, so `{"fr
 | `{"$catalogValues": true}` | `catalog.values()` |
 | `{"$min": [a, b]}` / `{"$max": [a, b]}` | the smallest / largest: `Math.min(5, before + 1)` is `{"$min": [5, {"$add": ["${before}", 1]}]}` |
 | `{"$add": [a, b]}` / `{"$mul": [a, b]}` | the sum / product of numbers or `${name}` reads, anywhere a value goes (also `set` values and `invoke` arguments): `{"equals": {"$add": ["${before}", 2]}}` for `toBe(before + 2)`. Prefer it to a hand-computed literal. Arithmetic goes on the expected side: `expect(a - b).toBe(3)` is `{"path": "<a>", "equals": {"$add": ["${b}", 3]}}`. |
+| `{"$undefined": true}` | JavaScript's `undefined`: an argument the method tells apart from `null`, or a member to find (`entries.has(undefined)` is `contains: {"$undefined": true}` on the Set's path) |
 | `{"$in": [value, list]}` | whether the list holds the value (as text): `{"equals": {"$in": ["${prefix}:${id}", "${covered}"]}}` checks a lookup against a sparse table of the `true` cases |
 | `{"$floorDiv": [a, b]}` / `{"$ceilDiv": [a, b]}` | `Math.floor(a / b)` / `Math.ceil(a / b)`: `Math.ceil(military / 5)` is `{"$ceilDiv": ["${mil}", 5]}` |
 | `{"$number": "NaN"}` | a number JSON cannot hold (`NaN`, `Infinity`, `-Infinity`), anywhere a value goes |

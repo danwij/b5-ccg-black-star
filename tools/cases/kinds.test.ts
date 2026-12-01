@@ -40,7 +40,10 @@ it("new expectation kinds pass and their mutations fail", async () => {
     // Numeric text compares as a number.
     { op: "set", path: "state.caseIds", value: ["1", "2", "10"] },
     { op: "expect", path: "state.caseIds[*@>2]", length: 1 },
-  ] } as unknown as CaseTest, 13);
+    // An undefined member.
+    { op: "set", path: "state.caseHoles", value: [1, { $undefined: true }] },
+    { op: "expect", path: "state.caseHoles", contains: { $undefined: true } },
+  ] } as unknown as CaseTest, 14);
 });
 
 it("scope runs nested steps inside an engine method's or a module function's callback", async () => {

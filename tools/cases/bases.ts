@@ -16,7 +16,7 @@ import { createComputerSmokeMatch } from "../import/src/computer-player-smoke";
 import { createMultiplayerMatch } from "../import/src/computer-player-multiplayer";
 
 /** What a builder hands back: the engine, plus objects whose IDs become the base's bindings. */
-export type Built = { engine: Engine; bind?: Record<string, unknown> };
+export type Built = { engine: Engine; bind?: Record<string, unknown>; foreign?: boolean };
 
 /** Fixture setups return a bag of fields; strings and things with an `id` or `seatId` become bindings. */
 const bag = (s: Record<string, unknown>): Built => ({ engine: s.engine as Engine, bind: s });
@@ -53,6 +53,13 @@ function labInstallEngine(lab: boolean): Engine {
 
 export const BASES: Record<string, () => Built> = {
   "new/human-narn": () => ({ engine: newEngine() }),
+  // blanked-attachment-combat-audit.test.ts: a module-level startAction() seed, restored into a fresh
+  // engine (no seats, seed 1) per test. The seed's commands ran outside the test, so they stay foreign.
+  "action/human-narn-seed": () => {
+    const seed = startAction();
+    const catalog = (seed as unknown as { deps: { catalog: Map<string, unknown> } }).deps.catalog;
+    return { engine: new Engine(seed.state.matchId, seed.state.manifest, [], 1, { catalog } as never, seed.snapshot()), foreign: true };
+  },
   "action/human-narn": () => ({ engine: startAction() }),
   "action/human-narn-spend-three": () => ({ engine: startAction({ humanThird: "fixture.event.spend-three" }) }),
   "phase3/human-home-narn-league": () => ({

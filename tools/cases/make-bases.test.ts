@@ -101,7 +101,11 @@ it.runIf(process.env.CASES_MAKE_BASES === "1" || !!only)("writes the base boards
     // Setup command IDs depend on the fixture's global counter; gate 2 renames them the same way.
     // Every setup command, on any engine the fixture built, in the order they ran: the returned
     // state can hold receipts copied from a discarded engine.
-    const names = new Map(capture.commands.map((entry, position) => [entry.id, `#base-${position}`]));
+    // A `foreign` base mirrors a setup the original runs at module load, outside any test's capture:
+    // its command IDs stay foreign (`#foreign-<n>`, as gate 2 names them in the original) and it has
+    // no setup commands or discarded engines of its own.
+    const foreign = built.foreign === true;
+    const names = new Map(foreign ? [] : capture.commands.map((entry, position) => [entry.id, `#base-${position}`]));
     // The bindings can hold copies of engine data too (a fixture's bag), so they are renamed with the state.
     const renamed = JSON.parse(renameForeignIds(renameIds(JSON.stringify({ bindings: bindingsOf(built.bind), state: built.engine.snapshot() }), names)));
     const state = renamed.state;
@@ -109,7 +113,7 @@ it.runIf(process.env.CASES_MAKE_BASES === "1" || !!only)("writes the base boards
     mkdirSync(dirname(file), { recursive: true });
     // Write to a temporary name and rename, so a concurrent reader never sees half a file.
     const temporary = `${file}.${process.pid}.tmp`;
-    writeFileSync(temporary, `${JSON.stringify({ ref, skipCommands: setup.length, discardedEngines: final, bindings: renamed.bindings, catalogPatches, state })}\n`);
+    writeFileSync(temporary, `${JSON.stringify({ ref, skipCommands: foreign ? 0 : setup.length, discardedEngines: foreign ? 0 : final, bindings: renamed.bindings, catalogPatches, state })}\n`);
     renameSync(temporary, file);
   }
 }, 600_000);

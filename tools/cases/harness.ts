@@ -232,6 +232,8 @@ class Run {
       if (!Array.isArray(list)) throw new Error("$in: the second term is not a list");
       return list.map(String).includes(String(needle));
     }
+    // `{"$undefined": true}`: JavaScript's undefined (an argument, or a Set/array member to look for).
+    if (value && typeof value === "object" && !Array.isArray(value) && value.$undefined === true && Object.keys(value).length === 1) return undefined;
     if (value && typeof value === "object" && !Array.isArray(value) && typeof value.$deck === "string" && Object.keys(value).length === 1) {
       return starterDeck(String(this.substitute(value.$deck)));
     }
