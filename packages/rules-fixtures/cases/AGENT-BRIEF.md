@@ -27,6 +27,19 @@ If `packages/rules-fixtures/cases/<name>.json` already exists, an earlier agent 
 - Never write files under `cases/bases/` (the tools do), and never edit the original tests, fixtures, `tools/cases/*`, VOCABULARY.md, this brief or other agents' case files. Never run git commands that change anything.
 - Never weaken, drop or fake an expectation, and never add a note just to pass gate 4. Each original assertion, including those inside helpers, becomes an expectation, as many times as it runs.
 - If a file still fails after two full rewrite attempts, stop on that file and go to the next.
+- Run `cases:verify` in the foreground with a 10-minute timeout. Write scratch files only in your scratchpad, never in the worktree root.
+
+## Translation rules
+
+- Write the original's loops as `for` steps; a short loop whose body differs per iteration may be written out in order.
+- Expected throws use `throws` on `invoke`, `call` or `scope`. Predicates use `$fn` with `param`; `{"$not": arg}` negates an argument.
+- Filters compare numbers or numeric text (`key>n`), take `||` between groups, and `!key` matches a falsy or missing key. `$values` / `$keys` read a record.
+- `{"$undefined": true}` is a true `undefined`, also as an argument.
+- A modified copy (`{...x, f: v}`) is `bind` a copy, `set` on `$copy.f`, pass `"${copy}"` (see VOCABULARY.md).
+- Start from the same setup helper the original uses. Keep the original's order of choices and commands exactly, including reads such as `view` that run before a command. When the original's helper adds a deck card to the deck order, follow `inject` with that `push`.
+- Writes the original makes to objects a rejected command already replaced never reach the engine, so leave them out.
+- Assert exactly what the original asserts: a sum stays a sum, an `a || b` stays a disjunction, a whole-object `toEqual` stays one `equals`. Never a stricter or weaker check.
+- If a test builds its own engine with no matching base (including a setup the original runs at module load), request a named base in requests.md.
 
 ## Before you report
 
@@ -38,4 +51,4 @@ When all your files are done, reply with one line per file and nothing else:
 
 `<file name>: landed | partial (<n> tests left out: <one-phrase reason>) | failed (<one-phrase reason>)`
 
-Then at most three lines of vocabulary problems that are not already requests. Put details in requests.md, not in the reply.
+Then the PASS or FAIL line verify printed, and at most three lines of vocabulary problems that are not already requests. Put details in requests.md, not in the reply.
