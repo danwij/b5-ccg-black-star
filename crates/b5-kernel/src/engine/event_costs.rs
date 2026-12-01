@@ -968,8 +968,8 @@ impl Engine {
             if event.ability_trade.is_some() {
                 return Err(EngineError::Unsupported("abilityTradeCharacters"));
             }
-            if event.ready_action.is_some() && target.is_some() {
-                return Err(EngineError::Unsupported("readyActionCost"));
+            if let (Some(spec), Some(target)) = (event.ready_action.as_ref(), target) {
+                return self.ready_action_cost(spec, target);
             }
             if let (Some(payment), Some(target)) =
                 (event.target_printed_cost_payment.as_ref(), target)

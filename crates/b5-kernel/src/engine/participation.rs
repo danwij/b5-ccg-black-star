@@ -24,7 +24,7 @@ use super::{
     stat_reads::{conflict_targets_controller, leaders_for_fleet, led_fleet_ids},
 };
 use crate::model::{
-    AbilityName, ActionGrantKind, CardInstance, CardType, Commitment, CommitmentRole,
+    AbilityName, ActionGrantKind, CardInstance, CardType, Commitment, CommitmentRole, FleetBehaviorUnitedFleet,
     ConflictBehavior, ConflictBehaviorSearchOutcome, ConflictState, ConflictStateStatus, ContinuityCardPolicy,
     EnhancementBehaviorAttachmentPolicy, MarkName, NativeCharacterActionKind, OngoingCardPolicy,
     ResponseCardPolicy, ShadowOrVorlon, SupportOrOppose, TurnRuleKind, ZoneName,
@@ -212,13 +212,6 @@ impl Engine {
                 "participation: an aftermath mechanism",
             )?;
             guard(
-                behavior
-                    .fleet
-                    .as_ref()
-                    .is_some_and(|f| f.united_fleet.is_some()),
-                "participation: a united fleet",
-            )?;
-            guard(
                 self.ongoing_kind(card)? == Some(OngoingCardPolicy::Irrelevant),
                 "participation: Irrelevant",
             )?;
@@ -366,6 +359,12 @@ impl Engine {
         {
             return Ok(false);
         }
+        if self.def(card)?.primary_type == CardType::Fleet
+            && (self.loyal_to(card, Some("Shadow"))? || self.loyal_to(card, Some("Vorlon"))?)
+            && self.united_fleet_blocks_elder(conflict)?
+        {
+            return Ok(false);
+        }
         if self.character_action_rotated(card)?
             || card.neutralized
             || card.neutralized_at_turn == Some(turn)
@@ -373,6 +372,45 @@ impl Engine {
             return Ok(false);
         }
         self.calculate_participation(card, conflict, role, rotation_payer)
+    }
+
+    // ts: Engine.unitedFleetBlocksElder
+    fn united_fleet_blocks_elder(&self, conflict: &ConflictState) -> EngineResult<bool> {
+        for card in self.state.instances.values() {
+            if self.in_play(card)
+                && !card.neutralized
+                && !self.host_text_blanked(card)?
+                && self.united_fleet(card)?
+                    == Some(FleetBehaviorUnitedFleet::BlockElderParticipation)
+                && conflict.commitments.iter().any(|entry| {
+                    entry.instance_id == card.id
+                        && matches!(
+                            entry.role,
+                            CommitmentRole::Support | CommitmentRole::Oppose
+                        )
+                        && action_active(
+                            &self.state,
+                            entry.card_action_id.as_deref(),
+                        )
+                        && entry
+                            .entry_generation
+                            .is_none_or(|g| g == card.entry_generation)
+                })
+            {
+                return Ok(true);
+            }
+        }
+        Ok(false)
+    }
+
+    /// The card's printed United Fleet ability.
+    pub(crate) fn united_fleet(
+        &self,
+        card: &CardInstance,
+    ) -> EngineResult<Option<FleetBehaviorUnitedFleet>> {
+        Ok(self
+            .behavior(card)?
+            .and_then(|b| b.fleet.as_ref().and_then(|f| f.united_fleet)))
     }
 
     // ts: Engine.responseParticipationBlocked

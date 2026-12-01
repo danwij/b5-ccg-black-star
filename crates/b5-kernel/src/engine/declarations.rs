@@ -774,6 +774,7 @@ impl Engine {
                     | "casualty-selection"
                     | "target"
                     | "event-chosen-influence"
+                    | "participation-ability"
                     | "event-strength-choice"
                     | "event-rotation-cost"
                     | "player-intervention-prevent"
@@ -896,6 +897,9 @@ impl Engine {
                 return self.finish_card_effect_choice(actor, &option, pending);
             }
             Some("target") => return self.finish_play_target(actor, &option, pending),
+            Some("participation-ability") => {
+                return self.finish_participation_ability(actor, &option, pending);
+            }
             Some("event-chosen-influence") => {
                 return self.finish_event_chosen_influence(actor, &option, pending);
             }

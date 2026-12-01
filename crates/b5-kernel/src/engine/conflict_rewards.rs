@@ -773,6 +773,8 @@ impl Engine {
                             || kind == "rotateTargetIfReady"
                             || kind == "casualtyAftermath"
                             || kind == "casualtyTreatment"
+                            || kind == "readyAction"
+                            || kind == "monitoredDealContext"
                             || kind == "reverseLastGain"
                             || kind == "tryReverseBuild"
                             || kind == "scheduleReadyPayment"
@@ -820,6 +822,7 @@ impl Engine {
                         | "loseTurnGains"
                         | "neutralizeReversibly"
                         | "agendaRoundNeutralize"
+                        | "monitoredDealContext"
                 )
             ) {
                 self.check_shadow_war_threshold()?;
@@ -1353,6 +1356,22 @@ impl Engine {
                 self.begin_player_intervention(actor, source_id, kind, target)
             }
             "rotateTargetIfReady" => self.rotate_target_if_ready(actor, op, targets),
+            // ts: Engine.applyApplicableOps, readyAction and monitoredDealContext
+            "readyAction" => {
+                let spec = op
+                    .get("spec")
+                    .cloned()
+                    .ok_or(EngineError::Unsupported("readyAction: no spec"))?;
+                let target = targets
+                    .first()
+                    .ok_or(EngineError::Unsupported("readyAction: no target"))?;
+                self.begin_ready_action(actor, target, &literal(spec)?)
+            }
+            "monitoredDealContext" => self.begin_monitored_opening(
+                actor,
+                source_id,
+                targets.first().map(String::as_str),
+            ),
             "casualtyAftermath" => self.apply_casualty_aftermath(actor, source_id, op, targets),
             "casualtyTreatment" => self.apply_casualty_treatment(actor, source_id, op, targets),
             "dealDamage" => self.deal_effect_damage(op, targets, amount()?),
