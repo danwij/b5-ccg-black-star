@@ -1,0 +1,1266 @@
+{
+ "schema": "b5.engine-case.v1",
+ "source": "packages/rules-fixtures/src/phase4-babylon-outcome-support.test.ts",
+ "tests": [
+  {
+   "name": "Babylon outcome batch: A Rising Power and typed conflict result capability > offers a real agenda action and adds five support without a participant",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "isa-policy-card-fixtures#isaPolicySetup",
+     "args": [
+      "owner:1505"
+     ]
+    },
+    {
+     "op": "patchCard",
+     "id": "owner:16",
+     "set": {
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "agenda.a-rising-power"
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:16",
+     "zone": "agenda",
+     "as": "agenda"
+    },
+    {
+     "op": "serial",
+     "as": "cserial"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${cserial}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "diplomacy",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "behaviorId": "conflict.affirmation-of-power",
+       "faceDown": false,
+       "status": "initiated",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [],
+       "won": null,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": []
+      }
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "actionOptions",
+     "args": [
+      "seat-human"
+     ],
+     "as": "opts"
+    },
+    {
+     "op": "expect",
+     "path": "$opts",
+     "some": {
+      "id": "activate:${agenda}"
+     }
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${agenda}"
+    },
+    {
+     "op": "invoke",
+     "method": "scoreConflict",
+     "args": [
+      {
+       "$ref": "state.conflicts[0]"
+      }
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[0].support",
+     "equals": 5
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[0].commitments",
+     "length": 0
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${agenda}.rotated",
+     "equals": true
+    }
+   ]
+  },
+  {
+   "name": "Babylon outcome batch: A Rising Power and typed conflict result capability > does not infer the reward recipient from the player using the agenda",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "isa-policy-card-fixtures#isaPolicySetup",
+     "args": [
+      "owner:1505"
+     ]
+    },
+    {
+     "op": "patchCard",
+     "id": "owner:16",
+     "set": {
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "agenda.a-rising-power"
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:16",
+     "zone": "agenda",
+     "as": "agenda"
+    },
+    {
+     "op": "serial",
+     "as": "cserial"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${cserial}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "diplomacy",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "behaviorId": "conflict.affirmation-of-power",
+       "faceDown": false,
+       "status": "initiated",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [],
+       "won": null,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": []
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[0].initiatorSeat",
+     "value": "seat-narn"
+    },
+    {
+     "op": "call",
+     "function": "conflict-outcomes.conflictCanRewardFaction",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.conflicts[0]"
+      },
+      "seat-human"
+     ],
+     "as": "canReward"
+    },
+    {
+     "op": "expect",
+     "path": "$canReward",
+     "equals": false
+    },
+    {
+     "op": "invoke",
+     "method": "actionOptions",
+     "args": [
+      "seat-human"
+     ],
+     "as": "opts"
+    },
+    {
+     "op": "expect",
+     "path": "$opts",
+     "none": {
+      "id": "activate:${agenda}"
+     }
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${agenda}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${agenda}.rotated",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Babylon outcome batch: A Rising Power and typed conflict result capability > checks potential outcomes rather than current victory, margin or support",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "isa-policy-card-fixtures#isaPolicySetup",
+     "args": [
+      "owner:1505"
+     ]
+    },
+    {
+     "op": "patchCard",
+     "id": "owner:16",
+     "set": {
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "agenda.a-rising-power"
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:16",
+     "zone": "agenda",
+     "as": "agenda"
+    },
+    {
+     "op": "serial",
+     "as": "cserial"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${cserial}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "diplomacy",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "behaviorId": "conflict.affirmation-of-power",
+       "faceDown": false,
+       "status": "initiated",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [],
+       "won": null,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": []
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[0].support",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[0].opposition",
+     "value": 99
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[0].won",
+     "value": false
+    },
+    {
+     "op": "call",
+     "function": "conflict-outcomes.conflictCanRewardFaction",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.conflicts[0]"
+      },
+      "seat-human"
+     ],
+     "as": "canReward"
+    },
+    {
+     "op": "expect",
+     "path": "$canReward",
+     "equals": true
+    },
+    {
+     "op": "call",
+     "function": "conflict-outcomes.conflictCanChangeBabylon",
+     "args": [
+      {
+       "$ref": "state.conflicts[0]"
+      },
+      "gain"
+     ],
+     "as": "gain"
+    },
+    {
+     "op": "expect",
+     "path": "$gain",
+     "equals": true
+    },
+    {
+     "op": "call",
+     "function": "conflict-outcomes.conflictCanChangeBabylon",
+     "args": [
+      {
+       "$ref": "state.conflicts[0]"
+      },
+      "lose"
+     ],
+     "as": "lose"
+    },
+    {
+     "op": "expect",
+     "path": "$lose",
+     "equals": true
+    }
+   ]
+  },
+  {
+   "name": "Babylon outcome batch: A Rising Power and typed conflict result capability > excludes a conflict with no influence reward and the wrong ability type",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "isa-policy-card-fixtures#isaPolicySetup",
+     "args": [
+      "owner:1505"
+     ]
+    },
+    {
+     "op": "patchCard",
+     "id": "owner:16",
+     "set": {
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "agenda.a-rising-power"
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:16",
+     "zone": "agenda",
+     "as": "agenda"
+    },
+    {
+     "op": "serial",
+     "as": "cserial"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${cserial}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "diplomacy",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "behaviorId": "conflict.affirmation-of-power",
+       "faceDown": false,
+       "status": "initiated",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [],
+       "won": null,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": []
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[0].behaviorId",
+     "value": "conflict.diplomacy"
+    },
+    {
+     "op": "call",
+     "function": "conflict-outcomes.conflictCanRewardFaction",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.conflicts[0]"
+      },
+      "seat-human"
+     ],
+     "as": "canReward"
+    },
+    {
+     "op": "expect",
+     "path": "$canReward",
+     "equals": false
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[0].behaviorId",
+     "value": "conflict.affirmation-of-power"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[0].type",
+     "value": "military"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${agenda}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${agenda}.rotated",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Babylon outcome batch: A Rising Power and typed conflict result capability > offers both eligible conflicts and resumes the selected one after a snapshot",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "isa-policy-card-fixtures#isaPolicySetup",
+     "args": [
+      "owner:1505"
+     ]
+    },
+    {
+     "op": "patchCard",
+     "id": "owner:16",
+     "set": {
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "agenda.a-rising-power"
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:16",
+     "zone": "agenda",
+     "as": "agenda"
+    },
+    {
+     "op": "serial",
+     "as": "cserial"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${cserial}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "diplomacy",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "behaviorId": "conflict.affirmation-of-power",
+       "faceDown": false,
+       "status": "initiated",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [],
+       "won": null,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": []
+      }
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.conflicts[0].id",
+     "as": "conflictId"
+    },
+    {
+     "op": "bind",
+     "path": "state.conflicts[0]",
+     "as": "otherSource"
+    },
+    {
+     "op": "push",
+     "path": "state.conflicts",
+     "value": "${otherSource}"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[1].id",
+     "value": "other-reward-conflict"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${agenda}"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.options.$map:id",
+     "equals": [
+      "${conflictId}",
+      "other-reward-conflict"
+     ]
+    },
+    {
+     "op": "restart",
+     "as": "restored"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "other-reward-conflict"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[0].strengthAdjustments",
+     "default": [],
+     "length": 0
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[1].strengthAdjustments[0].amount",
+     "equals": 5
+    }
+   ]
+  },
+  {
+   "name": "Babylon outcome batch: A Rising Power and typed conflict result capability > rechecks reward and source visibility before rotating at the saved target boundary",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "isa-policy-card-fixtures#isaPolicySetup",
+     "args": [
+      "owner:1505"
+     ]
+    },
+    {
+     "op": "patchCard",
+     "id": "owner:16",
+     "set": {
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "agenda.a-rising-power"
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:16",
+     "zone": "agenda",
+     "as": "agenda"
+    },
+    {
+     "op": "serial",
+     "as": "cserial"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${cserial}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "diplomacy",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "behaviorId": "conflict.affirmation-of-power",
+       "faceDown": false,
+       "status": "initiated",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [],
+       "won": null,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": []
+      }
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.conflicts[0].id",
+     "as": "conflictId"
+    },
+    {
+     "op": "bind",
+     "path": "state.conflicts[0]",
+     "as": "otherSource"
+    },
+    {
+     "op": "push",
+     "path": "state.conflicts",
+     "value": "${otherSource}"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[1].id",
+     "value": "other"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${agenda}"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[0].initiatorSeat",
+     "value": "seat-narn"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${conflictId}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${agenda}.rotated",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Babylon outcome batch: A Rising Power and typed conflict result capability > cannot activate a hidden, blanked or discarded agenda",
+   "steps": [
+    {
+     "op": "for",
+     "over": {
+      "pair": [
+       {
+        "kind": "hidden",
+        "field": "faceDown",
+        "value": true
+       },
+       {
+        "kind": "blank",
+        "field": "suppressed",
+        "value": true
+       },
+       {
+        "kind": "discard",
+        "field": "zone",
+        "value": "discard"
+       }
+      ]
+     },
+     "steps": [
+      {
+       "op": "base",
+       "fixture": "isa-policy-card-fixtures#isaPolicySetup",
+       "args": [
+        "owner:1505"
+       ]
+      },
+      {
+       "op": "patchCard",
+       "id": "owner:16",
+       "set": {
+        "behaviorRefsByRuleset": {
+         "published-original-v1": "agenda.a-rising-power"
+        }
+       }
+      },
+      {
+       "op": "inject",
+       "seat": "seat-human",
+       "definition": "owner:16",
+       "zone": "agenda",
+       "as": "agenda"
+      },
+      {
+       "op": "serial",
+       "as": "cserial"
+      },
+      {
+       "op": "set",
+       "path": "state.conflicts",
+       "value": [
+        {
+         "id": "wave-conflict-${cserial}",
+         "origin": "card",
+         "initiatorSeat": "seat-human",
+         "type": "diplomacy",
+         "cardInstanceId": null,
+         "revealedCardId": null,
+         "behaviorId": "conflict.affirmation-of-power",
+         "faceDown": false,
+         "status": "initiated",
+         "resolveFirst": false,
+         "rewardMargin": null,
+         "multiSide": false,
+         "war": false,
+         "automaticOpposition": 0,
+         "targetLocationId": null,
+         "targetFactionSeat": null,
+         "targetCardId": null,
+         "alternateParticipationAbilities": [],
+         "participantHalfDamageSeats": [],
+         "commitments": [],
+         "won": null,
+         "rewardThresholdMet": null,
+         "contested": null,
+         "support": 0,
+         "opposition": 0,
+         "sides": {},
+         "declarationOrder": 0,
+         "immediateAftermaths": [],
+         "selectedFilter": null,
+         "locationsCapturedIds": [],
+         "locationsNeutralizedIds": []
+        }
+       ]
+      },
+      {
+       "op": "bind",
+       "value": "${pair.field}",
+       "as": "field"
+      },
+      {
+       "op": "bind",
+       "value": "${pair.value}",
+       "as": "fieldValue"
+      },
+      {
+       "op": "set",
+       "path": "state.instances.${agenda}.${field}",
+       "value": "${fieldValue}"
+      },
+      {
+       "op": "action",
+       "actor": "seat-human",
+       "option": "activate:${agenda}",
+       "allowError": true
+      },
+      {
+       "op": "expect",
+       "path": "result.ok",
+       "equals": false
+      },
+      {
+       "op": "expect",
+       "path": "state.instances.${agenda}.rotated",
+       "equals": false
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Babylon outcome batch: A Rising Power and typed conflict result capability > cancellation and reversal change only the ongoing support receipt",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "isa-policy-card-fixtures#isaPolicySetup",
+     "args": [
+      "owner:1505"
+     ]
+    },
+    {
+     "op": "patchCard",
+     "id": "owner:16",
+     "set": {
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "agenda.a-rising-power"
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:16",
+     "zone": "agenda",
+     "as": "agenda"
+    },
+    {
+     "op": "serial",
+     "as": "cserial"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${cserial}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "diplomacy",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "behaviorId": "conflict.affirmation-of-power",
+       "faceDown": false,
+       "status": "initiated",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [],
+       "won": null,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": []
+      }
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${agenda}"
+    },
+    {
+     "op": "invoke",
+     "method": "scoreConflict",
+     "args": [
+      {
+       "$ref": "state.conflicts[0]"
+      }
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[0].support",
+     "equals": 5
+    },
+    {
+     "op": "call",
+     "function": "action-lifetime.setActionDisposition",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${agenda}"
+      },
+      false
+     ],
+     "as": "receipt",
+     "live": true
+    },
+    {
+     "op": "invoke",
+     "method": "scoreConflict",
+     "args": [
+      {
+       "$ref": "state.conflicts[0]"
+      }
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[0].support",
+     "equals": 0
+    },
+    {
+     "op": "call",
+     "function": "action-lifetime.reverseActionDisposition",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      "${receipt}"
+     ],
+     "as": "reversed"
+    },
+    {
+     "op": "expect",
+     "path": "$reversed",
+     "equals": true
+    },
+    {
+     "op": "invoke",
+     "method": "scoreConflict",
+     "args": [
+      {
+       "$ref": "state.conflicts[0]"
+      }
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[0].support",
+     "equals": 5
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${agenda}.rotated",
+     "equals": true
+    }
+   ]
+  },
+  {
+   "name": "Babylon outcome batch: A Rising Power and typed conflict result capability > distinguishes a prospective margin reward from automatic Babylon influence",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "isa-policy-card-fixtures#isaPolicySetup",
+     "args": [
+      "owner:1505"
+     ]
+    },
+    {
+     "op": "patchCard",
+     "id": "owner:16",
+     "set": {
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "agenda.a-rising-power"
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:16",
+     "zone": "agenda",
+     "as": "agenda"
+    },
+    {
+     "op": "serial",
+     "as": "cserial"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${cserial}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "diplomacy",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "behaviorId": "conflict.affirmation-of-power",
+       "faceDown": false,
+       "status": "initiated",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [],
+       "won": null,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": []
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[0].behaviorId",
+     "value": "conflict.unpopular-goals"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[0].targetFactionSeat",
+     "value": "seat-narn"
+    },
+    {
+     "op": "call",
+     "function": "conflict-outcomes.conflictCanRewardFaction",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.conflicts[0]"
+      },
+      "seat-human"
+     ],
+     "as": "canReward"
+    },
+    {
+     "op": "expect",
+     "path": "$canReward",
+     "equals": true
+    },
+    {
+     "op": "call",
+     "function": "conflict-outcomes.conflictCanChangeBabylon",
+     "args": [
+      {
+       "$ref": "state.conflicts[0]"
+      },
+      "gain"
+     ],
+     "as": "gain"
+    },
+    {
+     "op": "expect",
+     "path": "$gain",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Babylon outcome batch: A Rising Power and typed conflict result capability > does not treat ordinary influence or temporary allowance as Babylon influence",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "isa-policy-card-fixtures#isaPolicySetup",
+     "args": [
+      "owner:1505"
+     ]
+    },
+    {
+     "op": "patchCard",
+     "id": "owner:16",
+     "set": {
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "agenda.a-rising-power"
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:16",
+     "zone": "agenda",
+     "as": "agenda"
+    },
+    {
+     "op": "serial",
+     "as": "cserial"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${cserial}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "diplomacy",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "behaviorId": "conflict.affirmation-of-power",
+       "faceDown": false,
+       "status": "initiated",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [],
+       "won": null,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": []
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[0].behaviorId",
+     "value": "conflict.diplomacy"
+    },
+    {
+     "op": "call",
+     "function": "conflict-outcomes.conflictCanChangeBabylon",
+     "args": [
+      {
+       "$ref": "state.conflicts[0]"
+      },
+      "gain"
+     ],
+     "as": "gain"
+    },
+    {
+     "op": "expect",
+     "path": "$gain",
+     "equals": false
+    },
+    {
+     "op": "call",
+     "function": "conflict-outcomes.conflictCanChangeBabylon",
+     "args": [
+      {
+       "$ref": "state.conflicts[0]"
+      },
+      "lose"
+     ],
+     "as": "lose"
+    },
+    {
+     "op": "expect",
+     "path": "$lose",
+     "equals": false
+    },
+    {
+     "op": "call",
+     "function": "conflict-outcomes.conflictCanLowerTensions",
+     "args": [
+      {
+       "$ref": "state.conflicts[0]"
+      }
+     ],
+     "as": "lower"
+    },
+    {
+     "op": "expect",
+     "path": "$lower",
+     "equals": false
+    }
+   ]
+  }
+ ],
+ "outOfScope": []
+}

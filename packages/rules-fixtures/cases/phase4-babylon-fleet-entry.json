@@ -1,0 +1,1060 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/phase4-babylon-fleet-entry.test.ts",
+  "tests": [
+    {
+      "name": "B5 fleet entry foundation / R2:p138:e12,p123:e5 > historical admission war=false prior White Star=false",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "isa-policy-card-fixtures#isaPolicySetup",
+          "args": [
+            "owner:1505"
+          ]
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.babylon-admission",
+          "from": "fixture.human.cruiser",
+          "set": {
+            "identityKey": "fixture.babylon-admission",
+            "printedRace": null,
+            "printedCost": 5,
+            "subtypes": [
+              "Babylon 5"
+            ],
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "fixture.fleet.shadow-history-admission"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.babylon-admission",
+          "zone": "hand",
+          "as": "fleet"
+        },
+        {
+          "op": "set",
+          "path": "state.shadowWar",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "canSponsor",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$ref": "state.instances.${fleet}"
+            }
+          ],
+          "as": "legal"
+        },
+        {
+          "op": "expect",
+          "path": "$legal",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "B5 fleet entry foundation / R2:p138:e12,p123:e5 > historical admission war=false prior White Star=true",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "isa-policy-card-fixtures#isaPolicySetup",
+          "args": [
+            "owner:1505"
+          ]
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.babylon-admission",
+          "from": "fixture.human.cruiser",
+          "set": {
+            "identityKey": "fixture.babylon-admission",
+            "printedRace": null,
+            "printedCost": 5,
+            "subtypes": [
+              "Babylon 5"
+            ],
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "fixture.fleet.shadow-history-admission"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.babylon-admission",
+          "zone": "hand",
+          "as": "fleet"
+        },
+        {
+          "op": "set",
+          "path": "state.shadowWar",
+          "value": false
+        },
+        {
+          "op": "push",
+          "path": "state.everEnteredNames",
+          "value": "The White Star"
+        },
+        {
+          "op": "invoke",
+          "method": "canSponsor",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$ref": "state.instances.${fleet}"
+            }
+          ],
+          "as": "legal"
+        },
+        {
+          "op": "expect",
+          "path": "$legal",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "B5 fleet entry foundation / R2:p138:e12,p123:e5 > historical admission war=true prior White Star=false",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "isa-policy-card-fixtures#isaPolicySetup",
+          "args": [
+            "owner:1505"
+          ]
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.babylon-admission",
+          "from": "fixture.human.cruiser",
+          "set": {
+            "identityKey": "fixture.babylon-admission",
+            "printedRace": null,
+            "printedCost": 5,
+            "subtypes": [
+              "Babylon 5"
+            ],
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "fixture.fleet.shadow-history-admission"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.babylon-admission",
+          "zone": "hand",
+          "as": "fleet"
+        },
+        {
+          "op": "set",
+          "path": "state.shadowWar",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "canSponsor",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$ref": "state.instances.${fleet}"
+            }
+          ],
+          "as": "legal"
+        },
+        {
+          "op": "expect",
+          "path": "$legal",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "B5 fleet entry foundation / R2:p138:e12,p123:e5 > historical admission war=true prior White Star=true",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "isa-policy-card-fixtures#isaPolicySetup",
+          "args": [
+            "owner:1505"
+          ]
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.babylon-admission",
+          "from": "fixture.human.cruiser",
+          "set": {
+            "identityKey": "fixture.babylon-admission",
+            "printedRace": null,
+            "printedCost": 5,
+            "subtypes": [
+              "Babylon 5"
+            ],
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "fixture.fleet.shadow-history-admission"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.babylon-admission",
+          "zone": "hand",
+          "as": "fleet"
+        },
+        {
+          "op": "set",
+          "path": "state.shadowWar",
+          "value": true
+        },
+        {
+          "op": "push",
+          "path": "state.everEnteredNames",
+          "value": "The White Star"
+        },
+        {
+          "op": "invoke",
+          "method": "canSponsor",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$ref": "state.instances.${fleet}"
+            }
+          ],
+          "as": "legal"
+        },
+        {
+          "op": "expect",
+          "path": "$legal",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "B5 fleet entry foundation / R2:p138:e12,p123:e5 > does not confuse a card currently in hand with an ever-entered card",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "isa-policy-card-fixtures#isaPolicySetup",
+          "args": [
+            "owner:1505"
+          ]
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.babylon-admission",
+          "from": "fixture.human.cruiser",
+          "set": {
+            "identityKey": "fixture.babylon-admission",
+            "printedRace": null,
+            "printedCost": 5,
+            "subtypes": [
+              "Babylon 5"
+            ],
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "fixture.fleet.shadow-history-admission"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.babylon-admission",
+          "zone": "hand",
+          "as": "fleet"
+        },
+        {
+          "op": "set",
+          "path": "state.shadowWar",
+          "value": true
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1516",
+          "zone": "hand"
+        },
+        {
+          "op": "invoke",
+          "method": "canSponsor",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$ref": "state.instances.${fleet}"
+            }
+          ],
+          "as": "legal"
+        },
+        {
+          "op": "expect",
+          "path": "$legal",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "B5 fleet entry foundation / R2:p138:e12,p123:e5 > historical admission remains legal after the war ends and across a snapshot",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "isa-policy-card-fixtures#isaPolicySetup",
+          "args": [
+            "owner:1505"
+          ]
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.babylon-admission",
+          "from": "fixture.human.cruiser",
+          "set": {
+            "identityKey": "fixture.babylon-admission",
+            "printedRace": null,
+            "printedCost": 5,
+            "subtypes": [
+              "Babylon 5"
+            ],
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "fixture.fleet.shadow-history-admission"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.babylon-admission",
+          "zone": "hand",
+          "as": "fleet"
+        },
+        {
+          "op": "set",
+          "path": "state.shadowWarHasBegun",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.shadowWar",
+          "value": false
+        },
+        {
+          "op": "push",
+          "path": "state.everEnteredNames",
+          "value": "the white star"
+        },
+        {
+          "op": "restart",
+          "as": "restored"
+        },
+        {
+          "op": "invoke",
+          "method": "canSponsor",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$ref": "state.instances.${fleet}"
+            }
+          ],
+          "as": "legal"
+        },
+        {
+          "op": "expect",
+          "path": "$legal",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "B5 fleet entry foundation / R2:p138:e12,p123:e5 > accepts an old ended-war snapshot's authoritative locked-influence marker",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "isa-policy-card-fixtures#isaPolicySetup",
+          "args": [
+            "owner:1505"
+          ]
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.babylon-admission",
+          "from": "fixture.human.cruiser",
+          "set": {
+            "identityKey": "fixture.babylon-admission",
+            "printedRace": null,
+            "printedCost": 5,
+            "subtypes": [
+              "Babylon 5"
+            ],
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "fixture.fleet.shadow-history-admission"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.babylon-admission",
+          "zone": "hand",
+          "as": "fleet"
+        },
+        {
+          "op": "set",
+          "path": "state.shadowVorlonInfluenceLocked",
+          "value": true
+        },
+        {
+          "op": "push",
+          "path": "state.everEnteredNames",
+          "value": "The White Star"
+        },
+        {
+          "op": "invoke",
+          "method": "canSponsor",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$ref": "state.instances.${fleet}"
+            }
+          ],
+          "as": "legal"
+        },
+        {
+          "op": "expect",
+          "path": "$legal",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "B5 fleet entry foundation / R2:p138:e12,p123:e5 > records a scripted start independently from the current war flag",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "isa-policy-card-fixtures#isaPolicySetup",
+          "args": [
+            "owner:1505"
+          ]
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.babylon-admission",
+          "from": "fixture.human.cruiser",
+          "set": {
+            "identityKey": "fixture.babylon-admission",
+            "printedRace": null,
+            "printedCost": 5,
+            "subtypes": [
+              "Babylon 5"
+            ],
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "fixture.fleet.shadow-history-admission"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.babylon-admission",
+          "zone": "hand",
+          "as": "fleet"
+        },
+        {
+          "op": "invoke",
+          "method": "applyOps",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${host}"
+            },
+            [
+              {
+                "op": "startShadowWar"
+              }
+            ],
+            []
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.shadowWarHasBegun",
+          "equals": true
+        },
+        {
+          "op": "set",
+          "path": "state.shadowWar",
+          "value": false
+        },
+        {
+          "op": "push",
+          "path": "state.everEnteredNames",
+          "value": "The White Star"
+        },
+        {
+          "op": "invoke",
+          "method": "canSponsor",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$ref": "state.instances.${fleet}"
+            }
+          ],
+          "as": "legal"
+        },
+        {
+          "op": "expect",
+          "path": "$legal",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "B5 fleet entry foundation / R2:p138:e12,p123:e5 > charges normal printed cost and rotates the selected sponsor",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "isa-policy-card-fixtures#isaPolicySetup",
+          "args": [
+            "owner:1505"
+          ]
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.babylon-admission",
+          "from": "fixture.human.cruiser",
+          "set": {
+            "identityKey": "fixture.babylon-admission",
+            "printedRace": null,
+            "printedCost": 5,
+            "subtypes": [
+              "Babylon 5"
+            ],
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "fixture.fleet.shadow-history-admission"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.babylon-admission",
+          "zone": "hand",
+          "as": "fleet"
+        },
+        {
+          "op": "set",
+          "path": "state.shadowWar",
+          "value": true
+        },
+        {
+          "op": "push",
+          "path": "state.everEnteredNames",
+          "value": "The White Star"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${fleet}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${host}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${fleet}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 5
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${host}.rotated",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "B5 fleet entry foundation / R2:p138:e12,p123:e5 > requires current ISA membership at the saved payment boundary",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "isa-policy-card-fixtures#isaPolicySetup",
+          "args": [
+            "owner:1505"
+          ]
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.babylon-admission",
+          "from": "fixture.human.cruiser",
+          "set": {
+            "identityKey": "fixture.babylon-admission",
+            "printedRace": null,
+            "printedCost": 5,
+            "subtypes": [
+              "Babylon 5"
+            ],
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "fixture.fleet.isa-admission"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.babylon-admission",
+          "zone": "hand",
+          "as": "fleet"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${fleet}"
+        },
+        {
+          "op": "set",
+          "path": "state.isa.members",
+          "value": [
+            "seat-narn"
+          ]
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${host}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${fleet}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${host}.rotated",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "B5 fleet entry foundation / R2:p138:e12,p123:e5 > never treats an ISA seat list as membership while the ISA does not exist",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "isa-policy-card-fixtures#isaPolicySetup",
+          "args": [
+            "owner:1505"
+          ]
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.babylon-admission",
+          "from": "fixture.human.cruiser",
+          "set": {
+            "identityKey": "fixture.babylon-admission",
+            "printedRace": null,
+            "printedCost": 5,
+            "subtypes": [
+              "Babylon 5"
+            ],
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "fixture.fleet.isa-admission"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.babylon-admission",
+          "zone": "hand",
+          "as": "fleet"
+        },
+        {
+          "op": "set",
+          "path": "state.isa.exists",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "canSponsor",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$ref": "state.instances.${fleet}"
+            }
+          ],
+          "as": "legal"
+        },
+        {
+          "op": "expect",
+          "path": "$legal",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "B5 fleet entry foundation / R2:p138:e12,p123:e5 > The Rangers bypasses fixture.fleet.shadow-history-admission requirements but the fleet stays after its permission leaves",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "isa-policy-card-fixtures#isaPolicySetup",
+          "args": [
+            "owner:1505"
+          ]
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.babylon-admission",
+          "from": "fixture.human.cruiser",
+          "set": {
+            "identityKey": "fixture.babylon-admission",
+            "printedRace": null,
+            "printedCost": 5,
+            "subtypes": [
+              "Babylon 5"
+            ],
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "fixture.fleet.shadow-history-admission"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.babylon-admission",
+          "zone": "hand",
+          "as": "fleet"
+        },
+        {
+          "op": "invoke",
+          "method": "canSponsor",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$ref": "state.instances.${fleet}"
+            }
+          ],
+          "as": "legal"
+        },
+        {
+          "op": "expect",
+          "path": "$legal",
+          "equals": false
+        },
+        {
+          "op": "invoke",
+          "method": "enterPlay",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "support",
+            "seat-human",
+            "sponsor"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${fleet}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${host}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 5
+        },
+        {
+          "op": "invoke",
+          "method": "removeInstance",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.isa.exists",
+          "value": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${fleet}.zone",
+          "equals": "support"
+        }
+      ]
+    },
+    {
+      "name": "B5 fleet entry foundation / R2:p138:e12,p123:e5 > The Rangers bypasses fixture.fleet.elder-admission requirements but the fleet stays after its permission leaves",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "isa-policy-card-fixtures#isaPolicySetup",
+          "args": [
+            "owner:1505"
+          ]
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.babylon-admission",
+          "from": "fixture.human.cruiser",
+          "set": {
+            "identityKey": "fixture.babylon-admission",
+            "printedRace": null,
+            "printedCost": 5,
+            "subtypes": [
+              "Babylon 5"
+            ],
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "fixture.fleet.elder-admission"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.babylon-admission",
+          "zone": "hand",
+          "as": "fleet"
+        },
+        {
+          "op": "invoke",
+          "method": "canSponsor",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$ref": "state.instances.${fleet}"
+            }
+          ],
+          "as": "legal"
+        },
+        {
+          "op": "expect",
+          "path": "$legal",
+          "equals": false
+        },
+        {
+          "op": "invoke",
+          "method": "enterPlay",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "support",
+            "seat-human",
+            "sponsor"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${fleet}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${host}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 5
+        },
+        {
+          "op": "invoke",
+          "method": "removeInstance",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.isa.exists",
+          "value": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${fleet}.zone",
+          "equals": "support"
+        }
+      ]
+    },
+    {
+      "name": "B5 fleet entry foundation / R2:p138:e12,p123:e5 > The Rangers cannot grant its bypass to a nonmember",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "isa-policy-card-fixtures#isaPolicySetup",
+          "args": [
+            "owner:1505"
+          ]
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.babylon-admission",
+          "from": "fixture.human.cruiser",
+          "set": {
+            "identityKey": "fixture.babylon-admission",
+            "printedRace": null,
+            "printedCost": 5,
+            "subtypes": [
+              "Babylon 5"
+            ],
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "fixture.fleet.shadow-history-admission"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.babylon-admission",
+          "zone": "hand",
+          "as": "fleet"
+        },
+        {
+          "op": "invoke",
+          "method": "enterPlay",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "support",
+            "seat-human",
+            "sponsor"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.isa.members",
+          "value": [
+            "seat-narn"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "canSponsor",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$ref": "state.instances.${fleet}"
+            }
+          ],
+          "as": "legal"
+        },
+        {
+          "op": "expect",
+          "path": "$legal",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "B5 fleet entry foundation / R2:p138:e12,p123:e5 > records the published influence-threshold start as historical state",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "isa-policy-card-fixtures#isaPolicySetup",
+          "args": [
+            "owner:1505"
+          ]
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.babylon-admission",
+          "from": "fixture.human.cruiser",
+          "set": {
+            "identityKey": "fixture.babylon-admission",
+            "printedRace": null,
+            "printedCost": 5,
+            "subtypes": [
+              "Babylon 5"
+            ],
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "fixture.fleet.shadow-history-admission"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.babylon-admission",
+          "zone": "hand",
+          "as": "fleet"
+        },
+        {
+          "op": "set",
+          "path": "state.shadowInfluence",
+          "value": 20
+        },
+        {
+          "op": "invoke",
+          "method": "checkShadowWarThreshold",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.shadowWar",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.shadowWarHasBegun",
+          "equals": true
+        }
+      ]
+    }
+  ],
+  "outOfScope": []
+}

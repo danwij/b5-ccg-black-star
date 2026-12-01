@@ -1,0 +1,1229 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/phase4-kalain.test.ts",
+  "tests": [
+    {
+      "name": "Kalain 745 / owner text correction; R1 tensions; R2:p58:e9 > sponsors, leads and makes a native outside attack, raising both tensions",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "kalain-fixtures#setup",
+          "args": [
+            false
+          ],
+          "as": "first"
+        },
+        {
+          "op": "base",
+          "fixture": "kalain-fixtures#setup",
+          "args": [
+            true
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "lead:${subject}:${fleet}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "attack:${fleet}:${enemy}:outside"
+        },
+        {
+          "op": "expect",
+          "path": "state.tensions.Human->Minbari",
+          "equals": 4
+        },
+        {
+          "op": "expect",
+          "path": "state.tensions.Minbari->Human",
+          "equals": 4
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts.$json",
+          "notContains": "\"instanceId\":\"${fleet}\""
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "vh"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-narn",
+          "as": "vn"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-league",
+          "as": "vl"
+        },
+        {
+          "op": "bind",
+          "path": "view.spectator",
+          "as": "vs"
+        },
+        {
+          "op": "restart",
+          "as": "restored"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${vh}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${vn}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-league",
+          "equals": "${vl}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${vs}"
+        }
+      ]
+    },
+    {
+      "name": "Kalain 745 / owner text correction; R1 tensions; R2:p58:e9 > target-query caches are read-only and expire after leadership and control changes",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "kalain-fixtures#setup",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "lead:${subject}:${fleet}"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "before"
+        },
+        {
+          "op": "for",
+          "over": {
+            "attacker": [
+              "${fleet}",
+              "${enemy}"
+            ],
+            "special": [
+              false,
+              true
+            ]
+          },
+          "steps": [
+            {
+              "op": "invoke",
+              "method": "calculateOutsideAttackTargets",
+              "args": [
+                {
+                  "$ref": "state.instances.${attacker}"
+                },
+                "${special}"
+              ],
+              "as": "live"
+            },
+            {
+              "op": "invoke",
+              "method": "outsideAttackTargets",
+              "args": [
+                {
+                  "$ref": "state.instances.${attacker}"
+                },
+                "${special}"
+              ],
+              "as": "cached"
+            },
+            {
+              "op": "bind",
+              "path": "$live.$map:id",
+              "as": "liveIds"
+            },
+            {
+              "op": "expect",
+              "path": "$cached.$map:id",
+              "equals": "${liveIds}"
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "after"
+        },
+        {
+          "op": "expect",
+          "path": "$after",
+          "equals": "${before}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "before"
+        },
+        {
+          "op": "for",
+          "over": {
+            "attacker": [
+              "${fleet}",
+              "${enemy}"
+            ],
+            "special": [
+              false,
+              true
+            ]
+          },
+          "steps": [
+            {
+              "op": "invoke",
+              "method": "calculateOutsideAttackTargets",
+              "args": [
+                {
+                  "$ref": "state.instances.${attacker}"
+                },
+                "${special}"
+              ],
+              "as": "live"
+            },
+            {
+              "op": "invoke",
+              "method": "outsideAttackTargets",
+              "args": [
+                {
+                  "$ref": "state.instances.${attacker}"
+                },
+                "${special}"
+              ],
+              "as": "cached"
+            },
+            {
+              "op": "bind",
+              "path": "$live.$map:id",
+              "as": "liveIds"
+            },
+            {
+              "op": "expect",
+              "path": "$cached.$map:id",
+              "equals": "${liveIds}"
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "after"
+        },
+        {
+          "op": "expect",
+          "path": "$after",
+          "equals": "${before}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "before"
+        },
+        {
+          "op": "for",
+          "over": {
+            "attacker": [
+              "${fleet}",
+              "${enemy}"
+            ],
+            "special": [
+              false,
+              true
+            ]
+          },
+          "steps": [
+            {
+              "op": "invoke",
+              "method": "calculateOutsideAttackTargets",
+              "args": [
+                {
+                  "$ref": "state.instances.${attacker}"
+                },
+                "${special}"
+              ],
+              "as": "live"
+            },
+            {
+              "op": "invoke",
+              "method": "outsideAttackTargets",
+              "args": [
+                {
+                  "$ref": "state.instances.${attacker}"
+                },
+                "${special}"
+              ],
+              "as": "cached"
+            },
+            {
+              "op": "bind",
+              "path": "$live.$map:id",
+              "as": "liveIds"
+            },
+            {
+              "op": "expect",
+              "path": "$cached.$map:id",
+              "equals": "${liveIds}"
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "after"
+        },
+        {
+          "op": "expect",
+          "path": "$after",
+          "equals": "${before}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.neutralized",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "before"
+        },
+        {
+          "op": "for",
+          "over": {
+            "attacker": [
+              "${fleet}",
+              "${enemy}"
+            ],
+            "special": [
+              false,
+              true
+            ]
+          },
+          "steps": [
+            {
+              "op": "invoke",
+              "method": "calculateOutsideAttackTargets",
+              "args": [
+                {
+                  "$ref": "state.instances.${attacker}"
+                },
+                "${special}"
+              ],
+              "as": "live"
+            },
+            {
+              "op": "invoke",
+              "method": "outsideAttackTargets",
+              "args": [
+                {
+                  "$ref": "state.instances.${attacker}"
+                },
+                "${special}"
+              ],
+              "as": "cached"
+            },
+            {
+              "op": "bind",
+              "path": "$live.$map:id",
+              "as": "liveIds"
+            },
+            {
+              "op": "expect",
+              "path": "$cached.$map:id",
+              "equals": "${liveIds}"
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "after"
+        },
+        {
+          "op": "expect",
+          "path": "$after",
+          "equals": "${before}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.neutralized",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${enemy}.controllerSeat",
+          "value": "seat-human"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "before"
+        },
+        {
+          "op": "for",
+          "over": {
+            "attacker": [
+              "${fleet}",
+              "${enemy}"
+            ],
+            "special": [
+              false,
+              true
+            ]
+          },
+          "steps": [
+            {
+              "op": "invoke",
+              "method": "calculateOutsideAttackTargets",
+              "args": [
+                {
+                  "$ref": "state.instances.${attacker}"
+                },
+                "${special}"
+              ],
+              "as": "live"
+            },
+            {
+              "op": "invoke",
+              "method": "outsideAttackTargets",
+              "args": [
+                {
+                  "$ref": "state.instances.${attacker}"
+                },
+                "${special}"
+              ],
+              "as": "cached"
+            },
+            {
+              "op": "bind",
+              "path": "$live.$map:id",
+              "as": "liveIds"
+            },
+            {
+              "op": "expect",
+              "path": "$cached.$map:id",
+              "equals": "${liveIds}"
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "after"
+        },
+        {
+          "op": "expect",
+          "path": "$after",
+          "equals": "${before}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${enemy}.controllerSeat",
+          "value": "seat-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.leaderOf",
+          "value": null
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "before"
+        },
+        {
+          "op": "for",
+          "over": {
+            "attacker": [
+              "${fleet}",
+              "${enemy}"
+            ],
+            "special": [
+              false,
+              true
+            ]
+          },
+          "steps": [
+            {
+              "op": "invoke",
+              "method": "calculateOutsideAttackTargets",
+              "args": [
+                {
+                  "$ref": "state.instances.${attacker}"
+                },
+                "${special}"
+              ],
+              "as": "live"
+            },
+            {
+              "op": "invoke",
+              "method": "outsideAttackTargets",
+              "args": [
+                {
+                  "$ref": "state.instances.${attacker}"
+                },
+                "${special}"
+              ],
+              "as": "cached"
+            },
+            {
+              "op": "bind",
+              "path": "$live.$map:id",
+              "as": "liveIds"
+            },
+            {
+              "op": "expect",
+              "path": "$cached.$map:id",
+              "equals": "${liveIds}"
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "after"
+        },
+        {
+          "op": "expect",
+          "path": "$after",
+          "equals": "${before}"
+        }
+      ]
+    },
+    {
+      "name": "Kalain 745 / owner text correction; R1 tensions; R2:p58:e9 > permits reciprocal Human fleet attacks",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "kalain-fixtures#setup",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "lead:${subject}:${fleet}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "attack:${enemy}:${fleet}:outside"
+        },
+        {
+          "op": "expect",
+          "path": "state.tensions.Human->Minbari",
+          "equals": 4
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${fleet}.normalDamage",
+          "equals": 2
+        }
+      ]
+    },
+    {
+      "name": "Kalain 745 / owner text correction; R1 tensions; R2:p58:e9 > cannot lead Homeworld Fleet",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "kalain-fixtures#setup",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "patchCard",
+          "id": "kalain-test-fleet",
+          "set": {
+            "name": "Homeworld Fleet"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "lead:${subject}:${fleet}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Kalain 745 / owner text correction; R1 tensions; R2:p58:e9 > cannot lead Picket Fleet",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "kalain-fixtures#setup",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "patchCard",
+          "id": "kalain-test-fleet",
+          "set": {
+            "name": "Picket Fleet"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "lead:${subject}:${fleet}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Kalain 745 / owner text correction; R1 tensions; R2:p58:e9 > cannot lead Colonial Fleet",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "kalain-fixtures#setup",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "patchCard",
+          "id": "kalain-test-fleet",
+          "set": {
+            "name": "Colonial Fleet"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "lead:${subject}:${fleet}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Kalain 745 / owner text correction; R1 tensions; R2:p58:e9 > does not grant attacks against another race",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "kalain-fixtures#setup",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "lead:${subject}:${fleet}"
+        },
+        {
+          "op": "patchCard",
+          "id": "kalain-enemy-fleet",
+          "set": {
+            "printedRace": "Narn"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "attack:${fleet}:${enemy}:outside",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${fleet}.rotated",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Kalain 745 / owner text correction; R1 tensions; R2:p58:e9 > does not permit an attack against a controlled Human fleet",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "kalain-fixtures#setup",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "lead:${subject}:${fleet}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${enemy}.controllerSeat",
+          "value": "seat-human"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "attack:${fleet}:${enemy}:outside",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${fleet}.rotated",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Kalain 745 / owner text correction; R1 tensions; R2:p58:e9 > discards Kalain after actual return damage neutralizes his fleet, even with Life Pods",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "kalain-fixtures#setup",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "lead:${subject}:${fleet}"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[behaviorRefsByRuleset.published-original-v1=enhancement.life-pods].id",
+          "as": "pods"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${pods}",
+          "zone": "support",
+          "set": {
+            "attachedTo": "${fleet}"
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "kalain-enemy-fleet",
+          "set": {
+            "printedAbilities": {
+              "military": 30
+            }
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "attack:${fleet}:${enemy}:outside"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${fleet}.neutralized",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "discard"
+        }
+      ]
+    },
+    {
+      "name": "Kalain 745 / owner text correction; R1 tensions; R2:p58:e9 > loses reciprocal permission when the led fleet leaves play",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "kalain-fixtures#setup",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "lead:${subject}:${fleet}"
+        },
+        {
+          "op": "invoke",
+          "method": "removeInstance",
+          "args": [
+            {
+              "$ref": "state.instances.${fleet}"
+            },
+            "removed"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "attack:${enemy}:${fleet}:outside",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.tensions.Human->Minbari",
+          "equals": 3
+        }
+      ]
+    },
+    {
+      "name": "Kalain 745 / owner text correction; R1 tensions; R2:p58:e9 > retains the fleet permission when Kalain alone is neutralized",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "kalain-fixtures#setup",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "lead:${subject}:${fleet}"
+        },
+        {
+          "op": "invoke",
+          "method": "markNeutralized",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.neutralized",
+          "equals": true
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "attack:${fleet}:${enemy}:outside"
+        }
+      ]
+    },
+    {
+      "name": "Kalain 745 / owner text correction; R1 tensions; R2:p58:e9 > loses permission when blanked",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "kalain-fixtures#setup",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "lead:${subject}:${fleet}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": true
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "attack:${fleet}:${enemy}:outside",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Kalain 745 / owner text correction; R1 tensions; R2:p58:e9 > loses permission when removed",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "kalain-fixtures#setup",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "lead:${subject}:${fleet}"
+        },
+        {
+          "op": "invoke",
+          "method": "removeInstance",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "removed"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "attack:${fleet}:${enemy}:outside",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Kalain 745 / owner text correction; R1 tensions; R2:p58:e9 > loses permission when lead-canceled",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "kalain-fixtures#setup",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "lead:${subject}:${fleet}"
+        },
+        {
+          "op": "set",
+          "path": "state.sourceActions[sourceId=${subject}&key=lead].canceled",
+          "value": true
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "attack:${fleet}:${enemy}:outside",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Kalain 745 / owner text correction; R1 tensions; R2:p58:e9 > discards Kalain upon led-fleet neutralization, already neutralized=false",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "kalain-fixtures#setup",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "lead:${subject}:${fleet}"
+        },
+        {
+          "op": "invoke",
+          "method": "markNeutralized",
+          "args": [
+            {
+              "$ref": "state.instances.${fleet}"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "discard"
+        }
+      ]
+    },
+    {
+      "name": "Kalain 745 / owner text correction; R1 tensions; R2:p58:e9 > discards Kalain upon led-fleet neutralization, already neutralized=true",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "kalain-fixtures#setup",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "lead:${subject}:${fleet}"
+        },
+        {
+          "op": "invoke",
+          "method": "markNeutralized",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "markNeutralized",
+          "args": [
+            {
+              "$ref": "state.instances.${fleet}"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "discard"
+        }
+      ]
+    },
+    {
+      "name": "Kalain 745 / owner text correction; R1 tensions; R2:p58:e9 > does not apply blanked discard text",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "kalain-fixtures#setup",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "lead:${subject}:${fleet}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "markNeutralized",
+          "args": [
+            {
+              "$ref": "state.instances.${fleet}"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        }
+      ]
+    },
+    {
+      "name": "Kalain 745 / owner text correction; R1 tensions; R2:p58:e9 > preserves corrected effective text without altering raw imported text",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "kalain-fixtures#setup",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "catalog.owner:745.printedText",
+          "contains": "fleet in ,"
+        },
+        {
+          "op": "expect",
+          "path": "catalog.owner:745.effectiveTextByRuleset.published-original-v1",
+          "contains": "fleet in return, and Human-Minbari"
+        },
+        {
+          "op": "expect",
+          "path": "catalog.owner:745.provenance",
+          "some": {
+            "id": "owner-kalain-text-2026-10-31"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Kalain 745 / owner text correction; R1 tensions; R2:p58:e9 > replays from a leadership snapshot and respects tension limits",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "kalain-fixtures#setup",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "lead:${subject}:${fleet}"
+        },
+        {
+          "op": "set",
+          "path": "state.tensions.Human->Minbari",
+          "value": 5
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "vh"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-narn",
+          "as": "vn"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-league",
+          "as": "vl"
+        },
+        {
+          "op": "bind",
+          "path": "view.spectator",
+          "as": "vs"
+        },
+        {
+          "op": "restart",
+          "as": "restored"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${vh}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${vn}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-league",
+          "equals": "${vl}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${vs}"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "attack:${fleet}:${enemy}:outside"
+        },
+        {
+          "op": "use",
+          "engine": "restored"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "attack:${fleet}:${enemy}:outside"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "rh"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${rh}"
+        },
+        {
+          "op": "expect",
+          "path": "state.tensions.Human->Minbari",
+          "equals": 5
+        }
+      ]
+    }
+  ],
+  "outOfScope": []
+}

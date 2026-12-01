@@ -1,0 +1,2479 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/phase4-mark-offers.test.ts",
+  "tests": [
+    {
+      "name": "mark and unrest events > owner:230 native complete card",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "mark-offer-fixtures#markSetup",
+          "args": [
+            "owner:230"
+          ]
+        },
+        {
+          "op": "base",
+          "fixture": "mark-offer-fixtures#markSetup",
+          "args": [
+            "owner:230"
+          ],
+          "as": "probe"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.marks",
+          "value": {}
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.marks.destiny",
+          "value": 2
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.marks.doom",
+          "value": 4
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${host}"
+            },
+            "doom"
+          ],
+          "as": "before"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${host}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "1"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "options": [
+            "${host}#1",
+            "${host}#2"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${host}"
+            },
+            "doom"
+          ],
+          "as": "after"
+        },
+        {
+          "op": "expect",
+          "path": "$after",
+          "equals": {
+            "$add": [
+              "${before}",
+              -2
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${host}.marks.destiny",
+          "equals": 1
+        }
+      ]
+    },
+    {
+      "name": "mark and unrest events > owner:876 native complete card",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "mark-offer-fixtures#markSetup",
+          "args": [
+            "owner:876"
+          ]
+        },
+        {
+          "op": "base",
+          "fixture": "mark-offer-fixtures#markSetup",
+          "args": [
+            "owner:876"
+          ],
+          "as": "probe"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.marks",
+          "value": {}
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].unrest",
+          "value": 4
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].unrest",
+          "value": 5
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "influence"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "equals": 29
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "equals": 7
+        }
+      ]
+    },
+    {
+      "name": "mark and unrest events > owner:1388 native complete card",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "mark-offer-fixtures#markSetup",
+          "args": [
+            "owner:1388"
+          ]
+        },
+        {
+          "op": "base",
+          "fixture": "mark-offer-fixtures#markSetup",
+          "args": [
+            "owner:1388"
+          ],
+          "as": "probe"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.marks",
+          "value": {}
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.marks.shadow",
+          "value": 3
+        },
+        {
+          "op": "set",
+          "path": "state.shadowInfluence",
+          "value": 14
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-narn].unrest",
+          "equals": 2
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].unrest",
+          "equals": 1
+        }
+      ]
+    },
+    {
+      "name": "mark and unrest events > owner:1681 native complete card",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "mark-offer-fixtures#markSetup",
+          "args": [
+            "owner:1681"
+          ]
+        },
+        {
+          "op": "base",
+          "fixture": "mark-offer-fixtures#markSetup",
+          "args": [
+            "owner:1681"
+          ],
+          "as": "probe"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.marks",
+          "value": {}
+        },
+        {
+          "op": "bind",
+          "as": "amb",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "decline"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "accept"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${amb}.marks.shadow",
+          "equals": 1,
+          "default": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${host}.rotated",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.shadowInfluence",
+          "equals": 1
+        }
+      ]
+    },
+    {
+      "name": "mark and unrest events > owner:1686 native complete card",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "mark-offer-fixtures#markSetup",
+          "args": [
+            "owner:1686"
+          ]
+        },
+        {
+          "op": "base",
+          "fixture": "mark-offer-fixtures#markSetup",
+          "args": [
+            "owner:1686"
+          ],
+          "as": "probe"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.marks",
+          "value": {}
+        },
+        {
+          "op": "bind",
+          "as": "amb",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "decline"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "accept"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${amb}.marks.vorlon",
+          "equals": 1,
+          "default": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${host}.rotated",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.vorlonInfluence",
+          "equals": 1
+        }
+      ]
+    },
+    {
+      "name": "mark and unrest events > owner:1681 all players can decline",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "mark-offer-fixtures#markSetup",
+          "args": [
+            "owner:1681"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "decline"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "decline"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${host}.rotated",
+          "equals": false
+        },
+        {
+          "op": "bind",
+          "path": "state.vorlonInfluence",
+          "as": "vorlon"
+        },
+        {
+          "op": "expect",
+          "path": "state.shadowInfluence",
+          "equals": {
+            "$add": [
+              0,
+              {
+                "$mul": [
+                  "${vorlon}",
+                  -1
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "discard"
+        }
+      ]
+    },
+    {
+      "name": "mark and unrest events > owner:1681 every willing actual ambassador rotates",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "mark-offer-fixtures#markSetup",
+          "args": [
+            "owner:1681"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "amb",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "accept"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "accept"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${host}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${amb}.rotated",
+          "equals": true
+        },
+        {
+          "op": "bind",
+          "path": "state.vorlonInfluence",
+          "as": "vorlon"
+        },
+        {
+          "op": "expect",
+          "path": "state.shadowInfluence",
+          "equals": {
+            "$add": [
+              2,
+              {
+                "$mul": [
+                  "${vorlon}",
+                  -1
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "mark and unrest events > owner:1681 serialized foreign choices preserve the event actor",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "mark-offer-fixtures#markSetup",
+          "args": [
+            "owner:1681"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "decline"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.chooserSeat",
+          "equals": "seat-narn"
+        },
+        {
+          "op": "save",
+          "name": "snap"
+        },
+        {
+          "op": "restore",
+          "name": "snap"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "accept"
+        },
+        {
+          "op": "expect",
+          "path": "state.eventPlays[-1].playerSeat",
+          "equals": "seat-human"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "discard"
+        }
+      ]
+    },
+    {
+      "name": "mark and unrest events > owner:1681 rejects another player's decision",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "mark-offer-fixtures#markSetup",
+          "args": [
+            "owner:1681"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "bind",
+          "as": "dec",
+          "path": "state.pending.decisionId"
+        },
+        {
+          "op": "command",
+          "actor": "seat-narn",
+          "kind": "submitChoice",
+          "args": {
+            "decisionId": "${dec}",
+            "optionIds": [
+              "accept"
+            ]
+          },
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${host}.rotated",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "mark and unrest events > owner:1681 reversal restores marks, rotations and force influence",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "mark-offer-fixtures#markSetup",
+          "args": [
+            "owner:1681"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "accept"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "accept"
+        },
+        {
+          "op": "bind",
+          "as": "play",
+          "path": "state.eventPlays[-1].id"
+        },
+        {
+          "op": "invoke",
+          "method": "reverseEventPlay",
+          "args": [
+            "seat-narn",
+            "${play}"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${host}.rotated",
+          "equals": false
+        },
+        {
+          "op": "bind",
+          "path": "state.vorlonInfluence",
+          "as": "vorlon"
+        },
+        {
+          "op": "expect",
+          "path": "state.shadowInfluence",
+          "equals": {
+            "$add": [
+              0,
+              {
+                "$mul": [
+                  "${vorlon}",
+                  -1
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${host}.marks.shadow",
+          "equals": 0,
+          "default": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${host}.marks.vorlon",
+          "equals": 0,
+          "default": 0
+        }
+      ]
+    },
+    {
+      "name": "mark and unrest events > owner:1686 all players can decline",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "mark-offer-fixtures#markSetup",
+          "args": [
+            "owner:1686"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "decline"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "decline"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${host}.rotated",
+          "equals": false
+        },
+        {
+          "op": "bind",
+          "path": "state.vorlonInfluence",
+          "as": "vorlon"
+        },
+        {
+          "op": "expect",
+          "path": "state.shadowInfluence",
+          "equals": {
+            "$add": [
+              0,
+              {
+                "$mul": [
+                  "${vorlon}",
+                  -1
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "discard"
+        }
+      ]
+    },
+    {
+      "name": "mark and unrest events > owner:1686 every willing actual ambassador rotates",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "mark-offer-fixtures#markSetup",
+          "args": [
+            "owner:1686"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "amb",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "accept"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "accept"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${host}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${amb}.rotated",
+          "equals": true
+        },
+        {
+          "op": "bind",
+          "path": "state.vorlonInfluence",
+          "as": "vorlon"
+        },
+        {
+          "op": "expect",
+          "path": "state.shadowInfluence",
+          "equals": {
+            "$add": [
+              2,
+              {
+                "$mul": [
+                  "${vorlon}",
+                  -1
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "mark and unrest events > owner:1686 serialized foreign choices preserve the event actor",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "mark-offer-fixtures#markSetup",
+          "args": [
+            "owner:1686"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "decline"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.chooserSeat",
+          "equals": "seat-narn"
+        },
+        {
+          "op": "save",
+          "name": "snap"
+        },
+        {
+          "op": "restore",
+          "name": "snap"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "accept"
+        },
+        {
+          "op": "expect",
+          "path": "state.eventPlays[-1].playerSeat",
+          "equals": "seat-human"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "discard"
+        }
+      ]
+    },
+    {
+      "name": "mark and unrest events > owner:1686 rejects another player's decision",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "mark-offer-fixtures#markSetup",
+          "args": [
+            "owner:1686"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "bind",
+          "as": "dec",
+          "path": "state.pending.decisionId"
+        },
+        {
+          "op": "command",
+          "actor": "seat-narn",
+          "kind": "submitChoice",
+          "args": {
+            "decisionId": "${dec}",
+            "optionIds": [
+              "accept"
+            ]
+          },
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${host}.rotated",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "mark and unrest events > owner:1686 reversal restores marks, rotations and force influence",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "mark-offer-fixtures#markSetup",
+          "args": [
+            "owner:1686"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "accept"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "accept"
+        },
+        {
+          "op": "bind",
+          "as": "play",
+          "path": "state.eventPlays[-1].id"
+        },
+        {
+          "op": "invoke",
+          "method": "reverseEventPlay",
+          "args": [
+            "seat-narn",
+            "${play}"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${host}.rotated",
+          "equals": false
+        },
+        {
+          "op": "bind",
+          "path": "state.vorlonInfluence",
+          "as": "vorlon"
+        },
+        {
+          "op": "expect",
+          "path": "state.shadowInfluence",
+          "equals": {
+            "$add": [
+              0,
+              {
+                "$mul": [
+                  "${vorlon}",
+                  -1
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${host}.marks.shadow",
+          "equals": 0,
+          "default": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${host}.marks.vorlon",
+          "equals": 0,
+          "default": 0
+        }
+      ]
+    },
+    {
+      "name": "mark and unrest events > ready species assistants are not faction ambassadors (R2:p138:e8/e13)",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "mark-offer-fixtures#markSetup",
+          "args": [
+            "owner:1681"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "as": "assistant"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "accept"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "decline"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${assistant}.rotated",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${assistant}.marks.shadow",
+          "equals": 0,
+          "default": 0
+        }
+      ]
+    },
+    {
+      "name": "mark and unrest events > rotated and neutralized ambassadors cannot accept",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "mark-offer-fixtures#markSetup",
+          "args": [
+            "owner:1686"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "amb",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.rotated",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${amb}.neutralized",
+          "value": true
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.vorlonInfluence",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "mark and unrest events > accepted ambassador entry is rechecked before effects",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "mark-offer-fixtures#markSetup",
+          "args": [
+            "owner:1681"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "accept"
+        },
+        {
+          "op": "bind",
+          "as": "gen",
+          "path": "state.instances.${host}.entryGeneration"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.entryGeneration",
+          "value": {
+            "$add": [
+              "${gen}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "decline",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.shadowInfluence",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "mark and unrest events > opposing marks prevent the grant and do not reward a nonexistent mark",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "mark-offer-fixtures#markSetup",
+          "args": [
+            "owner:1686"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.marks.shadow",
+          "value": 1
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "accept"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "decline"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${host}.marks.vorlon",
+          "equals": 0,
+          "default": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.vorlonInfluence",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "mark and unrest events > Mass Rioting chooses one loss type for everyone (R2:p70:e4)",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "mark-offer-fixtures#markSetup",
+          "args": [
+            "owner:876"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].unrest",
+          "value": 4
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].unrest",
+          "value": 5
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "power"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].powerBonus",
+          "equals": -1
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-narn].powerBonus",
+          "equals": -3
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "equals": 30
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "equals": 10
+        },
+        {
+          "op": "bind",
+          "as": "play",
+          "path": "state.eventPlays[-1].id"
+        },
+        {
+          "op": "invoke",
+          "method": "reverseEventPlay",
+          "args": [
+            "seat-narn",
+            "${play}"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-narn].powerBonus",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 7
+        }
+      ]
+    },
+    {
+      "name": "mark and unrest events > Mass Rioting leaves unrest 0 untouched",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "mark-offer-fixtures#markSetup",
+          "args": [
+            "owner:876"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].unrest",
+          "value": 0
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "influence"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "equals": 10
+        }
+      ]
+    },
+    {
+      "name": "mark and unrest events > Mass Rioting leaves unrest 1 untouched",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "mark-offer-fixtures#markSetup",
+          "args": [
+            "owner:876"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].unrest",
+          "value": 1
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "influence"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "equals": 10
+        }
+      ]
+    },
+    {
+      "name": "mark and unrest events > Mass Rioting leaves unrest 2 untouched",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "mark-offer-fixtures#markSetup",
+          "args": [
+            "owner:876"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].unrest",
+          "value": 2
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "influence"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "equals": 10
+        }
+      ]
+    },
+    {
+      "name": "mark and unrest events > Mass Rioting leaves unrest 3 untouched",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "mark-offer-fixtures#markSetup",
+          "args": [
+            "owner:876"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].unrest",
+          "value": 3
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "influence"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "equals": 10
+        }
+      ]
+    },
+    {
+      "name": "mark and unrest events > Mass Rioting is unaffordable and cannot partially apply",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "mark-offer-fixtures#markSetup",
+          "args": [
+            "owner:876"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 24
+        },
+        {
+          "op": "bind",
+          "as": "plays",
+          "path": "state.eventPlays.length"
+        },
+        {
+          "op": "invoke",
+          "method": "eventPlayLegal",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${subject}"
+            }
+          ],
+          "as": "legal"
+        },
+        {
+          "op": "expect",
+          "path": "$legal",
+          "equals": false
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 24
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].powerBonus",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-narn].powerBonus",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.eventPlays.length",
+          "equals": "${plays}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "equals": 10
+        }
+      ]
+    },
+    {
+      "name": "mark and unrest events > Spread Unrest rounds Shadow 4 to 0",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "mark-offer-fixtures#markSetup",
+          "args": [
+            "owner:1388"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.marks.shadow",
+          "value": 3
+        },
+        {
+          "op": "set",
+          "path": "state.shadowInfluence",
+          "value": 4
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-narn].unrest",
+          "equals": 1
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].unrest",
+          "equals": 1
+        }
+      ]
+    },
+    {
+      "name": "mark and unrest events > Spread Unrest rounds Shadow 5 to 1",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "mark-offer-fixtures#markSetup",
+          "args": [
+            "owner:1388"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.marks.shadow",
+          "value": 3
+        },
+        {
+          "op": "set",
+          "path": "state.shadowInfluence",
+          "value": 5
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-narn].unrest",
+          "equals": 2
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].unrest",
+          "equals": 1
+        }
+      ]
+    },
+    {
+      "name": "mark and unrest events > Spread Unrest rounds Shadow 14 to 1",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "mark-offer-fixtures#markSetup",
+          "args": [
+            "owner:1388"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.marks.shadow",
+          "value": 3
+        },
+        {
+          "op": "set",
+          "path": "state.shadowInfluence",
+          "value": 14
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-narn].unrest",
+          "equals": 2
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].unrest",
+          "equals": 1
+        }
+      ]
+    },
+    {
+      "name": "mark and unrest events > Spread Unrest rounds Shadow 15 to 2",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "mark-offer-fixtures#markSetup",
+          "args": [
+            "owner:1388"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.marks.shadow",
+          "value": 3
+        },
+        {
+          "op": "set",
+          "path": "state.shadowInfluence",
+          "value": 15
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-narn].unrest",
+          "equals": 3
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].unrest",
+          "equals": 1
+        }
+      ]
+    },
+    {
+      "name": "mark and unrest events > Spread Unrest rounds Shadow 24 to 2",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "mark-offer-fixtures#markSetup",
+          "args": [
+            "owner:1388"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.marks.shadow",
+          "value": 3
+        },
+        {
+          "op": "set",
+          "path": "state.shadowInfluence",
+          "value": 24
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-narn].unrest",
+          "equals": 3
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].unrest",
+          "equals": 1
+        }
+      ]
+    },
+    {
+      "name": "mark and unrest events > Spread Unrest rounds Shadow 25 to 3",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "mark-offer-fixtures#markSetup",
+          "args": [
+            "owner:1388"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.marks.shadow",
+          "value": 3
+        },
+        {
+          "op": "set",
+          "path": "state.shadowInfluence",
+          "value": 25
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-narn].unrest",
+          "equals": 4
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].unrest",
+          "equals": 1
+        }
+      ]
+    },
+    {
+      "name": "mark and unrest events > Spread Unrest ignores neutralization when counting an opposing mark",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "mark-offer-fixtures#markSetup",
+          "args": [
+            "owner:1388"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.marks.shadow",
+          "value": 3
+        },
+        {
+          "op": "bind",
+          "as": "amb",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${amb}.marks.vorlon",
+          "value": 1
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${amb}.neutralized",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.shadowInfluence",
+          "value": 30
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-narn].unrest",
+          "equals": 1
+        }
+      ]
+    },
+    {
+      "name": "mark and unrest events > Spread Unrest refuses two required marks",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "mark-offer-fixtures#markSetup",
+          "args": [
+            "owner:1388"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.marks.shadow",
+          "value": 2
+        },
+        {
+          "op": "invoke",
+          "method": "eventPlayLegal",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${subject}"
+            }
+          ],
+          "as": "legal"
+        },
+        {
+          "op": "expect",
+          "path": "$legal",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "mark and unrest events > Spread Unrest reverses its actual clamped increase",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "mark-offer-fixtures#markSetup",
+          "args": [
+            "owner:1388"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.marks.shadow",
+          "value": 3
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].unrest",
+          "value": 4
+        },
+        {
+          "op": "set",
+          "path": "state.shadowInfluence",
+          "value": 30
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-narn].unrest",
+          "equals": 5
+        },
+        {
+          "op": "bind",
+          "as": "play",
+          "path": "state.eventPlays[-1].id"
+        },
+        {
+          "op": "invoke",
+          "method": "reverseEventPlay",
+          "args": [
+            "seat-narn",
+            "${play}"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-narn].unrest",
+          "equals": 4
+        }
+      ]
+    },
+    {
+      "name": "mark and unrest events > Cheat Fate allows zero and does not manufacture a Doom purge",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "mark-offer-fixtures#markSetup",
+          "args": [
+            "owner:230"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.marks",
+          "value": {
+            "destiny": 3,
+            "doom": 5
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "none"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "options": []
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${host}.marks",
+          "equals": {
+            "destiny": 3,
+            "doom": 5
+          }
+        }
+      ]
+    },
+    {
+      "name": "mark and unrest events > Cheat Fate allocates Doom across controlled characters",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "mark-offer-fixtures#markSetup",
+          "args": [
+            "owner:230"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "as": "other"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.marks",
+          "value": {
+            "destiny": 2,
+            "doom": 2
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${other}.marks",
+          "value": {
+            "doom": 3
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${host}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "2"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "options": [
+            "${host}#1",
+            "${other}#1",
+            "${other}#2"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${host}.marks",
+          "equals": {
+            "destiny": 0,
+            "doom": 1
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${other}.marks.doom",
+          "equals": 1
+        }
+      ]
+    },
+    {
+      "name": "mark and unrest events > Cheat Fate rejects too many purges without paying Destiny",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "mark-offer-fixtures#markSetup",
+          "args": [
+            "owner:230"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.marks",
+          "value": {
+            "destiny": 2,
+            "doom": 4
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${host}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "1"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "options": [
+            "${host}#1",
+            "${host}#2",
+            "${host}#3"
+          ],
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${host}.marks.destiny",
+          "equals": 2
+        }
+      ]
+    },
+    {
+      "name": "mark and unrest events > Cheat Fate exposes no foreign Destiny or Doom tokens",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "mark-offer-fixtures#markSetup",
+          "args": [
+            "owner:230"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "amb",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.marks",
+          "value": {
+            "destiny": 1,
+            "doom": 1
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${amb}.marks",
+          "value": {
+            "destiny": 4,
+            "doom": 4
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options",
+          "none": {
+            "id": "${amb}"
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${host}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "1"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options[*id^=${amb}]",
+          "length": 0
+        }
+      ]
+    },
+    {
+      "name": "mark and unrest events > Cheat Fate rechecks mark counts and entry after snapshot",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "mark-offer-fixtures#markSetup",
+          "args": [
+            "owner:230"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.marks",
+          "value": {
+            "destiny": 1,
+            "doom": 2
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${host}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "1"
+        },
+        {
+          "op": "save",
+          "name": "snap"
+        },
+        {
+          "op": "restore",
+          "name": "snap"
+        },
+        {
+          "op": "bind",
+          "as": "gen",
+          "path": "state.instances.${host}.entryGeneration"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.entryGeneration",
+          "value": {
+            "$add": [
+              "${gen}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "options": [
+            "${host}#1"
+          ],
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${host}.marks.destiny",
+          "equals": 1
+        }
+      ]
+    },
+    {
+      "name": "mark and unrest events > Cheat Fate reverses precisely its purges",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "mark-offer-fixtures#markSetup",
+          "args": [
+            "owner:230"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.marks",
+          "value": {
+            "destiny": 2,
+            "doom": 3
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${host}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "1"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "options": [
+            "${host}#1"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "play",
+          "path": "state.eventPlays[-1].id"
+        },
+        {
+          "op": "invoke",
+          "method": "reverseEventPlay",
+          "args": [
+            "seat-narn",
+            "${play}"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${host}.marks",
+          "equals": {
+            "destiny": 2,
+            "doom": 3
+          }
+        }
+      ]
+    },
+    {
+      "name": "mark and unrest events > Cheat Fate reverses printed purges as printed marks",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "mark-offer-fixtures#markSetup",
+          "args": [
+            "owner:230"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "hostDef",
+          "path": "state.instances.${host}.definitionId"
+        },
+        {
+          "op": "patchCard",
+          "id": "${hostDef}",
+          "set": {
+            "printedMarks": {
+              "destiny": 2,
+              "doom": 2
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.marks",
+          "value": {}
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${host}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "1"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "options": [
+            "${host}#1"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${host}.purgedPrintedMarks",
+          "equals": {
+            "destiny": 1,
+            "doom": 1
+          }
+        },
+        {
+          "op": "bind",
+          "as": "play",
+          "path": "state.eventPlays[-1].id"
+        },
+        {
+          "op": "invoke",
+          "method": "reverseEventPlay",
+          "args": [
+            "seat-narn",
+            "${play}"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${host}.marks.destiny",
+          "equals": 0,
+          "default": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${host}.marks.doom",
+          "equals": 0,
+          "default": 0
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${host}"
+            },
+            "destiny"
+          ],
+          "as": "td"
+        },
+        {
+          "op": "expect",
+          "path": "$td",
+          "equals": 2
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${host}"
+            },
+            "doom"
+          ],
+          "as": "tdoom"
+        },
+        {
+          "op": "expect",
+          "path": "$tdoom",
+          "equals": 2
+        }
+      ]
+    },
+    {
+      "name": "mark and unrest events > Cheat Fate restores no marks to a departed and returned entry",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "mark-offer-fixtures#markSetup",
+          "args": [
+            "owner:230"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.marks",
+          "value": {
+            "destiny": 1,
+            "doom": 1
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${host}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "1"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "options": [
+            "${host}#1"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "removeInstance",
+          "args": [
+            {
+              "$ref": "state.instances.${host}"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "enterPlay",
+          "args": [
+            {
+              "$ref": "state.instances.${host}"
+            },
+            "innerCircle",
+            "seat-human",
+            "returnToPlay"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "play",
+          "path": "state.eventPlays[-1].id"
+        },
+        {
+          "op": "invoke",
+          "method": "reverseEventPlay",
+          "args": [
+            "seat-narn",
+            "${play}"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${host}.marks.destiny",
+          "equals": 0,
+          "default": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${host}.marks.doom",
+          "equals": 0,
+          "default": 0
+        }
+      ]
+    },
+    {
+      "name": "mark and unrest events > Ulkesh Kosh makes a real Vorlon grant irreversible (R2:p82:e6)",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "mark-offer-fixtures#markSetup",
+          "args": [
+            "owner:1686"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:1573",
+          "zone": "support",
+          "as": "ulkesh"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "accept"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "decline"
+        },
+        {
+          "op": "bind",
+          "as": "record",
+          "path": "state.eventPlays[-1]"
+        },
+        {
+          "op": "invoke",
+          "method": "eventIrreversibleReason",
+          "args": [
+            "${record}"
+          ],
+          "as": "reason"
+        },
+        {
+          "op": "expect",
+          "path": "$reason",
+          "contains": "cannot be purged"
+        },
+        {
+          "op": "invoke",
+          "method": "reverseEventPlay",
+          "args": [
+            "seat-narn",
+            "${record.id}"
+          ],
+          "throws": true
+        }
+      ]
+    },
+    {
+      "name": "mark and unrest events > a wholly declined offer is still reversible under Ulkesh",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "mark-offer-fixtures#markSetup",
+          "args": [
+            "owner:1686"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:1573",
+          "zone": "support",
+          "as": "ulkesh"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "decline"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "decline"
+        },
+        {
+          "op": "bind",
+          "as": "record",
+          "path": "state.eventPlays[-1]"
+        },
+        {
+          "op": "invoke",
+          "method": "eventIrreversibleReason",
+          "args": [
+            "${record}"
+          ],
+          "as": "reason"
+        },
+        {
+          "op": "expect",
+          "path": "$reason",
+          "absent": true
+        }
+      ]
+    },
+    {
+      "name": "mark and unrest events > native Not Meant to Be restores an ambassador offer through response choices",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "mark-offer-fixtures#markSetup",
+          "args": [
+            "owner:1681"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "accept"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "decline"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "published.not-meant-to-be",
+          "zone": "hand",
+          "as": "reversal"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${reversal}"
+        },
+        {
+          "op": "expect",
+          "path": "state.eventPlays[0].reversed",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${host}.rotated",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${host}.marks.shadow",
+          "equals": 0,
+          "default": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.shadowInfluence",
+          "equals": 0
+        }
+      ]
+    }
+  ]
+}

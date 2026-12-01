@@ -1,0 +1,5401 @@
+{
+ "schema": "b5.engine-case.v1",
+ "source": "packages/rules-fixtures/src/phase4-mark-and-rival-five.test.ts",
+ "tests": [
+  {
+   "name": "owner:378 complete legal sponsor, action and snapshot",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "mark-and-rival-five-fixtures#setup",
+     "args": [
+      "owner:378"
+     ],
+     "as": "discarded"
+    },
+    {
+     "op": "base",
+     "fixture": "mark-and-rival-five-fixtures#setup",
+     "args": [
+      "owner:378"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${source}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${source}.zone",
+     "equals": "agenda"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.human.diplomat",
+     "zone": "support",
+     "as": "target",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "markTotal",
+     "args": [
+      {
+       "$ref": "state.instances.${target}"
+      },
+      "vorlon"
+     ],
+     "as": "before"
+    },
+    {
+     "op": "invoke",
+     "method": "markTotal",
+     "args": [
+      {
+       "$ref": "state.instances.${ambassador}"
+      },
+      "vorlon"
+     ],
+     "as": "mAmb"
+    },
+    {
+     "op": "expect",
+     "path": "$mAmb",
+     "equals": 1
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${source}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${target}"
+    },
+    {
+     "op": "invoke",
+     "method": "markTotal",
+     "args": [
+      {
+       "$ref": "state.instances.${target}"
+      },
+      "vorlon"
+     ],
+     "as": "mTgt"
+    },
+    {
+     "op": "expect",
+     "path": "$mTgt",
+     "equals": {
+      "$add": [
+       "${before}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 7
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${source}.rotated",
+     "equals": false
+    },
+    {
+     "op": "call",
+     "function": "invariants.invariantProblems",
+     "args": [
+      {
+       "$ref": "state"
+      }
+     ],
+     "as": "inv"
+    },
+    {
+     "op": "expect",
+     "path": "$inv",
+     "equals": []
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-human",
+     "as": "vH"
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-narn",
+     "as": "vN"
+    },
+    {
+     "op": "bind",
+     "path": "view.spectator",
+     "as": "vS"
+    },
+    {
+     "op": "restart",
+     "as": "copy"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human",
+     "equals": "${vH}"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn",
+     "equals": "${vN}"
+    },
+    {
+     "op": "expect",
+     "path": "view.spectator",
+     "equals": "${vS}"
+    }
+   ]
+  },
+  {
+   "name": "owner:1496 complete legal sponsor, action and snapshot",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "mark-and-rival-five-fixtures#setup",
+     "args": [
+      "owner:1496"
+     ],
+     "as": "discarded"
+    },
+    {
+     "op": "base",
+     "fixture": "mark-and-rival-five-fixtures#setup",
+     "args": [
+      "owner:1496"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${source}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${source}.zone",
+     "equals": "agenda"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.human.diplomat",
+     "zone": "support",
+     "as": "target",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "markTotal",
+     "args": [
+      {
+       "$ref": "state.instances.${target}"
+      },
+      "shadow"
+     ],
+     "as": "before"
+    },
+    {
+     "op": "invoke",
+     "method": "markTotal",
+     "args": [
+      {
+       "$ref": "state.instances.${ambassador}"
+      },
+      "shadow"
+     ],
+     "as": "mAmb"
+    },
+    {
+     "op": "expect",
+     "path": "$mAmb",
+     "equals": 1
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${source}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${target}"
+    },
+    {
+     "op": "invoke",
+     "method": "markTotal",
+     "args": [
+      {
+       "$ref": "state.instances.${target}"
+      },
+      "shadow"
+     ],
+     "as": "mTgt"
+    },
+    {
+     "op": "expect",
+     "path": "$mTgt",
+     "equals": {
+      "$add": [
+       "${before}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 7
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${source}.rotated",
+     "equals": false
+    },
+    {
+     "op": "call",
+     "function": "invariants.invariantProblems",
+     "args": [
+      {
+       "$ref": "state"
+      }
+     ],
+     "as": "inv"
+    },
+    {
+     "op": "expect",
+     "path": "$inv",
+     "equals": []
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-human",
+     "as": "vH"
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-narn",
+     "as": "vN"
+    },
+    {
+     "op": "bind",
+     "path": "view.spectator",
+     "as": "vS"
+    },
+    {
+     "op": "restart",
+     "as": "copy"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human",
+     "equals": "${vH}"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn",
+     "equals": "${vN}"
+    },
+    {
+     "op": "expect",
+     "path": "view.spectator",
+     "equals": "${vS}"
+    }
+   ]
+  },
+  {
+   "name": "owner:608 complete legal sponsor, action and snapshot",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "mark-and-rival-five-fixtures#setup",
+     "args": [
+      "owner:608"
+     ],
+     "as": "discarded"
+    },
+    {
+     "op": "base",
+     "fixture": "mark-and-rival-five-fixtures#setup",
+     "args": [
+      "owner:608"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${source}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${source}.zone",
+     "equals": "agenda"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${ambassador}.marks.shadow",
+     "value": 2
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.human.diplomat",
+     "zone": "support",
+     "as": "target",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${target}"
+      },
+      {
+       "$card": "fixture.human.diplomat"
+      },
+      "leadership",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "before"
+    },
+    {
+     "op": "invoke",
+     "method": "factionMarkTotal",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      "shadow"
+     ],
+     "as": "marks"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${source}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${target}"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${target}"
+      },
+      {
+       "$card": "fixture.human.diplomat"
+      },
+      "leadership",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "after"
+    },
+    {
+     "op": "expect",
+     "path": "$after",
+     "equals": {
+      "$add": [
+       "${before}",
+       "${marks}"
+      ]
+     }
+    },
+    {
+     "op": "call",
+     "function": "stats.powerOf",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$ref": "state"
+      },
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "pw"
+    },
+    {
+     "op": "expect",
+     "path": "$pw",
+     "equals": {
+      "$add": [
+       40,
+       {
+        "$floorDiv": [
+         "${marks}",
+         2
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "op": "call",
+     "function": "invariants.invariantProblems",
+     "args": [
+      {
+       "$ref": "state"
+      }
+     ],
+     "as": "inv"
+    },
+    {
+     "op": "expect",
+     "path": "$inv",
+     "equals": []
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-human",
+     "as": "vH"
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-narn",
+     "as": "vN"
+    },
+    {
+     "op": "bind",
+     "path": "view.spectator",
+     "as": "vS"
+    },
+    {
+     "op": "restart",
+     "as": "copy"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human",
+     "equals": "${vH}"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn",
+     "equals": "${vN}"
+    },
+    {
+     "op": "expect",
+     "path": "view.spectator",
+     "equals": "${vS}"
+    }
+   ]
+  },
+  {
+   "name": "owner:1300 complete legal sponsor, action and snapshot",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "mark-and-rival-five-fixtures#setup",
+     "args": [
+      "owner:1300"
+     ],
+     "as": "discarded"
+    },
+    {
+     "op": "base",
+     "fixture": "mark-and-rival-five-fixtures#setup",
+     "args": [
+      "owner:1300"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${source}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${source}.zone",
+     "equals": "agenda"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].race",
+     "value": "Human"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "value": 36
+    },
+    {
+     "op": "call",
+     "function": "stats.powerOf",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$ref": "state"
+      },
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "p1"
+    },
+    {
+     "op": "expect",
+     "path": "$p1",
+     "equals": 44
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${source}.suppressed",
+     "value": true
+    },
+    {
+     "op": "call",
+     "function": "stats.powerOf",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$ref": "state"
+      },
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "p2"
+    },
+    {
+     "op": "expect",
+     "path": "$p2",
+     "equals": 40
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${source}.suppressed",
+     "value": false
+    },
+    {
+     "op": "call",
+     "function": "invariants.invariantProblems",
+     "args": [
+      {
+       "$ref": "state"
+      }
+     ],
+     "as": "inv"
+    },
+    {
+     "op": "expect",
+     "path": "$inv",
+     "equals": []
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-human",
+     "as": "vH"
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-narn",
+     "as": "vN"
+    },
+    {
+     "op": "bind",
+     "path": "view.spectator",
+     "as": "vS"
+    },
+    {
+     "op": "restart",
+     "as": "copy"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human",
+     "equals": "${vH}"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn",
+     "equals": "${vN}"
+    },
+    {
+     "op": "expect",
+     "path": "view.spectator",
+     "equals": "${vS}"
+    }
+   ]
+  },
+  {
+   "name": "owner:509 complete legal sponsor, action and snapshot",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "mark-and-rival-five-fixtures#setup",
+     "args": [
+      "owner:509"
+     ],
+     "as": "discarded"
+    },
+    {
+     "op": "base",
+     "fixture": "mark-and-rival-five-fixtures#setup",
+     "args": [
+      "owner:509"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${source}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${source}.zone",
+     "equals": "agenda"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].race",
+     "value": "Narn"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].race",
+     "value": "Human"
+    },
+    {
+     "op": "set",
+     "path": "state.tensions.Narn->Human",
+     "value": 4
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${source}"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "equals": 39
+    },
+    {
+     "op": "expect",
+     "path": "state.tensions.Narn->Human",
+     "equals": 5
+    },
+    {
+     "op": "invoke",
+     "method": "warConflictEnemySeats",
+     "args": [
+      "seat-human"
+     ],
+     "as": "we"
+    },
+    {
+     "op": "expect",
+     "path": "$we",
+     "contains": "seat-narn"
+    },
+    {
+     "op": "invoke",
+     "method": "atWar",
+     "args": [
+      "seat-human"
+     ],
+     "as": "aw"
+    },
+    {
+     "op": "expect",
+     "path": "$aw",
+     "equals": false
+    },
+    {
+     "op": "call",
+     "function": "invariants.invariantProblems",
+     "args": [
+      {
+       "$ref": "state"
+      }
+     ],
+     "as": "inv"
+    },
+    {
+     "op": "expect",
+     "path": "$inv",
+     "equals": []
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-human",
+     "as": "vH"
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-narn",
+     "as": "vN"
+    },
+    {
+     "op": "bind",
+     "path": "view.spectator",
+     "as": "vS"
+    },
+    {
+     "op": "restart",
+     "as": "copy"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human",
+     "equals": "${vH}"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn",
+     "equals": "${vN}"
+    },
+    {
+     "op": "expect",
+     "path": "view.spectator",
+     "equals": "${vS}"
+    }
+   ]
+  },
+  {
+   "name": "owner:378 paid persistent mark actions > rejects a foreign target before spending",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "mark-and-rival-five-fixtures#setup",
+     "args": [
+      "owner:378"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${source}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${source}.zone",
+     "equals": "agenda"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.human.diplomat",
+     "zone": "support",
+     "as": "target",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "activationChoices",
+     "args": [
+      {
+       "$ref": "state.instances.${source}"
+      }
+     ],
+     "as": "choices"
+    },
+    {
+     "op": "invoke",
+     "method": "activatedTargetLegal",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.instances.${source}"
+      },
+      {
+       "$path": "$choices[choiceId=mark]"
+      },
+      {
+       "$ref": "state.instances.${target}"
+      }
+     ],
+     "as": "legal"
+    },
+    {
+     "op": "expect",
+     "path": "$legal",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 0
+    }
+   ]
+  },
+  {
+   "name": "owner:378 paid persistent mark actions > rejects insufficient influence and does not grant a mark",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "mark-and-rival-five-fixtures#setup",
+     "args": [
+      "owner:378"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${source}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${source}.zone",
+     "equals": "agenda"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 34
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${source}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "invoke",
+     "method": "markTotal",
+     "args": [
+      {
+       "$ref": "state.instances.${ambassador}"
+      },
+      "vorlon"
+     ],
+     "as": "mt"
+    },
+    {
+     "op": "expect",
+     "path": "$mt",
+     "equals": 1
+    }
+   ]
+  },
+  {
+   "name": "owner:378 paid persistent mark actions > works repeatedly while the agenda is already rotated",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "mark-and-rival-five-fixtures#setup",
+     "args": [
+      "owner:378"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${source}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${source}.zone",
+     "equals": "agenda"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${source}.rotated",
+     "value": true
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${source}"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${source}"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 14
+    },
+    {
+     "op": "invoke",
+     "method": "markTotal",
+     "args": [
+      {
+       "$ref": "state.instances.${ambassador}"
+      },
+      "vorlon"
+     ],
+     "as": "mt"
+    },
+    {
+     "op": "expect",
+     "path": "$mt",
+     "equals": 3
+    }
+   ]
+  },
+  {
+   "name": "owner:378 paid persistent mark actions > does not bestow again after purging the continuous ambassador mark",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "mark-and-rival-five-fixtures#setup",
+     "args": [
+      "owner:378"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${source}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${source}.zone",
+     "equals": "agenda"
+    },
+    {
+     "op": "invoke",
+     "method": "applyOps",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.instances.${source}"
+      },
+      [
+       {
+        "op": "purgeMark",
+        "mark": "vorlon",
+        "amount": 1
+       }
+      ],
+      [
+       "${ambassador}"
+      ]
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "markTotal",
+     "args": [
+      {
+       "$ref": "state.instances.${ambassador}"
+      },
+      "vorlon"
+     ],
+     "as": "mt"
+    },
+    {
+     "op": "expect",
+     "path": "$mt",
+     "equals": 0
+    }
+   ]
+  },
+  {
+   "name": "owner:378 paid persistent mark actions > keeps placed marks after source departure but removes its bestowal",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "mark-and-rival-five-fixtures#setup",
+     "args": [
+      "owner:378"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${source}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${source}.zone",
+     "equals": "agenda"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${source}"
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.${source}"
+      },
+      "discard"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "markTotal",
+     "args": [
+      {
+       "$ref": "state.instances.${ambassador}"
+      },
+      "vorlon"
+     ],
+     "as": "mt"
+    },
+    {
+     "op": "expect",
+     "path": "$mt",
+     "equals": 1
+    }
+   ]
+  },
+  {
+   "name": "owner:378 paid persistent mark actions > rechecks a target entry after the public choice",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "mark-and-rival-five-fixtures#setup",
+     "args": [
+      "owner:378"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${source}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${source}.zone",
+     "equals": "agenda"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.human.diplomat",
+     "zone": "support",
+     "as": "target",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${source}"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.entryGeneration",
+     "value": 2
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "as": "before"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${target}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": "${before}"
+    }
+   ]
+  },
+  {
+   "name": "owner:1496 paid persistent mark actions > rejects a foreign target before spending",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "mark-and-rival-five-fixtures#setup",
+     "args": [
+      "owner:1496"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${source}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${source}.zone",
+     "equals": "agenda"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.human.diplomat",
+     "zone": "support",
+     "as": "target",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "activationChoices",
+     "args": [
+      {
+       "$ref": "state.instances.${source}"
+      }
+     ],
+     "as": "choices"
+    },
+    {
+     "op": "invoke",
+     "method": "activatedTargetLegal",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.instances.${source}"
+      },
+      {
+       "$path": "$choices[choiceId=mark]"
+      },
+      {
+       "$ref": "state.instances.${target}"
+      }
+     ],
+     "as": "legal"
+    },
+    {
+     "op": "expect",
+     "path": "$legal",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 0
+    }
+   ]
+  },
+  {
+   "name": "owner:1496 paid persistent mark actions > rejects insufficient influence and does not grant a mark",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "mark-and-rival-five-fixtures#setup",
+     "args": [
+      "owner:1496"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${source}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${source}.zone",
+     "equals": "agenda"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 34
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${source}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "invoke",
+     "method": "markTotal",
+     "args": [
+      {
+       "$ref": "state.instances.${ambassador}"
+      },
+      "shadow"
+     ],
+     "as": "mt"
+    },
+    {
+     "op": "expect",
+     "path": "$mt",
+     "equals": 1
+    }
+   ]
+  },
+  {
+   "name": "owner:1496 paid persistent mark actions > works repeatedly while the agenda is already rotated",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "mark-and-rival-five-fixtures#setup",
+     "args": [
+      "owner:1496"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${source}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${source}.zone",
+     "equals": "agenda"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${source}.rotated",
+     "value": true
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${source}"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${source}"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 14
+    },
+    {
+     "op": "invoke",
+     "method": "markTotal",
+     "args": [
+      {
+       "$ref": "state.instances.${ambassador}"
+      },
+      "shadow"
+     ],
+     "as": "mt"
+    },
+    {
+     "op": "expect",
+     "path": "$mt",
+     "equals": 3
+    }
+   ]
+  },
+  {
+   "name": "owner:1496 paid persistent mark actions > does not bestow again after purging the continuous ambassador mark",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "mark-and-rival-five-fixtures#setup",
+     "args": [
+      "owner:1496"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${source}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${source}.zone",
+     "equals": "agenda"
+    },
+    {
+     "op": "invoke",
+     "method": "applyOps",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.instances.${source}"
+      },
+      [
+       {
+        "op": "purgeMark",
+        "mark": "shadow",
+        "amount": 1
+       }
+      ],
+      [
+       "${ambassador}"
+      ]
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "markTotal",
+     "args": [
+      {
+       "$ref": "state.instances.${ambassador}"
+      },
+      "shadow"
+     ],
+     "as": "mt"
+    },
+    {
+     "op": "expect",
+     "path": "$mt",
+     "equals": 0
+    }
+   ]
+  },
+  {
+   "name": "owner:1496 paid persistent mark actions > keeps placed marks after source departure but removes its bestowal",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "mark-and-rival-five-fixtures#setup",
+     "args": [
+      "owner:1496"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${source}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${source}.zone",
+     "equals": "agenda"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${source}"
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.${source}"
+      },
+      "discard"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "markTotal",
+     "args": [
+      {
+       "$ref": "state.instances.${ambassador}"
+      },
+      "shadow"
+     ],
+     "as": "mt"
+    },
+    {
+     "op": "expect",
+     "path": "$mt",
+     "equals": 1
+    }
+   ]
+  },
+  {
+   "name": "owner:1496 paid persistent mark actions > rechecks a target entry after the public choice",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "mark-and-rival-five-fixtures#setup",
+     "args": [
+      "owner:1496"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${source}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${source}.zone",
+     "equals": "agenda"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.human.diplomat",
+     "zone": "support",
+     "as": "target",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${source}"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.entryGeneration",
+     "value": 2
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "as": "before"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${target}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": "${before}"
+    }
+   ]
+  },
+  {
+   "name": "Disciple supplies opposition without participation or contest",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "mark-and-rival-five-fixtures#setup",
+     "args": [
+      "owner:378"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${source}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${source}.zone",
+     "equals": "agenda"
+    },
+    {
+     "op": "serial",
+     "as": "cs"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${cs}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "diplomacy",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "behaviorId": "conflict.diplomacy",
+       "faceDown": false,
+       "status": "initiated",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [
+        {
+         "instanceId": "${ambassador}",
+         "seatId": "seat-human",
+         "sideSeat": "seat-human",
+         "role": "oppose",
+         "sourceAbility": "diplomacy",
+         "asAbility": "diplomacy"
+        }
+       ],
+       "won": null,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": []
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=wave-conflict-${cs}].commitments",
+     "value": []
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${source}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "strength"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "oppose:1"
+    },
+    {
+     "op": "invoke",
+     "method": "scoreConflict",
+     "args": [
+      {
+       "$ref": "state.conflicts[id=wave-conflict-${cs}]"
+      }
+     ],
+     "as": "sc"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=wave-conflict-${cs}].opposition",
+     "equals": 1
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=wave-conflict-${cs}].contested",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=wave-conflict-${cs}].commitments",
+     "equals": []
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 4
+    }
+   ]
+  },
+  {
+   "name": "Lure reduces the ability actually used, including alternate participation",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "mark-and-rival-five-fixtures#setup",
+     "args": [
+      "owner:1496"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${source}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${source}.zone",
+     "equals": "agenda"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.human.diplomat",
+     "zone": "support",
+     "as": "target",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "serial",
+     "as": "cs"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${cs}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "diplomacy",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "behaviorId": "conflict.intrigue",
+       "faceDown": false,
+       "status": "initiated",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [
+        {
+         "instanceId": "${target}",
+         "seatId": "seat-narn",
+         "sideSeat": "seat-narn",
+         "role": "oppose",
+         "sourceAbility": "intrigue",
+         "asAbility": "intrigue"
+        }
+       ],
+       "won": null,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": []
+      }
+     ]
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${target}"
+      },
+      {
+       "$card": "fixture.human.diplomat"
+      },
+      "intrigue",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "before"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${source}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "intrigue"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${target}"
+      },
+      {
+       "$card": "fixture.human.diplomat"
+      },
+      "intrigue",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "after"
+    },
+    {
+     "op": "expect",
+     "path": "$after",
+     "equals": {
+      "$add": [
+       "${before}",
+       -1
+      ]
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 5
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${source}.rotated",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Lure excludes a nonparticipant and the wrong used ability",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "mark-and-rival-five-fixtures#setup",
+     "args": [
+      "owner:1496"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${source}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${source}.zone",
+     "equals": "agenda"
+    },
+    {
+     "op": "invoke",
+     "method": "activationChoices",
+     "args": [
+      {
+       "$ref": "state.instances.${source}"
+      }
+     ],
+     "as": "choices"
+    },
+    {
+     "op": "invoke",
+     "method": "activatedTargetLegal",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.instances.${source}"
+      },
+      {
+       "$path": "$choices[choiceId=intrigue]"
+      },
+      {
+       "$ref": "state.instances.${ambassador}"
+      }
+     ],
+     "as": "l1"
+    },
+    {
+     "op": "expect",
+     "path": "$l1",
+     "equals": false
+    },
+    {
+     "op": "serial",
+     "as": "cs"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${cs}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "diplomacy",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "behaviorId": "conflict.diplomacy",
+       "faceDown": false,
+       "status": "initiated",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [
+        {
+         "instanceId": "${ambassador}",
+         "seatId": "seat-human",
+         "sideSeat": "seat-human",
+         "role": "oppose",
+         "sourceAbility": "diplomacy",
+         "asAbility": "diplomacy"
+        }
+       ],
+       "won": null,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": []
+      }
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "activatedTargetLegal",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.instances.${source}"
+      },
+      {
+       "$path": "$choices[choiceId=intrigue]"
+      },
+      {
+       "$ref": "state.instances.${ambassador}"
+      }
+     ],
+     "as": "l2"
+    },
+    {
+     "op": "expect",
+     "path": "$l2",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Lure negative bonus survives source blanking for the turn",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "mark-and-rival-five-fixtures#setup",
+     "args": [
+      "owner:1496"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${source}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${source}.zone",
+     "equals": "agenda"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.human.diplomat",
+     "zone": "support",
+     "as": "target",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${target}"
+      },
+      {
+       "$card": "fixture.human.diplomat"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "before"
+    },
+    {
+     "op": "serial",
+     "as": "cs"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${cs}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "diplomacy",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "behaviorId": "conflict.diplomacy",
+       "faceDown": false,
+       "status": "initiated",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [
+        {
+         "instanceId": "${target}",
+         "seatId": "seat-narn",
+         "sideSeat": "seat-narn",
+         "role": "oppose",
+         "sourceAbility": "diplomacy",
+         "asAbility": "diplomacy"
+        }
+       ],
+       "won": null,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": []
+      }
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${source}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "diplomacy"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${source}.suppressed",
+     "value": true
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${target}"
+      },
+      {
+       "$card": "fixture.human.diplomat"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "after"
+    },
+    {
+     "op": "expect",
+     "path": "$after",
+     "equals": {
+      "$add": [
+       "${before}",
+       -1
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "Growth R2:p48:e4-e8 > counts faction rather than target or agenda Shadow marks and snapshots Leadership",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "mark-and-rival-five-fixtures#setup",
+     "args": [
+      "owner:608"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${source}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${source}.zone",
+     "equals": "agenda"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${ambassador}.marks.shadow",
+     "value": 2
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.human.diplomat",
+     "zone": "support",
+     "as": "target",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${target}"
+      },
+      {
+       "$card": "fixture.human.diplomat"
+      },
+      "leadership",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "before"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.marks.shadow",
+     "value": 7
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${source}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${target}"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${ambassador}.marks.shadow",
+     "value": 9
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${target}"
+      },
+      {
+       "$card": "fixture.human.diplomat"
+      },
+      "leadership",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "a1"
+    },
+    {
+     "op": "expect",
+     "path": "$a1",
+     "equals": {
+      "$add": [
+       "${before}",
+       3
+      ]
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${source}.suppressed",
+     "value": true
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${target}"
+      },
+      {
+       "$card": "fixture.human.diplomat"
+      },
+      "leadership",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "a2"
+    },
+    {
+     "op": "expect",
+     "path": "$a2",
+     "equals": {
+      "$add": [
+       "${before}",
+       3
+      ]
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.${source}"
+      },
+      "discard"
+     ]
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${target}"
+      },
+      {
+       "$card": "fixture.human.diplomat"
+      },
+      "leadership",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "a3"
+    },
+    {
+     "op": "expect",
+     "path": "$a3",
+     "equals": {
+      "$add": [
+       "${before}",
+       3
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "Growth R2:p48:e4-e8 > is eligible for native sustain",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "mark-and-rival-five-fixtures#setup",
+     "args": [
+      "owner:608"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${source}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${source}.zone",
+     "equals": "agenda"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${source}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${ambassador}"
+    },
+    {
+     "op": "invoke",
+     "method": "canSustainAbility",
+     "args": [
+      {
+       "$ref": "state.instances.${source}"
+      }
+     ],
+     "as": "cs"
+    },
+    {
+     "op": "expect",
+     "path": "$cs",
+     "equals": true
+    }
+   ]
+  },
+  {
+   "name": "Growth R2:p48:e4-e8 > counts full groups of live possessed marks as power",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "mark-and-rival-five-fixtures#setup",
+     "args": [
+      "owner:608"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${source}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${source}.zone",
+     "equals": "agenda"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${ambassador}.marks.shadow",
+     "value": 2
+    },
+    {
+     "op": "call",
+     "function": "stats.powerOf",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$ref": "state"
+      },
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "p1"
+    },
+    {
+     "op": "expect",
+     "path": "$p1",
+     "equals": 41
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${ambassador}.marks.shadow",
+     "value": 3
+    },
+    {
+     "op": "call",
+     "function": "stats.powerOf",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$ref": "state"
+      },
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "p2"
+    },
+    {
+     "op": "expect",
+     "path": "$p2",
+     "equals": 42
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${source}.suppressed",
+     "value": true
+    },
+    {
+     "op": "call",
+     "function": "stats.powerOf",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$ref": "state"
+      },
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "p3"
+    },
+    {
+     "op": "expect",
+     "path": "$p3",
+     "equals": 40
+    }
+   ]
+  },
+  {
+   "name": "Growth R2:p48:e4-e8 > R2:p48:e6 (18 March 1999): missing printed cost excludes Shadow Strike text payment",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "mark-and-rival-five-fixtures#setup",
+     "args": [
+      "owner:608"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${source}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${source}.zone",
+     "equals": "agenda"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${ambassador}.marks.shadow",
+     "value": 2
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1336",
+     "zone": "hand",
+     "as": "event",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.human.cruiser",
+     "zone": "support",
+     "as": "target",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${target}"
+      },
+      {
+       "$card": "fixture.human.cruiser"
+      },
+      "military",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "base"
+    },
+    {
+     "op": "invoke",
+     "method": "eventInfluenceCost",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.instances.${event}"
+      },
+      "${target}"
+     ],
+     "as": "c1"
+    },
+    {
+     "op": "expect",
+     "path": "$c1",
+     "equals": "${base}"
+    },
+    {
+     "op": "invoke",
+     "method": "def",
+     "args": [
+      {
+       "$ref": "state.instances.${event}"
+      }
+     ],
+     "as": "d"
+    },
+    {
+     "op": "expect",
+     "path": "$d.printedCost",
+     "equals": null
+    },
+    {
+     "op": "invoke",
+     "method": "eventInfluenceCost",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.instances.${event}"
+      },
+      "${target}"
+     ],
+     "as": "c2"
+    },
+    {
+     "op": "expect",
+     "path": "$c2",
+     "equals": "${base}"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${source}.suppressed",
+     "value": true
+    },
+    {
+     "op": "invoke",
+     "method": "eventInfluenceCost",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.instances.${event}"
+      },
+      "${target}"
+     ],
+     "as": "c3"
+    },
+    {
+     "op": "expect",
+     "path": "$c3",
+     "equals": "${base}"
+    }
+   ]
+  },
+  {
+   "name": "Growth R2:p48:e4-e8 > does not discount owner:261 without a possession requirement/defined cost",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "mark-and-rival-five-fixtures#setup",
+     "args": [
+      "owner:608"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${source}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${source}.zone",
+     "equals": "agenda"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${ambassador}.marks.shadow",
+     "value": 9
+    },
+    {
+     "op": "invoke",
+     "method": "markRequiredPlayDiscount",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$card": "owner:261"
+      }
+     ],
+     "as": "d"
+    },
+    {
+     "op": "expect",
+     "path": "$d",
+     "equals": 0
+    }
+   ]
+  },
+  {
+   "name": "Growth R2:p48:e4-e8 > does not discount owner:264 without a possession requirement/defined cost",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "mark-and-rival-five-fixtures#setup",
+     "args": [
+      "owner:608"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${source}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${source}.zone",
+     "equals": "agenda"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${ambassador}.marks.shadow",
+     "value": 9
+    },
+    {
+     "op": "invoke",
+     "method": "markRequiredPlayDiscount",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$card": "owner:264"
+      }
+     ],
+     "as": "d"
+    },
+    {
+     "op": "expect",
+     "path": "$d",
+     "equals": 0
+    }
+   ]
+  },
+  {
+   "name": "Growth R2:p48:e4-e8 > does not discount owner:1338 without a possession requirement/defined cost",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "mark-and-rival-five-fixtures#setup",
+     "args": [
+      "owner:608"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${source}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${source}.zone",
+     "equals": "agenda"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${ambassador}.marks.shadow",
+     "value": 9
+    },
+    {
+     "op": "invoke",
+     "method": "markRequiredPlayDiscount",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$card": "owner:1338"
+      }
+     ],
+     "as": "d"
+    },
+    {
+     "op": "expect",
+     "path": "$d",
+     "equals": 0
+    }
+   ]
+  },
+  {
+   "name": "Growth R2:p48:e4-e8 > recognizes mandatory Shadow-mark presence at Z'ha'dum Awakened",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "mark-and-rival-five-fixtures#setup",
+     "args": [
+      "owner:608"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${source}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${source}.zone",
+     "equals": "agenda"
+    },
+    {
+     "op": "invoke",
+     "method": "markRequiredPlayDiscount",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$card": "owner:1732"
+      }
+     ],
+     "as": "d"
+    },
+    {
+     "op": "expect",
+     "path": "$d",
+     "equals": 1
+    }
+   ]
+  },
+  {
+   "name": "Secure the Home Front R2:p104:e12 > uses signed effective influence gap against 35",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "mark-and-rival-five-fixtures#setup",
+     "args": [
+      "owner:1300"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${source}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${source}.zone",
+     "equals": "agenda"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].race",
+     "value": "Human"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "value": 35
+    },
+    {
+     "op": "call",
+     "function": "stats.powerOf",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$ref": "state"
+      },
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "p1"
+    },
+    {
+     "op": "expect",
+     "path": "$p1",
+     "equals": 45
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].eliminated",
+     "value": true
+    },
+    {
+     "op": "call",
+     "function": "stats.powerOf",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$ref": "state"
+      },
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "p2"
+    },
+    {
+     "op": "expect",
+     "path": "$p2",
+     "equals": 40
+    }
+   ]
+  },
+  {
+   "name": "Secure the Home Front R2:p104:e12 > uses signed effective influence gap against 40",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "mark-and-rival-five-fixtures#setup",
+     "args": [
+      "owner:1300"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${source}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${source}.zone",
+     "equals": "agenda"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].race",
+     "value": "Human"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "value": 40
+    },
+    {
+     "op": "call",
+     "function": "stats.powerOf",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$ref": "state"
+      },
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "p1"
+    },
+    {
+     "op": "expect",
+     "path": "$p1",
+     "equals": 40
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].eliminated",
+     "value": true
+    },
+    {
+     "op": "call",
+     "function": "stats.powerOf",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$ref": "state"
+      },
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "p2"
+    },
+    {
+     "op": "expect",
+     "path": "$p2",
+     "equals": 40
+    }
+   ]
+  },
+  {
+   "name": "Secure the Home Front R2:p104:e12 > uses signed effective influence gap against 45",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "mark-and-rival-five-fixtures#setup",
+     "args": [
+      "owner:1300"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${source}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${source}.zone",
+     "equals": "agenda"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].race",
+     "value": "Human"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "value": 45
+    },
+    {
+     "op": "call",
+     "function": "stats.powerOf",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$ref": "state"
+      },
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "p1"
+    },
+    {
+     "op": "expect",
+     "path": "$p1",
+     "equals": 35
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].eliminated",
+     "value": true
+    },
+    {
+     "op": "call",
+     "function": "stats.powerOf",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$ref": "state"
+      },
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "p2"
+    },
+    {
+     "op": "expect",
+     "path": "$p2",
+     "equals": 40
+    }
+   ]
+  },
+  {
+   "name": "Secure the Home Front R2:p104:e12 > excludes unrelated races and civil-war factions",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "mark-and-rival-five-fixtures#setup",
+     "args": [
+      "owner:1300"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${source}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${source}.zone",
+     "equals": "agenda"
+    },
+    {
+     "op": "call",
+     "function": "stats.powerOf",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$ref": "state"
+      },
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "p1"
+    },
+    {
+     "op": "expect",
+     "path": "$p1",
+     "equals": 40
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].race",
+     "value": "Human"
+    },
+    {
+     "op": "push",
+     "path": "state.civilWarRaces",
+     "value": "Human"
+    },
+    {
+     "op": "call",
+     "function": "stats.powerOf",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$ref": "state"
+      },
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "p2"
+    },
+    {
+     "op": "expect",
+     "path": "$p2",
+     "equals": 40
+    }
+   ]
+  },
+  {
+   "name": "Secure the Home Front R2:p104:e12 > gives opposition to matching-race participants even controlled by another race",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "mark-and-rival-five-fixtures#setup",
+     "args": [
+      "owner:1300"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${source}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${source}.zone",
+     "equals": "agenda"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].race",
+     "value": "Human"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.human.diplomat",
+     "zone": "support",
+     "as": "target",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "serial",
+     "as": "cs"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${cs}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "diplomacy",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "behaviorId": "conflict.diplomacy",
+       "faceDown": false,
+       "status": "initiated",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [
+        {
+         "instanceId": "${target}",
+         "seatId": "seat-human",
+         "sideSeat": "seat-human",
+         "role": "oppose",
+         "sourceAbility": "diplomacy",
+         "asAbility": "diplomacy"
+        }
+       ],
+       "won": null,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": []
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=wave-conflict-${cs}].initiatorSeat",
+     "value": "seat-narn"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${target}"
+      },
+      {
+       "$card": "fixture.human.diplomat"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "before"
+    },
+    {
+     "op": "invoke",
+     "method": "contribution",
+     "args": [
+      {
+       "$ref": "state.conflicts[id=wave-conflict-${cs}].commitments[0]"
+      },
+      {
+       "$ref": "state.conflicts[id=wave-conflict-${cs}]"
+      }
+     ],
+     "as": "ct"
+    },
+    {
+     "op": "expect",
+     "path": "$ct",
+     "equals": {
+      "$add": [
+       "${before}",
+       2
+      ]
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=wave-conflict-${cs}].commitments[0].role",
+     "value": "support"
+    },
+    {
+     "op": "invoke",
+     "method": "contribution",
+     "args": [
+      {
+       "$ref": "state.conflicts[id=wave-conflict-${cs}].commitments[0]"
+      },
+      {
+       "$ref": "state.conflicts[id=wave-conflict-${cs}]"
+      }
+     ],
+     "as": "ct2"
+    },
+    {
+     "op": "expect",
+     "path": "$ct2",
+     "equals": "${before}"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=wave-conflict-${cs}].commitments[0].role",
+     "value": "oppose"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.neutralized",
+     "value": true
+    },
+    {
+     "op": "invoke",
+     "method": "contribution",
+     "args": [
+      {
+       "$ref": "state.conflicts[id=wave-conflict-${cs}].commitments[0]"
+      },
+      {
+       "$ref": "state.conflicts[id=wave-conflict-${cs}]"
+      }
+     ],
+     "as": "ct3"
+    },
+    {
+     "op": "expect",
+     "path": "$ct3",
+     "equals": 0
+    }
+   ]
+  },
+  {
+   "name": "Finish the War permissions are not a state of war > reciprocal war-conflict permission at 4",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "mark-and-rival-five-fixtures#setup",
+     "args": [
+      "owner:509"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${source}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${source}.zone",
+     "equals": "agenda"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].race",
+     "value": "Narn"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].race",
+     "value": "Human"
+    },
+    {
+     "op": "set",
+     "path": "state.tensions.Narn->Human",
+     "value": 4
+    },
+    {
+     "op": "invoke",
+     "method": "warConflictEnemySeats",
+     "args": [
+      "seat-human"
+     ],
+     "as": "w1"
+    },
+    {
+     "op": "expect",
+     "path": "$w1",
+     "notContains": "seat-narn"
+    },
+    {
+     "op": "invoke",
+     "method": "warConflictEnemySeats",
+     "args": [
+      "seat-narn"
+     ],
+     "as": "w2"
+    },
+    {
+     "op": "expect",
+     "path": "$w2",
+     "notContains": "seat-human"
+    },
+    {
+     "op": "invoke",
+     "method": "atWar",
+     "args": [
+      "seat-human"
+     ],
+     "as": "aw"
+    },
+    {
+     "op": "expect",
+     "path": "$aw",
+     "equals": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${source}.suppressed",
+     "value": true
+    },
+    {
+     "op": "invoke",
+     "method": "warConflictEnemySeats",
+     "args": [
+      "seat-human"
+     ],
+     "as": "w3"
+    },
+    {
+     "op": "expect",
+     "path": "$w3",
+     "equals": []
+    }
+   ]
+  },
+  {
+   "name": "Finish the War permissions are not a state of war > reciprocal war-conflict permission at 5",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "mark-and-rival-five-fixtures#setup",
+     "args": [
+      "owner:509"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${source}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${source}.zone",
+     "equals": "agenda"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].race",
+     "value": "Narn"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].race",
+     "value": "Human"
+    },
+    {
+     "op": "set",
+     "path": "state.tensions.Narn->Human",
+     "value": 5
+    },
+    {
+     "op": "invoke",
+     "method": "warConflictEnemySeats",
+     "args": [
+      "seat-human"
+     ],
+     "as": "w1"
+    },
+    {
+     "op": "expect",
+     "path": "$w1",
+     "contains": "seat-narn"
+    },
+    {
+     "op": "invoke",
+     "method": "warConflictEnemySeats",
+     "args": [
+      "seat-narn"
+     ],
+     "as": "w2"
+    },
+    {
+     "op": "expect",
+     "path": "$w2",
+     "contains": "seat-human"
+    },
+    {
+     "op": "invoke",
+     "method": "atWar",
+     "args": [
+      "seat-human"
+     ],
+     "as": "aw"
+    },
+    {
+     "op": "expect",
+     "path": "$aw",
+     "equals": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${source}.suppressed",
+     "value": true
+    },
+    {
+     "op": "invoke",
+     "method": "warConflictEnemySeats",
+     "args": [
+      "seat-human"
+     ],
+     "as": "w3"
+    },
+    {
+     "op": "expect",
+     "path": "$w3",
+     "equals": []
+    }
+   ]
+  },
+  {
+   "name": "Finish the War permissions are not a state of war > loses permanent influence, not applied influence; only once per turn",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "mark-and-rival-five-fixtures#setup",
+     "args": [
+      "owner:509"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${source}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${source}.zone",
+     "equals": "agenda"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].race",
+     "value": "Narn"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${source}"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "equals": 39
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 0
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${source}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Finish the War permissions are not a state of war > cannot pay below the native three-influence floor",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "mark-and-rival-five-fixtures#setup",
+     "args": [
+      "owner:509"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${source}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${source}.zone",
+     "equals": "agenda"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 3
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${source}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "equals": 3
+    }
+   ]
+  },
+  {
+   "name": "owner:378 native text suppression and reversal restore the live policy",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "mark-and-rival-five-fixtures#setup",
+     "args": [
+      "owner:378"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${source}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${source}.zone",
+     "equals": "agenda"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.event.gain-one",
+     "zone": "discard",
+     "as": "event",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "call",
+     "function": "stats.powerOf",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$ref": "state"
+      },
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "before"
+    },
+    {
+     "op": "engineFlag",
+     "name": "recordingEventEffects",
+     "value": true
+    },
+    {
+     "op": "invoke",
+     "method": "applyOps",
+     "args": [
+      "seat-narn",
+      {
+       "$ref": "state.instances.${event}"
+      },
+      [
+       {
+        "op": "suppressTextUntilEot",
+        "anyCard": true
+       }
+      ],
+      [
+       "${source}"
+      ]
+     ]
+    },
+    {
+     "op": "engineFlag",
+     "name": "recordingEventEffects",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "hostTextBlanked",
+     "args": [
+      {
+       "$ref": "state.instances.${source}"
+      }
+     ],
+     "as": "hb1"
+    },
+    {
+     "op": "expect",
+     "path": "$hb1",
+     "equals": true
+    },
+    {
+     "op": "invoke",
+     "method": "reverseBenefit",
+     "args": [
+      {
+       "$ref": "state.operations[*kind=textSuppression][-1]"
+      }
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "hostTextBlanked",
+     "args": [
+      {
+       "$ref": "state.instances.${source}"
+      }
+     ],
+     "as": "hb2"
+    },
+    {
+     "op": "expect",
+     "path": "$hb2",
+     "equals": false
+    },
+    {
+     "op": "call",
+     "function": "stats.powerOf",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$ref": "state"
+      },
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "after"
+    },
+    {
+     "op": "expect",
+     "path": "$after",
+     "equals": "${before}"
+    }
+   ]
+  },
+  {
+   "name": "owner:1496 native text suppression and reversal restore the live policy",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "mark-and-rival-five-fixtures#setup",
+     "args": [
+      "owner:1496"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${source}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${source}.zone",
+     "equals": "agenda"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.event.gain-one",
+     "zone": "discard",
+     "as": "event",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "call",
+     "function": "stats.powerOf",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$ref": "state"
+      },
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "before"
+    },
+    {
+     "op": "engineFlag",
+     "name": "recordingEventEffects",
+     "value": true
+    },
+    {
+     "op": "invoke",
+     "method": "applyOps",
+     "args": [
+      "seat-narn",
+      {
+       "$ref": "state.instances.${event}"
+      },
+      [
+       {
+        "op": "suppressTextUntilEot",
+        "anyCard": true
+       }
+      ],
+      [
+       "${source}"
+      ]
+     ]
+    },
+    {
+     "op": "engineFlag",
+     "name": "recordingEventEffects",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "hostTextBlanked",
+     "args": [
+      {
+       "$ref": "state.instances.${source}"
+      }
+     ],
+     "as": "hb1"
+    },
+    {
+     "op": "expect",
+     "path": "$hb1",
+     "equals": true
+    },
+    {
+     "op": "invoke",
+     "method": "reverseBenefit",
+     "args": [
+      {
+       "$ref": "state.operations[*kind=textSuppression][-1]"
+      }
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "hostTextBlanked",
+     "args": [
+      {
+       "$ref": "state.instances.${source}"
+      }
+     ],
+     "as": "hb2"
+    },
+    {
+     "op": "expect",
+     "path": "$hb2",
+     "equals": false
+    },
+    {
+     "op": "call",
+     "function": "stats.powerOf",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$ref": "state"
+      },
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "after"
+    },
+    {
+     "op": "expect",
+     "path": "$after",
+     "equals": "${before}"
+    }
+   ]
+  },
+  {
+   "name": "owner:608 native text suppression and reversal restore the live policy",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "mark-and-rival-five-fixtures#setup",
+     "args": [
+      "owner:608"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${source}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${source}.zone",
+     "equals": "agenda"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${ambassador}.marks.shadow",
+     "value": 3
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.event.gain-one",
+     "zone": "discard",
+     "as": "event",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "call",
+     "function": "stats.powerOf",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$ref": "state"
+      },
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "before"
+    },
+    {
+     "op": "engineFlag",
+     "name": "recordingEventEffects",
+     "value": true
+    },
+    {
+     "op": "invoke",
+     "method": "applyOps",
+     "args": [
+      "seat-narn",
+      {
+       "$ref": "state.instances.${event}"
+      },
+      [
+       {
+        "op": "suppressTextUntilEot",
+        "anyCard": true
+       }
+      ],
+      [
+       "${source}"
+      ]
+     ]
+    },
+    {
+     "op": "engineFlag",
+     "name": "recordingEventEffects",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "hostTextBlanked",
+     "args": [
+      {
+       "$ref": "state.instances.${source}"
+      }
+     ],
+     "as": "hb1"
+    },
+    {
+     "op": "expect",
+     "path": "$hb1",
+     "equals": true
+    },
+    {
+     "op": "invoke",
+     "method": "reverseBenefit",
+     "args": [
+      {
+       "$ref": "state.operations[*kind=textSuppression][-1]"
+      }
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "hostTextBlanked",
+     "args": [
+      {
+       "$ref": "state.instances.${source}"
+      }
+     ],
+     "as": "hb2"
+    },
+    {
+     "op": "expect",
+     "path": "$hb2",
+     "equals": false
+    },
+    {
+     "op": "call",
+     "function": "stats.powerOf",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$ref": "state"
+      },
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "after"
+    },
+    {
+     "op": "expect",
+     "path": "$after",
+     "equals": "${before}"
+    }
+   ]
+  },
+  {
+   "name": "owner:1300 native text suppression and reversal restore the live policy",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "mark-and-rival-five-fixtures#setup",
+     "args": [
+      "owner:1300"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${source}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${source}.zone",
+     "equals": "agenda"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].race",
+     "value": "Human"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "value": 35
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.event.gain-one",
+     "zone": "discard",
+     "as": "event",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "call",
+     "function": "stats.powerOf",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$ref": "state"
+      },
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "before"
+    },
+    {
+     "op": "engineFlag",
+     "name": "recordingEventEffects",
+     "value": true
+    },
+    {
+     "op": "invoke",
+     "method": "applyOps",
+     "args": [
+      "seat-narn",
+      {
+       "$ref": "state.instances.${event}"
+      },
+      [
+       {
+        "op": "suppressTextUntilEot",
+        "anyCard": true
+       }
+      ],
+      [
+       "${source}"
+      ]
+     ]
+    },
+    {
+     "op": "engineFlag",
+     "name": "recordingEventEffects",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "hostTextBlanked",
+     "args": [
+      {
+       "$ref": "state.instances.${source}"
+      }
+     ],
+     "as": "hb1"
+    },
+    {
+     "op": "expect",
+     "path": "$hb1",
+     "equals": true
+    },
+    {
+     "op": "invoke",
+     "method": "reverseBenefit",
+     "args": [
+      {
+       "$ref": "state.operations[*kind=textSuppression][-1]"
+      }
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "hostTextBlanked",
+     "args": [
+      {
+       "$ref": "state.instances.${source}"
+      }
+     ],
+     "as": "hb2"
+    },
+    {
+     "op": "expect",
+     "path": "$hb2",
+     "equals": false
+    },
+    {
+     "op": "call",
+     "function": "stats.powerOf",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$ref": "state"
+      },
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "after"
+    },
+    {
+     "op": "expect",
+     "path": "$after",
+     "equals": "${before}"
+    }
+   ]
+  },
+  {
+   "name": "owner:509 native text suppression and reversal restore the live policy",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "mark-and-rival-five-fixtures#setup",
+     "args": [
+      "owner:509"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${source}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${source}.zone",
+     "equals": "agenda"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.event.gain-one",
+     "zone": "discard",
+     "as": "event",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "call",
+     "function": "stats.powerOf",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$ref": "state"
+      },
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "before"
+    },
+    {
+     "op": "engineFlag",
+     "name": "recordingEventEffects",
+     "value": true
+    },
+    {
+     "op": "invoke",
+     "method": "applyOps",
+     "args": [
+      "seat-narn",
+      {
+       "$ref": "state.instances.${event}"
+      },
+      [
+       {
+        "op": "suppressTextUntilEot",
+        "anyCard": true
+       }
+      ],
+      [
+       "${source}"
+      ]
+     ]
+    },
+    {
+     "op": "engineFlag",
+     "name": "recordingEventEffects",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "hostTextBlanked",
+     "args": [
+      {
+       "$ref": "state.instances.${source}"
+      }
+     ],
+     "as": "hb1"
+    },
+    {
+     "op": "expect",
+     "path": "$hb1",
+     "equals": true
+    },
+    {
+     "op": "invoke",
+     "method": "reverseBenefit",
+     "args": [
+      {
+       "$ref": "state.operations[*kind=textSuppression][-1]"
+      }
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "hostTextBlanked",
+     "args": [
+      {
+       "$ref": "state.instances.${source}"
+      }
+     ],
+     "as": "hb2"
+    },
+    {
+     "op": "expect",
+     "path": "$hb2",
+     "equals": false
+    },
+    {
+     "op": "call",
+     "function": "stats.powerOf",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$ref": "state"
+      },
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "after"
+    },
+    {
+     "op": "expect",
+     "path": "$after",
+     "equals": "${before}"
+    }
+   ]
+  },
+  {
+   "name": "owner:378 public mode/target continuation resumes identically",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "mark-and-rival-five-fixtures#setup",
+     "args": [
+      "owner:378"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${source}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${source}.zone",
+     "equals": "agenda"
+    },
+    {
+     "op": "serial",
+     "as": "cs"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${cs}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "diplomacy",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "behaviorId": "conflict.diplomacy",
+       "faceDown": false,
+       "status": "initiated",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [
+        {
+         "instanceId": "${ambassador}",
+         "seatId": "seat-human",
+         "sideSeat": "seat-human",
+         "role": "oppose",
+         "sourceAbility": "diplomacy",
+         "asAbility": "diplomacy"
+        }
+       ],
+       "won": null,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": []
+      }
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${source}"
+    },
+    {
+     "op": "restart",
+     "as": "clone"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "mark",
+     "commandId": "saved-0"
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-human",
+     "as": "vH"
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-narn",
+     "as": "vN"
+    },
+    {
+     "op": "bind",
+     "path": "view.spectator",
+     "as": "vS"
+    },
+    {
+     "op": "use",
+     "engine": "clone"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "mark",
+     "commandId": "saved-0"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human",
+     "equals": "${vH}"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn",
+     "equals": "${vN}"
+    },
+    {
+     "op": "expect",
+     "path": "view.spectator",
+     "equals": "${vS}"
+    }
+   ]
+  },
+  {
+   "name": "owner:1496 public mode/target continuation resumes identically",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "mark-and-rival-five-fixtures#setup",
+     "args": [
+      "owner:1496"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${source}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${source}.zone",
+     "equals": "agenda"
+    },
+    {
+     "op": "serial",
+     "as": "cs"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${cs}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "diplomacy",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "behaviorId": "conflict.diplomacy",
+       "faceDown": false,
+       "status": "initiated",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [
+        {
+         "instanceId": "${ambassador}",
+         "seatId": "seat-human",
+         "sideSeat": "seat-human",
+         "role": "oppose",
+         "sourceAbility": "diplomacy",
+         "asAbility": "diplomacy"
+        }
+       ],
+       "won": null,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": []
+      }
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${source}"
+    },
+    {
+     "op": "restart",
+     "as": "clone"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "mark",
+     "commandId": "saved-0"
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-human",
+     "as": "vH"
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-narn",
+     "as": "vN"
+    },
+    {
+     "op": "bind",
+     "path": "view.spectator",
+     "as": "vS"
+    },
+    {
+     "op": "use",
+     "engine": "clone"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "mark",
+     "commandId": "saved-0"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human",
+     "equals": "${vH}"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn",
+     "equals": "${vN}"
+    },
+    {
+     "op": "expect",
+     "path": "view.spectator",
+     "equals": "${vS}"
+    }
+   ]
+  },
+  {
+   "name": "Disciple side choice resumes from a snapshot and rechecks influence",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "mark-and-rival-five-fixtures#setup",
+     "args": [
+      "owner:378"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${source}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${source}.zone",
+     "equals": "agenda"
+    },
+    {
+     "op": "serial",
+     "as": "cs"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${cs}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "diplomacy",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "behaviorId": "conflict.diplomacy",
+       "faceDown": false,
+       "status": "initiated",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [
+        {
+         "instanceId": "${ambassador}",
+         "seatId": "seat-human",
+         "sideSeat": "seat-human",
+         "role": "oppose",
+         "sourceAbility": "diplomacy",
+         "asAbility": "diplomacy"
+        }
+       ],
+       "won": null,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": []
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=wave-conflict-${cs}].commitments",
+     "value": []
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${source}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "strength"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "activated-conflict-strength"
+    },
+    {
+     "op": "restart",
+     "as": "copy"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "oppose:1",
+     "commandId": "choose-side"
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-human",
+     "as": "vH"
+    },
+    {
+     "op": "use",
+     "engine": "copy"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "oppose:1",
+     "commandId": "choose-side"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human",
+     "equals": "${vH}"
+    }
+   ]
+  },
+  {
+   "name": "Finish the War generates the ordinary public war-conflict declaration without a war relation",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "mark-and-rival-five-fixtures#setup",
+     "args": [
+      "owner:509"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${source}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${source}.zone",
+     "equals": "agenda"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].race",
+     "value": "Narn"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].race",
+     "value": "Human"
+    },
+    {
+     "op": "set",
+     "path": "state.tensions.Narn->Human",
+     "value": 5
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "conflict"
+    },
+    {
+     "op": "invoke",
+     "method": "turnOrder",
+     "args": [],
+     "as": "order"
+    },
+    {
+     "op": "bind",
+     "path": "$order.$indexOf:seat-human",
+     "as": "cursor"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": "${cursor}"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "promptConflict",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.options",
+     "some": {
+      "id": "declare-war"
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "declare-war"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts",
+     "some": {
+      "war": true,
+      "initiatorSeat": "seat-human",
+      "warDefenderSeat": "seat-narn"
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.relations[*kind=war]",
+     "length": 0
+    }
+   ]
+  },
+  {
+   "name": "Growth cost reduction leaves promotion prices unchanged",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "mark-and-rival-five-fixtures#setup",
+     "args": [
+      "owner:608"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${source}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${source}.zone",
+     "equals": "agenda"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.human.diplomat",
+     "zone": "support",
+     "as": "target",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "promotionCost",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$ref": "state.instances.${target}"
+      }
+     ],
+     "as": "before"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${ambassador}.marks.shadow",
+     "value": 8
+    },
+    {
+     "op": "invoke",
+     "method": "promotionCost",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$ref": "state.instances.${target}"
+      }
+     ],
+     "as": "after"
+    },
+    {
+     "op": "expect",
+     "path": "$after",
+     "equals": "${before}"
+    }
+   ]
+  },
+  {
+   "name": "R1 opposing marks: Lure cannot give a Shadow Mark to Ulkesh Kosh's marked faction",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "mark-and-rival-five-fixtures#setup",
+     "args": [
+      "owner:1496"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${source}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${source}.zone",
+     "equals": "agenda"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1573",
+     "zone": "support",
+     "as": "target",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.marks.vorlon",
+     "value": 1
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${source}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${target}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.marks.shadow",
+     "equals": 0,
+     "default": 0
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 7
+    }
+   ]
+  },
+  {
+   "name": "Growth applies its discount to actual sponsorships each time without consuming marks",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "mark-and-rival-five-fixtures#setup",
+     "args": [
+      "owner:608"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${source}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${source}.zone",
+     "equals": "agenda"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${ambassador}.marks.shadow",
+     "value": 2
+    },
+    {
+     "op": "for",
+     "over": {
+      "n": [
+       0,
+       1
+      ]
+     },
+     "steps": [
+      {
+       "op": "set",
+       "path": "state.instances.${ambassador}.rotated",
+       "value": false
+      },
+      {
+       "op": "inject",
+       "seat": "seat-human",
+       "definition": "owner:1333",
+       "zone": "hand",
+       "as": "card",
+       "set": {
+        "marks": {}
+       }
+      },
+      {
+       "op": "bind",
+       "path": "state.factions[seatId=seat-human].appliedInfluence",
+       "as": "before"
+      },
+      {
+       "op": "action",
+       "actor": "seat-human",
+       "option": "sponsor:${card}"
+      },
+      {
+       "op": "expect",
+       "path": "state.instances.${card}.zone",
+       "equals": "support"
+      },
+      {
+       "op": "expect",
+       "path": "state.factions[seatId=seat-human].appliedInfluence",
+       "equals": {
+        "$add": [
+         "${before}",
+         4
+        ]
+       }
+      },
+      {
+       "op": "invoke",
+       "method": "factionMarkTotal",
+       "args": [
+        {
+         "$ref": "state.factions[seatId=seat-human]"
+        },
+        "shadow"
+       ],
+       "as": "fm"
+      },
+      {
+       "op": "expect",
+       "path": "$fm",
+       "equals": 3
+      },
+      {
+       "op": "invoke",
+       "method": "removeInstance",
+       "args": [
+        {
+         "$ref": "state.instances.${card}"
+        },
+        "discard"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "R2:p48:e6: Shadow Strike pays its full text payment and keeps its original effect",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "mark-and-rival-five-fixtures#setup",
+     "args": [
+      "owner:608"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${source}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${source}.zone",
+     "equals": "agenda"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${ambassador}.marks.shadow",
+     "value": 2
+    },
+    {
+     "op": "set",
+     "path": "state.shadowInfluence",
+     "value": 40
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1336",
+     "zone": "hand",
+     "as": "event",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.human.cruiser",
+     "zone": "support",
+     "as": "target",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${target}"
+      },
+      {
+       "$card": "fixture.human.cruiser"
+      },
+      "military",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "cost"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${event}"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": "${cost}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.neutralized",
+     "equals": true
+    }
+   ]
+  },
+  {
+   "name": "Finish the War rechecks its live permission after the target choice",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "mark-and-rival-five-fixtures#setup",
+     "args": [
+      "owner:509"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${source}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${source}.zone",
+     "equals": "agenda"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].race",
+     "value": "Narn"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].race",
+     "value": "Human"
+    },
+    {
+     "op": "set",
+     "path": "state.tensions.Narn->Human",
+     "value": 5
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.human.outpost",
+     "zone": "support",
+     "as": "location",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "conflict"
+    },
+    {
+     "op": "invoke",
+     "method": "turnOrder",
+     "args": [],
+     "as": "order"
+    },
+    {
+     "op": "bind",
+     "path": "$order.$indexOf:seat-human",
+     "as": "cursor"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": "${cursor}"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "promptConflict",
+     "args": []
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "declare-war"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "war-target"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${source}.suppressed",
+     "value": true
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "war-seat:seat-narn",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts",
+     "none": {
+      "war": true
+     }
+    }
+   ]
+  },
+  {
+   "name": "R2:p48:e6: Growth cannot reduce Afraid of the Dark payment for undefined-cost Shadow Strike",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "mark-and-rival-five-fixtures#setup",
+     "args": [
+      "owner:608"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${source}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${source}.zone",
+     "equals": "agenda"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${ambassador}.marks.shadow",
+     "value": 2
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].unrest",
+     "value": 2
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:41",
+     "zone": "support",
+     "as": "support_unused",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1336",
+     "zone": "hand",
+     "as": "event",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "shadowCardSurcharge",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$card": "owner:1336"
+      }
+     ],
+     "as": "sc"
+    },
+    {
+     "op": "expect",
+     "path": "$sc",
+     "equals": 4
+    },
+    {
+     "op": "invoke",
+     "method": "payShadowCardSurcharge",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.instances.${event}"
+      }
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 4
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${ambassador}.marks.shadow",
+     "value": 7
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "as": "before"
+    },
+    {
+     "op": "invoke",
+     "method": "payShadowCardSurcharge",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.instances.${event}"
+      }
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": {
+      "$add": [
+       "${before}",
+       4
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "Finish the War chooses one Human civil-war faction, using the actor's separate political race",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "mark-and-rival-five-fixtures#setup",
+     "args": [
+      "owner:509"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${source}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${source}.zone",
+     "equals": "agenda"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].race",
+     "value": "Narn"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].race",
+     "value": "Human"
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-narn]",
+     "as": "second"
+    },
+    {
+     "op": "push",
+     "path": "state.factions",
+     "value": "${second}"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[-1].seatId",
+     "value": "second-human"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[-1].factionId",
+     "value": "second-human-faction"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[-1].ambassadorInstanceId",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.factions[-1].displayName",
+     "value": "Second Human"
+    },
+    {
+     "op": "set",
+     "path": "state.deckOrder.second-human",
+     "value": []
+    },
+    {
+     "op": "push",
+     "path": "state.civilWarRaces",
+     "value": "Human"
+    },
+    {
+     "op": "push",
+     "path": "state.civilWarRaces",
+     "value": "Narn"
+    },
+    {
+     "op": "set",
+     "path": "state.tensions.human-faction->narn-faction",
+     "value": 4
+    },
+    {
+     "op": "set",
+     "path": "state.tensions.human-faction->second-human-faction",
+     "value": 4
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${source}"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "activate-own-tension-race"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "equals": 40
+    },
+    {
+     "op": "restart",
+     "as": "copy"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "race:narn-faction",
+     "commandId": "human-civil-war-choice"
+    },
+    {
+     "op": "use",
+     "engine": "copy"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "race:narn-faction",
+     "commandId": "human-civil-war-choice"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "expect",
+     "path": "state.tensions.human-faction->narn-faction",
+     "equals": 5
+    },
+    {
+     "op": "expect",
+     "path": "state.tensions.human-faction->second-human-faction",
+     "equals": 4
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "equals": 39
+    },
+    {
+     "op": "invoke",
+     "method": "warConflictEnemySeats",
+     "args": [
+      "seat-human"
+     ],
+     "as": "we"
+    },
+    {
+     "op": "expect",
+     "path": "$we",
+     "equals": [
+      "seat-narn"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "warConflictEnemySeats",
+     "args": [
+      "seat-narn"
+     ],
+     "as": "wn"
+    },
+    {
+     "op": "expect",
+     "path": "$wn",
+     "contains": "seat-human"
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-human",
+     "as": "vH"
+    },
+    {
+     "op": "use",
+     "engine": "copy"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human",
+     "equals": "${vH}"
+    }
+   ]
+  }
+ ],
+ "outOfScope": []
+}

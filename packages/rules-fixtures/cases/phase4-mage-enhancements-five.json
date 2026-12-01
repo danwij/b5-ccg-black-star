@@ -1,0 +1,1310 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/phase4-mage-enhancements-five.test.ts",
+  "tests": [
+    {
+      "name": "Mage enhancements / R1 healing, votes and marks; R2 neutralized Take Over promotion p138 > owner:576 native effect",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "mage-enhancements-five-fixtures#mageEnhancementSetup",
+          "args": [
+            "owner:576"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "as": "before"
+        },
+        {
+          "op": "bind",
+          "path": "catalog.owner:576.printedCost",
+          "as": "cost"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:matrix-owner-576-266",
+          "prefix": "modifier",
+          "phase": "action",
+          "opportunitySeat": true
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "matrix-permission-mage-272"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "decline"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "decline"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.matrix-owner-576-266.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${before}",
+              "${cost}"
+            ]
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.matrix-permission-mage-272"
+            },
+            "strife"
+          ],
+          "as": "strifeMarks"
+        },
+        {
+          "op": "expect",
+          "path": "$strifeMarks",
+          "equals": 1
+        },
+        {
+          "op": "invoke",
+          "method": "addConflict",
+          "args": [
+            {
+              "origin": "event",
+              "initiatorSeat": "seat-human",
+              "type": "psi",
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "rewardMargin": null,
+              "resolveFirst": false,
+              "faceDown": false,
+              "cardInstanceId": null,
+              "behaviorId": "fixture.conflict.diplomacy"
+            }
+          ],
+          "as": "c"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${c.id}].status",
+          "value": "initiated"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "support:matrix-permission-mage-272:${c.id}",
+          "prefix": "modifier",
+          "phase": "action",
+          "opportunitySeat": true
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "intrigue:intrigue:full"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${c.id}].commitments[instanceId=matrix-permission-mage-272].sourceAbility",
+          "equals": "intrigue"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:matrix-owner-576-266",
+          "prefix": "modifier",
+          "phase": "action",
+          "opportunitySeat": true
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "matrix-owner-1634-280"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.matrix-owner-576-266.zone",
+          "equals": "removed"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.matrix-permission-mage-272.neutralized",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.matrix-owner-1634-280.zone",
+          "equals": "discard"
+        }
+      ]
+    },
+    {
+      "name": "Mage enhancements / R1 healing, votes and marks; R2 neutralized Take Over promotion p138 > owner:576 restart",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "mage-enhancements-five-fixtures#mageEnhancementSetup",
+          "args": [
+            "owner:576"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "as": "before"
+        },
+        {
+          "op": "bind",
+          "path": "catalog.owner:576.printedCost",
+          "as": "cost"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:matrix-owner-576-266",
+          "prefix": "modifier",
+          "phase": "action",
+          "opportunitySeat": true
+        },
+        {
+          "op": "restart"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "matrix-permission-mage-272"
+        },
+        {
+          "op": "restart"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "decline"
+        },
+        {
+          "op": "restart"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "decline"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.matrix-owner-576-266.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${before}",
+              "${cost}"
+            ]
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.matrix-permission-mage-272"
+            },
+            "strife"
+          ],
+          "as": "strifeMarks"
+        },
+        {
+          "op": "expect",
+          "path": "$strifeMarks",
+          "equals": 1
+        },
+        {
+          "op": "invoke",
+          "method": "addConflict",
+          "args": [
+            {
+              "origin": "event",
+              "initiatorSeat": "seat-human",
+              "type": "psi",
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "rewardMargin": null,
+              "resolveFirst": false,
+              "faceDown": false,
+              "cardInstanceId": null,
+              "behaviorId": "fixture.conflict.diplomacy"
+            }
+          ],
+          "as": "c"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${c.id}].status",
+          "value": "initiated"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "support:matrix-permission-mage-272:${c.id}",
+          "prefix": "modifier",
+          "phase": "action",
+          "opportunitySeat": true
+        },
+        {
+          "op": "restart"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "intrigue:intrigue:full"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${c.id}].commitments[instanceId=matrix-permission-mage-272].sourceAbility",
+          "equals": "intrigue"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:matrix-owner-576-266",
+          "prefix": "modifier",
+          "phase": "action",
+          "opportunitySeat": true
+        },
+        {
+          "op": "restart"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "matrix-owner-1634-280"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.matrix-owner-576-266.zone",
+          "equals": "removed"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.matrix-permission-mage-272.neutralized",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.matrix-owner-1634-280.zone",
+          "equals": "discard"
+        }
+      ]
+    },
+    {
+      "name": "Mage enhancements / R1 healing, votes and marks; R2 neutralized Take Over promotion p138 > owner:1510 native effect",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "mage-enhancements-five-fixtures#mageEnhancementSetup",
+          "args": [
+            "owner:1510"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "as": "before"
+        },
+        {
+          "op": "bind",
+          "path": "catalog.owner:1510.printedCost",
+          "as": "cost"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:matrix-owner-1510-266",
+          "prefix": "modifier",
+          "phase": "action",
+          "opportunitySeat": true
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "decline"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "decline"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.matrix-owner-1510-266.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${before}",
+              "${cost}"
+            ]
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "resist",
+          "args": [
+            {
+              "$ref": "state.instances.matrix-permission-mage-272"
+            },
+            10,
+            "military"
+          ],
+          "as": "resisted"
+        },
+        {
+          "op": "expect",
+          "path": "$resisted",
+          "equals": 9
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:matrix-owner-1510-266",
+          "prefix": "modifier",
+          "phase": "action",
+          "opportunitySeat": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.matrix-owner-1510-266.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${recoveryId}.zone",
+          "equals": "deck"
+        },
+        {
+          "op": "expect",
+          "path": "state.deckOrder.seat-human[-1]",
+          "equals": "${recoveryId}"
+        }
+      ]
+    },
+    {
+      "name": "Mage enhancements / R1 healing, votes and marks; R2 neutralized Take Over promotion p138 > owner:1510 restart",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "mage-enhancements-five-fixtures#mageEnhancementSetup",
+          "args": [
+            "owner:1510"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "as": "before"
+        },
+        {
+          "op": "bind",
+          "path": "catalog.owner:1510.printedCost",
+          "as": "cost"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:matrix-owner-1510-266",
+          "prefix": "modifier",
+          "phase": "action",
+          "opportunitySeat": true
+        },
+        {
+          "op": "restart"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "decline"
+        },
+        {
+          "op": "restart"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "decline"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.matrix-owner-1510-266.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${before}",
+              "${cost}"
+            ]
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "resist",
+          "args": [
+            {
+              "$ref": "state.instances.matrix-permission-mage-272"
+            },
+            10,
+            "military"
+          ],
+          "as": "resisted"
+        },
+        {
+          "op": "expect",
+          "path": "$resisted",
+          "equals": 9
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:matrix-owner-1510-266",
+          "prefix": "modifier",
+          "phase": "action",
+          "opportunitySeat": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.matrix-owner-1510-266.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${recoveryId}.zone",
+          "equals": "deck"
+        },
+        {
+          "op": "expect",
+          "path": "state.deckOrder.seat-human[-1]",
+          "equals": "${recoveryId}"
+        }
+      ]
+    },
+    {
+      "name": "Mage enhancements / R1 healing, votes and marks; R2 neutralized Take Over promotion p138 > owner:1678 native effect",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "mage-enhancements-five-fixtures#mageEnhancementSetup",
+          "args": [
+            "owner:1678"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.matrix-permission-mage-272.neutralized",
+          "value": true
+        },
+        {
+          "op": "bind",
+          "path": "state.turn",
+          "as": "turn"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.matrix-permission-mage-272.neutralizedAtTurn",
+          "value": {
+            "$add": [
+              "${turn}",
+              -1
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.matrix-permission-mage-272.severeDamage",
+          "value": 2
+        },
+        {
+          "op": "invoke",
+          "method": "moveZone",
+          "args": [
+            {
+              "$ref": "state.instances.matrix-permission-target-275"
+            },
+            "innerCircle"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "as": "before"
+        },
+        {
+          "op": "bind",
+          "path": "catalog.owner:1678.printedCost",
+          "as": "cost"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:matrix-owner-1678-266",
+          "prefix": "modifier",
+          "phase": "action",
+          "opportunitySeat": true
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "inst-1"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "decline"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "decline"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.matrix-owner-1678-266.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${before}",
+              "${cost}"
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.matrix-permission-target-275.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${hostId}.zone",
+          "equals": "innerCircle"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:matrix-owner-1678-266",
+          "prefix": "modifier",
+          "phase": "action",
+          "opportunitySeat": true
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "matrix-permission-mage-272"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.matrix-permission-mage-272.zone",
+          "equals": "innerCircle"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.matrix-permission-mage-272.neutralized",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 1
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "promote:matrix-permission-target-275",
+          "prefix": "modifier",
+          "phase": "action",
+          "opportunitySeat": true,
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Mage enhancements / R1 healing, votes and marks; R2 neutralized Take Over promotion p138 > owner:1678 restart",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "mage-enhancements-five-fixtures#mageEnhancementSetup",
+          "args": [
+            "owner:1678"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.matrix-permission-mage-272.neutralized",
+          "value": true
+        },
+        {
+          "op": "bind",
+          "path": "state.turn",
+          "as": "turn"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.matrix-permission-mage-272.neutralizedAtTurn",
+          "value": {
+            "$add": [
+              "${turn}",
+              -1
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.matrix-permission-mage-272.severeDamage",
+          "value": 2
+        },
+        {
+          "op": "invoke",
+          "method": "moveZone",
+          "args": [
+            {
+              "$ref": "state.instances.matrix-permission-target-275"
+            },
+            "innerCircle"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "as": "before"
+        },
+        {
+          "op": "bind",
+          "path": "catalog.owner:1678.printedCost",
+          "as": "cost"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:matrix-owner-1678-266",
+          "prefix": "modifier",
+          "phase": "action",
+          "opportunitySeat": true
+        },
+        {
+          "op": "restart"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "inst-1"
+        },
+        {
+          "op": "restart"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "decline"
+        },
+        {
+          "op": "restart"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "decline"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.matrix-owner-1678-266.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${before}",
+              "${cost}"
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.matrix-permission-target-275.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${hostId}.zone",
+          "equals": "innerCircle"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:matrix-owner-1678-266",
+          "prefix": "modifier",
+          "phase": "action",
+          "opportunitySeat": true
+        },
+        {
+          "op": "restart"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "matrix-permission-mage-272"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.matrix-permission-mage-272.zone",
+          "equals": "innerCircle"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.matrix-permission-mage-272.neutralized",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 1
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "promote:matrix-permission-target-275",
+          "prefix": "modifier",
+          "phase": "action",
+          "opportunitySeat": true,
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Mage enhancements / R1 healing, votes and marks; R2 neutralized Take Over promotion p138 > owner:1046 native effect",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "mage-enhancements-five-fixtures#mageEnhancementSetup",
+          "args": [
+            "owner:1046"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.matrix-permission-target-275.neutralized",
+          "value": true
+        },
+        {
+          "op": "bind",
+          "path": "state.turn",
+          "as": "turn"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.matrix-permission-target-275.neutralizedAtTurn",
+          "value": {
+            "$add": [
+              "${turn}",
+              -1
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.matrix-permission-target-275.severeDamage",
+          "value": 2
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "as": "before"
+        },
+        {
+          "op": "bind",
+          "path": "catalog.owner:1046.printedCost",
+          "as": "cost"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:matrix-owner-1046-266",
+          "prefix": "modifier",
+          "phase": "action",
+          "opportunitySeat": true
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "matrix-permission-mage-272"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "decline"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "decline"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.matrix-owner-1046-266.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${before}",
+              "${cost}"
+            ]
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "host-tool:matrix-owner-1046-266:2",
+          "prefix": "modifier",
+          "phase": "action",
+          "opportunitySeat": true
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "inner|matrix-permission-target-275"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.matrix-permission-mage-272.rotated",
+          "equals": true
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "heal:matrix-permission-target-275",
+          "prefix": "modifier",
+          "phase": "action",
+          "opportunitySeat": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.matrix-permission-target-275.severeDamage",
+          "equals": 1
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "invoke",
+          "method": "beginDraw",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.matrix-permission-target-275.zone",
+          "equals": "support"
+        }
+      ]
+    },
+    {
+      "name": "Mage enhancements / R1 healing, votes and marks; R2 neutralized Take Over promotion p138 > owner:1046 restart",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "mage-enhancements-five-fixtures#mageEnhancementSetup",
+          "args": [
+            "owner:1046"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.matrix-permission-target-275.neutralized",
+          "value": true
+        },
+        {
+          "op": "bind",
+          "path": "state.turn",
+          "as": "turn"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.matrix-permission-target-275.neutralizedAtTurn",
+          "value": {
+            "$add": [
+              "${turn}",
+              -1
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.matrix-permission-target-275.severeDamage",
+          "value": 2
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "as": "before"
+        },
+        {
+          "op": "bind",
+          "path": "catalog.owner:1046.printedCost",
+          "as": "cost"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:matrix-owner-1046-266",
+          "prefix": "modifier",
+          "phase": "action",
+          "opportunitySeat": true
+        },
+        {
+          "op": "restart"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "matrix-permission-mage-272"
+        },
+        {
+          "op": "restart"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "decline"
+        },
+        {
+          "op": "restart"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "decline"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.matrix-owner-1046-266.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${before}",
+              "${cost}"
+            ]
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "host-tool:matrix-owner-1046-266:2",
+          "prefix": "modifier",
+          "phase": "action",
+          "opportunitySeat": true
+        },
+        {
+          "op": "restart"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "inner|matrix-permission-target-275"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.matrix-permission-mage-272.rotated",
+          "equals": true
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "heal:matrix-permission-target-275",
+          "prefix": "modifier",
+          "phase": "action",
+          "opportunitySeat": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.matrix-permission-target-275.severeDamage",
+          "equals": 1
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "invoke",
+          "method": "beginDraw",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.matrix-permission-target-275.zone",
+          "equals": "support"
+        }
+      ]
+    },
+    {
+      "name": "Mage enhancements / R1 healing, votes and marks; R2 neutralized Take Over promotion p138 > owner:1638 native effect",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "mage-enhancements-five-fixtures#mageEnhancementSetup",
+          "args": [
+            "owner:1638"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.isa.exists",
+          "value": false
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "as": "before"
+        },
+        {
+          "op": "bind",
+          "path": "catalog.owner:1638.printedCost",
+          "as": "cost"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:matrix-owner-1638-266",
+          "prefix": "modifier",
+          "phase": "action",
+          "opportunitySeat": true
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "decline"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "decline"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.matrix-owner-1638-266.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${before}",
+              "${cost}"
+            ]
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.event.vote",
+          "zone": "hand",
+          "as": "measure"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${measure}",
+          "prefix": "modifier",
+          "phase": "action",
+          "opportunitySeat": true
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "matrix-owner-1638-266|yes"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "yes"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "no"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.matrix-owner-1638-266.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.events",
+          "some": {
+            "summary": "The measure passes."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Mage enhancements / R1 healing, votes and marks; R2 neutralized Take Over promotion p138 > owner:1638 restart",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "mage-enhancements-five-fixtures#mageEnhancementSetup",
+          "args": [
+            "owner:1638"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.isa.exists",
+          "value": false
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "as": "before"
+        },
+        {
+          "op": "bind",
+          "path": "catalog.owner:1638.printedCost",
+          "as": "cost"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:matrix-owner-1638-266",
+          "prefix": "modifier",
+          "phase": "action",
+          "opportunitySeat": true
+        },
+        {
+          "op": "restart"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "decline"
+        },
+        {
+          "op": "restart"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "decline"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.matrix-owner-1638-266.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${before}",
+              "${cost}"
+            ]
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.event.vote",
+          "zone": "hand",
+          "as": "measure"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${measure}",
+          "prefix": "modifier",
+          "phase": "action",
+          "opportunitySeat": true
+        },
+        {
+          "op": "restart"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "matrix-owner-1638-266|yes"
+        },
+        {
+          "op": "restart"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "yes"
+        },
+        {
+          "op": "restart"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "no"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.matrix-owner-1638-266.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.events",
+          "some": {
+            "summary": "The measure passes."
+          }
+        }
+      ]
+    }
+  ]
+}

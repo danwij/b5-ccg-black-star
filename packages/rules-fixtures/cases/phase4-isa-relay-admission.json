@@ -1,0 +1,1002 @@
+{
+ "schema": "b5.engine-case.v1",
+ "source": "packages/rules-fixtures/src/phase4-isa-relay-admission.test.ts",
+ "tests": [
+  {
+   "name": "typed ISA relay host admission — R1 Enhancements / We Are One host clause > selects the shared host before costs, then pays the enhancement's normal cost and rotates its sponsor",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "isa-relay-admission-fixtures#relayAdmissionSetup"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "faction-enhancement-destination"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 0
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${host}.rotated",
+     "equals": false
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "relay:${relayHost}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${host}"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 8
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${host}.rotated",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.attachedTo",
+     "equals": "${relayHost}"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${relayHost}.entryGeneration",
+     "as": "relayGen"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.isaEnhancementRelay",
+     "equals": {
+      "hostId": "${relayHost}",
+      "hostGeneration": "${relayGen}"
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.uncontrolledGlobal",
+     "equals": true
+    }
+   ]
+  },
+  {
+   "name": "typed ISA relay host admission — R1 Enhancements / We Are One host clause > allows choosing an ordinary faction instead of the relay",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "isa-relay-admission-fixtures#relayAdmissionSetup"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "faction:seat-narn"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${host}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.enhancedFactionSeat",
+     "equals": "seat-narn"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.isaEnhancementRelay",
+     "absent": true
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.attachedTo",
+     "equals": null
+    }
+   ]
+  },
+  {
+   "name": "typed ISA relay host admission — R1 Enhancements / We Are One host clause > rejects blank after destination selection without costs or rotation",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "isa-relay-admission-fixtures#relayAdmissionSetup"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "relay:${relayHost}"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "sponsor-pick"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${relayHost}.suppressed",
+     "value": true
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${host}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 0
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${host}.rotated",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "typed ISA relay host admission — R1 Enhancements / We Are One host clause > rejects generation after destination selection without costs or rotation",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "isa-relay-admission-fixtures#relayAdmissionSetup"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "relay:${relayHost}"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "sponsor-pick"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${relayHost}.entryGeneration",
+     "as": "gen"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${relayHost}.entryGeneration",
+     "value": {
+      "$add": [
+       "${gen}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${host}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 0
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${host}.rotated",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "typed ISA relay host admission — R1 Enhancements / We Are One host clause > rejects departed after destination selection without costs or rotation",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "isa-relay-admission-fixtures#relayAdmissionSetup"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "relay:${relayHost}"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "sponsor-pick"
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.${relayHost}"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${host}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 0
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${host}.rotated",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "typed ISA relay host admission — R1 Enhancements / We Are One host clause > rejects no-members after destination selection without costs or rotation",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "isa-relay-admission-fixtures#relayAdmissionSetup"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "relay:${relayHost}"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "sponsor-pick"
+    },
+    {
+     "op": "set",
+     "path": "state.isa.members",
+     "value": []
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${host}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 0
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${host}.rotated",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "typed ISA relay host admission — R1 Enhancements / We Are One host clause > does not grant a relay destination to self cards",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "isa-relay-admission-fixtures#relayAdmissionSetup"
+    },
+    {
+     "op": "patchCard",
+     "id": "owner:1543",
+     "merge": {
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "fixture.enhancement.faction-self-only"
+      }
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "legalIsaEnhancementHosts",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      }
+     ],
+     "as": "hosts"
+    },
+    {
+     "op": "expect",
+     "path": "$hosts",
+     "equals": []
+    }
+   ]
+  },
+  {
+   "name": "typed ISA relay host admission — R1 Enhancements / We Are One host clause > does not grant a relay destination to race cards",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "isa-relay-admission-fixtures#relayAdmissionSetup"
+    },
+    {
+     "op": "patchCard",
+     "id": "owner:1543",
+     "merge": {
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "fixture.enhancement.faction-race-only"
+      }
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "legalIsaEnhancementHosts",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      }
+     ],
+     "as": "hosts"
+    },
+    {
+     "op": "expect",
+     "path": "$hosts",
+     "equals": []
+    }
+   ]
+  },
+  {
+   "name": "typed ISA relay host admission — R1 Enhancements / We Are One host clause > does not grant a relay destination to printed-race cards",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "isa-relay-admission-fixtures#relayAdmissionSetup"
+    },
+    {
+     "op": "patchCard",
+     "id": "owner:1543",
+     "set": {
+      "printedRace": "Narn"
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "legalIsaEnhancementHosts",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      }
+     ],
+     "as": "hosts"
+    },
+    {
+     "op": "expect",
+     "path": "$hosts",
+     "equals": []
+    }
+   ]
+  },
+  {
+   "name": "typed ISA relay host admission — R1 Enhancements / We Are One host clause > does not grant a relay destination to not-faction cards",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "isa-relay-admission-fixtures#relayAdmissionSetup"
+    },
+    {
+     "op": "patchCard",
+     "id": "owner:1543",
+     "set": {
+      "subtypes": [
+       "Character"
+      ]
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "legalIsaEnhancementHosts",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      }
+     ],
+     "as": "hosts"
+    },
+    {
+     "op": "expect",
+     "path": "$hosts",
+     "equals": []
+    }
+   ]
+  },
+  {
+   "name": "typed ISA relay host admission — R1 Enhancements / We Are One host clause > does not waive printed influence payment",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "isa-relay-admission-fixtures#relayAdmissionSetup"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 7
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 0
+    }
+   ]
+  },
+  {
+   "name": "typed ISA relay host admission — R1 Enhancements / We Are One host clause > permits a shared copy even when every member has a normal copy",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "isa-relay-admission-fixtures#relayAdmissionSetup"
+    },
+    {
+     "op": "for",
+     "over": {
+      "seat": [
+       "seat-human",
+       "seat-narn"
+      ]
+     },
+     "steps": [
+      {
+       "op": "inject",
+       "seat": "${seat}",
+       "definition": "owner:1543",
+       "zone": "support",
+       "set": {
+        "enhancedFactionSeat": "${seat}"
+       }
+      }
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "legalFactionEnhancementTargets",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      }
+     ],
+     "as": "targets"
+    },
+    {
+     "op": "expect",
+     "path": "$targets",
+     "equals": []
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "relay:${relayHost}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${host}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.isaEnhancementRelay.hostId",
+     "equals": "${relayHost}"
+    }
+   ]
+  },
+  {
+   "name": "typed ISA relay host admission — R1 Enhancements / We Are One host clause > forbids a second physical copy on the same shared host",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "isa-relay-admission-fixtures#relayAdmissionSetup"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "relay:${relayHost}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${host}"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1543",
+     "zone": "hand",
+     "as": "copy"
+    },
+    {
+     "op": "invoke",
+     "method": "legalIsaEnhancementHosts",
+     "args": [
+      {
+       "$ref": "state.instances.${copy}"
+      }
+     ],
+     "as": "hosts"
+    },
+    {
+     "op": "expect",
+     "path": "$hosts",
+     "equals": []
+    }
+   ]
+  },
+  {
+   "name": "typed ISA relay host admission — R1 Enhancements / We Are One host clause > survives serialization between destination and sponsor choice",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "isa-relay-admission-fixtures#relayAdmissionSetup"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "relay:${relayHost}"
+    },
+    {
+     "op": "restart",
+     "as": "restored"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${host}"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${relayHost}.entryGeneration",
+     "as": "relayGen"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.isaEnhancementRelay",
+     "equals": {
+      "hostId": "${relayHost}",
+      "hostGeneration": "${relayGen}"
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 8
+    }
+   ]
+  },
+  {
+   "name": "typed ISA relay host admission — R1 Enhancements / We Are One host clause > R2:p137:e6 uses the shared enhancement's real admission path and each payer's unrest",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "isa-relay-admission-fixtures#relayAdmissionSetup"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "value": 30
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].powerBonus",
+     "value": 8
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].powerBonus",
+     "value": 9
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "relay:${relayHost}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${host}"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].unrest",
+     "value": 2
+    },
+    {
+     "op": "call",
+     "function": "stats.powerOf",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-narn]"
+      },
+      {
+       "$ref": "state"
+      },
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "power"
+    },
+    {
+     "op": "expect",
+     "path": "$power",
+     "equals": 30
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${subject}.entryGeneration",
+     "as": "subjectGen"
+    },
+    {
+     "op": "command",
+     "actor": "seat-narn",
+     "kind": "discardPowerRestriction",
+     "args": {
+      "sourceId": "${subject}",
+      "generation": "${subjectGen}"
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-narn].appliedInfluence",
+     "equals": 10
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 8
+    },
+    {
+     "op": "call",
+     "function": "stats.powerOf",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-narn]"
+      },
+      {
+       "$ref": "state"
+      },
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "power"
+    },
+    {
+     "op": "expect",
+     "path": "$power",
+     "equals": 39
+    }
+   ]
+  },
+  {
+   "name": "relay admission source boundaries and reversal > rejects a changed enhancement entry while selecting its destination",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "isa-relay-admission-fixtures#relayAdmissionSetup"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${subject}.entryGeneration",
+     "as": "subjectGen"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.entryGeneration",
+     "value": {
+      "$add": [
+       "${subjectGen}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "relay:${relayHost}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 0
+    }
+   ]
+  },
+  {
+   "name": "relay admission source boundaries and reversal > R2:p137:e5 does not turn Drakh race permission into shared race-specific permission",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "isa-relay-admission-fixtures#relayAdmissionSetup"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].drakh",
+     "value": true
+    },
+    {
+     "op": "patchCard",
+     "id": "owner:1543",
+     "set": {
+      "printedRace": "Drakh",
+      "raceRestricted": true
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "legalIsaEnhancementHosts",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      }
+     ],
+     "as": "hosts"
+    },
+    {
+     "op": "expect",
+     "path": "$hosts",
+     "equals": []
+    }
+   ]
+  },
+  {
+   "name": "relay admission source boundaries and reversal > reversing an enhancement discard restores its physical relay receipt and targets",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "isa-relay-admission-fixtures#relayAdmissionSetup"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "value": 50
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].powerBonus",
+     "value": 9
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "relay:${relayHost}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${host}"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:436",
+     "zone": "hand",
+     "as": "destroy"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${destroy}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "bind",
+     "path": "state.eventPlays[-1].id",
+     "as": "recordId"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "published.not-meant-to-be",
+     "zone": "hand",
+     "as": "counter"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "play:${counter}"
+    },
+    {
+     "op": "expect",
+     "path": "state.eventPlays[id=${recordId}].reversed",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.attachedTo",
+     "equals": "${relayHost}"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${relayHost}.entryGeneration",
+     "as": "relayGen"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.isaEnhancementRelay",
+     "equals": {
+      "hostId": "${relayHost}",
+      "hostGeneration": "${relayGen}"
+     }
+    },
+    {
+     "op": "call",
+     "function": "stats.powerOf",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-narn]"
+      },
+      {
+       "$ref": "state"
+      },
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "power"
+    },
+    {
+     "op": "expect",
+     "path": "$power",
+     "equals": 50
+    }
+   ]
+  },
+  {
+   "name": "pending destination lifetime > does not carry a planned relay destination out of a hand entry",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "isa-relay-admission-fixtures#relayAdmissionSetup"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "relay:${relayHost}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.sponsorshipFactionDestination.kind",
+     "equals": "isa-relay"
+    },
+    {
+     "op": "invoke",
+     "method": "moveZone",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "discard"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.sponsorshipFactionDestination",
+     "absent": true
+    }
+   ]
+  }
+ ],
+ "outOfScope": []
+}
