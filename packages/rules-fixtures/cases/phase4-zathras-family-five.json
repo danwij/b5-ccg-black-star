@@ -1,0 +1,5101 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/phase4-zathras-family-five.test.ts",
+  "tests": [
+    {
+      "name": "owner:1484 native complete printing and snapshot",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "zathras-family-five-fixtures#setup",
+          "args": [
+            "owner:1484"
+          ],
+          "as": "discarded"
+        },
+        {
+          "op": "bind",
+          "as": "narnAmb",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId"
+        },
+        {
+          "op": "base",
+          "fixture": "zathras-family-five-fixtures#setup",
+          "args": [
+            "owner:1484"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "narnAmb",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${prior}.zone",
+          "value": "innerCircle"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:1725",
+          "zone": "support",
+          "as": "pz"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1722",
+          "zone": "discard",
+          "as": "pd"
+        },
+        {
+          "op": "invoke",
+          "method": "restingAbility",
+          "args": [
+            {
+              "$ref": "state.instances.${prior}"
+            },
+            "intrigue"
+          ],
+          "as": "ra1"
+        },
+        {
+          "op": "expect",
+          "path": "$ra1",
+          "equals": 2
+        },
+        {
+          "op": "invoke",
+          "method": "restingAbility",
+          "args": [
+            {
+              "$ref": "state.instances.${pz}"
+            },
+            "intrigue"
+          ],
+          "as": "ra2"
+        },
+        {
+          "op": "expect",
+          "path": "$ra2",
+          "equals": 2
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${pd}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "restart",
+          "as": "restored"
+        },
+        {
+          "op": "bind",
+          "as": "rH",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "rN",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "rS",
+          "path": "view.spectator"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${rH}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${rN}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${rS}"
+        }
+      ]
+    },
+    {
+      "name": "owner:1721 native complete printing and snapshot",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "zathras-family-five-fixtures#setup",
+          "args": [
+            "owner:1721"
+          ],
+          "as": "discarded"
+        },
+        {
+          "op": "bind",
+          "as": "narnAmb",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId"
+        },
+        {
+          "op": "base",
+          "fixture": "zathras-family-five-fixtures#setup",
+          "args": [
+            "owner:1721"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "narnAmb",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "replace:${prior}:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "decline"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.turnRules",
+          "some": {
+            "kind": "no-free-draws",
+            "targetSeat": "seat-narn"
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 3
+        },
+        {
+          "op": "restart",
+          "as": "restored"
+        },
+        {
+          "op": "bind",
+          "as": "rH",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "rN",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "rS",
+          "path": "view.spectator"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${rH}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${rN}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${rS}"
+        }
+      ]
+    },
+    {
+      "name": "owner:1726 native complete printing and snapshot",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "zathras-family-five-fixtures#setup",
+          "args": [
+            "owner:1726"
+          ],
+          "as": "discarded"
+        },
+        {
+          "op": "bind",
+          "as": "narnAmb",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId"
+        },
+        {
+          "op": "base",
+          "fixture": "zathras-family-five-fixtures#setup",
+          "args": [
+            "owner:1726"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "narnAmb",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "replace:${prior}:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "decline"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.event.spend-three",
+          "zone": "hand",
+          "as": "ev"
+        },
+        {
+          "op": "invoke",
+          "method": "eventInfluenceCost",
+          "args": [
+            "seat-narn",
+            {
+              "$ref": "state.instances.${ev}"
+            },
+            null
+          ],
+          "as": "b0"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${narnAmb}"
+        },
+        {
+          "op": "invoke",
+          "method": "eventInfluenceCost",
+          "args": [
+            "seat-narn",
+            {
+              "$ref": "state.instances.${ev}"
+            },
+            null
+          ],
+          "as": "a1"
+        },
+        {
+          "op": "expect",
+          "path": "$a1",
+          "equals": {
+            "$add": [
+              "${b0}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "restart",
+          "as": "restored"
+        },
+        {
+          "op": "bind",
+          "as": "rH",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "rN",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "rS",
+          "path": "view.spectator"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${rH}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${rN}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${rS}"
+        }
+      ]
+    },
+    {
+      "name": "owner:1727 native complete printing and snapshot",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "zathras-family-five-fixtures#setup",
+          "args": [
+            "owner:1727"
+          ],
+          "as": "discarded"
+        },
+        {
+          "op": "bind",
+          "as": "narnAmb",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId"
+        },
+        {
+          "op": "base",
+          "fixture": "zathras-family-five-fixtures#setup",
+          "args": [
+            "owner:1727"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "narnAmb",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "replace:${prior}:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "decline"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:505",
+          "zone": "support",
+          "as": "card"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${card}.suppressed",
+          "value": true
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "invoke",
+          "method": "hostTextBlanked",
+          "args": [
+            {
+              "$ref": "state.instances.${card}"
+            }
+          ],
+          "as": "h1"
+        },
+        {
+          "op": "expect",
+          "path": "$h1",
+          "equals": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.rotated",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "hostTextBlanked",
+          "args": [
+            {
+              "$ref": "state.instances.${card}"
+            }
+          ],
+          "as": "h2"
+        },
+        {
+          "op": "expect",
+          "path": "$h2",
+          "equals": true
+        },
+        {
+          "op": "restart",
+          "as": "restored"
+        },
+        {
+          "op": "bind",
+          "as": "rH",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "rN",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "rS",
+          "path": "view.spectator"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${rH}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${rN}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${rS}"
+        }
+      ]
+    },
+    {
+      "name": "owner:1729 native complete printing and snapshot",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "zathras-family-five-fixtures#setup",
+          "args": [
+            "owner:1729"
+          ],
+          "as": "discarded"
+        },
+        {
+          "op": "bind",
+          "as": "narnAmb",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId"
+        },
+        {
+          "op": "base",
+          "fixture": "zathras-family-five-fixtures#setup",
+          "args": [
+            "owner:1729"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "narnAmb",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "replace:${prior}:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "decline"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${narnAmb}"
+        },
+        {
+          "op": "bind",
+          "as": "bef",
+          "path": "state.factions[seatId=seat-human].influenceRating"
+        },
+        {
+          "op": "bind",
+          "as": "frg",
+          "path": "state.factions[seatId=seat-narn].influenceRating"
+        },
+        {
+          "op": "call",
+          "function": "stats.gainInfluence",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.factions[seatId=seat-narn]"
+            },
+            2
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "equals": {
+            "$add": [
+              "${bef}",
+              2
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "equals": "${frg}"
+        },
+        {
+          "op": "restart",
+          "as": "restored"
+        },
+        {
+          "op": "bind",
+          "as": "rH",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "rN",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "rS",
+          "path": "view.spectator"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${rH}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${rN}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${rS}"
+        }
+      ]
+    },
+    {
+      "name": "owner:1484 rejects rotated source without payment",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "zathras-family-five-fixtures#setup",
+          "args": [
+            "owner:1484"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "narnAmb",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${prior}.zone",
+          "value": "innerCircle"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.rotated",
+          "value": true
+        },
+        {
+          "op": "bind",
+          "as": "before",
+          "path": "state.factions"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.factions",
+          "equals": "${before}"
+        }
+      ]
+    },
+    {
+      "name": "owner:1484 rejects neutralized source without payment",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "zathras-family-five-fixtures#setup",
+          "args": [
+            "owner:1484"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "narnAmb",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${prior}.zone",
+          "value": "innerCircle"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.neutralized",
+          "value": true
+        },
+        {
+          "op": "bind",
+          "as": "before",
+          "path": "state.factions"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.factions",
+          "equals": "${before}"
+        }
+      ]
+    },
+    {
+      "name": "owner:1484 rejects suppressed source without payment",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "zathras-family-five-fixtures#setup",
+          "args": [
+            "owner:1484"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "narnAmb",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${prior}.zone",
+          "value": "innerCircle"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": true
+        },
+        {
+          "op": "bind",
+          "as": "before",
+          "path": "state.factions"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.factions",
+          "equals": "${before}"
+        }
+      ]
+    },
+    {
+      "name": "owner:1484 rejects departed source without payment",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "zathras-family-five-fixtures#setup",
+          "args": [
+            "owner:1484"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "narnAmb",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${prior}.zone",
+          "value": "innerCircle"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.zone",
+          "value": "discard"
+        },
+        {
+          "op": "bind",
+          "as": "before",
+          "path": "state.factions"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.factions",
+          "equals": "${before}"
+        }
+      ]
+    },
+    {
+      "name": "owner:1721 rejects rotated source without payment",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "zathras-family-five-fixtures#setup",
+          "args": [
+            "owner:1721"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "narnAmb",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "replace:${prior}:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "decline"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.rotated",
+          "value": true
+        },
+        {
+          "op": "bind",
+          "as": "before",
+          "path": "state.factions"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.factions",
+          "equals": "${before}"
+        }
+      ]
+    },
+    {
+      "name": "owner:1721 rejects neutralized source without payment",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "zathras-family-five-fixtures#setup",
+          "args": [
+            "owner:1721"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "narnAmb",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "replace:${prior}:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "decline"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.neutralized",
+          "value": true
+        },
+        {
+          "op": "bind",
+          "as": "before",
+          "path": "state.factions"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.factions",
+          "equals": "${before}"
+        }
+      ]
+    },
+    {
+      "name": "owner:1721 rejects suppressed source without payment",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "zathras-family-five-fixtures#setup",
+          "args": [
+            "owner:1721"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "narnAmb",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "replace:${prior}:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "decline"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": true
+        },
+        {
+          "op": "bind",
+          "as": "before",
+          "path": "state.factions"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.factions",
+          "equals": "${before}"
+        }
+      ]
+    },
+    {
+      "name": "owner:1721 rejects departed source without payment",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "zathras-family-five-fixtures#setup",
+          "args": [
+            "owner:1721"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "narnAmb",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "replace:${prior}:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "decline"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.zone",
+          "value": "discard"
+        },
+        {
+          "op": "bind",
+          "as": "before",
+          "path": "state.factions"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.factions",
+          "equals": "${before}"
+        }
+      ]
+    },
+    {
+      "name": "owner:1726 rejects rotated source without payment",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "zathras-family-five-fixtures#setup",
+          "args": [
+            "owner:1726"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "narnAmb",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "replace:${prior}:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "decline"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.rotated",
+          "value": true
+        },
+        {
+          "op": "bind",
+          "as": "before",
+          "path": "state.factions"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.factions",
+          "equals": "${before}"
+        }
+      ]
+    },
+    {
+      "name": "owner:1726 rejects neutralized source without payment",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "zathras-family-five-fixtures#setup",
+          "args": [
+            "owner:1726"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "narnAmb",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "replace:${prior}:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "decline"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.neutralized",
+          "value": true
+        },
+        {
+          "op": "bind",
+          "as": "before",
+          "path": "state.factions"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.factions",
+          "equals": "${before}"
+        }
+      ]
+    },
+    {
+      "name": "owner:1726 rejects suppressed source without payment",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "zathras-family-five-fixtures#setup",
+          "args": [
+            "owner:1726"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "narnAmb",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "replace:${prior}:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "decline"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": true
+        },
+        {
+          "op": "bind",
+          "as": "before",
+          "path": "state.factions"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.factions",
+          "equals": "${before}"
+        }
+      ]
+    },
+    {
+      "name": "owner:1726 rejects departed source without payment",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "zathras-family-five-fixtures#setup",
+          "args": [
+            "owner:1726"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "narnAmb",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "replace:${prior}:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "decline"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.zone",
+          "value": "discard"
+        },
+        {
+          "op": "bind",
+          "as": "before",
+          "path": "state.factions"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.factions",
+          "equals": "${before}"
+        }
+      ]
+    },
+    {
+      "name": "owner:1727 rejects rotated source without payment",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "zathras-family-five-fixtures#setup",
+          "args": [
+            "owner:1727"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "narnAmb",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "replace:${prior}:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "decline"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.rotated",
+          "value": true
+        },
+        {
+          "op": "bind",
+          "as": "before",
+          "path": "state.factions"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.factions",
+          "equals": "${before}"
+        }
+      ]
+    },
+    {
+      "name": "owner:1727 rejects neutralized source without payment",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "zathras-family-five-fixtures#setup",
+          "args": [
+            "owner:1727"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "narnAmb",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "replace:${prior}:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "decline"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.neutralized",
+          "value": true
+        },
+        {
+          "op": "bind",
+          "as": "before",
+          "path": "state.factions"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.factions",
+          "equals": "${before}"
+        }
+      ]
+    },
+    {
+      "name": "owner:1727 rejects suppressed source without payment",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "zathras-family-five-fixtures#setup",
+          "args": [
+            "owner:1727"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "narnAmb",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "replace:${prior}:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "decline"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": true
+        },
+        {
+          "op": "bind",
+          "as": "before",
+          "path": "state.factions"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.factions",
+          "equals": "${before}"
+        }
+      ]
+    },
+    {
+      "name": "owner:1727 rejects departed source without payment",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "zathras-family-five-fixtures#setup",
+          "args": [
+            "owner:1727"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "narnAmb",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "replace:${prior}:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "decline"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.zone",
+          "value": "discard"
+        },
+        {
+          "op": "bind",
+          "as": "before",
+          "path": "state.factions"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.factions",
+          "equals": "${before}"
+        }
+      ]
+    },
+    {
+      "name": "owner:1729 rejects rotated source without payment",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "zathras-family-five-fixtures#setup",
+          "args": [
+            "owner:1729"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "narnAmb",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "replace:${prior}:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "decline"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.rotated",
+          "value": true
+        },
+        {
+          "op": "bind",
+          "as": "before",
+          "path": "state.factions"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.factions",
+          "equals": "${before}"
+        }
+      ]
+    },
+    {
+      "name": "owner:1729 rejects neutralized source without payment",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "zathras-family-five-fixtures#setup",
+          "args": [
+            "owner:1729"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "narnAmb",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "replace:${prior}:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "decline"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.neutralized",
+          "value": true
+        },
+        {
+          "op": "bind",
+          "as": "before",
+          "path": "state.factions"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.factions",
+          "equals": "${before}"
+        }
+      ]
+    },
+    {
+      "name": "owner:1729 rejects suppressed source without payment",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "zathras-family-five-fixtures#setup",
+          "args": [
+            "owner:1729"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "narnAmb",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "replace:${prior}:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "decline"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": true
+        },
+        {
+          "op": "bind",
+          "as": "before",
+          "path": "state.factions"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.factions",
+          "equals": "${before}"
+        }
+      ]
+    },
+    {
+      "name": "owner:1729 rejects departed source without payment",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "zathras-family-five-fixtures#setup",
+          "args": [
+            "owner:1729"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "narnAmb",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "replace:${prior}:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "decline"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.zone",
+          "value": "discard"
+        },
+        {
+          "op": "bind",
+          "as": "before",
+          "path": "state.factions"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.factions",
+          "equals": "${before}"
+        }
+      ]
+    },
+    {
+      "name": "Family requires an Inner Circle Zathras sponsor",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "zathras-family-five-fixtures#setup",
+          "args": [
+            "owner:1484"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "narnAmb",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId"
+        },
+        {
+          "op": "invoke",
+          "method": "enhancementSponsorLegal",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            {
+              "$ref": "state.instances.${host}"
+            }
+          ],
+          "as": "l1"
+        },
+        {
+          "op": "expect",
+          "path": "$l1",
+          "equals": false
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${prior}.zone",
+          "value": "innerCircle"
+        },
+        {
+          "op": "invoke",
+          "method": "enhancementSponsorLegal",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            {
+              "$ref": "state.instances.${prior}"
+            }
+          ],
+          "as": "l2"
+        },
+        {
+          "op": "expect",
+          "path": "$l2",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "Family counts foreign and neutralized Zathras but does not create zero abilities",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "zathras-family-five-fixtures#setup",
+          "args": [
+            "owner:1484"
+          ],
+          "as": "discarded"
+        },
+        {
+          "op": "bind",
+          "as": "narnAmb",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId"
+        },
+        {
+          "op": "base",
+          "fixture": "zathras-family-five-fixtures#setup",
+          "args": [
+            "owner:1484"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "narnAmb",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${prior}.zone",
+          "value": "innerCircle"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:1725",
+          "zone": "support",
+          "as": "pz"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1722",
+          "zone": "discard",
+          "as": "pd"
+        },
+        {
+          "op": "invoke",
+          "method": "restingAbility",
+          "args": [
+            {
+              "$ref": "state.instances.${prior}"
+            },
+            "intrigue"
+          ],
+          "as": "ra1"
+        },
+        {
+          "op": "expect",
+          "path": "$ra1",
+          "equals": 2
+        },
+        {
+          "op": "invoke",
+          "method": "restingAbility",
+          "args": [
+            {
+              "$ref": "state.instances.${pz}"
+            },
+            "intrigue"
+          ],
+          "as": "ra2"
+        },
+        {
+          "op": "expect",
+          "path": "$ra2",
+          "equals": 2
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${pd}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "restart",
+          "as": "restored"
+        },
+        {
+          "op": "bind",
+          "as": "rH",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "rN",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "rS",
+          "path": "view.spectator"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${rH}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${rN}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${rS}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:1721",
+          "zone": "support",
+          "as": "z"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${z}.neutralized",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "restingAbility",
+          "args": [
+            {
+              "$ref": "state.instances.${prior}"
+            },
+            "intrigue"
+          ],
+          "as": "ra3"
+        },
+        {
+          "op": "expect",
+          "path": "$ra3",
+          "equals": 3
+        },
+        {
+          "op": "invoke",
+          "method": "restingAbility",
+          "args": [
+            {
+              "$ref": "state.instances.${prior}"
+            },
+            "psi"
+          ],
+          "as": "ra4"
+        },
+        {
+          "op": "expect",
+          "path": "$ra4",
+          "equals": 0
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "restingAbility",
+          "args": [
+            {
+              "$ref": "state.instances.${prior}"
+            },
+            "intrigue"
+          ],
+          "as": "ra5"
+        },
+        {
+          "op": "expect",
+          "path": "$ra5",
+          "equals": 1
+        }
+      ]
+    },
+    {
+      "name": "Family replacement decline discards the old card; pay returns it to hand instead",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "zathras-family-five-fixtures#setup",
+          "args": [
+            "owner:1726"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "narnAmb",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1484",
+          "zone": "support",
+          "as": "family"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "replace:${prior}:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "decline"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${prior}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${family}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "base",
+          "fixture": "zathras-family-five-fixtures#setup",
+          "args": [
+            "owner:1726"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "narnAmb",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1484",
+          "zone": "support",
+          "as": "family"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "replace:${prior}:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "pay"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${prior}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 3
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${family}.zone",
+          "equals": "support"
+        }
+      ]
+    },
+    {
+      "name": "Family discards replaced Zathras when the optional return is unaffordable",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "zathras-family-five-fixtures#setup",
+          "args": [
+            "owner:1726"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "narnAmb",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1484",
+          "zone": "support",
+          "as": "family"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 49
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "replace:${prior}:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${prior}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 49
+        }
+      ]
+    },
+    {
+      "name": "Family recovers all owned Zathras cards, excluding another player's discard",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "zathras-family-five-fixtures#setup",
+          "args": [
+            "owner:1484"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "narnAmb",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${prior}.zone",
+          "value": "innerCircle"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1727",
+          "zone": "discard",
+          "as": "own"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:1727",
+          "zone": "discard",
+          "as": "other"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.event.gain-one",
+          "zone": "discard",
+          "as": "non"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${own}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${other}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${non}.zone",
+          "equals": "discard"
+        }
+      ]
+    },
+    {
+      "name": "Who Was offers a real optional Destiny transfer on replacement",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "zathras-family-five-fixtures#setup",
+          "args": [
+            "owner:1721"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "narnAmb",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.marks.destiny",
+          "value": 2
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "replace:${prior}:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "decline"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "zathras-entry-transfer"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${host}"
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "destiny"
+          ],
+          "as": "mt"
+        },
+        {
+          "op": "expect",
+          "path": "$mt",
+          "equals": 1
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${host}.marks.destiny",
+          "equals": 1
+        }
+      ]
+    },
+    {
+      "name": "Who Was decline retains the donor's mark",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "zathras-family-five-fixtures#setup",
+          "args": [
+            "owner:1721"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "narnAmb",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.marks.destiny",
+          "value": 1
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "replace:${prior}:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "decline"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "decline"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${host}.marks.destiny",
+          "equals": 1
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "destiny"
+          ],
+          "as": "mt"
+        },
+        {
+          "op": "expect",
+          "path": "$mt",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "Who Was rejects a changed donor generation without transferring",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "zathras-family-five-fixtures#setup",
+          "args": [
+            "owner:1721"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "narnAmb",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.marks.destiny",
+          "value": 1
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "replace:${prior}:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "decline"
+        },
+        {
+          "op": "bind",
+          "as": "gen",
+          "path": "state.instances.${host}.entryGeneration"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.entryGeneration",
+          "value": {
+            "$add": [
+              "${gen}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${host}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${host}.marks.destiny",
+          "equals": 1
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.marks.destiny",
+          "equals": 0,
+          "default": 0
+        }
+      ]
+    },
+    {
+      "name": "Who Was cannot target its own faction for free draw denial",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "zathras-family-five-fixtures#setup",
+          "args": [
+            "owner:1721"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "narnAmb",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "replace:${prior}:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "decline"
+        },
+        {
+          "op": "invoke",
+          "method": "activatedTargetLegal",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            {
+              "$invoke": {
+                "method": "behavior",
+                "args": [
+                  {
+                    "$ref": "state.instances.${subject}"
+                  }
+                ],
+                "path": "character.activated"
+              }
+            },
+            {
+              "$ref": "state.instances.${host}"
+            }
+          ],
+          "as": "legal"
+        },
+        {
+          "op": "expect",
+          "path": "$legal",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Who Was denial skips only free draws, leaving purchases available",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "zathras-family-five-fixtures#setup",
+          "args": [
+            "owner:1721"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "narnAmb",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "replace:${prior}:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "decline"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.resumeStack",
+          "value": []
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "draw"
+        },
+        {
+          "op": "invoke",
+          "method": "requiredDraw",
+          "args": [
+            "seat-narn"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.kind",
+          "equals": "buy"
+        }
+      ]
+    },
+    {
+      "name": "Za'thras increases exactly the next event cost and does not surcharge draws",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "zathras-family-five-fixtures#setup",
+          "args": [
+            "owner:1726"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "narnAmb",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "replace:${prior}:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "decline"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.event.spend-three",
+          "zone": "hand",
+          "as": "a"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.event.spend-three",
+          "zone": "hand",
+          "as": "b"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${narnAmb}"
+        },
+        {
+          "op": "invoke",
+          "method": "eventInfluenceCost",
+          "args": [
+            "seat-narn",
+            {
+              "$ref": "state.instances.${a}"
+            },
+            null
+          ],
+          "as": "c1"
+        },
+        {
+          "op": "expect",
+          "path": "$c1",
+          "equals": 4
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${a}"
+        },
+        {
+          "op": "invoke",
+          "method": "eventInfluenceCost",
+          "args": [
+            "seat-narn",
+            {
+              "$ref": "state.instances.${b}"
+            },
+            null
+          ],
+          "as": "c2"
+        },
+        {
+          "op": "expect",
+          "path": "$c2",
+          "equals": 3
+        }
+      ]
+    },
+    {
+      "name": "Za'thras expires its unused surcharge at end of turn",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "zathras-family-five-fixtures#setup",
+          "args": [
+            "owner:1726"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "narnAmb",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "replace:${prior}:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "decline"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${narnAmb}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.event.gain-one",
+          "zone": "hand",
+          "as": "card"
+        },
+        {
+          "op": "invoke",
+          "method": "eventInfluenceCost",
+          "args": [
+            "seat-narn",
+            {
+              "$ref": "state.instances.${card}"
+            },
+            null
+          ],
+          "as": "c1"
+        },
+        {
+          "op": "expect",
+          "path": "$c1",
+          "equals": 1
+        },
+        {
+          "op": "bind",
+          "as": "turnNow",
+          "path": "state.turn"
+        },
+        {
+          "op": "set",
+          "path": "state.turn",
+          "value": {
+            "$add": [
+              "${turnNow}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "eventInfluenceCost",
+          "args": [
+            "seat-narn",
+            {
+              "$ref": "state.instances.${card}"
+            },
+            null
+          ],
+          "as": "c2"
+        },
+        {
+          "op": "expect",
+          "path": "$c2",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "Zathras requires a currently blanked enhancement",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "zathras-family-five-fixtures#setup",
+          "args": [
+            "owner:1727"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "narnAmb",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "replace:${prior}:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "decline"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:505",
+          "zone": "support",
+          "as": "target"
+        },
+        {
+          "op": "invoke",
+          "method": "activatedTargetLegal",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            {
+              "$invoke": {
+                "method": "behavior",
+                "args": [
+                  {
+                    "$ref": "state.instances.${subject}"
+                  }
+                ],
+                "path": "character.activated"
+              }
+            },
+            {
+              "$ref": "state.instances.${target}"
+            }
+          ],
+          "as": "l1"
+        },
+        {
+          "op": "expect",
+          "path": "$l1",
+          "equals": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.suppressed",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "activatedTargetLegal",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            {
+              "$invoke": {
+                "method": "behavior",
+                "args": [
+                  {
+                    "$ref": "state.instances.${subject}"
+                  }
+                ],
+                "path": "character.activated"
+              }
+            },
+            {
+              "$ref": "state.instances.${target}"
+            }
+          ],
+          "as": "l2"
+        },
+        {
+          "op": "expect",
+          "path": "$l2",
+          "equals": true
+        },
+        {
+          "op": "invoke",
+          "method": "activatedTargetLegal",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            {
+              "$invoke": {
+                "method": "behavior",
+                "args": [
+                  {
+                    "$ref": "state.instances.${subject}"
+                  }
+                ],
+                "path": "character.activated"
+              }
+            },
+            {
+              "$ref": "state.instances.${host}"
+            }
+          ],
+          "as": "l3"
+        },
+        {
+          "op": "expect",
+          "path": "$l3",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Zathras restoration ends when source is ready",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "zathras-family-five-fixtures#setup",
+          "args": [
+            "owner:1727"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "narnAmb",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "replace:${prior}:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "decline"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:505",
+          "zone": "support",
+          "as": "target"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.suppressed",
+          "value": true
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "invoke",
+          "method": "hostTextBlanked",
+          "args": [
+            {
+              "$ref": "state.instances.${target}"
+            }
+          ],
+          "as": "b1"
+        },
+        {
+          "op": "expect",
+          "path": "$b1",
+          "equals": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.rotated",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "hostTextBlanked",
+          "args": [
+            {
+              "$ref": "state.instances.${target}"
+            }
+          ],
+          "as": "b2"
+        },
+        {
+          "op": "expect",
+          "path": "$b2",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "Zathras restoration ends when source is departed",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "zathras-family-five-fixtures#setup",
+          "args": [
+            "owner:1727"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "narnAmb",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "replace:${prior}:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "decline"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:505",
+          "zone": "support",
+          "as": "target"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.suppressed",
+          "value": true
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "invoke",
+          "method": "hostTextBlanked",
+          "args": [
+            {
+              "$ref": "state.instances.${target}"
+            }
+          ],
+          "as": "b1"
+        },
+        {
+          "op": "expect",
+          "path": "$b1",
+          "equals": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.zone",
+          "value": "discard"
+        },
+        {
+          "op": "invoke",
+          "method": "hostTextBlanked",
+          "args": [
+            {
+              "$ref": "state.instances.${target}"
+            }
+          ],
+          "as": "b2"
+        },
+        {
+          "op": "expect",
+          "path": "$b2",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "Zathras restoration ends when source is new-entry",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "zathras-family-five-fixtures#setup",
+          "args": [
+            "owner:1727"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "narnAmb",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "replace:${prior}:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "decline"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:505",
+          "zone": "support",
+          "as": "target"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.suppressed",
+          "value": true
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "invoke",
+          "method": "hostTextBlanked",
+          "args": [
+            {
+              "$ref": "state.instances.${target}"
+            }
+          ],
+          "as": "b1"
+        },
+        {
+          "op": "expect",
+          "path": "$b1",
+          "equals": false
+        },
+        {
+          "op": "bind",
+          "as": "sgen",
+          "path": "state.instances.${subject}.entryGeneration"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.entryGeneration",
+          "value": {
+            "$add": [
+              "${sgen}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "hostTextBlanked",
+          "args": [
+            {
+              "$ref": "state.instances.${target}"
+            }
+          ],
+          "as": "b2"
+        },
+        {
+          "op": "expect",
+          "path": "$b2",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "Zathras restoration does not follow a target's new entry",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "zathras-family-five-fixtures#setup",
+          "args": [
+            "owner:1727"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "narnAmb",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "replace:${prior}:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "decline"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:505",
+          "zone": "support",
+          "as": "target"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.suppressed",
+          "value": true
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "bind",
+          "as": "tgen",
+          "path": "state.instances.${target}.entryGeneration"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.entryGeneration",
+          "value": {
+            "$add": [
+              "${tgen}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "hostTextBlanked",
+          "args": [
+            {
+              "$ref": "state.instances.${target}"
+            }
+          ],
+          "as": "b1"
+        },
+        {
+          "op": "expect",
+          "path": "$b1",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "Zathras' interception is limited to the current Action round",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "zathras-family-five-fixtures#setup",
+          "args": [
+            "owner:1729"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "narnAmb",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "replace:${prior}:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "decline"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${narnAmb}"
+        },
+        {
+          "op": "bind",
+          "as": "before",
+          "path": "state.factions[seatId=seat-human].influenceRating"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "call",
+          "function": "stats.gainInfluence",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.factions[seatId=seat-narn]"
+            },
+            2
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "equals": "${before}"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "bind",
+          "as": "turnNow",
+          "path": "state.turn"
+        },
+        {
+          "op": "set",
+          "path": "state.turn",
+          "value": {
+            "$add": [
+              "${turnNow}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "call",
+          "function": "stats.gainInfluence",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.factions[seatId=seat-narn]"
+            },
+            2
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "equals": "${before}"
+        }
+      ]
+    },
+    {
+      "name": "Zathras' does not intercept protected build influence [R2:p140:e10]",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "zathras-family-five-fixtures#setup",
+          "args": [
+            "owner:1729"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "narnAmb",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "replace:${prior}:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "decline"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${narnAmb}"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 8
+        },
+        {
+          "op": "bind",
+          "as": "before",
+          "path": "state.factions[seatId=seat-human].influenceRating"
+        },
+        {
+          "op": "bind",
+          "as": "old",
+          "path": "state.factions[seatId=seat-narn].influenceRating"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "build"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "equals": {
+            "$add": [
+              "${old}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "equals": "${before}"
+        }
+      ]
+    },
+    {
+      "name": "Reciprocal Zathras' effects run once in native ascending initiative order [R2:p141:e1]",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "zathras-family-five-fixtures#setup",
+          "args": [
+            "owner:1729"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "narnAmb",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "replace:${prior}:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "decline"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:1729",
+          "zone": "support",
+          "as": "recip"
+        },
+        {
+          "op": "set",
+          "path": "state.initiative",
+          "value": [
+            "seat-human",
+            "seat-narn"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${narnAmb}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "activate:${recip}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "${host}"
+        },
+        {
+          "op": "bind",
+          "as": "a",
+          "path": "state.factions[seatId=seat-human].influenceRating"
+        },
+        {
+          "op": "bind",
+          "as": "b",
+          "path": "state.factions[seatId=seat-narn].influenceRating"
+        },
+        {
+          "op": "call",
+          "function": "stats.gainInfluence",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            3
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "equals": "${a}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "equals": {
+            "$add": [
+              "${b}",
+              3
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "owner:1726 pending native target choice replays identically",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "zathras-family-five-fixtures#setup",
+          "args": [
+            "owner:1726"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "narnAmb",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "replace:${prior}:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "decline"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "activate-target"
+        },
+        {
+          "op": "bind",
+          "as": "opt",
+          "path": "state.pending.options[-1].id"
+        },
+        {
+          "op": "restart",
+          "as": "copy"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${opt}"
+        },
+        {
+          "op": "use",
+          "engine": "copy"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${opt}"
+        },
+        {
+          "op": "bind",
+          "as": "cH",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "cN",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "cS",
+          "path": "view.spectator"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${cH}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${cN}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${cS}"
+        }
+      ]
+    },
+    {
+      "name": "owner:1727 pending native target choice replays identically",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "zathras-family-five-fixtures#setup",
+          "args": [
+            "owner:1727"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "narnAmb",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "replace:${prior}:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "decline"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:505",
+          "zone": "support",
+          "as": "ta"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${ta}.suppressed",
+          "value": true
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:505",
+          "zone": "support",
+          "as": "tb"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${tb}.suppressed",
+          "value": true
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "activate-target"
+        },
+        {
+          "op": "bind",
+          "as": "opt",
+          "path": "state.pending.options[-1].id"
+        },
+        {
+          "op": "restart",
+          "as": "copy"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${opt}"
+        },
+        {
+          "op": "use",
+          "engine": "copy"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${opt}"
+        },
+        {
+          "op": "bind",
+          "as": "cH",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "cN",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "cS",
+          "path": "view.spectator"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${cH}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${cN}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${cS}"
+        }
+      ]
+    },
+    {
+      "name": "owner:1729 pending native target choice replays identically",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "zathras-family-five-fixtures#setup",
+          "args": [
+            "owner:1729"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "narnAmb",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "replace:${prior}:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "decline"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "activate-target"
+        },
+        {
+          "op": "bind",
+          "as": "opt",
+          "path": "state.pending.options[-1].id"
+        },
+        {
+          "op": "restart",
+          "as": "copy"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${opt}"
+        },
+        {
+          "op": "use",
+          "engine": "copy"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${opt}"
+        },
+        {
+          "op": "bind",
+          "as": "cH",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "cN",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "cS",
+          "path": "view.spectator"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${cH}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${cN}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${cS}"
+        }
+      ]
+    },
+    {
+      "name": "Who Was optional entry choice survives a snapshot",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "zathras-family-five-fixtures#setup",
+          "args": [
+            "owner:1721"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "narnAmb",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.marks.destiny",
+          "value": 1
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "replace:${prior}:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "decline"
+        },
+        {
+          "op": "restart",
+          "as": "copy"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${host}"
+        },
+        {
+          "op": "use",
+          "engine": "copy"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${host}"
+        },
+        {
+          "op": "bind",
+          "as": "cH",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${cH}"
+        }
+      ]
+    },
+    {
+      "name": "owner:1726 canceled action reverses ongoing permission without refunding rotation",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "zathras-family-five-fixtures#setup",
+          "args": [
+            "owner:1726"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "narnAmb",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "replace:${prior}:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "decline"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${narnAmb}"
+        },
+        {
+          "op": "call",
+          "function": "action-lifetime.setActionDisposition",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            false
+          ],
+          "as": "receipt",
+          "live": true
+        },
+        {
+          "op": "invoke",
+          "method": "zathrasNextCardCost",
+          "args": [
+            "seat-narn"
+          ],
+          "as": "c0"
+        },
+        {
+          "op": "expect",
+          "path": "$c0",
+          "equals": 0
+        },
+        {
+          "op": "call",
+          "function": "action-lifetime.reverseActionDisposition",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            "${receipt}"
+          ],
+          "as": "rev"
+        },
+        {
+          "op": "expect",
+          "path": "$rev",
+          "equals": true
+        },
+        {
+          "op": "invoke",
+          "method": "zathrasNextCardCost",
+          "args": [
+            "seat-narn"
+          ],
+          "as": "c1"
+        },
+        {
+          "op": "expect",
+          "path": "$c1",
+          "equals": 1
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "owner:1729 canceled action reverses ongoing permission without refunding rotation",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "zathras-family-five-fixtures#setup",
+          "args": [
+            "owner:1729"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "narnAmb",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "replace:${prior}:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "decline"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${narnAmb}"
+        },
+        {
+          "op": "call",
+          "function": "action-lifetime.setActionDisposition",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            false
+          ],
+          "as": "receipt",
+          "live": true
+        },
+        {
+          "op": "bind",
+          "as": "before",
+          "path": "state.factions[seatId=seat-human].influenceRating"
+        },
+        {
+          "op": "call",
+          "function": "stats.gainInfluence",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.factions[seatId=seat-narn]"
+            },
+            1
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "equals": "${before}"
+        },
+        {
+          "op": "call",
+          "function": "action-lifetime.reverseActionDisposition",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            "${receipt}"
+          ],
+          "as": "rev"
+        },
+        {
+          "op": "expect",
+          "path": "$rev",
+          "equals": true
+        },
+        {
+          "op": "bind",
+          "as": "before2",
+          "path": "state.factions[seatId=seat-human].influenceRating"
+        },
+        {
+          "op": "call",
+          "function": "stats.gainInfluence",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.factions[seatId=seat-narn]"
+            },
+            1
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "equals": {
+            "$add": [
+              "${before2}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "Zathras completed restoration survives later text blanking of the character",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "zathras-family-five-fixtures#setup",
+          "args": [
+            "owner:1727"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "narnAmb",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "replace:${prior}:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "decline"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:505",
+          "zone": "support",
+          "as": "target"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.suppressed",
+          "value": true
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "hostTextBlanked",
+          "args": [
+            {
+              "$ref": "state.instances.${target}"
+            }
+          ],
+          "as": "b1"
+        },
+        {
+          "op": "expect",
+          "path": "$b1",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Zathras restoration cancellation, preservation and reversal use the native action lifetime",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "zathras-family-five-fixtures#setup",
+          "args": [
+            "owner:1727"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "narnAmb",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "replace:${prior}:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "decline"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:505",
+          "zone": "support",
+          "as": "target"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.suppressed",
+          "value": true
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "call",
+          "function": "action-lifetime.setActionDisposition",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            false
+          ],
+          "as": "receipt",
+          "live": true
+        },
+        {
+          "op": "invoke",
+          "method": "hostTextBlanked",
+          "args": [
+            {
+              "$ref": "state.instances.${target}"
+            }
+          ],
+          "as": "b1"
+        },
+        {
+          "op": "expect",
+          "path": "$b1",
+          "equals": true
+        },
+        {
+          "op": "call",
+          "function": "action-lifetime.reverseActionDisposition",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            "${receipt}"
+          ],
+          "as": "rev"
+        },
+        {
+          "op": "expect",
+          "path": "$rev",
+          "equals": true
+        },
+        {
+          "op": "invoke",
+          "method": "hostTextBlanked",
+          "args": [
+            {
+              "$ref": "state.instances.${target}"
+            }
+          ],
+          "as": "b2"
+        },
+        {
+          "op": "expect",
+          "path": "$b2",
+          "equals": false
+        },
+        {
+          "op": "call",
+          "function": "action-lifetime.setActionDisposition",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            true
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.rotated",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "hostTextBlanked",
+          "args": [
+            {
+              "$ref": "state.instances.${target}"
+            }
+          ],
+          "as": "b3"
+        },
+        {
+          "op": "expect",
+          "path": "$b3",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Zathras' intercepts ordinary influence transfers and restoration of actual losses [R2:p140:e11]",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "zathras-family-five-fixtures#setup",
+          "args": [
+            "owner:1729"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "narnAmb",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "replace:${prior}:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "decline"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${narnAmb}"
+        },
+        {
+          "op": "bind",
+          "as": "before",
+          "path": "state.factions[seatId=seat-human].influenceRating"
+        },
+        {
+          "op": "bind",
+          "as": "other",
+          "path": "state.factions[seatId=seat-narn].influenceRating"
+        },
+        {
+          "op": "invoke",
+          "method": "transferRating",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$ref": "state.factions[seatId=seat-narn]"
+            },
+            1
+          ],
+          "as": "tr"
+        },
+        {
+          "op": "expect",
+          "path": "$tr",
+          "equals": null
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "equals": "${before}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "equals": "${other}"
+        },
+        {
+          "op": "engineFlag",
+          "name": "recordingEventEffects",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "applyOps",
+          "args": [
+            "seat-narn",
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            [
+              {
+                "op": "loseInfluence",
+                "amount": 1
+              }
+            ],
+            []
+          ]
+        },
+        {
+          "op": "engineFlag",
+          "name": "recordingEventEffects",
+          "value": false
+        },
+        {
+          "op": "bind",
+          "as": "before2",
+          "path": "state.factions[seatId=seat-human].influenceRating"
+        },
+        {
+          "op": "invoke",
+          "method": "reverseBenefit",
+          "args": [
+            {
+              "$ref": "state.operations[*kind=loseInfluence&seatId=seat-narn][-1]"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "equals": {
+            "$add": [
+              "${before2}",
+              1
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Family count loss immediately rechecks injured Zathras thresholds",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "zathras-family-five-fixtures#setup",
+          "args": [
+            "owner:1484"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "narnAmb",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${prior}.zone",
+          "value": "innerCircle"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:1725",
+          "zone": "support",
+          "as": "other"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${prior}.normalDamage",
+          "value": 1
+        },
+        {
+          "op": "invoke",
+          "method": "restingAbility",
+          "args": [
+            {
+              "$ref": "state.instances.${prior}"
+            },
+            "intrigue"
+          ],
+          "as": "ra1"
+        },
+        {
+          "op": "expect",
+          "path": "$ra1",
+          "equals": 2
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${prior}.neutralized",
+          "equals": false
+        },
+        {
+          "op": "invoke",
+          "method": "applyOps",
+          "args": [
+            "seat-narn",
+            {
+              "$ref": "state.instances.${other}"
+            },
+            [
+              {
+                "op": "discardTarget"
+              }
+            ],
+            [
+              "${other}"
+            ]
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "pump",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${prior}.neutralized",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "Restoring Isolated's numerical penalty immediately checks its injured host",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "zathras-family-five-fixtures#setup",
+          "args": [
+            "owner:1727"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "narnAmb",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "replace:${prior}:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "decline"
+        },
+        {
+          "op": "set",
+          "path": "state.babylon5Influence",
+          "value": 4
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.zathras-penalty-host",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.zathras-penalty-host",
+            "printedAbilities": {
+              "intrigue": 5
+            },
+            "printedMarks": {},
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "character.generic"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.zathras-penalty-host",
+          "zone": "support",
+          "as": "isoHost"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:720",
+          "zone": "support",
+          "as": "isoAtt"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${isoAtt}.attachedTo",
+          "value": "${isoHost}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${isoAtt}.councilPenaltyActive",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${isoAtt}.suppressed",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${isoHost}.normalDamage",
+          "value": 4
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${isoHost}.neutralized",
+          "equals": false
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${isoHost}.neutralized",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "Za'thras respects undefined cost and consumes the modifier on that next actual play [R1 Cards With No Printed Cost]",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "zathras-family-five-fixtures#setup",
+          "args": [
+            "owner:1726"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "narnAmb",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "replace:${prior}:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "decline"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.zathras-undefined-event",
+          "from": "fixture.event.spend-three",
+          "set": {
+            "identityKey": "fixture.zathras-undefined-event",
+            "printedCost": null
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.zathras-undefined-event",
+          "zone": "hand",
+          "as": "a"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.event.gain-one",
+          "zone": "hand",
+          "as": "b"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${narnAmb}"
+        },
+        {
+          "op": "invoke",
+          "method": "eventInfluenceCost",
+          "args": [
+            "seat-narn",
+            {
+              "$ref": "state.instances.${a}"
+            },
+            null
+          ],
+          "as": "c1"
+        },
+        {
+          "op": "expect",
+          "path": "$c1",
+          "equals": 3
+        },
+        {
+          "op": "invoke",
+          "method": "zathrasNextCardCost",
+          "args": [
+            "seat-narn"
+          ],
+          "as": "n1"
+        },
+        {
+          "op": "expect",
+          "path": "$n1",
+          "equals": 1
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${a}"
+        },
+        {
+          "op": "invoke",
+          "method": "zathrasNextCardCost",
+          "args": [
+            "seat-narn"
+          ],
+          "as": "n2"
+        },
+        {
+          "op": "expect",
+          "path": "$n2",
+          "equals": 0
+        },
+        {
+          "op": "invoke",
+          "method": "eventInfluenceCost",
+          "args": [
+            "seat-narn",
+            {
+              "$ref": "state.instances.${b}"
+            },
+            null
+          ],
+          "as": "c2"
+        },
+        {
+          "op": "expect",
+          "path": "$c2",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "Za'thras surcharge requires affordable replacement and is consumed by the actual replacement",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "zathras-family-five-fixtures#setup",
+          "args": [
+            "owner:1726"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "narnAmb",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "replace:${prior}:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "decline"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${host}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1725",
+          "zone": "hand",
+          "as": "next"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 49
+        },
+        {
+          "op": "invoke",
+          "method": "canNamedReplace",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            {
+              "$ref": "state.instances.${next}"
+            }
+          ],
+          "as": "cr"
+        },
+        {
+          "op": "expect",
+          "path": "$cr",
+          "equals": true
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "replace:${subject}:${next}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 50
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${next}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "invoke",
+          "method": "zathrasNextCardCost",
+          "args": [
+            "seat-human"
+          ],
+          "as": "n1"
+        },
+        {
+          "op": "expect",
+          "path": "$n1",
+          "equals": 0
+        },
+        {
+          "op": "base",
+          "fixture": "zathras-family-five-fixtures#setup",
+          "args": [
+            "owner:1726"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "narnAmb",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "replace:${prior}:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "decline"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${host}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1725",
+          "zone": "hand",
+          "as": "next"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 50
+        },
+        {
+          "op": "invoke",
+          "method": "canNamedReplace",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            {
+              "$ref": "state.instances.${next}"
+            }
+          ],
+          "as": "cr"
+        },
+        {
+          "op": "expect",
+          "path": "$cr",
+          "equals": false
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "replace:${subject}:${next}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 50
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${next}.zone",
+          "equals": "hand"
+        }
+      ]
+    },
+    {
+      "name": "Zathras restores a conflict which has actually become an enhancement",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "zathras-family-five-fixtures#setup",
+          "args": [
+            "owner:1727"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "narnAmb",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "replace:${prior}:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "decline"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.human.cruiser",
+          "zone": "support",
+          "as": "fleet"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:641",
+          "zone": "support",
+          "as": "converted"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${converted}.suppressed",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "activatedTargetLegal",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            {
+              "$invoke": {
+                "method": "behavior",
+                "args": [
+                  {
+                    "$ref": "state.instances.${subject}"
+                  }
+                ],
+                "path": "character.activated"
+              }
+            },
+            {
+              "$ref": "state.instances.${converted}"
+            }
+          ],
+          "as": "l1"
+        },
+        {
+          "op": "expect",
+          "path": "$l1",
+          "equals": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${converted}.convertedCardType",
+          "value": "enhancement"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${converted}.convertedSubtypes",
+          "value": [
+            "Fleet"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${converted}.attachedTo",
+          "value": "${fleet}"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${fleet}"
+            },
+            {
+              "$card": "fixture.human.cruiser"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "before"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "invoke",
+          "method": "hostTextBlanked",
+          "args": [
+            {
+              "$ref": "state.instances.${converted}"
+            }
+          ],
+          "as": "b1"
+        },
+        {
+          "op": "expect",
+          "path": "$b1",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${converted}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${converted}.attachedTo",
+          "equals": "${fleet}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${converted}.faceDown",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${fleet}.neutralized",
+          "equals": false
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${fleet}"
+            },
+            {
+              "$card": "fixture.human.cruiser"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "after"
+        },
+        {
+          "op": "expect",
+          "path": "$after",
+          "equals": {
+            "$add": [
+              "${before}",
+              3
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Zathras restores Ground Forces after it becomes a location enhancement",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "zathras-family-five-fixtures#setup",
+          "args": [
+            "owner:1727"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "narnAmb",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "replace:${prior}:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "decline"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.human.outpost",
+          "zone": "support",
+          "as": "host2"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:605",
+          "zone": "support",
+          "as": "converted"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${converted}.convertedCardType",
+          "value": "enhancement"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${converted}.convertedSubtypes",
+          "value": [
+            "Location"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${converted}.attachedTo",
+          "value": "${host2}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${converted}.suppressed",
+          "value": true
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${host2}"
+            },
+            {
+              "$card": "fixture.human.outpost"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "before"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${host2}"
+            },
+            {
+              "$card": "fixture.human.outpost"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "after"
+        },
+        {
+          "op": "expect",
+          "path": "$after",
+          "equals": {
+            "$add": [
+              "${before}",
+              10
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "outOfScope": []
+}
