@@ -56,13 +56,14 @@ function gatesFor(test: CaseTest, original: (Capture & { assertions: number }) |
   const total = expectationCount(test);
   const survivors: number[] = [];
   for (let n = 0; n < total; n += 1) {
-    const result = runTest(mutated(test, n), undefined, n + 1);
+    const result = runTest(mutated(test, n), undefined, true);
     if (!result.error && result.expectations.every(outcome => outcome.ok)) survivors.push(n);
   }
   add("3-can-fail", survivors.length === 0, survivors.length ? `expectations ${survivors.join(", ")} still pass when changed` : undefined);
-  // Gate 4: no assertion dropped. Notes may account for assertions that need no translation.
-  const noted = (test.notes ?? []).length;
-  if (original) add("4-complete", total + noted >= original.assertions, `case ${total} expectations + ${noted} notes, original ${original.assertions} assertions`);
+  // Gate 4: no assertion dropped. Notes may account for assertions that need no translation. A `for`
+  // runs its expectations once per combination, so the count is the larger of the steps and the outcomes.
+  const noted = (test.notes ?? []).length, counted = Math.max(total, run.expectations.length);
+  if (original) add("4-complete", counted + noted >= original.assertions, `case ${counted} expectations + ${noted} notes, original ${original.assertions} assertions`);
   return out;
 }
 

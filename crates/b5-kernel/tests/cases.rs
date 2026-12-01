@@ -464,6 +464,15 @@ impl Run<'_> {
                 return serde_json::Number::from_f64(total).map(Value::Number).map_or_else(|| failed(format!("{op} gave a non-finite number")), Ok);
             }
         }
+        // `{"$in": [value, list]}`: whether the list holds the value (compared as text).
+        if let Some(terms) = value.get("$in").and_then(Value::as_array).filter(|_| value.as_object().is_some_and(|fields| fields.len() == 1)) {
+            let [needle, list] = terms.as_slice() else { return failed("$in needs a value and a list") };
+            let needle = as_text(&self.substitute(needle)?);
+            return match self.substitute(list)? {
+                Value::Array(items) => Ok(Value::Bool(items.iter().any(|item| as_text(item) == needle))),
+                other @ (Value::Null | Value::Bool(_) | Value::Number(_) | Value::String(_) | Value::Object(_)) => failed(format!("$in: no list, got {other}")),
+            };
+        }
         if let Some(race) = value.get("$deck").filter(|_| value.as_object().is_some_and(|fields| fields.len() == 1)) {
             let race = as_text(&self.substitute(race)?);
             return match self.shared.decks.get(&race) {
@@ -829,6 +838,12 @@ impl Run<'_> {
                 self.bindings.insert(text("as")?, id);
             }
             "bind" => {
+                // `value` instead of `path`: a literal.
+                if let Some(value) = step.get("value") {
+                    let value = self.substitute(value)?;
+                    self.bindings.insert(text("as")?, value);
+                    return Ok(());
+                }
                 let found = self.value(step.get("path").and_then(Value::as_str).unwrap_or_default())?;
                 let value = match step.get("default") {
                     Some(default) if found.get("$undefined").is_some() => self.substitute(default)?,
@@ -840,6 +855,46 @@ impl Run<'_> {
             "engineFlag" => return unsupported(format!("engine flag {}", as_text(&field("name")))),
             "call" => return unsupported(format!("`call` of the TypeScript helper {}", as_text(&field("function")))),
             "scope" => return unsupported("`scope`: steps inside a TypeScript callback"),
+            // Every combination of the `over` lists, in key order (the last varies fastest), each name
+            // bound, then the nested `steps`.
+            "for" => {
+                let mut lists = Vec::new();
+                for (name, list) in step.get("over").and_then(Value::as_object).into_iter().flatten() {
+                    let values = match list {
+                        Value::String(path) => self.value(path)?,
+                        other @ (Value::Null | Value::Bool(_) | Value::Number(_) | Value::Array(_) | Value::Object(_)) => self.substitute(other)?,
+                    };
+                    let Value::Array(values) = values else { return failed(format!("for: {name} is not a list")) };
+                    lists.push((name.clone(), values));
+                }
+                let steps = step.get("steps").and_then(Value::as_array).cloned().unwrap_or_default();
+                let mut positions = vec![0_usize; lists.len()];
+                if lists.iter().all(|(_, values)| !values.is_empty()) {
+                    loop {
+                        for ((name, values), &position) in lists.iter().zip(&positions) {
+                            if let Some(value) = values.get(position) {
+                                self.bindings.insert(name.clone(), value.clone());
+                            }
+                        }
+                        for inner in &steps {
+                            self.step(index, inner)?;
+                        }
+                        // The next combination: advance the last position, carrying leftwards.
+                        let mut depth = positions.len();
+                        loop {
+                            if depth == 0 {
+                                return Ok(());
+                            }
+                            depth -= 1;
+                            positions[depth] += 1;
+                            if positions[depth] < lists[depth].1.len() {
+                                break;
+                            }
+                            positions[depth] = 0;
+                        }
+                    }
+                }
+            }
             "raise" => return unsupported("`raise`: an error thrown inside a TypeScript callback"),
             "expect" => {
                 let outcome = self.check(step)?;

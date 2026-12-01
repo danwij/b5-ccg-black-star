@@ -1,11 +1,374 @@
 {
  "schema": "b5.engine-case.v1",
  "source": "packages/rules-fixtures/src/action-option-ban.test.ts",
- "tests": [],
- "outOfScope": [
+ "tests": [
   {
    "name": "action option ban lookup > preserves prefix and exact-activation semantics across IDs and ban lifetimes",
-   "reason": "An exhaustive equivalence check of the private actionOptionBanned lookup against a brute-force reference over a fixed ID table (7,200 assertions). Unrolled it is a 14,600-step case; gate 3 reruns it once per expectation, which is hours of CPU for one test. Kept as a TypeScript test."
+   "notes": [
+    "The original's brute-force reference is the table `banned`: for each banned card and key, the options a current ban covers (a prefix match on `<key>:<id>`, an exact match on `activate:<id>` for activate:default). A stale generation (offset 1) bans nothing."
+   ],
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "for",
+     "over": {
+      "id": [
+       "lookup",
+       "lookup-1",
+       "lookup-10",
+       "lookup:part",
+       "constructor"
+      ]
+     },
+     "steps": [
+      {
+       "op": "bind",
+       "path": "state.instances.inst-1",
+       "as": "copy"
+      },
+      {
+       "op": "set",
+       "path": "$copy.id",
+       "value": "${id}"
+      },
+      {
+       "op": "set",
+       "path": "state.instances.${id}",
+       "value": "${copy}"
+      }
+     ]
+    },
+    {
+     "op": "bind",
+     "value": {
+      "lookup|support|0": [
+       "support:lookup",
+       "support:lookup-1",
+       "support:lookup-10",
+       "support:lookup:part",
+       "support:lookup:part:target"
+      ],
+      "lookup|oppose|0": [
+       "oppose:lookup",
+       "oppose:lookup-1",
+       "oppose:lookup-10",
+       "oppose:lookup:part",
+       "oppose:lookup:part:target"
+      ],
+      "lookup|attack|0": [
+       "attack:lookup",
+       "attack:lookup-1",
+       "attack:lookup-10",
+       "attack:lookup:part",
+       "attack:lookup:part:target"
+      ],
+      "lookup|lead|0": [
+       "lead:lookup",
+       "lead:lookup-1",
+       "lead:lookup-10",
+       "lead:lookup:part",
+       "lead:lookup:part:target"
+      ],
+      "lookup|heal|0": [
+       "heal:lookup",
+       "heal:lookup-1",
+       "heal:lookup-10",
+       "heal:lookup:part",
+       "heal:lookup:part:target"
+      ],
+      "lookup|repair|0": [
+       "repair:lookup",
+       "repair:lookup-1",
+       "repair:lookup-10",
+       "repair:lookup:part",
+       "repair:lookup:part:target"
+      ],
+      "lookup|build|0": [
+       "build:lookup",
+       "build:lookup-1",
+       "build:lookup-10",
+       "build:lookup:part",
+       "build:lookup:part:target"
+      ],
+      "lookup|sponsor|0": [
+       "sponsor:lookup",
+       "sponsor:lookup-1",
+       "sponsor:lookup-10",
+       "sponsor:lookup:part",
+       "sponsor:lookup:part:target"
+      ],
+      "lookup|promote|0": [
+       "promote:lookup",
+       "promote:lookup-1",
+       "promote:lookup-10",
+       "promote:lookup:part",
+       "promote:lookup:part:target"
+      ],
+      "lookup|activate:default|0": [
+       "activate:lookup"
+      ],
+      "lookup-1|support|0": [
+       "support:lookup-1",
+       "support:lookup-10"
+      ],
+      "lookup-1|oppose|0": [
+       "oppose:lookup-1",
+       "oppose:lookup-10"
+      ],
+      "lookup-1|attack|0": [
+       "attack:lookup-1",
+       "attack:lookup-10"
+      ],
+      "lookup-1|lead|0": [
+       "lead:lookup-1",
+       "lead:lookup-10"
+      ],
+      "lookup-1|heal|0": [
+       "heal:lookup-1",
+       "heal:lookup-10"
+      ],
+      "lookup-1|repair|0": [
+       "repair:lookup-1",
+       "repair:lookup-10"
+      ],
+      "lookup-1|build|0": [
+       "build:lookup-1",
+       "build:lookup-10"
+      ],
+      "lookup-1|sponsor|0": [
+       "sponsor:lookup-1",
+       "sponsor:lookup-10"
+      ],
+      "lookup-1|promote|0": [
+       "promote:lookup-1",
+       "promote:lookup-10"
+      ],
+      "lookup-1|activate:default|0": [
+       "activate:lookup-1"
+      ],
+      "lookup:part|support|0": [
+       "support:lookup:part",
+       "support:lookup:part:target"
+      ],
+      "lookup:part|oppose|0": [
+       "oppose:lookup:part",
+       "oppose:lookup:part:target"
+      ],
+      "lookup:part|attack|0": [
+       "attack:lookup:part",
+       "attack:lookup:part:target"
+      ],
+      "lookup:part|lead|0": [
+       "lead:lookup:part",
+       "lead:lookup:part:target"
+      ],
+      "lookup:part|heal|0": [
+       "heal:lookup:part",
+       "heal:lookup:part:target"
+      ],
+      "lookup:part|repair|0": [
+       "repair:lookup:part",
+       "repair:lookup:part:target"
+      ],
+      "lookup:part|build|0": [
+       "build:lookup:part",
+       "build:lookup:part:target"
+      ],
+      "lookup:part|sponsor|0": [
+       "sponsor:lookup:part",
+       "sponsor:lookup:part:target"
+      ],
+      "lookup:part|promote|0": [
+       "promote:lookup:part",
+       "promote:lookup:part:target"
+      ],
+      "lookup:part|activate:default|0": [
+       "activate:lookup:part"
+      ],
+      "constructor|support|0": [
+       "support:constructor"
+      ],
+      "constructor|oppose|0": [
+       "oppose:constructor"
+      ],
+      "constructor|attack|0": [
+       "attack:constructor"
+      ],
+      "constructor|lead|0": [
+       "lead:constructor"
+      ],
+      "constructor|heal|0": [
+       "heal:constructor"
+      ],
+      "constructor|repair|0": [
+       "repair:constructor"
+      ],
+      "constructor|build|0": [
+       "build:constructor"
+      ],
+      "constructor|sponsor|0": [
+       "sponsor:constructor"
+      ],
+      "constructor|promote|0": [
+       "promote:constructor"
+      ],
+      "constructor|activate:default|0": [
+       "activate:constructor"
+      ]
+     },
+     "as": "banTable"
+    },
+    {
+     "op": "bind",
+     "path": "state.turn",
+     "as": "turn"
+    },
+    {
+     "op": "for",
+     "over": {
+      "bannedId": [
+       "lookup",
+       "lookup-1",
+       "lookup:part",
+       "constructor"
+      ],
+      "key": [
+       "support",
+       "oppose",
+       "attack",
+       "lead",
+       "heal",
+       "repair",
+       "build",
+       "sponsor",
+       "promote",
+       "activate:default"
+      ]
+     },
+     "steps": [
+      {
+       "op": "bind",
+       "path": "state.instances.${bannedId}.entryGeneration",
+       "as": "generation"
+      },
+      {
+       "op": "set",
+       "path": "state.actionBans",
+       "value": [
+        {
+         "id": "test-ban",
+         "sourceId": "${bannedId}",
+         "generation": "${generation}",
+         "turn": "${turn}",
+         "key": "${key}"
+        }
+       ]
+      },
+      {
+       "op": "for",
+       "over": {
+        "offset": [
+         0,
+         1
+        ]
+       },
+       "steps": [
+        {
+         "op": "set",
+         "path": "state.actionBans[0].generation",
+         "value": {
+          "$add": [
+           "${generation}",
+           "${offset}"
+          ]
+         }
+        },
+        {
+         "op": "bind",
+         "path": "$banTable.${bannedId}|${key}|${offset}",
+         "default": [],
+         "as": "covered"
+        },
+        {
+         "op": "bind",
+         "path": "state",
+         "as": "before"
+        },
+        {
+         "op": "for",
+         "over": {
+          "prefix": [
+           "support",
+           "oppose",
+           "attack",
+           "lead",
+           "heal",
+           "repair",
+           "build",
+           "sponsor",
+           "promote",
+           "activate",
+           "unknown"
+          ],
+          "id": [
+           "lookup",
+           "lookup-1",
+           "lookup-10",
+           "lookup:part",
+           "lookup:part:target",
+           "constructor",
+           "toString",
+           "missing"
+          ]
+         },
+         "steps": [
+          {
+           "op": "invoke",
+           "method": "actionOptionBanned",
+           "args": [
+            "${prefix}:${id}"
+           ],
+           "as": "isBanned"
+          },
+          {
+           "op": "expect",
+           "path": "$isBanned",
+           "equals": {
+            "$in": [
+             "${prefix}:${id}",
+             "${covered}"
+            ]
+           }
+          }
+         ]
+        },
+        {
+         "op": "invoke",
+         "method": "actionOptionBanned",
+         "args": [
+          "pass"
+         ],
+         "as": "passBanned"
+        },
+        {
+         "op": "expect",
+         "path": "$passBanned",
+         "equals": false
+        },
+        {
+         "op": "expect",
+         "path": "state",
+         "equals": "${before}"
+        }
+       ]
+      }
+     ]
+    }
+   ]
   }
- ]
+ ],
+ "outOfScope": []
 }

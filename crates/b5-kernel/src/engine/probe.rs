@@ -441,6 +441,7 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<Value, Prob
                 copy.probe_activation_answer(seat, &id, pick, stale)
             })
         }
+        "actionOptionBanned" => json(engine.action_option_banned(arguments.text(0)?)?),
         "actionOptionsReadied" => {
             let seat = arguments.text(0)?;
             mutate(engine, |copy| copy.probe_readied_options(seat))

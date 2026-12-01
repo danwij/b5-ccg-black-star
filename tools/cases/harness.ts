@@ -206,6 +206,12 @@ class Run {
         return op === "$add" ? terms.reduce((a, b) => a + b, 0) : op === "$mul" ? terms.reduce((a, b) => a * b, 1) : op === "$min" ? Math.min(...terms) : Math.max(...terms);
       }
     }
+    // `{"$in": [value, list]}`: whether the list holds the value (compared as strings).
+    if (value && typeof value === "object" && !Array.isArray(value) && Array.isArray(value.$in) && Object.keys(value).length === 1) {
+      const [needle, list] = (value.$in as Json[]).map(term => this.substitute(term));
+      if (!Array.isArray(list)) throw new Error("$in: the second term is not a list");
+      return list.map(String).includes(String(needle));
+    }
     if (value && typeof value === "object" && !Array.isArray(value) && typeof value.$deck === "string" && Object.keys(value).length === 1) {
       return starterDeck(String(this.substitute(value.$deck)));
     }
@@ -228,7 +234,7 @@ class Run {
   argument(arg: Json): unknown {
     if (Array.isArray(arg)) return arg.map(item => this.argument(item));
     if (arg && typeof arg === "object" && !Array.isArray(arg)) {
-      const special = ["$ref", "$path", "$jsonCopy", "$set", "$engine", "$card", "$catalog", "$catalogValues", "$invoke", "$deck", "$number", "$add", "$mul", "$min", "$max", "$floorDiv", "$ceilDiv", "$out", "$fn", "$newMap"];
+      const special = ["$ref", "$path", "$jsonCopy", "$set", "$engine", "$card", "$catalog", "$catalogValues", "$invoke", "$deck", "$number", "$add", "$mul", "$min", "$max", "$floorDiv", "$ceilDiv", "$in", "$out", "$fn", "$newMap"];
       // An ordinary object: its fields are arguments too, so a `$ref` inside it stays live.
       if (!Object.keys(arg).some(key => special.includes(key))) return Object.fromEntries(Object.entries(arg).map(([key, item]) => [key, this.argument(item)]));
       if (typeof arg.$ref === "string") return this.rawValue(this.segments(arg.$ref));
@@ -402,8 +408,8 @@ function checkCardFields(op: string, ...parts: unknown[]): void {
 }
 
 /** Run one test. A failed expectation is reported and the run continues; a failed step stops it. */
-/** `stopAfter`: stop once that many expectations ran (gate 3 needs nothing after the changed one). */
-export function runTest(test: CaseTest, onEngine?: (engine: Engine, skip: number, parent?: Engine, discarded?: number) => void, stopAfter = Infinity): RunResult {
+/** `stopAtFailure`: stop after the first top-level step with a failed expectation (gate 3 needs nothing after it). */
+export function runTest(test: CaseTest, onEngine?: (engine: Engine, skip: number, parent?: Engine, discarded?: number) => void, stopAtFailure = false): RunResult {
   const run = new Run();
   const expectations: Outcome[] = [];
   const setEngine = (engine: Engine, name = "main", skip = 0, parent?: Engine, discarded = 0) => { run.engine = engine; run.engines.set(name, engine); onEngine?.(engine, skip, parent, discarded); };
@@ -511,7 +517,9 @@ export function runTest(test: CaseTest, onEngine?: (engine: Engine, skip: number
           break;
         }
         case "bind": {
-          // `default`: the value to bind when the path holds nothing (the original's `?? value`).
+          // `value` instead of `path`: a literal (a lookup table the original computed); `default`: the value
+          // to bind when the path holds nothing (the original's `?? value`).
+          if ("value" in step) { run.bindings.set(str(step.as, "as"), structuredClone(at("value"))); break; }
           const found = run.value(str(step.path, "path"));
           run.bindings.set(str(step.as, "as"), structuredClone(found === undefined && "default" in step ? at("default") : found));
           break;
@@ -571,6 +579,22 @@ export function runTest(test: CaseTest, onEngine?: (engine: Engine, skip: number
           }
           break;
         }
+        case "for": {
+          // The original's nested `for` loops: every combination of the `over` lists, in key order (the
+          // last key varies fastest), each name bound, then the nested `steps` (expectations included).
+          const lists = Object.entries((step.over ?? {}) as Record<string, Json>).map(([name, list]) => {
+            const values = typeof list === "string" ? run.value(list) : run.substitute(list);
+            if (!Array.isArray(values)) fail(`for: ${name} is not a list`);
+            return [name, values as unknown[]] as const;
+          });
+          const visit = (depth: number): void => {
+            if (depth === lists.length) { for (const inner of (step.steps ?? []) as Step[]) exec(inner, index); return; }
+            const [name, values] = lists[depth];
+            for (const value of values) { run.bindings.set(name, structuredClone(value)); visit(depth + 1); }
+          };
+          visit(0);
+          break;
+        }
         // The original's own `throw new Error(message)` inside a callback, so a `scope` with `throws` can end on it.
         case "raise": throw new Error(str(at("message"), "message"));
         default: fail(`unknown op ${step.op}`);
@@ -583,7 +607,7 @@ export function runTest(test: CaseTest, onEngine?: (engine: Engine, skip: number
     } catch (error) {
       return { expectations, error: { step: index, op: step.op, message: error instanceof Error ? error.message : String(error) } };
     }
-    if (expectations.length >= stopAfter) break;
+    if (stopAtFailure && expectations.some(outcome => !outcome.ok)) break;
   }
   return { expectations };
 }
@@ -621,7 +645,7 @@ export function mutated(test: CaseTest, n: number): CaseTest {
 function* flatSteps(steps: Step[]): Generator<Step> {
   for (const step of steps) {
     yield step;
-    if (step.op === "scope") yield* flatSteps((step.steps ?? []) as Step[]);
+    if (step.op === "scope" || step.op === "for") yield* flatSteps((step.steps ?? []) as Step[]);
   }
 }
 

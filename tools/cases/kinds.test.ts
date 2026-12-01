@@ -1,15 +1,17 @@
-// The `every`, `typeOf` and missing-list `none` expectations, and `scope` with the `engine.` root and
-// `throws`: each passes on a base, and gate 3's mutation of each (nested ones included) fails.
+// The `every`, `typeOf` and missing-list `none` expectations, `scope` with the `engine.` root and
+// `throws`, `for` and `$in`: each passes on a base, and gate 3's mutation of each (nested ones
+// included) fails.
 import { expect, it } from "vitest";
 import { type CaseTest, expectationCount, mutated, prepare, runTest } from "./harness";
 
-const passesAndMutationsFail = async (test: CaseTest, count: number) => {
+/** `steps`: the expectation steps (gate 3's unit); `outcomes`: how many run (more inside a `for`). */
+const passesAndMutationsFail = async (test: CaseTest, steps: number, outcomes = steps) => {
   await prepare({ tests: [test] } as never);
   const result = runTest(test);
   expect(result.error).toBeUndefined();
-  expect(result.expectations.map(outcome => outcome.ok)).toEqual(Array(count).fill(true));
-  expect(expectationCount(test)).toBe(count);
-  for (let n = 0; n < count; n++) expect(runTest(mutated(test, n)).expectations.some(outcome => !outcome.ok), `mutation ${n}`).toBe(true);
+  expect(result.expectations.map(outcome => outcome.ok)).toEqual(Array(outcomes).fill(true));
+  expect(expectationCount(test)).toBe(steps);
+  for (let n = 0; n < steps; n++) expect(runTest(mutated(test, n), undefined, true).expectations.some(outcome => !outcome.ok), `mutation ${n}`).toBe(true);
 };
 
 it("new expectation kinds pass and their mutations fail", async () => {
@@ -38,4 +40,28 @@ it("scope runs nested steps inside an engine method's or a module function's cal
       { op: "invoke", method: "installLab", args: [{ extraInfluence: 0, note: "", placements: [] }] },
     ] },
   ] } as unknown as CaseTest, 4);
+});
+
+it("for runs its steps once per combination, the last key varying fastest", async () => {
+  await passesAndMutationsFail({ name: "for", steps: [
+    { op: "base", base: "action/human-narn" },
+    { op: "bind", path: "state.factions.$map:seatId", as: "seats" },
+    { op: "set", path: "state.caseVisits", value: [] },
+    { op: "for", over: { seat: "$seats", mark: ["a", "b"] }, steps: [
+      { op: "expect", path: "state.factions[seatId=${seat}].seatId", equals: "${seat}" },
+      { op: "push", path: "state.caseVisits", value: "${seat}/${mark}" },
+    ] },
+    { op: "expect", path: "state.caseVisits", equals: ["seat-human/a", "seat-human/b", "seat-narn/a", "seat-narn/b"] },
+  ] } as unknown as CaseTest, 2, 2 * 2 + 1);
+});
+
+it("$in tells whether a bound list holds a value", async () => {
+  await passesAndMutationsFail({ name: "in", steps: [
+    { op: "base", base: "action/human-narn" },
+    { op: "bind", path: "state.factions.$map:seatId", as: "seats" },
+    { op: "set", path: "state.caseFound", value: { $in: ["seat-narn", "${seats}"] } },
+    { op: "set", path: "state.caseMissing", value: { $in: ["nobody", "${seats}"] } },
+    { op: "expect", path: "state.caseFound", equals: true },
+    { op: "expect", path: "state.caseMissing", equals: false },
+  ] } as unknown as CaseTest, 2);
 });
