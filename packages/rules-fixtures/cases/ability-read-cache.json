@@ -1,0 +1,343 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/ability-read-cache.test.ts",
+  "tests": [
+    {
+      "name": "completed ability values in immutable query scopes > invalidates after a suspended mutation, including exceptional exits",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances[*controllerSeat=seat-human&zone=innerCircle][0].id",
+          "as": "card"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances[*controllerSeat=seat-human&zone=innerCircle][0].definitionId",
+          "as": "defId"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${card}.printedDelta",
+          "value": {
+            "diplomacy": 0
+          }
+        },
+        {
+          "op": "scope",
+          "function": "stats.withProjectionStatCache",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$catalog": true
+            }
+          ],
+          "steps": [
+            {
+              "op": "call",
+              "function": "stats.preDamageAbility",
+              "args": [
+                {
+                  "$ref": "state"
+                },
+                {
+                  "$ref": "state.instances.${card}"
+                },
+                {
+                  "$card": "${defId}"
+                },
+                "diplomacy",
+                {
+                  "$catalog": true
+                }
+              ],
+              "as": "before"
+            },
+            {
+              "op": "scope",
+              "function": "stats.withoutProjectionStatCache",
+              "args": [
+                {
+                  "$ref": "state"
+                }
+              ],
+              "steps": [
+                {
+                  "op": "set",
+                  "path": "state.instances.${card}.printedDelta.diplomacy",
+                  "value": 1
+                },
+                {
+                  "op": "call",
+                  "function": "stats.preDamageAbility",
+                  "args": [
+                    {
+                      "$ref": "state"
+                    },
+                    {
+                      "$ref": "state.instances.${card}"
+                    },
+                    {
+                      "$card": "${defId}"
+                    },
+                    "diplomacy",
+                    {
+                      "$catalog": true
+                    }
+                  ],
+                  "as": "afterMutation"
+                },
+                {
+                  "op": "expect",
+                  "path": "$afterMutation",
+                  "equals": {
+                    "$add": [
+                      "${before}",
+                      1
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "op": "call",
+              "function": "stats.preDamageAbility",
+              "args": [
+                {
+                  "$ref": "state"
+                },
+                {
+                  "$ref": "state.instances.${card}"
+                },
+                {
+                  "$card": "${defId}"
+                },
+                "diplomacy",
+                {
+                  "$catalog": true
+                }
+              ],
+              "as": "refreshed"
+            },
+            {
+              "op": "expect",
+              "path": "$refreshed",
+              "equals": {
+                "$add": [
+                  "${before}",
+                  1
+                ]
+              }
+            },
+            {
+              "op": "scope",
+              "function": "stats.withoutProjectionStatCache",
+              "args": [
+                {
+                  "$ref": "state"
+                }
+              ],
+              "throws": "abort",
+              "steps": [
+                {
+                  "op": "set",
+                  "path": "state.instances.${card}.printedDelta.diplomacy",
+                  "value": 3
+                },
+                {
+                  "op": "raise",
+                  "message": "abort"
+                }
+              ]
+            },
+            {
+              "op": "call",
+              "function": "stats.preDamageAbility",
+              "args": [
+                {
+                  "$ref": "state"
+                },
+                {
+                  "$ref": "state.instances.${card}"
+                },
+                {
+                  "$card": "${defId}"
+                },
+                "diplomacy",
+                {
+                  "$catalog": true
+                }
+              ],
+              "as": "afterThrow"
+            },
+            {
+              "op": "expect",
+              "path": "$afterThrow",
+              "equals": {
+                "$add": [
+                  "${before}",
+                  3
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "completed ability values in immutable query scopes > preserves authoritative state and refreshes after direct edits between reads",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances[*controllerSeat=seat-human&zone=innerCircle][0].id",
+          "as": "card"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances[*controllerSeat=seat-human&zone=innerCircle][0].definitionId",
+          "as": "defId"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${card}.printedDelta",
+          "value": {
+            "diplomacy": 0
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "before"
+        },
+        {
+          "op": "bind",
+          "path": "state.version",
+          "as": "version"
+        },
+        {
+          "op": "scope",
+          "function": "stats.withProjectionStatCache",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$catalog": true
+            }
+          ],
+          "steps": [
+            {
+              "op": "call",
+              "function": "stats.preDamageAbility",
+              "args": [
+                {
+                  "$ref": "state"
+                },
+                {
+                  "$ref": "state.instances.${card}"
+                },
+                {
+                  "$card": "${defId}"
+                },
+                "diplomacy",
+                {
+                  "$catalog": true
+                }
+              ],
+              "as": "value"
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "after"
+        },
+        {
+          "op": "expect",
+          "path": "$after",
+          "equals": "${before}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${card}.printedDelta.diplomacy",
+          "value": 1
+        },
+        {
+          "op": "scope",
+          "function": "stats.withProjectionStatCache",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$catalog": true
+            }
+          ],
+          "steps": [
+            {
+              "op": "call",
+              "function": "stats.preDamageAbility",
+              "args": [
+                {
+                  "$ref": "state"
+                },
+                {
+                  "$ref": "state.instances.${card}"
+                },
+                {
+                  "$card": "${defId}"
+                },
+                "diplomacy",
+                {
+                  "$catalog": true
+                }
+              ],
+              "as": "again"
+            },
+            {
+              "op": "expect",
+              "path": "$again",
+              "equals": {
+                "$add": [
+                  "${value}",
+                  1
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.version",
+          "equals": "${version}"
+        }
+      ]
+    }
+  ],
+  "outOfScope": [
+    {
+      "name": "completed ability values in immutable query scopes > reuses repeated values only until the read scope returns",
+      "reason": "counts reads through a getter installed on card.printedDelta (instrumentation, like the excluded spies); its count assertions observe the stub, not the engine"
+    },
+    {
+      "name": "completed ability values in immutable query scopes > keys card and definition identities, ability, and catalog separately",
+      "reason": "counts reads through a getter installed on card.printedDelta (instrumentation, like the excluded spies); its count assertions observe the stub, not the engine"
+    },
+    {
+      "name": "completed ability values in immutable query scopes > does not share a value with a recursive target-guard evaluation",
+      "reason": "counts reads through a getter installed on card.printedDelta (instrumentation, like the excluded spies); its count assertions observe the stub, not the engine"
+    }
+  ]
+}

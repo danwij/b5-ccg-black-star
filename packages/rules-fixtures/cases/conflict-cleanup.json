@@ -1,0 +1,284 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/conflict-cleanup.test.ts",
+  "tests": [
+    {
+      "name": "conflict cleanup (R1 v1.3b, Resolution step 3) > discards a concluded ordinary conflict after aftermaths (won=true)",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "helpers#startAction",
+          "args": [
+            {
+              "humanThird": "fixture.conflict.diplomacy",
+              "declareHuman": true
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[cardInstanceId=inst-83].id",
+          "as": "conflictId"
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[id=${conflictId}].cardInstanceId",
+          "as": "cardId"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${cardId}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflictId}].status",
+          "value": "resolved"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflictId}].won",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "set",
+          "path": "state.resolutionQueue",
+          "value": ["${conflictId}"]
+        },
+        {
+          "op": "set",
+          "path": "state.resolvingConflictId",
+          "value": "${conflictId}"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "invoke",
+          "method": "openAftermath",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${cardId}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "pass"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${cardId}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.cards",
+          "none": {
+            "viewRef": "${cardId}",
+            "zone": "support"
+          }
+        }
+      ]
+    },
+    {
+      "name": "conflict cleanup (R1 v1.3b, Resolution step 3) > discards a concluded ordinary conflict after aftermaths (won=false)",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "helpers#startAction",
+          "args": [
+            {
+              "humanThird": "fixture.conflict.diplomacy",
+              "declareHuman": true
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[cardInstanceId=inst-83].id",
+          "as": "conflictId"
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[id=${conflictId}].cardInstanceId",
+          "as": "cardId"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${cardId}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflictId}].status",
+          "value": "resolved"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflictId}].won",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "set",
+          "path": "state.resolutionQueue",
+          "value": ["${conflictId}"]
+        },
+        {
+          "op": "set",
+          "path": "state.resolvingConflictId",
+          "value": "${conflictId}"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "invoke",
+          "method": "openAftermath",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${cardId}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "pass"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${cardId}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.cards",
+          "none": {
+            "viewRef": "${cardId}",
+            "zone": "support"
+          }
+        }
+      ]
+    },
+    {
+      "name": "conflict cleanup (R1 v1.3b, Resolution step 3) > keeps the trade state after discarding its source and rejects a duplicate racial pact",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "helpers#startAction",
+          "args": [
+            {
+              "humanThird": "fixture.conflict.diplomacy",
+              "declareHuman": true
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[cardInstanceId=inst-83].id",
+          "as": "conflictId"
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[id=${conflictId}].cardInstanceId",
+          "as": "cardId"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflictId}].targetFactionSeat",
+          "value": "seat-narn"
+        },
+        {
+          "op": "invoke",
+          "method": "createRacialTreaty",
+          "args": [
+            {
+              "$ref": "state.conflicts[id=${conflictId}]"
+            },
+            {
+              "$ref": "state.instances.${cardId}"
+            },
+            "free-trade"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflictId}].status",
+          "value": "resolved"
+        },
+        {
+          "op": "invoke",
+          "method": "cleanupConflict",
+          "args": [
+            {
+              "$ref": "state.conflicts[id=${conflictId}]"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${cardId}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.states",
+          "some": {
+            "kind": "free-trade",
+            "active": true,
+            "parties": ["seat-human", "seat-narn"]
+          }
+        },
+        {
+          "op": "call",
+          "function": "card-behaviors.getBehavior",
+          "args": ["conflict.trade-pact"],
+          "as": "beh",
+          "live": true
+        },
+        {
+          "op": "invoke",
+          "method": "factionConflictTargetLegal",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.factions[seatId=seat-narn]"
+            },
+            {
+              "$ref": "$beh.conflict.targetFaction"
+            },
+            {
+              "type": "diplomacy",
+              "behaviorId": "conflict.trade-pact"
+            }
+          ],
+          "as": "legal"
+        },
+        {
+          "op": "expect",
+          "path": "$legal",
+          "equals": false
+        }
+      ]
+    }
+  ],
+  "outOfScope": []
+}

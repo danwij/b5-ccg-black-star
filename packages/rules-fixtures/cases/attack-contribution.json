@@ -1,0 +1,943 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/attack-contribution.test.ts",
+  "tests": [
+    {
+      "name": "attack participation supplies no conflict strength > counts a fleet leader through the fleet rather than a second contribution",
+      "steps": [
+        {
+          "op": "base",
+          "base": "new/human-narn"
+        },
+        {
+          "op": "command",
+          "actor": "seat-human",
+          "kind": "acknowledge",
+          "args": {}
+        },
+        {
+          "op": "command",
+          "actor": "seat-human",
+          "kind": "submitDeck",
+          "args": {
+            "deck": {
+              "$deck": "Human"
+            }
+          }
+        },
+        {
+          "op": "command",
+          "actor": "seat-narn",
+          "kind": "acknowledge",
+          "args": {}
+        },
+        {
+          "op": "command",
+          "actor": "seat-narn",
+          "kind": "submitDeck",
+          "args": {
+            "deck": {
+              "$deck": "Narn"
+            }
+          }
+        },
+        {
+          "op": "find",
+          "definition": "fixture.human.ambassador",
+          "seat": "seat-human",
+          "as": "humanAmb"
+        },
+        {
+          "op": "find",
+          "definition": "fixture.human.diplomat",
+          "seat": "seat-human",
+          "as": "humanChar"
+        },
+        {
+          "op": "find",
+          "definition": "fixture.human.cruiser",
+          "seat": "seat-human",
+          "as": "humanFleet"
+        },
+        {
+          "op": "find",
+          "definition": "fixture.conflict.military",
+          "seat": "seat-human",
+          "as": "humanThird"
+        },
+        {
+          "op": "command",
+          "actor": "seat-human",
+          "kind": "selectOpening",
+          "args": {
+            "ambassadorId": "${humanAmb}",
+            "otherIds": [
+              "${humanChar}",
+              "${humanFleet}",
+              "${humanThird}"
+            ]
+          }
+        },
+        {
+          "op": "find",
+          "definition": "fixture.narn.ambassador",
+          "seat": "seat-narn",
+          "as": "narnAmb"
+        },
+        {
+          "op": "find",
+          "definition": "fixture.narn.diplomat",
+          "seat": "seat-narn",
+          "as": "narnChar"
+        },
+        {
+          "op": "find",
+          "definition": "fixture.narn.cruiser",
+          "seat": "seat-narn",
+          "as": "narnFleet"
+        },
+        {
+          "op": "find",
+          "definition": "fixture.event.gain-one",
+          "seat": "seat-narn",
+          "as": "narnThird"
+        },
+        {
+          "op": "command",
+          "actor": "seat-narn",
+          "kind": "selectOpening",
+          "args": {
+            "ambassadorId": "${narnAmb}",
+            "otherIds": [
+              "${narnChar}",
+              "${narnFleet}",
+              "${narnThird}"
+            ]
+          }
+        },
+        {
+          "op": "command",
+          "actor": "seat-human",
+          "kind": "setPreference",
+          "args": {
+            "autoDeclineOptional": true
+          }
+        },
+        {
+          "op": "command",
+          "actor": "seat-narn",
+          "kind": "setPreference",
+          "args": {
+            "autoDeclineOptional": true
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "declare:${humanThird}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${humanAmb}.printedDelta.leadership",
+          "value": 4
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.cruiser",
+          "zone": "support",
+          "as": "fleet"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "lead:${humanAmb}:${fleet}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "pass"
+        },
+        {
+          "op": "bind",
+          "as": "conflict",
+          "path": "state.conflicts[0].id"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "support:${fleet}:${conflict}"
+        },
+        {
+          "op": "call",
+          "function": "currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${fleet}"
+            },
+            {
+              "$card": "fixture.human.cruiser"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "expected"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.conflicts[0].briefing.participants[role=leader].amount",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.conflicts[0].currentStrength.support",
+          "equals": "${expected}"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[0].multiSide",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "invoke",
+          "method": "scoreConflict",
+          "args": [
+            {
+              "$ref": "state.conflicts[0]"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[0].sides.seat-human",
+          "equals": "${expected}"
+        }
+      ]
+    },
+    {
+      "name": "attack participation supplies no conflict strength > excludes a surviving attacker from seat-human's strength and briefing",
+      "steps": [
+        {
+          "op": "base",
+          "base": "new/human-narn"
+        },
+        {
+          "op": "command",
+          "actor": "seat-human",
+          "kind": "acknowledge",
+          "args": {}
+        },
+        {
+          "op": "command",
+          "actor": "seat-human",
+          "kind": "submitDeck",
+          "args": {
+            "deck": {
+              "$deck": "Human"
+            }
+          }
+        },
+        {
+          "op": "command",
+          "actor": "seat-narn",
+          "kind": "acknowledge",
+          "args": {}
+        },
+        {
+          "op": "command",
+          "actor": "seat-narn",
+          "kind": "submitDeck",
+          "args": {
+            "deck": {
+              "$deck": "Narn"
+            }
+          }
+        },
+        {
+          "op": "find",
+          "definition": "fixture.human.ambassador",
+          "seat": "seat-human",
+          "as": "humanAmb"
+        },
+        {
+          "op": "find",
+          "definition": "fixture.human.diplomat",
+          "seat": "seat-human",
+          "as": "humanChar"
+        },
+        {
+          "op": "find",
+          "definition": "fixture.human.cruiser",
+          "seat": "seat-human",
+          "as": "humanFleet"
+        },
+        {
+          "op": "find",
+          "definition": "fixture.conflict.diplomacy",
+          "seat": "seat-human",
+          "as": "humanThird"
+        },
+        {
+          "op": "command",
+          "actor": "seat-human",
+          "kind": "selectOpening",
+          "args": {
+            "ambassadorId": "${humanAmb}",
+            "otherIds": [
+              "${humanChar}",
+              "${humanFleet}",
+              "${humanThird}"
+            ]
+          }
+        },
+        {
+          "op": "find",
+          "definition": "fixture.narn.ambassador",
+          "seat": "seat-narn",
+          "as": "narnAmb"
+        },
+        {
+          "op": "find",
+          "definition": "fixture.narn.diplomat",
+          "seat": "seat-narn",
+          "as": "narnChar"
+        },
+        {
+          "op": "find",
+          "definition": "fixture.narn.cruiser",
+          "seat": "seat-narn",
+          "as": "narnFleet"
+        },
+        {
+          "op": "find",
+          "definition": "fixture.event.gain-one",
+          "seat": "seat-narn",
+          "as": "narnThird"
+        },
+        {
+          "op": "command",
+          "actor": "seat-narn",
+          "kind": "selectOpening",
+          "args": {
+            "ambassadorId": "${narnAmb}",
+            "otherIds": [
+              "${narnChar}",
+              "${narnFleet}",
+              "${narnThird}"
+            ]
+          }
+        },
+        {
+          "op": "command",
+          "actor": "seat-human",
+          "kind": "setPreference",
+          "args": {
+            "autoDeclineOptional": true
+          }
+        },
+        {
+          "op": "command",
+          "actor": "seat-narn",
+          "kind": "setPreference",
+          "args": {
+            "autoDeclineOptional": true
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "declare:${humanThird}"
+        },
+        {
+          "op": "find",
+          "definition": "fixture.human.ambassador",
+          "seat": "seat-human",
+          "as": "attacker"
+        },
+        {
+          "op": "find",
+          "definition": "fixture.narn.ambassador",
+          "seat": "seat-narn",
+          "as": "target"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${attacker}.printedDelta.diplomacy",
+          "value": 5
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${attacker}.printedDelta.leadership",
+          "value": 30
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.printedDelta.leadership",
+          "value": 30
+        },
+        {
+          "op": "bind",
+          "as": "conflict",
+          "path": "state.conflicts[0].id"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "pass"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "oppose:${target}:${conflict}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options",
+          "some": {
+            "id": "attack:${attacker}:${target}:${conflict}"
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "attack:${attacker}:${target}:${conflict}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${attacker}.neutralized",
+          "equals": false
+        },
+        {
+          "op": "call",
+          "function": "currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${attacker}"
+            },
+            {
+              "$card": "fixture.human.ambassador"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "attackerDip"
+        },
+        {
+          "op": "expect",
+          "path": "$attackerDip",
+          "greaterThan": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${conflict}].commitments",
+          "some": {
+            "instanceId": "${attacker}",
+            "role": "attack"
+          }
+        },
+        {
+          "op": "call",
+          "function": "currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            },
+            {
+              "$card": "fixture.narn.ambassador"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "remaining"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.conflicts[0].currentStrength",
+          "partial": {
+            "support": 0,
+            "opposition": "${remaining}"
+          }
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.conflicts[0].briefing.participants[role=attack].amount",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn.conflicts[0].currentStrength",
+          "partial": {
+            "support": 0,
+            "opposition": "${remaining}"
+          }
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn.conflicts[0].briefing.participants[role=attack].amount",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator.conflicts[0].currentStrength",
+          "partial": {
+            "support": 0,
+            "opposition": "${remaining}"
+          }
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator.conflicts[0].briefing.participants[role=attack].amount",
+          "equals": 0
+        },
+        {
+          "op": "save",
+          "name": "snapshot"
+        },
+        {
+          "op": "restore",
+          "name": "snapshot"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.conflicts[0].currentStrength",
+          "partial": {
+            "support": 0,
+            "opposition": "${remaining}"
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "invoke",
+          "method": "scoreConflict",
+          "args": [
+            {
+              "$ref": "state.conflicts[0]"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[0]",
+          "partial": {
+            "support": 0,
+            "opposition": "${remaining}",
+            "won": false
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[0].multiSide",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[0].commitments[instanceId=${target}].role",
+          "value": "support"
+        },
+        {
+          "op": "invoke",
+          "method": "scoreConflict",
+          "args": [
+            {
+              "$ref": "state.conflicts[0]"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[0].sides.seat-human",
+          "default": 0,
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[0].sides.seat-narn",
+          "equals": "${remaining}"
+        }
+      ]
+    },
+    {
+      "name": "attack participation supplies no conflict strength > excludes a surviving attacker from seat-narn's strength and briefing",
+      "steps": [
+        {
+          "op": "base",
+          "base": "new/human-narn"
+        },
+        {
+          "op": "command",
+          "actor": "seat-human",
+          "kind": "acknowledge",
+          "args": {}
+        },
+        {
+          "op": "command",
+          "actor": "seat-human",
+          "kind": "submitDeck",
+          "args": {
+            "deck": {
+              "$deck": "Human"
+            }
+          }
+        },
+        {
+          "op": "command",
+          "actor": "seat-narn",
+          "kind": "acknowledge",
+          "args": {}
+        },
+        {
+          "op": "command",
+          "actor": "seat-narn",
+          "kind": "submitDeck",
+          "args": {
+            "deck": {
+              "$deck": "Narn"
+            }
+          }
+        },
+        {
+          "op": "find",
+          "definition": "fixture.human.ambassador",
+          "seat": "seat-human",
+          "as": "humanAmb"
+        },
+        {
+          "op": "find",
+          "definition": "fixture.human.diplomat",
+          "seat": "seat-human",
+          "as": "humanChar"
+        },
+        {
+          "op": "find",
+          "definition": "fixture.human.cruiser",
+          "seat": "seat-human",
+          "as": "humanFleet"
+        },
+        {
+          "op": "find",
+          "definition": "fixture.conflict.diplomacy",
+          "seat": "seat-human",
+          "as": "humanThird"
+        },
+        {
+          "op": "command",
+          "actor": "seat-human",
+          "kind": "selectOpening",
+          "args": {
+            "ambassadorId": "${humanAmb}",
+            "otherIds": [
+              "${humanChar}",
+              "${humanFleet}",
+              "${humanThird}"
+            ]
+          }
+        },
+        {
+          "op": "find",
+          "definition": "fixture.narn.ambassador",
+          "seat": "seat-narn",
+          "as": "narnAmb"
+        },
+        {
+          "op": "find",
+          "definition": "fixture.narn.diplomat",
+          "seat": "seat-narn",
+          "as": "narnChar"
+        },
+        {
+          "op": "find",
+          "definition": "fixture.narn.cruiser",
+          "seat": "seat-narn",
+          "as": "narnFleet"
+        },
+        {
+          "op": "find",
+          "definition": "fixture.event.gain-one",
+          "seat": "seat-narn",
+          "as": "narnThird"
+        },
+        {
+          "op": "command",
+          "actor": "seat-narn",
+          "kind": "selectOpening",
+          "args": {
+            "ambassadorId": "${narnAmb}",
+            "otherIds": [
+              "${narnChar}",
+              "${narnFleet}",
+              "${narnThird}"
+            ]
+          }
+        },
+        {
+          "op": "command",
+          "actor": "seat-human",
+          "kind": "setPreference",
+          "args": {
+            "autoDeclineOptional": true
+          }
+        },
+        {
+          "op": "command",
+          "actor": "seat-narn",
+          "kind": "setPreference",
+          "args": {
+            "autoDeclineOptional": true
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "declare:${humanThird}"
+        },
+        {
+          "op": "find",
+          "definition": "fixture.narn.ambassador",
+          "seat": "seat-narn",
+          "as": "attacker"
+        },
+        {
+          "op": "find",
+          "definition": "fixture.human.ambassador",
+          "seat": "seat-human",
+          "as": "target"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${attacker}.printedDelta.diplomacy",
+          "value": 5
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${attacker}.printedDelta.leadership",
+          "value": 30
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.printedDelta.leadership",
+          "value": 30
+        },
+        {
+          "op": "bind",
+          "as": "conflict",
+          "path": "state.conflicts[0].id"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "support:${target}:${conflict}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options",
+          "some": {
+            "id": "attack:${attacker}:${target}:${conflict}"
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "attack:${attacker}:${target}:${conflict}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${attacker}.neutralized",
+          "equals": false
+        },
+        {
+          "op": "call",
+          "function": "currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${attacker}"
+            },
+            {
+              "$card": "fixture.narn.ambassador"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "attackerDip"
+        },
+        {
+          "op": "expect",
+          "path": "$attackerDip",
+          "greaterThan": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${conflict}].commitments",
+          "some": {
+            "instanceId": "${attacker}",
+            "role": "attack"
+          }
+        },
+        {
+          "op": "call",
+          "function": "currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            },
+            {
+              "$card": "fixture.human.ambassador"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "remaining"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.conflicts[0].currentStrength",
+          "partial": {
+            "support": "${remaining}",
+            "opposition": 0
+          }
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.conflicts[0].briefing.participants[role=attack].amount",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn.conflicts[0].currentStrength",
+          "partial": {
+            "support": "${remaining}",
+            "opposition": 0
+          }
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn.conflicts[0].briefing.participants[role=attack].amount",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator.conflicts[0].currentStrength",
+          "partial": {
+            "support": "${remaining}",
+            "opposition": 0
+          }
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator.conflicts[0].briefing.participants[role=attack].amount",
+          "equals": 0
+        },
+        {
+          "op": "save",
+          "name": "snapshot"
+        },
+        {
+          "op": "restore",
+          "name": "snapshot"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.conflicts[0].currentStrength",
+          "partial": {
+            "support": "${remaining}",
+            "opposition": 0
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "invoke",
+          "method": "scoreConflict",
+          "args": [
+            {
+              "$ref": "state.conflicts[0]"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[0]",
+          "partial": {
+            "support": "${remaining}",
+            "opposition": 0,
+            "won": false
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[0].multiSide",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[0].commitments[instanceId=${target}].role",
+          "value": "support"
+        },
+        {
+          "op": "invoke",
+          "method": "scoreConflict",
+          "args": [
+            {
+              "$ref": "state.conflicts[0]"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[0].sides.seat-narn",
+          "default": 0,
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[0].sides.seat-human",
+          "equals": "${remaining}"
+        }
+      ]
+    }
+  ],
+  "outOfScope": []
+}
