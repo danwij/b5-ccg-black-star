@@ -27,15 +27,20 @@ if (!gates) {
   it(`gates for ${gates}`, async () => {
     const cases = readCase(gates);
     await prepare(cases);
+    // Same-named tests pair by occurrence: the case's second "x" with the original's second "x".
+    const occurrence = (seen: Map<string, number>, name: string) => { const n = (seen.get(name) ?? 0) + 1; seen.set(name, n); return n === 1 ? name : `${name}#${n}`; };
+    const originalSeen = new Map<string, number>();
     const originals = new Map(readFileSync(process.env.CASES_ORIGINAL ?? "", "utf8").split("\n").filter(Boolean)
-      .map(line => JSON.parse(line) as Capture & { name: string; assertions: number }).map(entry => [entry.name, entry]));
+      .map(line => JSON.parse(line) as Capture & { name: string; assertions: number }).map(entry => [occurrence(originalSeen, entry.name), entry]));
     const comparison = new Comparison();
     const report: Record<string, unknown>[] = [];
-    const named = new Set(cases.tests.map(test => test.name));
-    for (const name of originals.keys()) {
-      if (!named.has(name) && !cases.outOfScope?.some(entry => entry.name === name)) report.push({ name, gate: "coverage", ok: false, detail: "original test has no case and is not listed out of scope" });
+    const caseSeen = new Map<string, number>();
+    const keys = cases.tests.map(test => occurrence(caseSeen, test.name));
+    const named = new Set(keys);
+    for (const [name, entry] of originals) {
+      if (!named.has(name) && !cases.outOfScope?.some(out => out.name === entry.name)) report.push({ name, gate: "coverage", ok: false, detail: "original test has no case and is not listed out of scope" });
     }
-    for (const test of cases.tests) report.push(...gatesFor(test, originals.get(test.name), comparison));
+    for (const [index, test] of cases.tests.entries()) report.push(...gatesFor(test, originals.get(keys[index]), comparison));
     writeFileSync(process.env.CASES_REPORT ?? "cases-report.json", JSON.stringify(report, null, 1));
   }, 600_000);
 }

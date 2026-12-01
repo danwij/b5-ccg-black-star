@@ -39,7 +39,7 @@ Used by `set`, `merge`, `push`, `delete`, `bind`, `expect` and `$ref` / `$path` 
 | `x["a.b"]` | an object key containing dots, written whole: `state.instances["matrix-fixture.fleet-result-1-267"].zone` |
 | `x[key=value]` | the first array element whose `key` equals `value` (compared as strings) |
 | `x[a=1&b.c=2]` | the first element matching every condition; keys may be nested |
-| `x[name~=Forced]`, `log[*@~=Forced&@~=Impairment]` | `~=` matches a substring, `^=` a prefix (`options[*id^=support:]`), `$=` a suffix; `!key` keeps elements whose field is falsy or missing (`find(p => p.definitionId === id && !p.reversed)` is `[definitionId=${id}&!reversed]`); `a||b` keeps elements matching either group (`&` binds tighter; `[*reactionAttachment||reactionFactionReadySkip]` for `filter(o => o.reactionAttachment || o.reactionFactionReadySkip)`); `key>n` / `key<n` compare a number field or numeric text (option IDs: `Math.max(...ids) === n` is `[*@>${n}]` length 0 on `options.$map:id` plus `[id=${n}]` defined) (`commitmentSequences[*actor=seat-human&sequence>${accepted}]` with `length` and `greaterThan: 0` for `some(row => row.sequence > accepted)`); `@` is the element itself (arrays of strings): `delete` `state.deckOrder.seat-human[@=${id}]` removes that ID. With `[*…]` and `length`, a filtered count |
+| `x[name~=Forced]`, `log[*@~=Forced&@~=Impairment]` | `~=` matches a substring, `^=` a prefix (`options[*id^=support:]`), `$=` a suffix; `!key` keeps elements whose field is falsy or missing (`find(p => p.definitionId === id && !p.reversed)` is `[definitionId=${id}&!reversed]`); `a||b` keeps elements matching either group; each group is a whole condition, so `id=x||id=y`, never `id=x||y` (`&` binds tighter; `[*reactionAttachment||reactionFactionReadySkip]` for `filter(o => o.reactionAttachment || o.reactionFactionReadySkip)`); `key>n` / `key<n` compare a number field or numeric text (option IDs: `Math.max(...ids) === n` is `[*@>${n}]` length 0 on `options.$map:id` plus `[id=${n}]` defined) (`commitmentSequences[*actor=seat-human&sequence>${accepted}]` with `length` and `greaterThan: 0` for `some(row => row.sequence > accepted)`); `@` is the element itself (arrays of strings): `delete` `state.deckOrder.seat-human[@=${id}]` removes that ID. With `[*…]` and `length`, a filtered count |
 | `state.operations[*id in ${ids}]` | `in`: the key equals one of a bound list's values (`ids.includes(x.id)`), for "the entries this play lists by ID" |
 | `x[*a=1][-1]` | the last matching element (`filter(…).at(-1)`) |
 | `state.instances[*ownerSeat=seat-human&zone=hand]` | on an object (a record), filters search its values: with `length`, a count of instances |
@@ -50,6 +50,9 @@ Used by `set`, `merge`, `push`, `delete`, `bind`, `expect` and `$ref` / `$path` 
 | `x.$size` | an array's length or an object's key count (`Object.keys(state.instances).length`) |
 | `x.$values` | an object's values as an array (`Object.values(x)`): `Object.values(tensions).every(n => n >= 2)` is `{"path": "state.tensions.$values[*@<2]", "length": 0}` |
 | `x.$keys` | an object's keys (`Object.keys(x)`): keys starting with `master:` are `effectCounters.$keys[*@^=master:]` |
+| `x[*id !in ${ids}]` | elements whose key is none of the listed values (`!ids.includes(x.id)`); a missing key counts as not listed |
+| `x.$reversed` | a reversed copy of an array (`deckOrder.reverse()` is `bind` of `state.deckOrder.seat-human.$reversed` as `rev`, then `set` of `state.deckOrder.seat-human` to `"${rev}"`; never paste the reversed list as a literal) |
+| `x.$sorted` | a sorted copy of an array, JavaScript's default text order (`[...x].sort()`) |
 | `x.$from:3` | an array from index 3 (`events.slice(start)`; `$from:${start}` with a bound index) |
 | `x.$json` | the value's JSON text, for `contains` / `notContains` (`expect(JSON.stringify(x)).not.toContain("…")`) |
 | `x.length` | an array's or string's length, for `greaterThan` / `lessThan` (`toBeGreaterThan(0)` on a length) |
@@ -159,7 +162,7 @@ Arguments of `invoke` and `call` (also inside plain objects and arrays, so `{"fr
 | `length` | `.length` equals | `toHaveLength` |
 | `some` / `none` | an / no array element matches (partially); `none` also passes on a missing list | `.some(...)).toBe(true/false)`, `(x?.some(...) ?? false)).toBe(false)` |
 | `every` | every array element matches (partially) | `.every(...)).toBe(true)` |
-| `typeOf` | JavaScript's `typeof` of the value (`"number"`, `"undefined"`, ...) | `expect(typeof x).toBe("number")` |
+| `typeOf` | JavaScript's `typeof` of the value (`"number"`, `"undefined"`, ...); `"finite"` is `Number.isFinite` | `expect(typeof x).toBe("number")`, `expect(Number.isFinite(x)).toBe(true)` |
 | `absent` / `defined` | `undefined` / not `undefined` or `null` | `toBeUndefined`, `toBeDefined` |
 | `closeTo` (+ `digits`, default 2) | numerically close | `toBeCloseTo` |
 | `matches` (+ `flags`) | the string matches the regex | `toMatch` |
@@ -167,7 +170,9 @@ Arguments of `invoke` and `call` (also inside plain objects and arrays, so `{"fr
 | `atLeast` / `atMost` | numeric comparison including equality | `toBeGreaterThanOrEqual`, `toBeLessThanOrEqual` |
 | `noKey` | no object at any depth has this key (a key holding `undefined` counts as absent, as in JSON) | `expect(JSON.stringify(x).includes('"key":')).toBe(false)` |
 
-Inside the expected value of `partial`, `some`, `none` and `every`, a field may be a matcher instead of a value: `{"$includes": "passes"}` (a string containing it) or `{"$matches": "<regex>"}`. For example `events.some(e => e.summary.includes("passes"))` is `{"op": "expect", "path": "state.events", "some": {"summary": {"$includes": "passes"}}}`.
+Inside the expected value of `partial`, `some`, `none` and `every`, a field may be a matcher instead of a value: `{"$includes": "passes"}` (a string containing it), `{"$matches": "<regex>"}`, `{"$absent": true}` (the field is missing, `=== undefined`), `{"$length": n}` (an array or string of that length), `{"$none": <expected>}` (an array with no element matching it; a missing list passes), `{"$every": <expected>}` (an array whose every element matches it), or `{"$some": <expected>}` (an array with an element matching it: a nested `.some(...)`, as in `conflicts.some(c => c.commitments.some(m => m.instanceId === id))` = `"some": {"commitments": {"$some": {"instanceId": "${id}"}}}`). For example `events.some(e => e.summary.includes("passes"))` is `{"op": "expect", "path": "state.events", "some": {"summary": {"$includes": "passes"}}}`.
+
+An `a || b` over two different reads is one `anyOf` step: `{"op": "expect", "anyOf": [{"path": "state.pending", "defined": true}, {"path": "state.phase", "notEquals": "resolution"}]}`. Each alternative is an expectation with its own path; the step passes when one passes and counts as one assertion. Never write a disjunction as summed counts or pin the alternative that happens to hold. Gate 3 mutates an `anyOf` into its negation (no alternative may pass).
 
 An `expect(() => …).toThrow(/x/)` becomes `invoke` with `throws`, or a `command` with `allowError` followed by an expectation on `result`.
 

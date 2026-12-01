@@ -71,15 +71,22 @@ it.runIf(process.env.CASES_MAKE_BASES === "1" || !!only)("writes the base boards
   const index: Record<string, string> = {};
   const files = only ? [basename(only)] : readdirSync(CASES_DIR).filter(name => name.endsWith(".json")).sort();
   for (const file of files) {
-    for (const test of readCase(join(CASES_DIR, file)).tests) for (const [step, top] of test.steps.entries()) {
-      // A base inside `for`/`scope` is keyed by its top-level step, the index Rust runs nested steps under.
-      for (const entry of flatSteps([top as Step])) {
-        if (entry.op !== "base") continue;
-        const ref = baseRef(entry), key = `${file}|${test.name}|${step}`;
-        if (JSON.stringify(entry).includes("${")) throw new Error(`${key}: a base's arguments cannot use bound names`);
-        if (index[key] !== undefined && index[key] !== basePath(ref)) throw new Error(`${key}: two different bases in one top-level step`);
-        refs.set(basePath(ref), ref);
-        index[key] = basePath(ref);
+    // A second test with the same name is keyed "name#2" (and so on), so each can have its own bases.
+    const seen = new Map<string, number>();
+    for (const test of readCase(join(CASES_DIR, file)).tests) {
+      const count = (seen.get(test.name) ?? 0) + 1;
+      seen.set(test.name, count);
+      const testKey = count === 1 ? test.name : `${test.name}#${count}`;
+      for (const [step, top] of test.steps.entries()) {
+        // A base inside `for`/`scope` is keyed by its top-level step, the index Rust runs nested steps under.
+        for (const entry of flatSteps([top as Step])) {
+          if (entry.op !== "base") continue;
+          const ref = baseRef(entry), key = `${file}|${testKey}|${step}`;
+          if (JSON.stringify(entry).includes("${")) throw new Error(`${key}: a base's arguments cannot use bound names`);
+          if (index[key] !== undefined && index[key] !== basePath(ref)) throw new Error(`${key}: two different bases in one top-level step`);
+          refs.set(basePath(ref), ref);
+          index[key] = basePath(ref);
+        }
       }
     }
   }

@@ -99,10 +99,11 @@ const filterMatcher = (conditions: string): ((item: unknown) => boolean) => {
   }
   const parsed = conditions.split("&").map(condition => {
     // `key in a,b` (or a JSON list, as Rust interpolates one): the key equals one of the listed values.
-    const among = / in (.*)$/.exec(condition);
+    // `key !in a,b`: it equals none of them (a missing key counts as not listed).
+    const among = / (!?)in (.*)$/.exec(condition);
     if (among) {
-      const key = condition.slice(0, among.index), list = among[1].startsWith("[") ? (JSON.parse(among[1]) as unknown[]).map(String) : among[1].split(",");
-      return { keys: key === "@" ? [] : key.split("."), wanted: "", contains: "", list, truthy: false };
+      const key = condition.slice(0, among.index), list = among[2].startsWith("[") ? (JSON.parse(among[2]) as unknown[]).map(String) : among[2].split(",");
+      return { keys: key === "@" ? [] : key.split("."), wanted: "", contains: among[1] === "!" ? "!in" : "", list, truthy: false };
     }
     const at = condition.indexOf("=");
     // `key>n` / `key<n`: a number field compared with a number (`row.sequence > accepted`).
@@ -120,6 +121,7 @@ const filterMatcher = (conditions: string): ((item: unknown) => boolean) => {
     let found: unknown = item;
     for (const key of keys) found = found && typeof found === "object" ? (found as Record<string, unknown>)[key] : undefined;
     if (truthy) return contains === "!" ? !found : Boolean(found);
+    if (list && contains === "!in") return found === undefined || found === null || !list.includes(String(found));
     if (found === undefined || found === null) return false;
     if (list) return list.includes(String(found));
     if (contains === ">" || contains === "<") {
@@ -146,6 +148,10 @@ const descend = (value: unknown, segment: string): unknown => {
   if (segment === "$values") return typeof value === "object" ? Object.values(value as object) : undefined;
   // `$keys`: an object's keys (`Object.keys(x)`).
   if (segment === "$keys") return typeof value === "object" && !Array.isArray(value) ? Object.keys(value as object) : undefined;
+  // `$sorted`: a sorted copy of an array (`[...x].sort()`, JavaScript's default text order).
+  // `$reversed`: a reversed copy of an array (`[...x].reverse()`).
+  if (segment === "$reversed") return Array.isArray(value) ? [...value].reverse() : undefined;
+  if (segment === "$sorted") return Array.isArray(value) ? [...value].sort() : undefined;
   if (segment === "$size") return Array.isArray(value) ? value.length : typeof value === "object" ? Object.keys(value as object).length : undefined;
   if (segment.startsWith("$from:")) return Array.isArray(value) ? value.slice(Number(segment.slice(6))) : undefined;
   // `$json`: the value's JSON text (`JSON.stringify(x)`), for `contains` / `notContains`.
@@ -368,9 +374,19 @@ const sorted = (value: unknown): unknown => {
 const partial = (actual: unknown, expected: unknown): boolean => {
   // Matchers inside expected values: `{"$includes": "x"}` (a string containing x), `{"$matches": "re"}`.
   if (expected && typeof expected === "object" && !Array.isArray(expected)) {
-    const matcher = expected as { $includes?: unknown; $matches?: unknown };
+    const matcher = expected as { $includes?: unknown; $matches?: unknown; $some?: unknown; $none?: unknown; $every?: unknown; $absent?: unknown; $length?: unknown };
     if (typeof matcher.$includes === "string") return typeof actual === "string" && actual.includes(matcher.$includes);
     if (typeof matcher.$matches === "string") return typeof actual === "string" && new RegExp(matcher.$matches).test(actual);
+    // `{"$some": x}`: an array with an element matching x (a nested `.some(...)`).
+    // `{"$length": n}`: an array or string of that length.
+    if (typeof matcher.$length === "number") return (Array.isArray(actual) || typeof actual === "string") && actual.length === matcher.$length;
+    // `{"$absent": true}`: the field is missing (`=== undefined`).
+    if (matcher.$absent === true) return actual === undefined;
+    if ("$some" in matcher) return Array.isArray(actual) && actual.some(item => partial(item, matcher.$some));
+    // `{"$every": x}`: an array whose every element matches x (a nested `.every(...)`).
+    if ("$every" in matcher) return Array.isArray(actual) && actual.every(item => partial(item, matcher.$every));
+    // `{"$none": x}`: an array with no element matching x (a missing list has none either).
+    if ("$none" in matcher) return actual === undefined || Array.isArray(actual) && !actual.some(item => partial(item, matcher.$none));
   }
   if (Array.isArray(expected)) return Array.isArray(actual) && actual.length === expected.length && expected.every((item, index) => partial(actual[index], item));
   if (expected && typeof expected === "object") return !!actual && typeof actual === "object" && Object.entries(expected).every(([key, item]) => partial((actual as Record<string, unknown>)[key], item));
@@ -389,6 +405,14 @@ const hasKeyDeep = (value: unknown, key: string): boolean => {
 };
 
 function check(run: Run, step: Step): string | undefined {
+  // `anyOf`: a list of expectations (each with its own path); passes when one does (the original's `a || b`).
+  if (step.anyOf !== undefined) {
+    if (!Array.isArray(step.anyOf) || step.anyOf.length < 2) return "anyOf needs a list of at least two expectations";
+    const details = (step.anyOf as Step[]).map(inner => check(run, inner));
+    // Gate 3's mutation of an `anyOf` is its exact negation: no alternative may pass.
+    if (step.negated === true) return details.every(detail => detail) ? undefined : "an alternative passed";
+    return details.some(detail => !detail) ? undefined : `no alternative passed: ${details.join("; ")}`;
+  }
   // `default`: the value to check when the path holds nothing (the original's `?? value`).
   const found = run.value(str(step.path, "path"));
   const actual = found === undefined && "default" in step ? step.default : found;
@@ -413,7 +437,8 @@ function check(run: Run, step: Step): string | undefined {
     // As `(list?.some(...) ?? false)` being false: a missing list has no matching element.
     case "none": return actual === undefined || Array.isArray(actual) && !actual.some(item => partial(item, expected)) ? undefined : `expected no element matching ${show(expected)}, ${got}`;
     case "every": return Array.isArray(actual) && actual.every(item => partial(item, expected)) ? undefined : `expected every element to match ${show(expected)}, ${got}`;
-    case "typeOf": return typeof actual === expected ? undefined : `expected typeof ${show(expected)}, ${got}`;
+    // `"finite"`: `Number.isFinite(x)`.
+    case "typeOf": return (expected === "finite" ? Number.isFinite(actual) : typeof actual === expected) ? undefined : `expected typeof ${show(expected)}, ${got}`;
     case "absent": return actual === undefined || (expected === "null-or-missing" && actual === null) ? undefined : `expected absent, ${got}`;
     case "defined": return actual !== undefined && actual !== null ? undefined : `expected a value, ${got}`;
     case "closeTo": {
@@ -670,6 +695,15 @@ export function mutated(test: CaseTest, n: number): CaseTest {
   for (const step of flatSteps(copy.steps)) {
     if ((step.op === "invoke" || step.op === "scope" || step.op === "call") && step.throws !== undefined && ++seen === n) { step.throws = "^\u0000never$"; return copy; }
     if (step.op !== "expect" || ++seen !== n) continue;
+    if (step.anyOf !== undefined) step.negated = true;
+    else mutateExpectation(step);
+    return copy;
+  }
+  throw new Error(`no expectation ${n}`);
+}
+
+function mutateExpectation(step: Step): void {
+  {
     const kind = EXPECTATION_KINDS.find(entry => entry in step)!;
     const value = step[kind];
     if (kind === "none") { delete step.none; step.some = value; }
@@ -687,9 +721,7 @@ export function mutated(test: CaseTest, n: number): CaseTest {
     else if (value === null) step[kind] = "\u0000never";
     else if (Array.isArray(value)) step[kind] = [...value, "\u0000never"];
     else step[kind] = { ...(value as object), "\u0000never": true };
-    return copy;
   }
-  throw new Error(`no expectation ${n}`);
 }
 
 /** Every step in run order, a `scope`'s nested steps in its place. */

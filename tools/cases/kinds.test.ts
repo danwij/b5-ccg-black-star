@@ -52,7 +52,19 @@ it("new expectation kinds pass and their mutations fail", async () => {
     // `!key`: falsy or missing.
     { op: "set", path: "state.casePlays", value: [{ id: "a", reversed: true }, { id: "b" }, { id: "c", reversed: false }] },
     { op: "expect", path: "state.casePlays[*!reversed].$map:id", equals: ["b", "c"] },
-  ] } as unknown as CaseTest, 17);
+    // $sorted, a nested $some matcher, typeOf finite, and anyOf across paths.
+    { op: "expect", path: "state.casePlays.$map:id.$sorted", equals: ["a", "b", "c"] },
+    { op: "expect", path: "state.casePlays.$map:id.$reversed", equals: ["c", "b", "a"] },
+    { op: "set", path: "state.caseNests", value: [{ rows: [{ id: "x" }] }, { rows: [] }] },
+    { op: "expect", path: "state.caseNests", some: { rows: { $some: { id: "x" } } } },
+    { op: "expect", path: "state.caseNests", some: { rows: { $none: { id: "x" } } } },
+    { op: "expect", path: "state.caseNests", some: { rows: { $length: 1 } } },
+    { op: "expect", path: "state.caseNests", some: { rows: { $every: { id: "x" } } } },
+    { op: "expect", path: "state.version", typeOf: "finite" },
+    { op: "expect", path: "state.casePlays[*id !in a,c].$map:id", equals: ["b"] },
+    { op: "expect", path: "state.casePlays", some: { id: "b", reversed: { $absent: true } } },
+    { op: "expect", anyOf: [{ path: "state.version", equals: -1 }, { path: "state.caseNests", length: 2 }] },
+  ] } as unknown as CaseTest, 27);
 });
 
 it("scope runs nested steps inside an engine method's or a module function's callback", async () => {

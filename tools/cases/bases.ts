@@ -2,11 +2,11 @@
 // (packages/rules-fixtures/cases/bases/<name>.json). Translators reference bases by name; only the
 // vocabulary owner adds one here, then runs `npm run cases:bases`.
 import { readFileSync } from "node:fs";
-import { catalogMap } from "@b5/card-catalog";
+import { catalogMap, starterDeck } from "@b5/card-catalog";
 import { Engine } from "@b5/engine-kernel";
 import type { DeckList, FactionSetup } from "@b5/rules-api";
 import { DEFAULT_SELECTION, PHASE3_SELECTION, PHASE4_SELECTION, PRODUCT_REGISTRY, resolvePackages } from "@b5/rules-original";
-import { HUMAN, LEAGUE, NARN, newEngine, newPhase3Engine, startAction } from "../../packages/rules-fixtures/src/helpers";
+import { HUMAN, LEAGUE, NARN, command, must, newEngine, newPhase3Engine, play, productManifest, startAction } from "../../packages/rules-fixtures/src/helpers";
 import { feintSetup } from "../../packages/rules-fixtures/src/tactics-feint-fixtures";
 import { serviceSetup } from "../../packages/rules-fixtures/src/ongoing-twenty-fixtures";
 import { monitoredSetup } from "../../packages/rules-fixtures/src/monitored-deal-native-fixtures";
@@ -20,6 +20,22 @@ export type Built = { engine: Engine; bind?: Record<string, unknown>; foreign?: 
 
 /** Fixture setups return a bag of fields; strings and things with an `id` or `seatId` become bindings. */
 const bag = (s: Record<string, unknown>): Built => ({ engine: s.engine as Engine, bind: s });
+
+/** heuristic-council-agendas' `table(count)`: a 4- or 5-seat council table past its openings. */
+function councilTable(count: number): Built {
+  const races = ["Human", "Narn", "Minbari", "Centauri", "Vorlon"].slice(0, count);
+  const seats = races.map((race, i) => ({ seatId: i === 0 ? HUMAN : i === 1 ? NARN : `extra-${i}`, race, factionId: `faction-${i}`, designations: [], displayName: race })) as FactionSetup[];
+  const e = new Engine("council-table", productManifest(), seats, 13, { catalog: catalogMap() });
+  for (const seat of seats) { must(command(e, seat.seatId, "acknowledge")); must(command(e, seat.seatId, "submitDeck", { deck: starterDeck(seat.race) })); }
+  for (const seat of seats) {
+    const hand = e.project(seat.seatId).hand, prefix = `fixture.${seat.race.toLowerCase()}`;
+    const ref = (id: string) => hand.find(c => c.definitionId === id)!.viewRef;
+    must(command(e, seat.seatId, "selectOpening", { ambassadorId: ref(`${prefix}.ambassador`), otherIds: [ref(`${prefix}.diplomat`), ref(`${prefix}.cruiser`), ref("fixture.event.gain-one")] }));
+  }
+  for (const seat of seats) must(command(e, seat.seatId, "setPreference", { autoDeclineOptional: true }));
+  while (e.state.phase === "conflict" && e.state.pending?.options.some(o => o.id === "decline")) must(play(e, e.state.pending.chooserSeat, "decline"));
+  return { engine: e };
+}
 
 /** Two saved default decks opened against each other, as the *-completion-opening tests build them. */
 function deckOpening(matchId: string, deckIds: string[], reverse: boolean): Built {
@@ -80,6 +96,8 @@ export const BASES: Record<string, () => Built> = {
   "war-deck-opening/forward": () => deckOpening("war-deck-opening", ["minbari-fleets", "human-diplomacy"], false),
   "war-deck-opening/reverse": () => deckOpening("war-deck-opening", ["minbari-fleets", "human-diplomacy"], true),
   // phase4-crusade.test.ts's crusadeEngine(): PHASE4_SELECTION, Human and Narn seats, seed 19, no decks submitted yet.
+  "council/table-4": () => councilTable(4),
+  "council/table-5": () => councilTable(5),
   "crusade/human-narn-seed-19": () => ({
     engine: new Engine("crusade-match", resolvePackages(PHASE4_SELECTION, PRODUCT_REGISTRY, { cardSemanticsHash: "sample-enabled" }), [
       { seatId: HUMAN, race: "Human", factionId: "human-faction", designations: [], displayName: "Human" },
@@ -87,6 +105,8 @@ export const BASES: Record<string, () => Built> = {
     ], 19, { catalog: catalogMap() }),
   }),
   // conflict-declaration-marks.test.ts: the multiplayer match builder, seed 1103.
+  "multiplayer/four-seat-war-2002": () => ({ engine: createMultiplayerMatch({ seed: 2002, decks: ["human-diplomacy", "minbari-fleets", "narn-war", "centauri-shadows"], rotation: 2 }) }),
+  "multiplayer/human-diplomacy-narn-war-2002": () => ({ engine: createMultiplayerMatch({ seed: 2002, decks: ["human-diplomacy", "narn-war"], rotation: 0 }) }),
   "multiplayer/human-diplomacy-centauri-shadows-1103": () => ({ engine: createMultiplayerMatch({ seed: 1103, decks: ["human-diplomacy", "centauri-shadows"], rotation: 0 }) }),
   // lab-install.test.ts: PHASE3_SELECTION, seats seat-1 (Human) and seat-2 (Narn), seed 11, the lab off or on.
   "lab-install/human-narn": () => ({ engine: labInstallEngine(false) }),

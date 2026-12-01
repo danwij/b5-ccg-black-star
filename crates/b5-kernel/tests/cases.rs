@@ -128,8 +128,13 @@ fn filter_matches(item: &Value, conditions: &str) -> bool {
         return conditions.split("||").any(|group| filter_matches(item, group));
     }
     conditions.split('&').all(|condition| {
-        // `key in a,b` or `key in ["a","b"]`: the key equals one of the listed values.
-        if let Some((key, list)) = condition.split_once(" in ") {
+        // `key in a,b` or `key in ["a","b"]`: the key equals one of the listed values;
+        // `key !in ...`: it equals none of them (a missing key counts as not listed).
+        let (negated, among) = match condition.split_once(" !in ") {
+            Some(found) => (true, Some(found)),
+            None => (false, condition.split_once(" in ")),
+        };
+        if let Some((key, list)) = among {
             let listed: Vec<String> = match serde_json::from_str::<Vec<Value>>(list) {
                 Ok(items) => items.iter().map(as_text).collect(),
                 Err(_) => list.split(',').map(str::to_owned).collect(),
@@ -140,7 +145,8 @@ fn filter_matches(item: &Value, conditions: &str) -> bool {
                     found = found.and_then(|value| value.get(part));
                 }
             }
-            return found.is_some_and(|value| !value.is_null() && listed.contains(&as_text(value)));
+            let listed_here = found.is_some_and(|value| !value.is_null() && listed.contains(&as_text(value)));
+            return listed_here != negated;
         }
         // `key>n` / `key<n`: a number field compared with a number (`row.sequence > accepted`).
         if !condition.contains('=') {
@@ -242,13 +248,38 @@ fn partial(actual: &Value, expected: &Value) -> bool {
     if let Some(pattern) = expected.get("$matches").and_then(Value::as_str) {
         return actual.as_str().is_some_and(|text| text.contains(pattern));
     }
+    // `{"$length": n}`: an array or string of that length.
+    if let Some(length) = expected.get("$length").and_then(Value::as_u64) {
+        let found = actual.as_array().map(Vec::len).or_else(|| actual.as_str().map(|text| text.encode_utf16().count()));
+        return found.and_then(|found| u64::try_from(found).ok()) == Some(length);
+    }
+    // `{"$absent": true}`: the field is missing.
+    if expected.get("$absent") == Some(&Value::Bool(true)) {
+        return actual.get("$undefined").is_some();
+    }
+    // `{"$every": x}`: an array whose every element matches x.
+    if let Some(inner) = expected.get("$every") {
+        return actual.as_array().is_some_and(|items| items.iter().all(|item| partial(item, inner)));
+    }
+    // `{"$none": x}`: an array with no element matching x (a missing list has none either).
+    if let Some(inner) = expected.get("$none") {
+        return actual.get("$undefined").is_some() || actual.as_array().is_some_and(|items| !items.iter().any(|item| partial(item, inner)));
+    }
+    // `{"$some": x}`: an array with an element matching x.
+    if let Some(inner) = expected.get("$some") {
+        return actual.as_array().is_some_and(|items| items.iter().any(|item| partial(item, inner)));
+    }
     match expected {
         Value::Array(items) => actual
             .as_array()
             .is_some_and(|found| found.len() == items.len() && items.iter().zip(found).all(|(want, got)| partial(got, want))),
         Value::Object(fields) => fields
             .iter()
-            .all(|(key, want)| actual.get(key).is_some_and(|got| partial(got, want)) || (want.is_null() && actual.get(key).is_none())),
+            .all(|(key, want)| {
+                actual.get(key).is_some_and(|got| partial(got, want))
+                    || (want.is_null() && actual.get(key).is_none())
+                    || ((want.get("$absent") == Some(&Value::Bool(true)) || want.get("$none").is_some()) && actual.get(key).is_none())
+            }),
         other @ (Value::Null | Value::Bool(_) | Value::Number(_) | Value::String(_)) => same(actual, other),
     }
 }
@@ -461,6 +492,28 @@ impl Run<'_> {
                 current = current.and_then(|value| match value {
                     Value::Object(fields) => Some(Value::Array(fields.keys().map(|key| json!(key)).collect())),
                     Value::Null | Value::Bool(_) | Value::Number(_) | Value::String(_) | Value::Array(_) => None,
+                });
+                continue;
+            }
+            // `$reversed`: a reversed copy of an array.
+            if segment == "$reversed" {
+                current = current.and_then(|value| match value {
+                    Value::Array(mut items) => {
+                        items.reverse();
+                        Some(Value::Array(items))
+                    }
+                    Value::Null | Value::Bool(_) | Value::Number(_) | Value::String(_) | Value::Object(_) => None,
+                });
+                continue;
+            }
+            // `$sorted`: a sorted copy of an array, in JavaScript's default text order.
+            if segment == "$sorted" {
+                current = current.and_then(|value| match value {
+                    Value::Array(mut items) => {
+                        items.sort_by_key(as_text);
+                        Some(Value::Array(items))
+                    }
+                    Value::Null | Value::Bool(_) | Value::Number(_) | Value::String(_) | Value::Object(_) => None,
                 });
                 continue;
             }
@@ -1055,6 +1108,20 @@ impl Run<'_> {
     }
 
     fn check(&self, step: &Value) -> Step<Option<String>> {
+        // `anyOf`: alternatives with their own paths; passes when one does.
+        if let Some(alternatives) = step.get("anyOf") {
+            let Some(alternatives) = alternatives.as_array().filter(|items| items.len() >= 2) else {
+                return failed("anyOf needs a list of at least two expectations");
+            };
+            let mut details = Vec::new();
+            for inner in alternatives {
+                match self.check(inner)? {
+                    None => return Ok(None),
+                    Some(detail) => details.push(detail),
+                }
+            }
+            return Ok(Some(format!("no alternative passed: {}", details.join("; "))));
+        }
         let found = self.value(step.get("path").and_then(Value::as_str).unwrap_or_default())?;
         let missing = found.get("$undefined").is_some();
         let actual = match step.get("default") {
@@ -1103,7 +1170,8 @@ impl Run<'_> {
                     Value::String(_) => "string",
                     Value::Null | Value::Array(_) | Value::Object(_) => "object",
                 };
-                expected == json!(name)
+                // `"finite"`: `Number.isFinite` (a JSON number is always finite).
+                expected == json!(name) || (expected == json!("finite") && actual.as_f64().is_some_and(f64::is_finite))
             }
             "absent" => absent || (expected == json!("null-or-missing") && actual.is_null()),
             "defined" => !absent && !actual.is_null(),
@@ -1163,8 +1231,13 @@ fn run_all() -> Fallible<()> {
     for file in files {
         let case: Value = serde_json::from_str(&std::fs::read_to_string(&file)?)?;
         let name = file.file_name().map(|name| name.to_string_lossy().into_owned()).unwrap_or_default();
+        // A second test with the same name is keyed "name#2" in the base index (see make-bases.test.ts).
+        let mut seen: HashMap<String, u32> = HashMap::new();
         for test in case.get("tests").and_then(Value::as_array).into_iter().flatten() {
-            let key = format!("{name}|{}|", test.get("name").and_then(Value::as_str).unwrap_or_default());
+            let test_name = test.get("name").and_then(Value::as_str).unwrap_or_default();
+            let count = seen.entry(test_name.to_owned()).or_insert(0);
+            *count += 1;
+            let key = if *count == 1 { format!("{name}|{test_name}|") } else { format!("{name}|{test_name}#{count}|") };
             let mut run = Run {
                 shared: &mut shared, key, slots: HashMap::new(), current: String::new(), bindings: HashMap::new(),
                 saved: HashMap::new(), result: Value::Null, serial: 0, expectations: Vec::new(),
