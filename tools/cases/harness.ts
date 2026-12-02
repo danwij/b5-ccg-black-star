@@ -149,6 +149,18 @@ const descend = (value: unknown, segment: string): unknown => {
   // `$keys`: an object's keys (`Object.keys(x)`).
   if (segment === "$keys") return typeof value === "object" && !Array.isArray(value) ? Object.keys(value as object) : undefined;
   // `$sorted`: a sorted copy of an array (`[...x].sort()`, JavaScript's default text order).
+  // `$pick:a,b`: each element reduced to those fields (`xs.map(({a, b}) => ({a, b}))`); missing fields stay missing.
+  if (segment.startsWith("$pick:")) {
+    const keys = segment.slice(6).split(",");
+    return Array.isArray(value) ? value.map(item => item && typeof item === "object" ? Object.fromEntries(keys.filter(key => key in (item as object)).map(key => [key, (item as Record<string, unknown>)[key]])) : item) : undefined;
+  }
+  // `$slice:a,b`: `x.slice(a, b)` of an array or string (b optional).
+  if (segment.startsWith("$slice:")) {
+    const [start, end] = segment.slice(7).split(",").map(part => part === "" ? undefined : Number(part));
+    return Array.isArray(value) || typeof value === "string" ? value.slice(start, end) : undefined;
+  }
+  // `$split:<text>`: a string split on that text (`s.split(text)`), for occurrence counts.
+  if (segment.startsWith("$split:")) return typeof value === "string" ? value.split(segment.slice(7)) : undefined;
   // `$reversed`: a reversed copy of an array (`[...x].reverse()`).
   if (segment === "$reversed") return Array.isArray(value) ? [...value].reverse() : undefined;
   if (segment === "$sorted") return Array.isArray(value) ? [...value].sort() : undefined;
@@ -263,7 +275,7 @@ class Run {
   argument(arg: Json): unknown {
     if (Array.isArray(arg)) return arg.map(item => this.argument(item));
     if (arg && typeof arg === "object" && !Array.isArray(arg)) {
-      const special = ["$undefined", "$not", "$ref", "$path", "$jsonCopy", "$set", "$engine", "$card", "$catalog", "$catalogValues", "$invoke", "$deck", "$number", "$add", "$mul", "$min", "$max", "$floorDiv", "$ceilDiv", "$in", "$out", "$fn", "$newMap"];
+      const special = ["$undefined", "$not", "$ref", "$path", "$jsonCopy", "$set", "$engine", "$card", "$catalog", "$catalogValues", "$invoke", "$deck", "$number", "$add", "$mul", "$min", "$max", "$floorDiv", "$ceilDiv", "$in", "$out", "$fn", "$newMap", "$and", "$or", "$record", "$catalogCopy", "$partial"];
       // An ordinary object: its fields are arguments too, so a `$ref` inside it stays live.
       if (!Object.keys(arg).some(key => special.includes(key))) return Object.fromEntries(Object.entries(arg).map(([key, item]) => [key, this.argument(item)]));
       if (typeof arg.$ref === "string") return this.rawValue(this.segments(arg.$ref));
@@ -279,6 +291,24 @@ class Run {
         return (value?: unknown) => { if (param) this.bindings.set(param, cloneOrKeep(plain(value))); return this.argument(body); };
       }
       if (arg.$newMap === true) return new Map();
+      // `{"$and": [a, b]}` / `{"$or": [a, b]}`: `a && b` / `a || b` over arguments (inside a `$fn` predicate).
+      if (Array.isArray(arg.$and)) return (arg.$and as Json[]).every(item => Boolean(this.argument(item)));
+      if (Array.isArray(arg.$or)) return (arg.$or as Json[]).some(item => Boolean(this.argument(item)));
+      // `{"$partial": [value, expected]}`: whether the value matches `expected` as an `equals`-free partial match (matchers allowed).
+      if (Array.isArray(arg.$partial) && arg.$partial.length === 2) return partial(this.argument((arg.$partial as Json[])[0]), (arg.$partial as Json[])[1]);
+      // `{"$record": name}`: a callback that appends each call's arguments to the list bound as `name`.
+      if (typeof arg.$record === "string") {
+        const calls: unknown[] = [];
+        this.bindings.set(arg.$record, calls);
+        return (...values: unknown[]) => { calls.push(cloneOrKeep(plain(values))); };
+      }
+      // `{"$catalogCopy": {"set": {"<id>": <definition>}}}`: `new Map(catalog)` with those definitions replaced.
+      if (arg.$catalogCopy && typeof arg.$catalogCopy === "object" && !Array.isArray(arg.$catalogCopy)) {
+        const copy = new Map(this.catalog());
+        const replaced = ((arg.$catalogCopy as { set?: Record<string, Json> }).set ?? {});
+        for (const [id, definition] of Object.entries(replaced)) copy.set(String(this.substitute(id)), this.argument(definition) as CardDefinition);
+        return copy;
+      }
       if (typeof arg.$path === "string") return structuredClone(this.value(arg.$path));
       // `JSON.parse(JSON.stringify(x))` in the original: functions and undefined fields drop out.
       if (typeof arg.$jsonCopy === "string") return JSON.parse(JSON.stringify(this.value(arg.$jsonCopy)) ?? "null");
@@ -382,6 +412,8 @@ const partial = (actual: unknown, expected: unknown): boolean => {
     if (typeof matcher.$length === "number") return (Array.isArray(actual) || typeof actual === "string") && actual.length === matcher.$length;
     // `{"$absent": true}`: the field is missing (`=== undefined`).
     if (matcher.$absent === true) return actual === undefined;
+    // `{"$absent": false}`: the field is present (`!== undefined`).
+    if (matcher.$absent === false) return actual !== undefined;
     if ("$some" in matcher) return Array.isArray(actual) && actual.some(item => partial(item, matcher.$some));
     // `{"$every": x}`: an array whose every element matches x (a nested `.every(...)`).
     if ("$every" in matcher) return Array.isArray(actual) && actual.every(item => partial(item, matcher.$every));
@@ -389,7 +421,16 @@ const partial = (actual: unknown, expected: unknown): boolean => {
     if ("$none" in matcher) return actual === undefined || Array.isArray(actual) && !actual.some(item => partial(item, matcher.$none));
   }
   if (Array.isArray(expected)) return Array.isArray(actual) && actual.length === expected.length && expected.every((item, index) => partial(actual[index], item));
-  if (expected && typeof expected === "object") return !!actual && typeof actual === "object" && Object.entries(expected).every(([key, item]) => partial((actual as Record<string, unknown>)[key], item));
+  // `{"$eqField": "other"}` / `{"$atLeastField": "other"}`: the field equals / is at least a sibling field of the same element.
+  if (expected && typeof expected === "object") return !!actual && typeof actual === "object" && Object.entries(expected).every(([key, item]) => {
+    const own = actual as Record<string, unknown>;
+    const sibling = item && typeof item === "object" && !Array.isArray(item) ? item as { $eqField?: unknown; $atLeastField?: unknown; $ltField?: unknown } : undefined;
+    if (typeof sibling?.$eqField === "string") return deepEqual(own[key], own[sibling.$eqField]);
+    if (typeof sibling?.$atLeastField === "string") return typeof own[key] === "number" && typeof own[sibling.$atLeastField] === "number" && (own[key] as number) >= (own[sibling.$atLeastField] as number);
+    // `{"$ltField": "other"}`: the field is strictly below a sibling field.
+    if (typeof sibling?.$ltField === "string") return typeof own[key] === "number" && typeof own[sibling.$ltField] === "number" && (own[key] as number) < (own[sibling.$ltField] as number);
+    return partial(own[key], item);
+  });
   return deepEqual(actual, expected);
 };
 const show = (value: unknown) => (JSON.stringify(value) ?? "undefined").slice(0, 200);
@@ -586,6 +627,14 @@ export function runTest(test: CaseTest, onEngine?: (engine: Engine, skip: number
           // to bind when the path holds nothing (the original's `?? value`).
           if ("value" in step) { run.bindings.set(str(step.as, "as"), structuredClone(at("value"))); break; }
           const found = run.value(str(step.path, "path"));
+          // `where` (+ `param`): keep the elements for which that argument is truthy, each bound as `param`
+          // first (`list.filter(card => engine.inPlay(card) && !engine.hostTextBlanked(card))`).
+          if (step.where !== undefined) {
+            if (!Array.isArray(found)) fail("bind where: the path is not a list");
+            const param = str(step.param, "param");
+            run.bindings.set(str(step.as, "as"), structuredClone((found as unknown[]).filter(item => { run.bindings.set(param, structuredClone(item)); return Boolean(run.argument(step.where as Json)); })));
+            break;
+          }
           run.bindings.set(str(step.as, "as"), structuredClone(found === undefined && "default" in step ? at("default") : found));
           break;
         }

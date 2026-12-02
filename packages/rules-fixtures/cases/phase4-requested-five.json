@@ -8539,6 +8539,506 @@
      }
     }
    ]
+  },
+  {
+   "name": "Requested conflicts and agendas > discards Forced Impairment in its owner's pile when Mother leaves before resolution [R1 p16, R2 p20]",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "requested-five-fixtures#fatherSetup",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human.legalActions[id=anytime-free:sponsor:${subject}:1:${subject}:1]",
+     "defined": true
+    },
+    {
+     "op": "command",
+     "actor": "seat-human",
+     "kind": "freeCharacterEntry",
+     "args": {
+      "actionId": "anytime-free:sponsor:${subject}:1:${subject}:1"
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.attachedTo",
+     "equals": "${mother}"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:543",
+     "zone": "support",
+     "as": "forced"
+    },
+    {
+     "op": "serial",
+     "as": "cf"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${cf}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "intrigue",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "behaviorId": "conflict.intrigue",
+       "faceDown": false,
+       "status": "initiated",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [
+        {
+         "instanceId": "${mother}",
+         "seatId": "seat-human",
+         "sideSeat": "seat-human",
+         "role": "oppose",
+         "sourceAbility": "intrigue",
+         "asAbility": "intrigue"
+        }
+       ],
+       "won": null,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": []
+      }
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${mother}.entryGeneration",
+     "as": "mgen"
+    },
+    {
+     "op": "merge",
+     "path": "state.conflicts[0]",
+     "value": {
+      "behaviorId": "conflict.forced-impairment",
+      "initiatorSeat": "seat-narn",
+      "cardInstanceId": "${forced}",
+      "targetCardId": "${mother}",
+      "targetCardGeneration": "${mgen}",
+      "targetFactionSeat": "seat-human",
+      "initiationAutomaticSupport": 10,
+      "commitments": []
+     }
+    },
+    {
+     "op": "bind",
+     "path": "state.conflicts[0].id",
+     "as": "cfid"
+    },
+    {
+     "op": "bind",
+     "path": "state.conflicts[0]",
+     "as": "handle"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-human",
+     "as": "h10"
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-narn",
+     "as": "n10"
+    },
+    {
+     "op": "bind",
+     "path": "view.spectator",
+     "as": "s10"
+    },
+    {
+     "op": "restart",
+     "as": "snap10"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human",
+     "equals": "${h10}"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn",
+     "equals": "${n10}"
+    },
+    {
+     "op": "expect",
+     "path": "view.spectator",
+     "equals": "${s10}"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "choose",
+     "option": "${subject}",
+     "actor": "seat-human"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "corps-father-deck"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${mother}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "choose",
+     "option": "${agenda}",
+     "actor": "seat-human"
+    },
+    {
+     "op": "choose",
+     "option": "${cop}",
+     "actor": "seat-human"
+    },
+    {
+     "op": "choose",
+     "option": "${group}",
+     "actor": "seat-human"
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "resolution"
+    },
+    {
+     "op": "set",
+     "path": "state.resolvingConflictId",
+     "value": "${cfid}"
+    },
+    {
+     "op": "invoke",
+     "method": "scoreConflict",
+     "args": [
+      {
+       "$ref": "$handle"
+      }
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "$handle.won",
+     "equals": true
+    },
+    {
+     "op": "invoke",
+     "method": "cleanupConflict",
+     "args": [
+      {
+       "$ref": "$handle"
+      }
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${forced}",
+     "partial": {
+      "zone": "discard",
+      "controllerSeat": "seat-narn"
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.discardOrder.seat-narn",
+     "contains": "${forced}"
+    },
+    {
+     "op": "expect",
+     "path": "state.discardOrder.seat-human",
+     "notContains": "${forced}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${forced}.convertedCardType",
+     "absent": true
+    }
+   ]
+  },
+  {
+   "name": "Requested conflicts and agendas > discards Forced Impairment in its owner's pile when Mother leaves before resolution and re-enters [R1 p16, R2 p20]",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "requested-five-fixtures#fatherSetup",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human.legalActions[id=anytime-free:sponsor:${subject}:1:${subject}:1]",
+     "defined": true
+    },
+    {
+     "op": "command",
+     "actor": "seat-human",
+     "kind": "freeCharacterEntry",
+     "args": {
+      "actionId": "anytime-free:sponsor:${subject}:1:${subject}:1"
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.attachedTo",
+     "equals": "${mother}"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:543",
+     "zone": "support",
+     "as": "forced"
+    },
+    {
+     "op": "serial",
+     "as": "cf"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${cf}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "intrigue",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "behaviorId": "conflict.intrigue",
+       "faceDown": false,
+       "status": "initiated",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [
+        {
+         "instanceId": "${mother}",
+         "seatId": "seat-human",
+         "sideSeat": "seat-human",
+         "role": "oppose",
+         "sourceAbility": "intrigue",
+         "asAbility": "intrigue"
+        }
+       ],
+       "won": null,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": []
+      }
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${mother}.entryGeneration",
+     "as": "mgen"
+    },
+    {
+     "op": "merge",
+     "path": "state.conflicts[0]",
+     "value": {
+      "behaviorId": "conflict.forced-impairment",
+      "initiatorSeat": "seat-narn",
+      "cardInstanceId": "${forced}",
+      "targetCardId": "${mother}",
+      "targetCardGeneration": "${mgen}",
+      "targetFactionSeat": "seat-human",
+      "initiationAutomaticSupport": 10,
+      "commitments": []
+     }
+    },
+    {
+     "op": "bind",
+     "path": "state.conflicts[0].id",
+     "as": "cfid"
+    },
+    {
+     "op": "bind",
+     "path": "state.conflicts[0]",
+     "as": "handle"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-human",
+     "as": "h10"
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-narn",
+     "as": "n10"
+    },
+    {
+     "op": "bind",
+     "path": "view.spectator",
+     "as": "s10"
+    },
+    {
+     "op": "restart",
+     "as": "snap10"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human",
+     "equals": "${h10}"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn",
+     "equals": "${n10}"
+    },
+    {
+     "op": "expect",
+     "path": "view.spectator",
+     "equals": "${s10}"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "choose",
+     "option": "${subject}",
+     "actor": "seat-human"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "corps-father-deck"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${mother}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "choose",
+     "option": "${agenda}",
+     "actor": "seat-human"
+    },
+    {
+     "op": "choose",
+     "option": "${cop}",
+     "actor": "seat-human"
+    },
+    {
+     "op": "choose",
+     "option": "${group}",
+     "actor": "seat-human"
+    },
+    {
+     "op": "invoke",
+     "method": "moveZone",
+     "args": [
+      {
+       "$ref": "state.instances.${mother}"
+      },
+      "agenda"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "resolution"
+    },
+    {
+     "op": "set",
+     "path": "state.resolvingConflictId",
+     "value": "${cfid}"
+    },
+    {
+     "op": "invoke",
+     "method": "scoreConflict",
+     "args": [
+      {
+       "$ref": "$handle"
+      }
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "$handle.won",
+     "equals": true
+    },
+    {
+     "op": "invoke",
+     "method": "cleanupConflict",
+     "args": [
+      {
+       "$ref": "$handle"
+      }
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${forced}",
+     "partial": {
+      "zone": "discard",
+      "controllerSeat": "seat-narn"
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.discardOrder.seat-narn",
+     "contains": "${forced}"
+    },
+    {
+     "op": "expect",
+     "path": "state.discardOrder.seat-human",
+     "notContains": "${forced}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${forced}.convertedCardType",
+     "absent": true
+    }
+   ]
   }
  ],
  "outOfScope": []

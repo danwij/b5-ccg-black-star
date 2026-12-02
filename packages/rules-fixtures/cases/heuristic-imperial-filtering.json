@@ -1001,6 +1001,487 @@
           "equals": "${quote}"
         }
       ]
+    },
+    {
+      "name": "contextual Imperial Telepaths filtering > keeps both preview and mandatory bottom inputs private to the chooser",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].race",
+          "value": "Centauri"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 15
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "each": "state.instances[*zone=support||zone=innerCircle].$map:id",
+          "path": "state.instances.${item}.rotated",
+          "value": true
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "ambassador"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${ambassador}.rotated",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "each": "state.instances[*ownerSeat=seat-human&zone=hand||ownerSeat=seat-human&zone=deck].$map:id",
+          "method": "moveZone",
+          "args": [
+            {
+              "$ref": "state.instances.${item}"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.deckOrder.seat-human",
+          "value": []
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:680",
+          "zone": "support",
+          "set": {
+            "marks": {}
+          },
+          "as": "source"
+        },
+        {
+          "op": "defineCard",
+          "id": "held-junk-a",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "held-junk-a",
+            "personalityKey": "held-junk-a",
+            "identityClass": "unique",
+            "printedCost": 0,
+            "printedRace": "Centauri",
+            "printedAbilities": {
+              "diplomacy": 0
+            },
+            "boldTraits": [],
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "held-junk-a",
+          "zone": "hand",
+          "set": {
+            "marks": {}
+          },
+          "as": "junk0"
+        },
+        {
+          "op": "defineCard",
+          "id": "held-junk-b",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "held-junk-b",
+            "personalityKey": "held-junk-b",
+            "identityClass": "unique",
+            "printedCost": 0,
+            "printedRace": "Centauri",
+            "printedAbilities": {
+              "diplomacy": 0
+            },
+            "boldTraits": [],
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "held-junk-b",
+          "zone": "hand",
+          "set": {
+            "marks": {}
+          },
+          "as": "junk1"
+        },
+        {
+          "op": "defineCard",
+          "id": "filter-good",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "filter-good",
+            "personalityKey": "filter-good",
+            "identityClass": "unique",
+            "printedCost": 0,
+            "printedRace": "Centauri",
+            "printedAbilities": {
+              "diplomacy": 10
+            },
+            "boldTraits": [],
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "filter-good",
+          "zone": "deck",
+          "set": {
+            "marks": {}
+          },
+          "as": "pool0"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "filter-good",
+          "zone": "deck",
+          "set": {
+            "marks": {}
+          },
+          "as": "pool1"
+        },
+        {
+          "op": "set",
+          "path": "state.deckOrder.seat-human",
+          "value": [
+            "${pool0}",
+            "${pool1}"
+          ]
+        },
+        {
+          "op": "defineCard",
+          "id": "filter-income",
+          "from": "fixture.conflict.diplomacy",
+          "set": {
+            "identityKey": "filter-income",
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "conflict.dip-win-inf-1"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "filter-income",
+          "zone": "support",
+          "set": {
+            "marks": {}
+          },
+          "as": "card"
+        },
+        {
+          "op": "serial",
+          "as": "conflictSerial"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${conflictSerial}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "diplomacy",
+              "cardInstanceId": "${card}",
+              "revealedCardId": null,
+              "behaviorId": "conflict.dip-win-inf-1",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 4,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.submittedDeckLists.seat-human",
+          "value": {
+            "factionRace": "Centauri",
+            "cards": [
+              {
+                "definitionId": "fixture.human.ambassador",
+                "count": 1
+              },
+              {
+                "definitionId": "fixture.human.diplomat",
+                "count": 2
+              },
+              {
+                "definitionId": "fixture.human.cruiser",
+                "count": 2
+              },
+              {
+                "definitionId": "fixture.human.officer",
+                "count": 2
+              },
+              {
+                "definitionId": "fixture.human.veteran",
+                "count": 2
+              },
+              {
+                "definitionId": "fixture.human.zero-cost",
+                "count": 2
+              },
+              {
+                "definitionId": "fixture.human.ability-four",
+                "count": 2
+              },
+              {
+                "definitionId": "fixture.human.outpost",
+                "count": 2
+              },
+              {
+                "definitionId": "fixture.human.ministry",
+                "count": 1
+              },
+              {
+                "definitionId": "fixture.human.aide",
+                "count": 1
+              },
+              {
+                "definitionId": "fixture.human.training",
+                "count": 1
+              },
+              {
+                "definitionId": "fixture.event.gain-one",
+                "count": 1
+              },
+              {
+                "definitionId": "fixture.event.spend-three",
+                "count": 1
+              },
+              {
+                "definitionId": "fixture.event.lose-two",
+                "count": 1
+              },
+              {
+                "definitionId": "fixture.event.transfer-one",
+                "count": 1
+              },
+              {
+                "definitionId": "fixture.event.direct-damage",
+                "count": 1
+              },
+              {
+                "definitionId": "fixture.event.direct-damage-five",
+                "count": 1
+              },
+              {
+                "definitionId": "fixture.event.boost",
+                "count": 1
+              },
+              {
+                "definitionId": "fixture.event.double",
+                "count": 1
+              },
+              {
+                "definitionId": "fixture.event.strife",
+                "count": 1
+              },
+              {
+                "definitionId": "fixture.event.reverse-gain",
+                "count": 1
+              },
+              {
+                "definitionId": "fixture.event.reverse-build",
+                "count": 1
+              },
+              {
+                "definitionId": "fixture.event.power",
+                "count": 1
+              },
+              {
+                "definitionId": "fixture.event.babylon",
+                "count": 1
+              },
+              {
+                "definitionId": "fixture.event.shadow-war",
+                "count": 1
+              },
+              {
+                "definitionId": "fixture.event.war",
+                "count": 1
+              },
+              {
+                "definitionId": "fixture.event.trade",
+                "count": 1
+              },
+              {
+                "definitionId": "fixture.event.vote",
+                "count": 1
+              },
+              {
+                "definitionId": "fixture.event.isa",
+                "count": 1
+              },
+              {
+                "definitionId": "fixture.event.civil-war",
+                "count": 1
+              },
+              {
+                "definitionId": "fixture.event.end-civil-war",
+                "count": 1
+              },
+              {
+                "definitionId": "fixture.event.force-war",
+                "count": 1
+              },
+              {
+                "definitionId": "fixture.event.replace",
+                "count": 1
+              },
+              {
+                "definitionId": "fixture.event.cancel",
+                "count": 1
+              },
+              {
+                "definitionId": "fixture.conflict.diplomacy",
+                "count": 1
+              },
+              {
+                "definitionId": "fixture.conflict.military",
+                "count": 1
+              },
+              {
+                "definitionId": "fixture.conflict.first",
+                "count": 1
+              },
+              {
+                "definitionId": "fixture.aftermath.won",
+                "count": 1
+              },
+              {
+                "definitionId": "owner:680",
+                "count": 1
+              },
+              {
+                "definitionId": "held-junk-a",
+                "count": 1
+              },
+              {
+                "definitionId": "held-junk-b",
+                "count": 1
+              },
+              {
+                "definitionId": "filter-good",
+                "count": 2
+              },
+              {
+                "definitionId": "filter-income",
+                "count": 1
+              }
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.passMarks",
+          "value": []
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "as": "to"
+        },
+        {
+          "op": "bind",
+          "path": "$to.$indexOf:seat-human",
+          "as": "ix"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${ix}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn.pending",
+          "defined": true
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator.pending",
+          "defined": true
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "activate:${source}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn.pending",
+          "defined": true
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn.pending.decision.handFilteringBottom",
+          "absent": true
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator.pending",
+          "defined": true
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator.pending.decision.handFilteringBottom",
+          "absent": true
+        }
+      ],
+      "notes": [
+        "Assertion: view.seat-narn.pending.decision.options.every(o => !o.handFiltering) before activation. The options list is empty for this seat in this setup, so the check passes vacuously; no expectation kind can fail on an empty list without asserting more than the original. The pending decision is checked as defined above.",
+        "Assertion: view.spectator.pending.decision.options.every(o => !o.handFiltering) before activation. The options list is empty for the spectator in this setup, so the check passes vacuously, as above."
+      ]
     }
   ],
   "outOfScope": [

@@ -30,6 +30,10 @@
     {
       "name": "authoritative command checkpoints > restarts damage protection and matches old checkpoints through stale and valid answers",
       "reason": "Replaces the module export cloneCommandCheckpoint with an oracle via vi.spyOn and asserts that the stubbed run's trace equals the unstubbed run's trace. The comparison's result is about the stub, not the engine alone, so the test is out of scope as a whole. Its unstubbed half (damage-protection restart, stale and valid answers) is not translated here and is not covered by this file."
+    },
+    {
+      "name": "authoritative command checkpoints > preserves aliases, cycles, sparse arrays, null-prototype records and unusual scalars",
+      "reason": "Tests the JavaScript checkpoint clone's handling of shared object identity, cycles, sparse arrays, null-prototype records and NaN/-0/Infinity values (JavaScript object structure, not game behaviour)."
     }
   ]
 }

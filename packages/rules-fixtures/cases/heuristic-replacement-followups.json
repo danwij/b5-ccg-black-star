@@ -5,40 +5,150 @@
     {
       "name": "native replacement followup scoring > does not quote a paid return when only replacement is affordable",
       "steps": [
-        { "op": "base", "fixture": "zathras-family-five-fixtures#setup", "args": ["owner:1726"] },
-        { "op": "set", "path": "state.factions[seatId=seat-human].appliedInfluence", "value": 48 },
-        { "op": "invoke", "method": "promptAction", "args": [false] },
-        { "op": "expect", "path": "view.seat-human.pending.decision.options[id=replace:${prior}:${subject}].replacement.fullyModeled", "equals": true },
-        { "op": "expect", "path": "view.seat-human.pending.decision.options[id=replace:${prior}:${subject}].replacement.plans", "defined": true },
-        { "op": "expect", "path": "view.seat-human.pending.decision.options[id=replace:${prior}:${subject}].replacement.plans", "none": { "returnedCards": { "$some": {} } } }
+        {
+          "op": "base",
+          "fixture": "zathras-family-five-fixtures#setup",
+          "args": [
+            "owner:1726"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 48
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.pending.decision.options[id=replace:${prior}:${subject}].replacement.fullyModeled",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.pending.decision.options[id=replace:${prior}:${subject}].replacement.plans",
+          "defined": true
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.pending.decision.options[id=replace:${prior}:${subject}].replacement.plans",
+          "none": {
+            "returnedCards": {
+              "$some": {}
+            }
+          }
+        }
       ]
     },
     {
       "name": "native replacement followup scoring > retains Family Zathras's discard outcome when the return is declined",
       "steps": [
-        { "op": "base", "fixture": "zathras-family-five-fixtures#setup", "args": ["owner:1726"] },
-        { "op": "inject", "seat": "seat-human", "definition": "owner:1484", "zone": "support", "set": { "marks": {} } },
-        { "op": "invoke", "method": "promptAction", "args": [false] },
-        { "op": "choose", "actor": "seat-human", "option": "replace:${prior}:${subject}" },
-        { "op": "bind", "as": "decline", "path": "view.seat-human.pending.decision.replacementFollowup.plans[followups.0.optionId=decline]" },
-        { "op": "choose", "actor": "seat-human", "option": "decline" },
-        { "op": "expect", "path": "state.instances.${prior}.zone", "equals": "discard" },
+        {
+          "op": "base",
+          "fixture": "zathras-family-five-fixtures#setup",
+          "args": [
+            "owner:1726"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1484",
+          "zone": "support",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "replace:${prior}:${subject}"
+        },
+        {
+          "op": "bind",
+          "as": "decline",
+          "path": "view.seat-human.pending.decision.replacementFollowup.plans[followups.0.optionId=decline]"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "decline"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${prior}.zone",
+          "equals": "discard"
+        },
         {
           "op": "for",
-          "over": { "x": "$decline.power" },
+          "over": {
+            "x": "$decline.power"
+          },
           "steps": [
-            { "op": "bind", "as": "seat", "path": "$x.seatId" },
-            { "op": "expect", "path": "view.seat-human.factions[seatId=${seat}].power", "equals": "${x.after}" }
+            {
+              "op": "bind",
+              "as": "seat",
+              "path": "$x.seatId"
+            },
+            {
+              "op": "expect",
+              "path": "view.seat-human.factions[seatId=${seat}].power",
+              "equals": "${x.after}"
+            }
           ]
         },
         {
           "op": "for",
-          "over": { "x": "$decline.marks", "mark": ["destiny", "doom", "strife", "conspiracy", "shadow", "vorlon"] },
+          "over": {
+            "x": "$decline.marks",
+            "mark": [
+              "destiny",
+              "doom",
+              "strife",
+              "conspiracy",
+              "shadow",
+              "vorlon"
+            ]
+          },
           "steps": [
-            { "op": "bind", "as": "seat", "path": "$x.seatId" },
-            { "op": "invoke", "method": "factionMarkTotal", "args": [{ "$ref": "state.factions[seatId=${seat}]" }, "${mark}"], "as": "t" },
-            { "op": "bind", "as": "exp", "path": "$x.after.${mark}" },
-            { "op": "expect", "path": "$t", "equals": "${exp}" }
+            {
+              "op": "bind",
+              "as": "seat",
+              "path": "$x.seatId"
+            },
+            {
+              "op": "invoke",
+              "method": "factionMarkTotal",
+              "args": [
+                {
+                  "$ref": "state.factions[seatId=${seat}]"
+                },
+                "${mark}"
+              ],
+              "as": "t"
+            },
+            {
+              "op": "bind",
+              "as": "exp",
+              "path": "$x.after.${mark}"
+            },
+            {
+              "op": "expect",
+              "path": "$t",
+              "equals": "${exp}"
+            }
           ]
         }
       ]
@@ -46,80 +156,385 @@
     {
       "name": "native replacement followup scoring > does not consult opponent hands or future deck order for followup plans",
       "steps": [
-        { "op": "base", "base": "action/human-narn" },
-        { "op": "set", "path": "state.factions[seatId=seat-human].influenceRating", "value": 40 },
-        { "op": "set", "path": "state.factions[seatId=seat-human].appliedInfluence", "value": 0 },
-        { "op": "set", "path": "state.factions[seatId=seat-human].race", "value": "Minbari" },
-        { "op": "set", "path": "state.preferences.seat-human", "value": { "autoDeclineOptional": false } },
-        { "op": "bind", "as": "targetId", "path": "state.factions[seatId=seat-human].ambassadorInstanceId" },
-        { "op": "set", "path": "state.instances.${targetId}.definitionId", "value": "owner:628" },
-        { "op": "inject", "seat": "seat-human", "definition": "owner:281", "zone": "hand", "set": { "marks": {} }, "as": "source" },
-        { "op": "set", "path": "state.instances.${targetId}.marks.vorlon", "value": 2 },
-        { "op": "set", "path": "state.phase", "value": "action" },
-        { "op": "invoke", "method": "turnOrder", "args": [], "as": "order" },
-        { "op": "bind", "as": "cursor", "path": "$order.$indexOf:seat-human" },
-        { "op": "set", "path": "state.cursor", "value": "${cursor}" },
-        { "op": "invoke", "method": "promptAction", "args": [false] },
-        { "op": "bind", "as": "a", "path": "view.seat-human.pending.decision.options[id=replace:${targetId}:${source}].replacement" },
-        { "op": "set", "each": "state.instances[*ownerSeat=seat-narn&zone=hand||ownerSeat=seat-narn&zone=deck].$map:id", "path": "state.instances.${item}.definitionId", "value": "owner:940" },
-        { "op": "set", "path": "state.deckOrder.seat-narn", "value": ["inst-127", "inst-123", "inst-137", "inst-153", "inst-121", "inst-109", "inst-159", "inst-141", "inst-177", "inst-161", "inst-129", "inst-169", "inst-113", "inst-149", "inst-167", "inst-163", "inst-107", "inst-119", "inst-147", "inst-95", "inst-179", "inst-151", "inst-101", "inst-117", "inst-173", "inst-139", "inst-157", "inst-175", "inst-115", "inst-133", "inst-125", "inst-143", "inst-155", "inst-131", "inst-135", "inst-145", "inst-97", "inst-171", "inst-111", "inst-103", "inst-165"] },
-        { "op": "set", "path": "state.phase", "value": "action" },
-        { "op": "set", "path": "state.cursor", "value": "${cursor}" },
-        { "op": "invoke", "method": "promptAction", "args": [false] },
-        { "op": "expect", "path": "view.seat-human.pending.decision.options[id=replace:${targetId}:${source}].replacement", "equals": "${a}" }
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 40
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].race",
+          "value": "Minbari"
+        },
+        {
+          "op": "set",
+          "path": "state.preferences.seat-human",
+          "value": {
+            "autoDeclineOptional": false
+          }
+        },
+        {
+          "op": "bind",
+          "as": "targetId",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${targetId}.definitionId",
+          "value": "owner:628"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:281",
+          "zone": "hand",
+          "set": {
+            "marks": {}
+          },
+          "as": "source"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${targetId}.marks.vorlon",
+          "value": 2
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "args": [],
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "as": "cursor",
+          "path": "$order.$indexOf:seat-human"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursor}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "a",
+          "path": "view.seat-human.pending.decision.options[id=replace:${targetId}:${source}].replacement"
+        },
+        {
+          "op": "set",
+          "each": "state.instances[*ownerSeat=seat-narn&zone=hand||ownerSeat=seat-narn&zone=deck].$map:id",
+          "path": "state.instances.${item}.definitionId",
+          "value": "owner:940"
+        },
+        {
+          "op": "set",
+          "path": "state.deckOrder.seat-narn",
+          "value": [
+            "inst-127",
+            "inst-123",
+            "inst-137",
+            "inst-153",
+            "inst-121",
+            "inst-109",
+            "inst-159",
+            "inst-141",
+            "inst-177",
+            "inst-161",
+            "inst-129",
+            "inst-169",
+            "inst-113",
+            "inst-149",
+            "inst-167",
+            "inst-163",
+            "inst-107",
+            "inst-119",
+            "inst-147",
+            "inst-95",
+            "inst-179",
+            "inst-151",
+            "inst-101",
+            "inst-117",
+            "inst-173",
+            "inst-139",
+            "inst-157",
+            "inst-175",
+            "inst-115",
+            "inst-133",
+            "inst-125",
+            "inst-143",
+            "inst-155",
+            "inst-131",
+            "inst-135",
+            "inst-145",
+            "inst-97",
+            "inst-171",
+            "inst-111",
+            "inst-103",
+            "inst-165"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursor}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.pending.decision.options[id=replace:${targetId}:${source}].replacement",
+          "equals": "${a}"
+        }
       ]
     },
     {
       "name": "native replacement followup scoring > bounds Destiny-transfer branches without reducing native options",
       "steps": [
-        { "op": "base", "fixture": "zathras-family-five-fixtures#setup", "args": ["owner:1721"] },
         {
-          "op": "for",
-          "over": { "n": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23] },
-          "steps": [
-            { "op": "inject", "seat": "seat-human", "definition": "fixture.human.diplomat", "zone": "support", "set": { "marks": { "destiny": 1 } } }
+          "op": "base",
+          "fixture": "zathras-family-five-fixtures#setup",
+          "args": [
+            "owner:1721"
           ]
         },
-        { "op": "invoke", "method": "promptAction", "args": [false] },
-        { "op": "expect", "path": "view.seat-human.pending.decision.options[id=replace:${prior}:${subject}].replacement.plans.length", "greaterThan": 1 },
-        { "op": "expect", "path": "view.seat-human.pending.decision.options[id=replace:${prior}:${subject}].replacement.plans.length", "atMost": 16 },
-        { "op": "expect", "path": "view.seat-human.pending.decision.options[id=replace:${prior}:${subject}].replacement.plans[*followups.0.optionId!in pay,decline]", "length": 0 },
-        { "op": "expect", "path": "view.seat-human.pending.decision.options[id=replace:${prior}:${subject}].replacement.plans[followups.0.optionId=pay]", "defined": true },
-        { "op": "expect", "path": "view.seat-human.pending.decision.options[id=replace:${prior}:${subject}].replacement.plans[followups.0.optionId=decline]", "defined": true },
-        { "op": "choose", "actor": "seat-human", "option": "replace:${prior}:${subject}" },
-        { "op": "choose", "actor": "seat-human", "option": "decline" },
-        { "op": "expect", "path": "state.pending.options.length", "greaterThan": 16 }
+        {
+          "op": "for",
+          "over": {
+            "n": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19,
+              20,
+              21,
+              22,
+              23
+            ]
+          },
+          "steps": [
+            {
+              "op": "inject",
+              "seat": "seat-human",
+              "definition": "fixture.human.diplomat",
+              "zone": "support",
+              "set": {
+                "marks": {
+                  "destiny": 1
+                }
+              }
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.pending.decision.options[id=replace:${prior}:${subject}].replacement.plans.length",
+          "greaterThan": 1
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.pending.decision.options[id=replace:${prior}:${subject}].replacement.plans.length",
+          "atMost": 16
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.pending.decision.options[id=replace:${prior}:${subject}].replacement.plans[*followups.0.optionId!in pay,decline]",
+          "length": 0
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.pending.decision.options[id=replace:${prior}:${subject}].replacement.plans[followups.0.optionId=pay]",
+          "defined": true
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.pending.decision.options[id=replace:${prior}:${subject}].replacement.plans[followups.0.optionId=decline]",
+          "defined": true
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "replace:${prior}:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "decline"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options.length",
+          "greaterThan": 16
+        }
       ]
     },
     {
       "name": "native replacement followup scoring > measures a return paid entirely from temporary influence",
       "steps": [
-        { "op": "base", "fixture": "zathras-family-five-fixtures#setup", "args": ["owner:1726"] },
-        { "op": "set", "path": "state.factions[seatId=seat-human].appliedInfluence", "value": 50 },
-        { "op": "set", "path": "state.factions[seatId=seat-human].temporaryInfluence", "value": 3 },
-        { "op": "invoke", "method": "promptAction", "args": [false] },
-        { "op": "choose", "actor": "seat-human", "option": "replace:${prior}:${subject}" },
-        { "op": "bind", "as": "paid", "path": "view.seat-human.pending.decision.replacementFollowup.plans[followups.0.optionId=pay]" },
-        { "op": "expect", "path": "$paid.additionalInfluenceCost", "equals": 3 },
-        { "op": "choose", "actor": "seat-human", "option": "pay" },
-        { "op": "expect", "path": "state.factions[seatId=seat-human].temporaryInfluence", "equals": 0 },
-        { "op": "expect", "path": "state.factions[seatId=seat-human].appliedInfluence", "equals": 50 },
+        {
+          "op": "base",
+          "fixture": "zathras-family-five-fixtures#setup",
+          "args": [
+            "owner:1726"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 50
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].temporaryInfluence",
+          "value": 3
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "replace:${prior}:${subject}"
+        },
+        {
+          "op": "bind",
+          "as": "paid",
+          "path": "view.seat-human.pending.decision.replacementFollowup.plans[followups.0.optionId=pay]"
+        },
+        {
+          "op": "expect",
+          "path": "$paid.additionalInfluenceCost",
+          "equals": 3
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "pay"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].temporaryInfluence",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 50
+        },
         {
           "op": "for",
-          "over": { "x": "$paid.power" },
+          "over": {
+            "x": "$paid.power"
+          },
           "steps": [
-            { "op": "bind", "as": "seat", "path": "$x.seatId" },
-            { "op": "expect", "path": "view.seat-human.factions[seatId=${seat}].power", "equals": "${x.after}" }
+            {
+              "op": "bind",
+              "as": "seat",
+              "path": "$x.seatId"
+            },
+            {
+              "op": "expect",
+              "path": "view.seat-human.factions[seatId=${seat}].power",
+              "equals": "${x.after}"
+            }
           ]
         },
         {
           "op": "for",
-          "over": { "x": "$paid.marks", "mark": ["destiny", "doom", "strife", "conspiracy", "shadow", "vorlon"] },
+          "over": {
+            "x": "$paid.marks",
+            "mark": [
+              "destiny",
+              "doom",
+              "strife",
+              "conspiracy",
+              "shadow",
+              "vorlon"
+            ]
+          },
           "steps": [
-            { "op": "bind", "as": "seat", "path": "$x.seatId" },
-            { "op": "invoke", "method": "factionMarkTotal", "args": [{ "$ref": "state.factions[seatId=${seat}]" }, "${mark}"], "as": "t" },
-            { "op": "bind", "as": "exp", "path": "$x.after.${mark}" },
-            { "op": "expect", "path": "$t", "equals": "${exp}" }
+            {
+              "op": "bind",
+              "as": "seat",
+              "path": "$x.seatId"
+            },
+            {
+              "op": "invoke",
+              "method": "factionMarkTotal",
+              "args": [
+                {
+                  "$ref": "state.factions[seatId=${seat}]"
+                },
+                "${mark}"
+              ],
+              "as": "t"
+            },
+            {
+              "op": "bind",
+              "as": "exp",
+              "path": "$x.after.${mark}"
+            },
+            {
+              "op": "expect",
+              "path": "$t",
+              "equals": "${exp}"
+            }
           ]
         }
       ]
@@ -127,45 +542,307 @@
     {
       "name": "native replacement followup scoring > settles the whole faction purge and prices its removed assets",
       "steps": [
-        { "op": "base", "base": "action/human-narn" },
-        { "op": "set", "path": "state.factions[seatId=seat-human].influenceRating", "value": 40 },
-        { "op": "set", "path": "state.factions[seatId=seat-human].appliedInfluence", "value": 0 },
-        { "op": "set", "path": "state.factions[seatId=seat-human].race", "value": "Centauri" },
-        { "op": "set", "path": "state.preferences.seat-human", "value": { "autoDeclineOptional": false } },
-        { "op": "bind", "as": "targetId", "path": "state.factions[seatId=seat-human].ambassadorInstanceId" },
-        { "op": "set", "path": "state.instances.${targetId}.definitionId", "value": "owner:818" },
-        { "op": "inject", "seat": "seat-human", "definition": "owner:1133", "zone": "hand", "set": { "marks": {} }, "as": "source" },
-        { "op": "inject", "seat": "seat-human", "definition": "owner:940", "zone": "support", "set": { "marks": {} }, "as": "doomed" },
-        { "op": "set", "path": "state.instances.${targetId}.marks.shadow", "value": 2 },
-        { "op": "set", "path": "state.instances.${doomed}.marks.shadow", "value": 2 },
-        { "op": "set", "path": "state.phase", "value": "action" },
-        { "op": "invoke", "method": "turnOrder", "args": [], "as": "order" },
-        { "op": "bind", "as": "cursor", "path": "$order.$indexOf:seat-human" },
-        { "op": "set", "path": "state.cursor", "value": "${cursor}" },
-        { "op": "invoke", "method": "promptAction", "args": [false] },
-        { "op": "expect", "path": "view.seat-human.pending.decision.options[id=replace:${targetId}:${source}].replacement.fullyModeled", "equals": true },
-        { "op": "expect", "path": "view.seat-human.pending.decision.options[id=replace:${targetId}:${source}].replacement.plans", "defined": true },
-        { "op": "bind", "as": "plan", "path": "view.seat-human.pending.decision.options[id=replace:${targetId}:${source}].replacement.plans[0]" },
-        { "op": "expect", "path": "view.seat-human.pending.decision.options[id=replace:${targetId}:${source}].replacement.plans[0].removedCards", "some": { "ref": "${doomed}" } },
-        { "op": "choose", "actor": "seat-human", "option": "replace:${targetId}:${source}" },
-        { "op": "expect", "path": "state.instances.${doomed}.zone", "equals": "removed" },
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 40
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].race",
+          "value": "Centauri"
+        },
+        {
+          "op": "set",
+          "path": "state.preferences.seat-human",
+          "value": {
+            "autoDeclineOptional": false
+          }
+        },
+        {
+          "op": "bind",
+          "as": "targetId",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${targetId}.definitionId",
+          "value": "owner:818"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1133",
+          "zone": "hand",
+          "set": {
+            "marks": {}
+          },
+          "as": "source"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:940",
+          "zone": "support",
+          "set": {
+            "marks": {}
+          },
+          "as": "doomed"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${targetId}.marks.shadow",
+          "value": 2
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${doomed}.marks.shadow",
+          "value": 2
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "args": [],
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "as": "cursor",
+          "path": "$order.$indexOf:seat-human"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursor}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.pending.decision.options[id=replace:${targetId}:${source}].replacement.fullyModeled",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.pending.decision.options[id=replace:${targetId}:${source}].replacement.plans",
+          "defined": true
+        },
+        {
+          "op": "bind",
+          "as": "plan",
+          "path": "view.seat-human.pending.decision.options[id=replace:${targetId}:${source}].replacement.plans[0]"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.pending.decision.options[id=replace:${targetId}:${source}].replacement.plans[0].removedCards",
+          "some": {
+            "ref": "${doomed}"
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "replace:${targetId}:${source}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${doomed}.zone",
+          "equals": "removed"
+        },
         {
           "op": "for",
-          "over": { "x": "$plan.power" },
+          "over": {
+            "x": "$plan.power"
+          },
           "steps": [
-            { "op": "bind", "as": "seat", "path": "$x.seatId" },
-            { "op": "expect", "path": "view.seat-human.factions[seatId=${seat}].power", "equals": "${x.after}" }
+            {
+              "op": "bind",
+              "as": "seat",
+              "path": "$x.seatId"
+            },
+            {
+              "op": "expect",
+              "path": "view.seat-human.factions[seatId=${seat}].power",
+              "equals": "${x.after}"
+            }
           ]
         },
         {
           "op": "for",
-          "over": { "x": "$plan.marks", "mark": ["destiny", "doom", "strife", "conspiracy", "shadow", "vorlon"] },
+          "over": {
+            "x": "$plan.marks",
+            "mark": [
+              "destiny",
+              "doom",
+              "strife",
+              "conspiracy",
+              "shadow",
+              "vorlon"
+            ]
+          },
           "steps": [
-            { "op": "bind", "as": "seat", "path": "$x.seatId" },
-            { "op": "invoke", "method": "factionMarkTotal", "args": [{ "$ref": "state.factions[seatId=${seat}]" }, "${mark}"], "as": "t" },
-            { "op": "bind", "as": "exp", "path": "$x.after.${mark}" },
-            { "op": "expect", "path": "$t", "equals": "${exp}" }
+            {
+              "op": "bind",
+              "as": "seat",
+              "path": "$x.seatId"
+            },
+            {
+              "op": "invoke",
+              "method": "factionMarkTotal",
+              "args": [
+                {
+                  "$ref": "state.factions[seatId=${seat}]"
+                },
+                "${mark}"
+              ],
+              "as": "t"
+            },
+            {
+              "op": "bind",
+              "as": "exp",
+              "path": "$x.after.${mark}"
+            },
+            {
+              "op": "expect",
+              "path": "$t",
+              "equals": "${exp}"
+            }
           ]
+        }
+      ]
+    },
+    {
+      "name": "native replacement followup scoring > does not auto-resolve unsupported forced choices inside the speculative boundary",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "amb"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 40
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].race",
+          "value": "Minbari"
+        },
+        {
+          "op": "set",
+          "path": "state.preferences.seat-human",
+          "value": {
+            "autoDeclineOptional": false
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${amb}.definitionId",
+          "value": "owner:628"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:281",
+          "zone": "hand",
+          "set": {
+            "marks": {}
+          },
+          "as": "source"
+        },
+        {
+          "op": "restart",
+          "as": "query"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "unknown",
+            "chooserSeat": "seat-human",
+            "kind": "list",
+            "visibility": "public",
+            "optional": false,
+            "prompt": "Unknown choice",
+            "publicPrompt": "Unknown choice",
+            "options": [
+              {
+                "id": "forced",
+                "label": "Forced"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "unknown-followup"
+            }
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "replacementFollowupBranches",
+          "args": [
+            "seat-human",
+            16,
+            {
+              "$record": "settled"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$settled",
+          "length": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "unknown-followup"
+        },
+        {
+          "op": "invoke",
+          "method": "deck",
+          "args": [
+            "seat-human"
+          ],
+          "throws": "unknown deck"
+        },
+        {
+          "op": "invoke",
+          "method": "hand",
+          "args": [
+            "seat-narn"
+          ],
+          "throws": "opposing hand"
         }
       ]
     }

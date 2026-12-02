@@ -2009,6 +2009,136 @@
           "equals": "conflict.stealing-secrets"
         }
       ]
+    },
+    {
+      "name": "Public type-filtered reveal foundation (Stealing Secrets owner:1399) > reveals duplicate printings individually rather than deduplicating their titles",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "power-basis-card-fixtures#powerSetup",
+          "args": [
+            "owner:1399",
+            "hand"
+          ]
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1399",
+          "set": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "conflict.stealing-secrets"
+            }
+          }
+        },
+        {
+          "op": "bind",
+          "as": "keepHand",
+          "value": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "removeInstance",
+          "args": [
+            {
+              "$ref": "state.instances.${item}"
+            },
+            "removed"
+          ],
+          "each": "state.instances[*zone=hand&id !in ${keepHand}].$map:id"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:1643",
+          "zone": "hand",
+          "as": "handAgenda"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.narn.diplomat",
+          "zone": "hand",
+          "as": "handOther"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:1643",
+          "zone": "deck",
+          "as": "deckAgenda"
+        },
+        {
+          "op": "push",
+          "path": "state.deckOrder.seat-narn",
+          "value": "${deckAgenda}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.narn.diplomat",
+          "zone": "deck",
+          "as": "deckOther"
+        },
+        {
+          "op": "push",
+          "path": "state.deckOrder.seat-narn",
+          "value": "${deckOther}"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[\"owner:1643\"].name",
+          "as": "agendaName"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:1643",
+          "zone": "deck",
+          "as": "extra"
+        },
+        {
+          "op": "push",
+          "path": "state.deckOrder.seat-narn",
+          "value": "${extra}"
+        },
+        {
+          "op": "invoke",
+          "method": "applyOps",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            [
+              {
+                "op": "revealCardType",
+                "cardType": "agenda",
+                "who": "target",
+                "zones": [
+                  "hand",
+                  "deck"
+                ],
+                "shuffleDeck": true
+              }
+            ],
+            [
+              "seat:seat-narn"
+            ]
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.events[summary~=agenda cards from deck].summary",
+          "as": "log"
+        },
+        {
+          "op": "expect",
+          "path": "$log.$split:${agendaName}",
+          "length": 3
+        }
+      ]
     }
   ],
   "outOfScope": []

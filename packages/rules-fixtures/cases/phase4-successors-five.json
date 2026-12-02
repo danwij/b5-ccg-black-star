@@ -1764,6 +1764,369 @@
      "equals": 1
     }
    ]
+  },
+  {
+   "name": "Successors / R1 replacement, attacks, draw; R2:p32:e4,p124:e2 > owner:1708 native entry and material result",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "successors-five-fixtures#successorSetup",
+     "args": [
+      "owner:1708"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "as": "cost"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${sourceId}",
+     "prefix": "modifier",
+     "phase": "action",
+     "opportunitySeat": true
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "decline"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "decline"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": {
+      "$add": [
+       "${cost}",
+       12
+      ]
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${sourceId}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.successor.attacker",
+     "from": "fixture.human.officer",
+     "set": {
+      "identityKey": "fixture.successor.attacker",
+      "printedAbilities": {
+       "diplomacy": 1,
+       "intrigue": 10
+      }
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${targetId}.definitionId",
+     "value": "fixture.successor.attacker"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${targetId}.marks",
+     "value": {
+      "conspiracy": 1,
+      "doom": 1
+     }
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "support:${sourceId}:${conflictId}",
+     "prefix": "modifier",
+     "phase": "action",
+     "opportunitySeat": true
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "attack:${targetId}:${sourceId}:${conflictId}",
+     "prefix": "modifier",
+     "phase": "action",
+     "opportunitySeat": true
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "conspiracy"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${targetId}.marks.conspiracy",
+     "default": 0,
+     "equals": 0
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${targetId}.marks.doom",
+     "equals": 1
+    },
+    {
+     "op": "invoke",
+     "method": "cleanupConflict",
+     "args": [
+      {
+       "$ref": "state.conflicts[id=${conflictId}]"
+      }
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=${conflictId}].commitments",
+     "length": 0
+    },
+    {
+     "op": "invoke",
+     "method": "freeDrawCounts",
+     "args": [
+      "seat-human"
+     ],
+     "as": "fd"
+    },
+    {
+     "op": "expect",
+     "path": "$fd",
+     "equals": {
+      "minimum": 1,
+      "maximum": 2
+     }
+    },
+    {
+     "op": "bind",
+     "path": "state.instances[*ownerSeat=seat-human&zone=hand].length",
+     "as": "hand"
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "draw"
+    },
+    {
+     "op": "invoke",
+     "method": "requiredDraw",
+     "args": [
+      "seat-human"
+     ]
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "free-draw:2"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "decline"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances[*ownerSeat=seat-human&zone=hand].length",
+     "equals": {
+      "$add": [
+       "${hand}",
+       2
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "Successors / R1 replacement, attacks, draw; R2:p32:e4,p124:e2 > owner:1708 resumes every choice",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "successors-five-fixtures#successorSetup",
+     "args": [
+      "owner:1708"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "as": "cost"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${sourceId}",
+     "prefix": "modifier",
+     "phase": "action",
+     "opportunitySeat": true
+    },
+    {
+     "op": "restart"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "decline"
+    },
+    {
+     "op": "restart"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "decline"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": {
+      "$add": [
+       "${cost}",
+       12
+      ]
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${sourceId}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.successor.attacker",
+     "from": "fixture.human.officer",
+     "set": {
+      "identityKey": "fixture.successor.attacker",
+      "printedAbilities": {
+       "diplomacy": 1,
+       "intrigue": 10
+      }
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${targetId}.definitionId",
+     "value": "fixture.successor.attacker"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${targetId}.marks",
+     "value": {
+      "conspiracy": 1,
+      "doom": 1
+     }
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "support:${sourceId}:${conflictId}",
+     "prefix": "modifier",
+     "phase": "action",
+     "opportunitySeat": true
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "attack:${targetId}:${sourceId}:${conflictId}",
+     "prefix": "modifier",
+     "phase": "action",
+     "opportunitySeat": true
+    },
+    {
+     "op": "restart"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "conspiracy"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${targetId}.marks.conspiracy",
+     "default": 0,
+     "equals": 0
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${targetId}.marks.doom",
+     "equals": 1
+    },
+    {
+     "op": "invoke",
+     "method": "cleanupConflict",
+     "args": [
+      {
+       "$ref": "state.conflicts[id=${conflictId}]"
+      }
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=${conflictId}].commitments",
+     "length": 0
+    },
+    {
+     "op": "invoke",
+     "method": "freeDrawCounts",
+     "args": [
+      "seat-human"
+     ],
+     "as": "fd"
+    },
+    {
+     "op": "expect",
+     "path": "$fd",
+     "equals": {
+      "minimum": 1,
+      "maximum": 2
+     }
+    },
+    {
+     "op": "bind",
+     "path": "state.instances[*ownerSeat=seat-human&zone=hand].length",
+     "as": "hand"
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "draw"
+    },
+    {
+     "op": "invoke",
+     "method": "requiredDraw",
+     "args": [
+      "seat-human"
+     ]
+    },
+    {
+     "op": "restart"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "free-draw:2"
+    },
+    {
+     "op": "restart"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "decline"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances[*ownerSeat=seat-human&zone=hand].length",
+     "equals": {
+      "$add": [
+       "${hand}",
+       2
+      ]
+     }
+    }
+   ]
   }
  ],
  "outOfScope": []

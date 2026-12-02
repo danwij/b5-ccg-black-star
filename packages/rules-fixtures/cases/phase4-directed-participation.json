@@ -569,12 +569,55 @@
         {
           "op": "bind",
           "as": "tiedHumanCircle",
-          "path": "state.instances[*zone=innerCircle&controllerSeat=seat-human].$size"
+          "path": "state.instances[*zone=innerCircle&controllerSeat=seat-human]",
+          "param": "c",
+          "where": {
+            "$in": [
+              {
+                "$invoke": {
+                  "method": "def",
+                  "args": [
+                    {
+                      "$ref": "state.instances.${c.id}"
+                    }
+                  ],
+                  "path": "primaryType"
+                }
+              },
+              [
+                "character"
+              ]
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "as": "tiedNarnCircle",
+          "path": "state.instances[*zone=innerCircle&controllerSeat=seat-narn]",
+          "param": "c",
+          "where": {
+            "$in": [
+              {
+                "$invoke": {
+                  "method": "def",
+                  "args": [
+                    {
+                      "$ref": "state.instances.${c.id}"
+                    }
+                  ],
+                  "path": "primaryType"
+                }
+              },
+              [
+                "character"
+              ]
+            ]
+          }
         },
         {
           "op": "expect",
-          "path": "state.instances[*zone=innerCircle&controllerSeat=seat-narn].$size",
-          "equals": "${tiedHumanCircle}"
+          "path": "$tiedNarnCircle.length",
+          "equals": "${tiedHumanCircle.length}"
         },
         {
           "op": "inject",

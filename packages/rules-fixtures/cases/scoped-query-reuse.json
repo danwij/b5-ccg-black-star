@@ -120,6 +120,245 @@
           ]
         }
       ]
+    },
+    {
+      "name": "scoped query indexes and completed card behaviors > refreshes candidates after source replacement, rules selection, removal, and catalog changes",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1424",
+          "zone": "support",
+          "as": "source"
+        },
+        {
+          "op": "bind",
+          "path": "state.manifest.rulesetId",
+          "as": "rulesetId"
+        },
+        {
+          "op": "expect",
+          "path": "catalog[\"owner:1424\"]",
+          "defined": true
+        },
+        {
+          "op": "scope",
+          "function": "stats.withProjectionStatCache",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$catalog": true
+            }
+          ],
+          "steps": [
+            {
+              "op": "call",
+              "function": "stats.attackResistanceSources",
+              "args": [
+                {
+                  "$ref": "state"
+                },
+                {
+                  "$catalog": true
+                },
+                "fleet"
+              ],
+              "as": "srcs1"
+            },
+            {
+              "op": "expect",
+              "path": "$srcs1",
+              "some": {
+                "id": "${source}"
+              }
+            },
+            {
+              "op": "scope",
+              "function": "stats.withoutProjectionStatCache",
+              "args": [
+                {
+                  "$ref": "state"
+                }
+              ],
+              "steps": [
+                {
+                  "op": "bind",
+                  "path": "state.instances.${source}.entryGeneration",
+                  "as": "gen"
+                },
+                {
+                  "op": "set",
+                  "path": "state.instances.${source}.entryGeneration",
+                  "value": {
+                    "$add": [
+                      "${gen}",
+                      1
+                    ]
+                  }
+                },
+                {
+                  "op": "set",
+                  "path": "state.instances.${source}.zone",
+                  "value": "discard"
+                }
+              ]
+            },
+            {
+              "op": "call",
+              "function": "stats.attackResistanceSources",
+              "args": [
+                {
+                  "$ref": "state"
+                },
+                {
+                  "$catalog": true
+                },
+                "fleet"
+              ],
+              "as": "srcs2"
+            },
+            {
+              "op": "expect",
+              "path": "$srcs2",
+              "none": {
+                "id": "${source}"
+              }
+            },
+            {
+              "op": "scope",
+              "function": "stats.withoutProjectionStatCache",
+              "args": [
+                {
+                  "$ref": "state"
+                }
+              ],
+              "steps": [
+                {
+                  "op": "set",
+                  "path": "state.instances.${source}.zone",
+                  "value": "support"
+                },
+                {
+                  "op": "set",
+                  "path": "state.manifest.rulesetId",
+                  "value": "absent"
+                }
+              ]
+            },
+            {
+              "op": "call",
+              "function": "stats.attackResistanceSources",
+              "args": [
+                {
+                  "$ref": "state"
+                },
+                {
+                  "$catalog": true
+                },
+                "fleet"
+              ],
+              "as": "srcs3"
+            },
+            {
+              "op": "expect",
+              "path": "$srcs3",
+              "none": {
+                "id": "${source}"
+              }
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.manifest.rulesetId",
+          "value": "${rulesetId}"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[\"owner:1424\"].behaviorRefsByRuleset",
+          "as": "origRefs"
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1424",
+          "set": {
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "scope",
+          "function": "stats.withProjectionStatCache",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$catalog": true
+            }
+          ],
+          "steps": [
+            {
+              "op": "call",
+              "function": "stats.attackResistanceSources",
+              "args": [
+                {
+                  "$ref": "state"
+                },
+                {
+                  "$catalog": true
+                },
+                "fleet"
+              ],
+              "as": "srcs4"
+            },
+            {
+              "op": "expect",
+              "path": "$srcs4",
+              "none": {
+                "id": "${source}"
+              }
+            }
+          ]
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1424",
+          "set": {
+            "behaviorRefsByRuleset": "${origRefs}"
+          }
+        },
+        {
+          "op": "delete",
+          "path": "state.instances.${source}"
+        },
+        {
+          "op": "call",
+          "function": "stats.attackResistanceSources",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$catalog": true
+            },
+            "fleet"
+          ],
+          "as": "srcs5"
+        },
+        {
+          "op": "expect",
+          "path": "$srcs5",
+          "none": {
+            "id": "${source}"
+          }
+        }
+      ]
     }
   ],
   "outOfScope": [

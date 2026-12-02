@@ -60,11 +60,22 @@ it("new expectation kinds pass and their mutations fail", async () => {
     { op: "expect", path: "state.caseNests", some: { rows: { $none: { id: "x" } } } },
     { op: "expect", path: "state.caseNests", some: { rows: { $length: 1 } } },
     { op: "expect", path: "state.caseNests", some: { rows: { $every: { id: "x" } } } },
+    { op: "set", path: "state.caseRows", value: [{ before: 2, after: 2, need: 1 }, { before: 3, after: 3, need: 3 }] },
+    { op: "expect", path: "state.caseRows", every: { after: { $eqField: "before" }, before: { $atLeastField: "need" } } },
+    { op: "expect", path: "state.caseRows.$pick:before", equals: [{ before: 2 }, { before: 3 }] },
+    { op: "set", path: "state.caseLog", value: "a-x-b-x-c" },
+    { op: "expect", path: "state.caseLog.$split:-x-", length: 3 },
+    { op: "bind", path: "state.caseRows", as: "big", param: "r", where: { $and: [{ $in: ["${r.need}", [3]] }, { $not: false }] } },
+    { op: "expect", path: "$big", length: 1 },
+    { op: "expect", path: "state.caseRows", some: { need: { $ltField: "after" }, before: { $absent: false } } },
+    { op: "expect", path: "state.caseRows.$slice:1,2", equals: [{ before: 3, after: 3, need: 3 }] },
+    { op: "bind", path: "state.caseNests", as: "xs", param: "n", where: { $partial: ["${n.rows}", { $some: { id: { $matches: "^[Xx]$" } } }] } },
+    { op: "expect", path: "$xs", length: 1 },
     { op: "expect", path: "state.version", typeOf: "finite" },
     { op: "expect", path: "state.casePlays[*id !in a,c].$map:id", equals: ["b"] },
     { op: "expect", path: "state.casePlays", some: { id: "b", reversed: { $absent: true } } },
     { op: "expect", anyOf: [{ path: "state.version", equals: -1 }, { path: "state.caseNests", length: 2 }] },
-  ] } as unknown as CaseTest, 27);
+  ] } as unknown as CaseTest, 34);
 });
 
 it("scope runs nested steps inside an engine method's or a module function's callback", async () => {

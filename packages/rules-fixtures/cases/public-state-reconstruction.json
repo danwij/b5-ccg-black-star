@@ -3,6 +3,120 @@
  "source": "packages/rules-fixtures/src/public-state-reconstruction.test.ts",
  "tests": [
   {
+   "name": "public rule-state reconstruction > round-trips ordinary public state and executes native healing without live aliases",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "find",
+     "definition": "fixture.human.ambassador",
+     "seat": "seat-human",
+     "as": "target"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.normalDamage",
+     "value": 1
+    },
+    {
+     "op": "invoke",
+     "method": "promptAction",
+     "args": [
+      false
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "exportPublicReconstruction",
+     "args": [
+      "seat-human"
+     ],
+     "as": "packet"
+    },
+    {
+     "op": "bind",
+     "path": "state",
+     "as": "before"
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-human.factions",
+     "as": "mainFactions"
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-human.cards",
+     "as": "mainCards"
+    },
+    {
+     "op": "call",
+     "function": "public-state-reconstruction.reconstructPublicState",
+     "args": [
+      {
+       "$jsonCopy": "$packet"
+      },
+      {
+       "$path": "$packet.binding"
+      },
+      {
+       "$catalogValues": true
+      }
+     ],
+     "as": "rec"
+    },
+    {
+     "op": "restart",
+     "state": "${rec.engine.state}",
+     "as": "rebuilt"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human.factions",
+     "equals": "${mainFactions}"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human.cards",
+     "equals": "${mainCards}"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "heal:${target}"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "expect",
+     "path": "state",
+     "equals": "${before}"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "heal:${target}"
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-human.cards",
+     "as": "mainCardsAfter"
+    },
+    {
+     "op": "use",
+     "engine": "rebuilt"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human.cards",
+     "equals": "${mainCardsAfter}"
+    }
+   ]
+  },
+  {
    "name": "public rule-state reconstruction > does not copy opponent hands, deck order, secret keys, or private checkpoints",
    "steps": [
     {
@@ -248,6 +362,519 @@
    ]
   },
   {
+   "name": "public rule-state reconstruction > retains Drakh permanent grants and income receipts while omitting private attack continuations",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "find",
+     "definition": "fixture.human.ambassador",
+     "seat": "seat-human",
+     "as": "host"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${host}.entryGeneration",
+     "as": "hgen"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${host}.controllerSeat",
+     "as": "ctrl"
+    },
+    {
+     "op": "serial",
+     "as": "conflictSerial"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${conflictSerial}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "diplomacy",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "behaviorId": "conflict.diplomacy",
+       "faceDown": false,
+       "status": "initiated",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [
+        {
+         "instanceId": "${host}",
+         "seatId": "${ctrl}",
+         "sideSeat": "${ctrl}",
+         "role": "oppose",
+         "sourceAbility": "diplomacy",
+         "asAbility": "diplomacy"
+        }
+       ],
+       "won": null,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": []
+      }
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.conflicts[0].id",
+     "as": "cid"
+    },
+    {
+     "op": "set",
+     "path": "state.pawnPermissions",
+     "value": [
+      {
+       "id": "pawn-1",
+       "actor": "seat-human",
+       "targetId": "${host}",
+       "generation": "${hgen}"
+      }
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.turn",
+     "as": "turn"
+    },
+    {
+     "op": "set",
+     "path": "state.conflictIncomeRedirects",
+     "value": [
+      {
+       "id": "income-1",
+       "actor": "seat-human",
+       "conflictId": "${cid}",
+       "turn": "${turn}"
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[0].chosenParticipationAbilities",
+     "value": [
+      "intrigue",
+      "psi"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[0].participationChaosRotations",
+     "value": {}
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[0].participationChaosRotations.${host}",
+     "value": 2
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[0].pawnSourceId",
+     "value": "${host}"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[0].pawnRewardApplied",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.pawnAction",
+     "value": {
+      "actor": "seat-human",
+      "targetId": "${host}",
+      "generation": "${hgen}",
+      "controller": "seat-human"
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.attackInterruptions",
+     "value": []
+    },
+    {
+     "op": "call",
+     "function": "public-state-reconstruction.capturePublicState",
+     "args": [
+      {
+       "$engine": true
+      },
+      "seat-human",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "packet"
+    },
+    {
+     "op": "bind",
+     "path": "state.pawnPermissions",
+     "as": "perms"
+    },
+    {
+     "op": "bind",
+     "path": "state.conflictIncomeRedirects",
+     "as": "income"
+    },
+    {
+     "op": "bind",
+     "path": "state.conflicts[0].chosenParticipationAbilities",
+     "as": "chosen"
+    },
+    {
+     "op": "bind",
+     "path": "state.conflicts[0].participationChaosRotations",
+     "as": "rot"
+    },
+    {
+     "op": "call",
+     "function": "public-state-reconstruction.reconstructPublicState",
+     "args": [
+      "${packet}",
+      "${packet.binding}",
+      {
+       "$catalogValues": true
+      }
+     ],
+     "as": "rec"
+    },
+    {
+     "op": "restart",
+     "state": "${rec.engine.state}",
+     "as": "rebuilt"
+    },
+    {
+     "op": "expect",
+     "path": "state.pawnPermissions",
+     "equals": "${perms}"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflictIncomeRedirects",
+     "equals": "${income}"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[0].chosenParticipationAbilities",
+     "equals": "${chosen}"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[0].participationChaosRotations",
+     "equals": "${rot}"
+    },
+    {
+     "op": "expect",
+     "path": "$packet.world.pawnAction",
+     "absent": true
+    },
+    {
+     "op": "expect",
+     "path": "$packet.world.attackInterruptions",
+     "absent": true
+    }
+   ]
+  },
+  {
+   "name": "public rule-state reconstruction > retains specialized public counters, combat rules, grants and operation history",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "find",
+     "definition": "fixture.human.ambassador",
+     "seat": "seat-human",
+     "as": "target"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${target}.entryGeneration",
+     "as": "tgen"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.effectCounters",
+     "value": {
+      "influence": 3
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.readySkips",
+     "value": [
+      {
+       "id": "skip-1",
+       "turn": 2,
+       "generation": "${tgen}"
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.combatRestrictions",
+     "value": [
+      {
+       "id": "guard-1",
+       "kind": "no-attack",
+       "generation": "${tgen}",
+       "untilTurn": 3
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.abilityConversions",
+     "value": [
+      {
+       "source": "diplomacy",
+       "as": "intrigue",
+       "untilTurn": 3
+      }
+     ]
+    },
+    {
+     "op": "push",
+     "path": "state.operations",
+     "value": {
+      "id": "op-12",
+      "kind": "powerBonus",
+      "seatId": "seat-human",
+      "amount": 2,
+      "reversible": true,
+      "reversed": false,
+      "sourceInstanceId": "${target}"
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.factions[0].permanentAgendaPower",
+     "value": [
+      {
+       "definitionId": "public-agenda",
+       "amount": 2
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.delayedPowerBonuses",
+     "value": [
+      {
+       "actor": "seat-human",
+       "turn": 4,
+       "amount": 2,
+       "sourceId": "${target}"
+      }
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${target}.effectCounters",
+     "as": "ec"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${target}.combatRestrictions",
+     "as": "cr"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${target}.abilityConversions",
+     "as": "ac"
+    },
+    {
+     "op": "bind",
+     "path": "state.operations",
+     "as": "ops"
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[0].permanentAgendaPower",
+     "as": "pap"
+    },
+    {
+     "op": "bind",
+     "path": "state.delayedPowerBonuses",
+     "as": "dpb"
+    },
+    {
+     "op": "call",
+     "function": "public-state-reconstruction.capturePublicState",
+     "args": [
+      {
+       "$engine": true
+      },
+      "seat-human",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "packet"
+    },
+    {
+     "op": "call",
+     "function": "public-state-reconstruction.reconstructPublicState",
+     "args": [
+      "${packet}",
+      "${packet.binding}",
+      {
+       "$catalogValues": true
+      }
+     ],
+     "as": "rec"
+    },
+    {
+     "op": "restart",
+     "state": "${rec.engine.state}",
+     "as": "rebuilt"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.effectCounters",
+     "equals": "${ec}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.combatRestrictions",
+     "equals": "${cr}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.abilityConversions",
+     "equals": "${ac}"
+    },
+    {
+     "op": "expect",
+     "path": "state.operations",
+     "equals": "${ops}"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[0].permanentAgendaPower",
+     "equals": "${pap}"
+    },
+    {
+     "op": "expect",
+     "path": "state.delayedPowerBonuses",
+     "equals": "${dpb}"
+    }
+   ]
+  },
+  {
+   "name": "public rule-state reconstruction > retains public source memories but strips their private entry keys",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "find",
+     "definition": "fixture.human.ambassador",
+     "seat": "seat-human",
+     "as": "target"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${target}",
+     "as": "tcopy"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${target}.secretKey",
+     "as": "tkey"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${target}.definitionId",
+     "as": "tdef"
+    },
+    {
+     "op": "set",
+     "path": "state.conflictPolicies",
+     "value": [
+      {
+       "id": "policy-1",
+       "sourceId": "${target}",
+       "sourceSnapshot": "${tcopy}",
+       "kind": "insufficient-support",
+       "startTurn": 1,
+       "endTurn": 3,
+       "seatId": "seat-human"
+      }
+     ]
+    },
+    {
+     "op": "call",
+     "function": "public-state-reconstruction.capturePublicState",
+     "args": [
+      {
+       "$engine": true
+      },
+      "seat-human",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "packet"
+    },
+    {
+     "op": "expect",
+     "path": "$packet.world.conflictPolicies.$json",
+     "notContains": "${tkey}"
+    },
+    {
+     "op": "call",
+     "function": "public-state-reconstruction.reconstructPublicState",
+     "args": [
+      "${packet}",
+      "${packet.binding}",
+      {
+       "$catalogValues": true
+      }
+     ],
+     "as": "rec"
+    },
+    {
+     "op": "restart",
+     "state": "${rec.engine.state}",
+     "as": "rebuilt"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflictPolicies[0].sourceSnapshot.definitionId",
+     "equals": "${tdef}"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflictPolicies[0].sourceSnapshot.secretKey",
+     "matches": "^simulation-"
+    }
+   ]
+  },
+  {
    "name": "public rule-state reconstruction > rejects unreviewed nested fields",
    "steps": [
     {
@@ -280,6 +907,344 @@
       }
      ],
      "throws": "Unreviewed public field"
+    }
+   ]
+  },
+  {
+   "name": "public rule-state reconstruction > retains reviewed Psi Corps grants, quota and sustain fields through public reconstruction",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "find",
+     "definition": "fixture.human.ambassador",
+     "seat": "seat-human",
+     "as": "host"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${host}.entryGeneration",
+     "as": "hgen"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${host}.controllerSeat",
+     "as": "ctrl"
+    },
+    {
+     "op": "serial",
+     "as": "conflictSerial"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${conflictSerial}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "diplomacy",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "behaviorId": "conflict.diplomacy",
+       "faceDown": false,
+       "status": "initiated",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [
+        {
+         "instanceId": "${host}",
+         "seatId": "${ctrl}",
+         "sideSeat": "${ctrl}",
+         "role": "oppose",
+         "sourceAbility": "diplomacy",
+         "asAbility": "diplomacy"
+        }
+       ],
+       "won": null,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": []
+      }
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.conflicts[0].id",
+     "as": "cid"
+    },
+    {
+     "op": "bind",
+     "path": "state.turn",
+     "as": "turn"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.providedHostMarksState",
+     "value": {
+      "sourceGeneration": "${hgen}",
+      "hostId": "${host}",
+      "hostGeneration": "${hgen}",
+      "active": true,
+      "marks": {
+       "conspiracy": 1
+      }
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.sustainedAbility",
+     "value": {
+      "id": "psi-support",
+      "generation": "${hgen}",
+      "spec": {
+       "kind": "readyLock",
+       "readyLock": true,
+       "whileRotated": true
+      },
+      "targets": [
+       {
+        "id": "${host}",
+        "generation": "${hgen}"
+       }
+      ]
+     }
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${host}.sustainedAbility",
+     "as": "sus"
+    },
+    {
+     "op": "set",
+     "path": "state.sourceActions",
+     "value": [
+      {
+       "id": "psi-support",
+       "sourceId": "${host}",
+       "generation": "${hgen}",
+       "turn": "${turn}",
+       "key": "support",
+       "canceled": false,
+       "preserved": false,
+       "boost": "${sus}"
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[0].incomeVeto",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[0].incomeVetoDeclined",
+     "value": [
+      "public-veto"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[0].psiInitialSupport",
+     "value": {
+      "id": "${host}",
+      "generation": "${hgen}",
+      "actionId": "psi-support"
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.deckDeclarationUses",
+     "value": [
+      {
+       "actor": "seat-human",
+       "turn": "${turn}",
+       "failed": true
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.gestalts",
+     "value": [
+      {
+       "id": "gestalt-public",
+       "actor": "seat-human",
+       "conflictId": "${cid}",
+       "turn": "${turn}"
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.attackDamageBatch",
+     "value": {
+      "actor": "seat-human",
+      "option": "attack-public",
+      "forceHalfOnTarget": false,
+      "nextStage": "finish",
+      "attackerGeneration": "${hgen}",
+      "targetGeneration": "${hgen}",
+      "index": 0,
+      "rotations": [],
+      "proposals": [
+       {
+        "id": "psi-packet",
+        "sourceId": "${host}",
+        "sourceGeneration": "${hgen}",
+        "originalTargetId": "${host}",
+        "originalTargetGeneration": "${hgen}",
+        "recipientId": "${host}",
+        "recipientGeneration": "${hgen}",
+        "kind": "normal",
+        "amount": 6,
+        "allocatedAmount": 2,
+        "gestaltHandled": [
+         "gestalt-public"
+        ],
+        "wasAttacked": true,
+        "forceHalf": false,
+        "redirected": false,
+        "reduction": 0,
+        "declinedSeats": [],
+        "usedProtections": []
+       }
+      ]
+     }
+    },
+    {
+     "op": "call",
+     "function": "public-state-reconstruction.capturePublicState",
+     "args": [
+      {
+       "$engine": true
+      },
+      "seat-human",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "packet"
+    },
+    {
+     "op": "bind",
+     "path": "state.attackDamageBatch",
+     "as": "adb"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${host}.providedHostMarksState",
+     "as": "phm"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${host}.sustainedAbility",
+     "as": "sa"
+    },
+    {
+     "op": "bind",
+     "path": "state.sourceActions",
+     "as": "sas"
+    },
+    {
+     "op": "bind",
+     "path": "state.deckDeclarationUses",
+     "as": "ddu"
+    },
+    {
+     "op": "bind",
+     "path": "state.gestalts",
+     "as": "gs"
+    },
+    {
+     "op": "bind",
+     "path": "state.conflicts[0].psiInitialSupport",
+     "as": "pis"
+    },
+    {
+     "op": "call",
+     "function": "public-state-reconstruction.reconstructPublicState",
+     "args": [
+      {
+       "$jsonCopy": "$packet"
+      },
+      {
+       "$path": "$packet.binding"
+      },
+      {
+       "$catalogValues": true
+      }
+     ],
+     "as": "rec"
+    },
+    {
+     "op": "restart",
+     "state": "${rec.engine.state}",
+     "as": "rebuilt"
+    },
+    {
+     "op": "expect",
+     "path": "state.attackDamageBatch",
+     "equals": "${adb}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${host}.providedHostMarksState",
+     "equals": "${phm}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${host}.sustainedAbility",
+     "equals": "${sa}"
+    },
+    {
+     "op": "expect",
+     "path": "state.sourceActions",
+     "equals": "${sas}"
+    },
+    {
+     "op": "expect",
+     "path": "state.deckDeclarationUses",
+     "equals": "${ddu}"
+    },
+    {
+     "op": "expect",
+     "path": "state.gestalts",
+     "equals": "${gs}"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[0].incomeVeto",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[0].incomeVetoDeclined",
+     "equals": [
+      "public-veto"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[0].psiInitialSupport",
+     "equals": "${pis}"
     }
    ]
   },
@@ -462,6 +1427,269 @@
      "op": "expect",
      "path": "$rebuilt.engine.state.conflicts[0].generatedSource",
      "absent": true
+    }
+   ]
+  },
+  {
+   "name": "public rule-state reconstruction > retains targeted conflict completion, Dogfight qualification and retrieval continuation",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "find",
+     "definition": "fixture.human.ambassador",
+     "seat": "seat-human",
+     "as": "host"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${host}.entryGeneration",
+     "as": "hgen"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${host}.controllerSeat",
+     "as": "ctrl"
+    },
+    {
+     "op": "serial",
+     "as": "conflictSerial"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${conflictSerial}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "diplomacy",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "behaviorId": "conflict.diplomacy",
+       "faceDown": false,
+       "status": "initiated",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [
+        {
+         "instanceId": "${host}",
+         "seatId": "${ctrl}",
+         "sideSeat": "${ctrl}",
+         "role": "oppose",
+         "sourceAbility": "diplomacy",
+         "asAbility": "diplomacy"
+        }
+       ],
+       "won": null,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": []
+      }
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.conflicts[0].id",
+     "as": "cid"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[0].targetedInitiationDone",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[0].targetedRewardDone",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.contextualMarkGrants",
+     "value": [
+      {
+       "id": "dogfight-public",
+       "recipientGeneration": "${hgen}",
+       "mark": "strife",
+       "amount": 1,
+       "purged": 0,
+       "participatingIn": "${cid}",
+       "maxPrintedMilitary": 4
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.pendingDiscardRetrieval",
+     "value": {
+      "cardId": "${host}",
+      "seatId": "seat-human",
+      "generation": "${hgen}",
+      "ownerSeat": "seat-human",
+      "afterTargetedConflict": {
+       "conflictId": "${cid}",
+       "sourceId": "${host}"
+      }
+     }
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${host}.contextualMarkGrants",
+     "as": "cmg"
+    },
+    {
+     "op": "bind",
+     "path": "state.pendingDiscardRetrieval",
+     "as": "pdr"
+    },
+    {
+     "op": "call",
+     "function": "public-state-reconstruction.capturePublicState",
+     "args": [
+      {
+       "$engine": true
+      },
+      "seat-human",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "packet"
+    },
+    {
+     "op": "call",
+     "function": "public-state-reconstruction.reconstructPublicState",
+     "args": [
+      {
+       "$jsonCopy": "$packet"
+      },
+      {
+       "$path": "$packet.binding"
+      },
+      {
+       "$catalogValues": true
+      }
+     ],
+     "as": "rec"
+    },
+    {
+     "op": "restart",
+     "state": "${rec.engine.state}",
+     "as": "rebuilt"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[0].targetedInitiationDone",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[0].targetedRewardDone",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${host}.contextualMarkGrants",
+     "equals": "${cmg}"
+    },
+    {
+     "op": "expect",
+     "path": "state.pendingDiscardRetrieval",
+     "equals": "${pdr}"
+    }
+   ]
+  },
+  {
+   "name": "public rule-state reconstruction > preserves public aftermath operations without transporting opaque serialized effect strings",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.aftermathPlays",
+     "value": [
+      {
+       "id": "aftermath-1",
+       "definitionId": "fixture.event.power",
+       "playerSeat": "seat-human",
+       "conflictId": "conflict-1",
+       "sequence": 1,
+       "operationIds": [],
+       "targets": [],
+       "opsJson": "[{\"op\":\"gainInfluence\",\"amount\":1}]",
+       "reversed": false
+      }
+     ]
+    },
+    {
+     "op": "call",
+     "function": "public-state-reconstruction.capturePublicState",
+     "args": [
+      {
+       "$engine": true
+      },
+      "seat-human",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "packet"
+    },
+    {
+     "op": "expect",
+     "path": "$packet.aftermathEffects.aftermath-1",
+     "equals": [
+      {
+       "op": "gainInfluence",
+       "amount": 1
+      }
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "$packet.world.aftermathPlays.$json",
+     "notContains": "opsJson"
+    },
+    {
+     "op": "call",
+     "function": "public-state-reconstruction.reconstructPublicState",
+     "args": [
+      "${packet}",
+      "${packet.binding}",
+      {
+       "$catalogValues": true
+      }
+     ],
+     "as": "rec"
+    },
+    {
+     "op": "restart",
+     "state": "${rec.engine.state}",
+     "as": "rebuilt"
+    },
+    {
+     "op": "expect",
+     "path": "state.aftermathPlays[0].opsJson",
+     "equals": "[{\"op\":\"gainInfluence\",\"amount\":1}]"
     }
    ]
   },
@@ -772,6 +2000,354 @@
    ]
   },
   {
+   "name": "public rule-state reconstruction > reconstructs modified conflict state and native simultaneous combat",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "find",
+     "definition": "fixture.human.ambassador",
+     "seat": "seat-human",
+     "as": "attacker"
+    },
+    {
+     "op": "find",
+     "definition": "fixture.narn.ambassador",
+     "seat": "seat-narn",
+     "as": "target"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${attacker}.printedDelta.leadership",
+     "value": 10
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.printedDelta.leadership",
+     "value": 10
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${target}.controllerSeat",
+     "as": "tctrl"
+    },
+    {
+     "op": "serial",
+     "as": "conflictSerial"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${conflictSerial}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "diplomacy",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "behaviorId": "conflict.diplomacy",
+       "faceDown": false,
+       "status": "initiated",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [
+        {
+         "instanceId": "${target}",
+         "seatId": "${tctrl}",
+         "sideSeat": "${tctrl}",
+         "role": "oppose",
+         "sourceAbility": "diplomacy",
+         "asAbility": "diplomacy"
+        }
+       ],
+       "won": null,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": []
+      }
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.conflicts[0].id",
+     "as": "cid"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[0].automaticOpposition",
+     "value": 2
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[0].alternateParticipationAbilities",
+     "value": [
+      "intrigue"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[0].strengthAdjustments",
+     "value": [
+      {
+       "id": "strength-1",
+       "sourceInstanceId": "${attacker}",
+       "amount": 3,
+       "role": "support"
+      }
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "promptAction",
+     "args": [
+      false
+     ]
+    },
+    {
+     "op": "call",
+     "function": "public-state-reconstruction.capturePublicState",
+     "args": [
+      {
+       "$engine": true
+      },
+      "seat-human",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "packet"
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-human.conflicts",
+     "as": "mconf"
+    },
+    {
+     "op": "call",
+     "function": "public-state-reconstruction.reconstructPublicState",
+     "args": [
+      "${packet}",
+      "${packet.binding}",
+      {
+       "$catalogValues": true
+      }
+     ],
+     "as": "rec"
+    },
+    {
+     "op": "restart",
+     "state": "${rec.engine.state}",
+     "as": "rebuilt"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human.conflicts",
+     "equals": "${mconf}"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "attack:${attacker}:${target}:${cid}"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "attack:${attacker}:${target}:${cid}"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${attacker}.normalDamage",
+     "as": "aDmgMain"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${attacker}.neutralized",
+     "as": "aNeutMain"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${target}.normalDamage",
+     "as": "tDmgMain"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${target}.neutralized",
+     "as": "tNeutMain"
+    },
+    {
+     "op": "use",
+     "engine": "rebuilt"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${attacker}.normalDamage",
+     "equals": "${aDmgMain}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${attacker}.neutralized",
+     "equals": "${aNeutMain}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.normalDamage",
+     "equals": "${tDmgMain}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.neutralized",
+     "equals": "${tNeutMain}"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "call",
+     "function": "public-state-reconstruction.capturePublicState",
+     "args": [
+      {
+       "$engine": true
+      },
+      "seat-human",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "after"
+    },
+    {
+     "op": "bind",
+     "path": "state.attackHistory",
+     "as": "ahMain"
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-human.conflicts",
+     "as": "mconf2"
+    },
+    {
+     "op": "call",
+     "function": "public-state-reconstruction.reconstructPublicState",
+     "args": [
+      "${after}",
+      "${after.binding}",
+      {
+       "$catalogValues": true
+      }
+     ],
+     "as": "rec2"
+    },
+    {
+     "op": "restart",
+     "state": "${rec2.engine.state}",
+     "as": "resumed"
+    },
+    {
+     "op": "expect",
+     "path": "state.attackHistory",
+     "equals": "${ahMain}"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human.conflicts",
+     "equals": "${mconf2}"
+    }
+   ]
+  },
+  {
+   "name": "public rule-state reconstruction > preserves currently revealed opponent hand cards without preserving private keys",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances[*zone=hand&ownerSeat=seat-narn][0].id",
+     "as": "card"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${card}.secretKey",
+     "as": "ckey"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${card}.definitionId",
+     "as": "cdef"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${card}.revealedHandKey",
+     "value": "${ckey}"
+    },
+    {
+     "op": "call",
+     "function": "public-state-reconstruction.capturePublicState",
+     "args": [
+      {
+       "$engine": true
+      },
+      "seat-human",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "packet"
+    },
+    {
+     "op": "call",
+     "function": "public-state-reconstruction.reconstructPublicState",
+     "args": [
+      "${packet}",
+      "${packet.binding}",
+      {
+       "$catalogValues": true
+      }
+     ],
+     "as": "rec"
+    },
+    {
+     "op": "restart",
+     "state": "${rec.engine.state}",
+     "as": "rebuilt"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human.cards[viewRef=${card}].definitionId",
+     "equals": "${cdef}"
+    },
+    {
+     "op": "expect",
+     "path": "$packet.$json",
+     "notContains": "${ckey}"
+    }
+   ]
+  },
+  {
    "name": "public rule-state reconstruction > does not disclose hidden agenda identities through sponsorship or entry history",
    "steps": [
     {
@@ -1056,6 +2632,10 @@
   {
    "name": "public rule-state reconstruction > classifies every model field explicitly",
    "reason": "Reads engine-kernel/src/model.ts with the TypeScript compiler API and compares interface fields with publicStateFieldClassification; builds no engine and runs no engine behaviour."
+  },
+  {
+   "name": "public rule-state reconstruction > returns analysis capabilities, not an unrestricted simulation engine",
+   "reason": "Checks the surface of the object reconstructPublicState returns: no apply method, project limited to one recipient, and copy-on-read of state. It builds no engine and runs no engine behaviour; the returned bag is not an Engine, so no op can call its project method."
   }
  ]
 }

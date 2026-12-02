@@ -290,6 +290,6073 @@
           ]
         }
       ]
+    },
+    {
+      "name": "matches prior reconciliation and recipient views: unchanged",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "each": "state.factions.$map:seatId",
+          "path": "state.factions[seatId=${item}].influenceRating",
+          "value": 20
+        },
+        {
+          "op": "set",
+          "each": "state.factions.$map:seatId",
+          "path": "state.factions[seatId=${item}].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "bind",
+          "path": "catalog[behaviorRefsByRuleset.published-original-v1=character.khamak].id",
+          "as": "khamakId"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${khamakId}",
+          "zone": "support",
+          "as": "character"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "ambassadorId"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${ambassadorId}.id",
+          "as": "hostId"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[behaviorRefsByRuleset.published-original-v1=enhancement.the-eye].id",
+          "as": "eyeDefinitionId"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "${eyeDefinitionId}",
+          "zone": "support",
+          "as": "eye"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${eye}.attachedTo",
+          "value": "${hostId}"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[behaviorRefsByRuleset.published-original-v1=enhancement.commerce-raiding].id",
+          "as": "commerceDefinitionId"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "${commerceDefinitionId}",
+          "zone": "support",
+          "as": "commerce"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[behaviorRefsByRuleset.published-original-v1=aftermath.rise-to-power].id",
+          "as": "riseDefinitionId"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${riseDefinitionId}",
+          "zone": "support",
+          "as": "rise"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${rise}.enhancedFactionSeat",
+          "value": "seat-human"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${rise}.aftermathInfluenceAmount",
+          "value": 2
+        },
+        {
+          "op": "bind",
+          "path": "catalog[behaviorRefsByRuleset.published-original-v1=agenda.defense-in-depth].id",
+          "as": "agendaDefinitionId"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${agendaDefinitionId}",
+          "zone": "agenda",
+          "as": "agenda"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.outpost",
+          "zone": "support",
+          "as": "location"
+        },
+        {
+          "op": "save",
+          "name": "before"
+        },
+        {
+          "op": "for",
+          "over": {
+            "seat": "state.factions.$map:seatId"
+          },
+          "steps": [
+            {
+              "op": "scope",
+              "function": "stats.withProjectionStatCache",
+              "args": [
+                {
+                  "$ref": "state"
+                },
+                {
+                  "$catalog": true
+                }
+              ],
+              "steps": [
+                {
+                  "op": "call",
+                  "function": "stats.controlled",
+                  "args": [
+                    {
+                      "$ref": "state"
+                    },
+                    "${seat}"
+                  ],
+                  "as": "ctl"
+                },
+                {
+                  "op": "bind",
+                  "path": "$ctl",
+                  "where": {
+                    "$and": [
+                      {
+                        "$invoke": {
+                          "method": "inPlay",
+                          "args": [
+                            {
+                              "$ref": "state.instances.${c.id}"
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "$not": {
+                          "$invoke": {
+                            "method": "hostTextBlanked",
+                            "args": [
+                              {
+                                "$ref": "state.instances.${c.id}"
+                              }
+                            ]
+                          }
+                        }
+                      }
+                    ]
+                  },
+                  "param": "c",
+                  "as": "ctlLive"
+                },
+                {
+                  "op": "bind",
+                  "value": 0,
+                  "as": "accA"
+                },
+                {
+                  "op": "for",
+                  "over": {
+                    "card": "$ctlLive.$map:id"
+                  },
+                  "steps": [
+                    {
+                      "op": "invoke",
+                      "method": "behavior",
+                      "args": [
+                        {
+                          "$ref": "state.instances.${card}"
+                        }
+                      ],
+                      "as": "beh"
+                    },
+                    {
+                      "op": "bind",
+                      "path": "$beh.character.directInfluenceRatingBonus",
+                      "default": 0,
+                      "as": "v"
+                    },
+                    {
+                      "op": "bind",
+                      "value": {
+                        "$add": [
+                          "${accA}",
+                          "${v}"
+                        ]
+                      },
+                      "as": "accA"
+                    }
+                  ]
+                },
+                {
+                  "op": "bind",
+                  "path": "state.instances[*controllerSeat=${seat}].$map:id",
+                  "as": "hostIds"
+                },
+                {
+                  "op": "bind",
+                  "path": "state.instances[*!neutralized&attachedTo]",
+                  "where": {
+                    "$and": [
+                      {
+                        "$invoke": {
+                          "method": "inPlay",
+                          "args": [
+                            {
+                              "$ref": "state.instances.${c.id}"
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "$not": {
+                          "$invoke": {
+                            "method": "hostTextBlanked",
+                            "args": [
+                              {
+                                "$ref": "state.instances.${c.id}"
+                              }
+                            ]
+                          }
+                        }
+                      },
+                      {
+                        "$in": [
+                          "${c.attachedTo}",
+                          "${hostIds}"
+                        ]
+                      },
+                      {
+                        "$invoke": {
+                          "method": "inPlay",
+                          "args": [
+                            {
+                              "$ref": "state.instances.${c.attachedTo}"
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  },
+                  "param": "c",
+                  "as": "hostedEnh"
+                },
+                {
+                  "op": "bind",
+                  "value": 0,
+                  "as": "accB"
+                },
+                {
+                  "op": "for",
+                  "over": {
+                    "card": "$hostedEnh.$map:id"
+                  },
+                  "steps": [
+                    {
+                      "op": "invoke",
+                      "method": "behavior",
+                      "args": [
+                        {
+                          "$ref": "state.instances.${card}"
+                        }
+                      ],
+                      "as": "beh"
+                    },
+                    {
+                      "op": "bind",
+                      "path": "$beh.enhancement.hostControllerInfluence",
+                      "default": 0,
+                      "as": "v"
+                    },
+                    {
+                      "op": "bind",
+                      "value": {
+                        "$add": [
+                          "${accB}",
+                          "${v}"
+                        ]
+                      },
+                      "as": "accB"
+                    }
+                  ]
+                },
+                {
+                  "op": "bind",
+                  "path": "state.instances[*id]",
+                  "where": {
+                    "$and": [
+                      {
+                        "$invoke": {
+                          "method": "inPlay",
+                          "args": [
+                            {
+                              "$ref": "state.instances.${c.id}"
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "$not": {
+                          "$invoke": {
+                            "method": "hostTextBlanked",
+                            "args": [
+                              {
+                                "$ref": "state.instances.${c.id}"
+                              }
+                            ]
+                          }
+                        }
+                      }
+                    ]
+                  },
+                  "param": "c",
+                  "as": "liveC"
+                },
+                {
+                  "op": "bind",
+                  "value": 0,
+                  "as": "accC"
+                },
+                {
+                  "op": "for",
+                  "over": {
+                    "card": "$liveC.$map:id"
+                  },
+                  "steps": [
+                    {
+                      "op": "invoke",
+                      "method": "behavior",
+                      "args": [
+                        {
+                          "$ref": "state.instances.${card}"
+                        }
+                      ],
+                      "as": "beh"
+                    },
+                    {
+                      "op": "bind",
+                      "path": "$beh.aftermath.benefitSettlement",
+                      "default": null,
+                      "as": "settle"
+                    },
+                    {
+                      "op": "bind",
+                      "value": {
+                        "$in": [
+                          "${settle}",
+                          [
+                            "rise"
+                          ]
+                        ]
+                      },
+                      "as": "isRise"
+                    },
+                    {
+                      "op": "invoke",
+                      "method": "factionEnhancementTargets",
+                      "args": [
+                        {
+                          "$ref": "state.instances.${card}"
+                        }
+                      ],
+                      "as": "targets"
+                    },
+                    {
+                      "op": "bind",
+                      "value": {
+                        "$in": [
+                          "${seat}",
+                          "${targets}"
+                        ]
+                      },
+                      "as": "hit"
+                    },
+                    {
+                      "op": "bind",
+                      "path": "state.instances.${card}.aftermathInfluenceAmount",
+                      "default": 0,
+                      "as": "amt"
+                    },
+                    {
+                      "op": "bind",
+                      "value": {
+                        "$add": [
+                          "${accC}",
+                          {
+                            "$mul": [
+                              "${isRise}",
+                              "${hit}",
+                              "${amt}"
+                            ]
+                          }
+                        ]
+                      },
+                      "as": "accC"
+                    }
+                  ]
+                },
+                {
+                  "op": "bind",
+                  "path": "state.instances[*controllerSeat=${seat}]",
+                  "where": {
+                    "$and": [
+                      {
+                        "$invoke": {
+                          "method": "inPlay",
+                          "args": [
+                            {
+                              "$ref": "state.instances.${c.id}"
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "$not": {
+                          "$invoke": {
+                            "method": "hostTextBlanked",
+                            "args": [
+                              {
+                                "$ref": "state.instances.${c.id}"
+                              }
+                            ]
+                          }
+                        }
+                      }
+                    ]
+                  },
+                  "param": "c",
+                  "as": "sponsorC"
+                },
+                {
+                  "op": "bind",
+                  "value": 0,
+                  "as": "accD"
+                },
+                {
+                  "op": "for",
+                  "over": {
+                    "card": "$sponsorC.$map:id"
+                  },
+                  "steps": [
+                    {
+                      "op": "invoke",
+                      "method": "behavior",
+                      "args": [
+                        {
+                          "$ref": "state.instances.${card}"
+                        }
+                      ],
+                      "as": "beh"
+                    },
+                    {
+                      "op": "bind",
+                      "path": "$beh.enhancement.directSponsorRatingBonus",
+                      "default": 0,
+                      "as": "v"
+                    },
+                    {
+                      "op": "bind",
+                      "value": {
+                        "$add": [
+                          "${accD}",
+                          "${v}"
+                        ]
+                      },
+                      "as": "accD"
+                    }
+                  ]
+                },
+                {
+                  "op": "call",
+                  "function": "stats.activeAgendaPolicies",
+                  "args": [
+                    {
+                      "$ref": "state"
+                    },
+                    "${seat}",
+                    {
+                      "$catalog": true
+                    }
+                  ],
+                  "as": "policies"
+                },
+                {
+                  "op": "bind",
+                  "path": "$policies.$sum:directRatingPerOwnRaceLocation",
+                  "as": "perLocation"
+                },
+                {
+                  "op": "bind",
+                  "path": "$ctl",
+                  "where": {
+                    "$invoke": {
+                      "method": "inPlay",
+                      "args": [
+                        {
+                          "$ref": "state.instances.${c.id}"
+                        }
+                      ]
+                    }
+                  },
+                  "param": "c",
+                  "as": "ctlInPlay"
+                },
+                {
+                  "op": "bind",
+                  "path": "state.factions[seatId=${seat}].race",
+                  "as": "seatRace"
+                },
+                {
+                  "op": "bind",
+                  "value": 0,
+                  "as": "countE"
+                },
+                {
+                  "op": "for",
+                  "over": {
+                    "card": "$ctlInPlay.$map:id"
+                  },
+                  "steps": [
+                    {
+                      "op": "invoke",
+                      "method": "def",
+                      "args": [
+                        {
+                          "$ref": "state.instances.${card}"
+                        }
+                      ],
+                      "as": "def"
+                    },
+                    {
+                      "op": "bind",
+                      "path": "$def.primaryType",
+                      "as": "ptype"
+                    },
+                    {
+                      "op": "bind",
+                      "value": {
+                        "$in": [
+                          "${ptype}",
+                          [
+                            "location"
+                          ]
+                        ]
+                      },
+                      "as": "isLoc"
+                    },
+                    {
+                      "op": "invoke",
+                      "method": "race",
+                      "args": [
+                        {
+                          "$ref": "state.instances.${card}"
+                        }
+                      ],
+                      "as": "rc"
+                    },
+                    {
+                      "op": "bind",
+                      "value": {
+                        "$in": [
+                          "${rc}",
+                          [
+                            "${seatRace}"
+                          ]
+                        ]
+                      },
+                      "as": "sameRace"
+                    },
+                    {
+                      "op": "bind",
+                      "value": {
+                        "$add": [
+                          "${countE}",
+                          {
+                            "$mul": [
+                              "${isLoc}",
+                              "${sameRace}"
+                            ]
+                          }
+                        ]
+                      },
+                      "as": "countE"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "op": "bind",
+              "value": {
+                "$add": [
+                  "${accA}",
+                  "${accB}"
+                ]
+              },
+              "as": "desired"
+            },
+            {
+              "op": "bind",
+              "value": {
+                "$mul": [
+                  "${perLocation}",
+                  "${countE}"
+                ]
+              },
+              "as": "locations"
+            },
+            {
+              "op": "bind",
+              "value": {
+                "$add": [
+                  "${desired}",
+                  "${accC}",
+                  "${accD}",
+                  "${locations}"
+                ]
+              },
+              "as": "total"
+            },
+            {
+              "op": "bind",
+              "path": "state.factions[seatId=${seat}].directRatingBonusApplied",
+              "default": 0,
+              "as": "applied0"
+            },
+            {
+              "op": "bind",
+              "path": "state.factions[seatId=${seat}].influenceRating",
+              "as": "rating0"
+            },
+            {
+              "op": "bind",
+              "path": "state.factions[seatId=${seat}].appliedInfluence",
+              "as": "appliedInf0"
+            },
+            {
+              "op": "bind",
+              "value": {
+                "$add": [
+                  "${total}",
+                  {
+                    "$mul": [
+                      -1,
+                      "${applied0}"
+                    ]
+                  }
+                ]
+              },
+              "as": "delta"
+            },
+            {
+              "op": "bind",
+              "value": {
+                "$max": [
+                  3,
+                  {
+                    "$add": [
+                      "${rating0}",
+                      "${delta}"
+                    ]
+                  }
+                ]
+              },
+              "as": "rating1"
+            },
+            {
+              "op": "bind",
+              "value": {
+                "$min": [
+                  "${appliedInf0}",
+                  "${rating1}"
+                ]
+              },
+              "as": "applied1"
+            },
+            {
+              "op": "set",
+              "path": "state.factions[seatId=${seat}].influenceRating",
+              "value": "${rating1}"
+            },
+            {
+              "op": "set",
+              "path": "state.factions[seatId=${seat}].appliedInfluence",
+              "value": "${applied1}"
+            },
+            {
+              "op": "set",
+              "path": "state.factions[seatId=${seat}].directRatingBonusApplied",
+              "value": "${total}"
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${agenda}.entryGeneration",
+          "as": "agendaGeneration"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${agenda}.omenDirectProviders",
+          "value": [
+            {
+              "seat": "seat-human",
+              "generation": "${agendaGeneration}",
+              "raw": 1,
+              "canceled": 0
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "expected"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "vH"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-narn",
+          "as": "vN"
+        },
+        {
+          "op": "bind",
+          "path": "view.spectator",
+          "as": "vS"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "now1"
+        },
+        {
+          "op": "expect",
+          "path": "$now1",
+          "equals": "${expected}"
+        },
+        {
+          "op": "restore",
+          "name": "before"
+        },
+        {
+          "op": "invoke",
+          "method": "reconcileDirectRating",
+          "args": []
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "now2"
+        },
+        {
+          "op": "expect",
+          "path": "$now2",
+          "equals": "${expected}"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "vH2"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-narn",
+          "as": "vN2"
+        },
+        {
+          "op": "bind",
+          "path": "view.spectator",
+          "as": "vS2"
+        },
+        {
+          "op": "bind",
+          "value": {
+            "h": "${vH2}",
+            "n": "${vN2}",
+            "s": "${vS2}"
+          },
+          "as": "viewsNow"
+        },
+        {
+          "op": "bind",
+          "value": {
+            "h": "${vH}",
+            "n": "${vN}",
+            "s": "${vS}"
+          },
+          "as": "viewsBefore"
+        },
+        {
+          "op": "expect",
+          "path": "$viewsNow",
+          "equals": "${viewsBefore}"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "now3"
+        },
+        {
+          "op": "expect",
+          "path": "$now3",
+          "equals": "${expected}"
+        },
+        {
+          "op": "invoke",
+          "method": "reconcileDirectRating",
+          "args": []
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "now4"
+        },
+        {
+          "op": "expect",
+          "path": "$now4",
+          "equals": "${expected}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].directRatingBonusApplied",
+          "equals": 5
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-narn].directRatingBonusApplied",
+          "equals": 1
+        }
+      ]
+    },
+    {
+      "name": "matches prior reconciliation and recipient views: blanked",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "each": "state.factions.$map:seatId",
+          "path": "state.factions[seatId=${item}].influenceRating",
+          "value": 20
+        },
+        {
+          "op": "set",
+          "each": "state.factions.$map:seatId",
+          "path": "state.factions[seatId=${item}].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "bind",
+          "path": "catalog[behaviorRefsByRuleset.published-original-v1=character.khamak].id",
+          "as": "khamakId"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${khamakId}",
+          "zone": "support",
+          "as": "character"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "ambassadorId"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${ambassadorId}.id",
+          "as": "hostId"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[behaviorRefsByRuleset.published-original-v1=enhancement.the-eye].id",
+          "as": "eyeDefinitionId"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "${eyeDefinitionId}",
+          "zone": "support",
+          "as": "eye"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${eye}.attachedTo",
+          "value": "${hostId}"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[behaviorRefsByRuleset.published-original-v1=enhancement.commerce-raiding].id",
+          "as": "commerceDefinitionId"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "${commerceDefinitionId}",
+          "zone": "support",
+          "as": "commerce"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[behaviorRefsByRuleset.published-original-v1=aftermath.rise-to-power].id",
+          "as": "riseDefinitionId"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${riseDefinitionId}",
+          "zone": "support",
+          "as": "rise"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${rise}.enhancedFactionSeat",
+          "value": "seat-human"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${rise}.aftermathInfluenceAmount",
+          "value": 2
+        },
+        {
+          "op": "bind",
+          "path": "catalog[behaviorRefsByRuleset.published-original-v1=agenda.defense-in-depth].id",
+          "as": "agendaDefinitionId"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${agendaDefinitionId}",
+          "zone": "agenda",
+          "as": "agenda"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.outpost",
+          "zone": "support",
+          "as": "location"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${character}.suppressed",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${eye}.suppressed",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${commerce}.suppressed",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${rise}.suppressed",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${agenda}.suppressed",
+          "value": true
+        },
+        {
+          "op": "save",
+          "name": "before"
+        },
+        {
+          "op": "for",
+          "over": {
+            "seat": "state.factions.$map:seatId"
+          },
+          "steps": [
+            {
+              "op": "scope",
+              "function": "stats.withProjectionStatCache",
+              "args": [
+                {
+                  "$ref": "state"
+                },
+                {
+                  "$catalog": true
+                }
+              ],
+              "steps": [
+                {
+                  "op": "call",
+                  "function": "stats.controlled",
+                  "args": [
+                    {
+                      "$ref": "state"
+                    },
+                    "${seat}"
+                  ],
+                  "as": "ctl"
+                },
+                {
+                  "op": "bind",
+                  "path": "$ctl",
+                  "where": {
+                    "$and": [
+                      {
+                        "$invoke": {
+                          "method": "inPlay",
+                          "args": [
+                            {
+                              "$ref": "state.instances.${c.id}"
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "$not": {
+                          "$invoke": {
+                            "method": "hostTextBlanked",
+                            "args": [
+                              {
+                                "$ref": "state.instances.${c.id}"
+                              }
+                            ]
+                          }
+                        }
+                      }
+                    ]
+                  },
+                  "param": "c",
+                  "as": "ctlLive"
+                },
+                {
+                  "op": "bind",
+                  "value": 0,
+                  "as": "accA"
+                },
+                {
+                  "op": "for",
+                  "over": {
+                    "card": "$ctlLive.$map:id"
+                  },
+                  "steps": [
+                    {
+                      "op": "invoke",
+                      "method": "behavior",
+                      "args": [
+                        {
+                          "$ref": "state.instances.${card}"
+                        }
+                      ],
+                      "as": "beh"
+                    },
+                    {
+                      "op": "bind",
+                      "path": "$beh.character.directInfluenceRatingBonus",
+                      "default": 0,
+                      "as": "v"
+                    },
+                    {
+                      "op": "bind",
+                      "value": {
+                        "$add": [
+                          "${accA}",
+                          "${v}"
+                        ]
+                      },
+                      "as": "accA"
+                    }
+                  ]
+                },
+                {
+                  "op": "bind",
+                  "path": "state.instances[*controllerSeat=${seat}].$map:id",
+                  "as": "hostIds"
+                },
+                {
+                  "op": "bind",
+                  "path": "state.instances[*!neutralized&attachedTo]",
+                  "where": {
+                    "$and": [
+                      {
+                        "$invoke": {
+                          "method": "inPlay",
+                          "args": [
+                            {
+                              "$ref": "state.instances.${c.id}"
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "$not": {
+                          "$invoke": {
+                            "method": "hostTextBlanked",
+                            "args": [
+                              {
+                                "$ref": "state.instances.${c.id}"
+                              }
+                            ]
+                          }
+                        }
+                      },
+                      {
+                        "$in": [
+                          "${c.attachedTo}",
+                          "${hostIds}"
+                        ]
+                      },
+                      {
+                        "$invoke": {
+                          "method": "inPlay",
+                          "args": [
+                            {
+                              "$ref": "state.instances.${c.attachedTo}"
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  },
+                  "param": "c",
+                  "as": "hostedEnh"
+                },
+                {
+                  "op": "bind",
+                  "value": 0,
+                  "as": "accB"
+                },
+                {
+                  "op": "for",
+                  "over": {
+                    "card": "$hostedEnh.$map:id"
+                  },
+                  "steps": [
+                    {
+                      "op": "invoke",
+                      "method": "behavior",
+                      "args": [
+                        {
+                          "$ref": "state.instances.${card}"
+                        }
+                      ],
+                      "as": "beh"
+                    },
+                    {
+                      "op": "bind",
+                      "path": "$beh.enhancement.hostControllerInfluence",
+                      "default": 0,
+                      "as": "v"
+                    },
+                    {
+                      "op": "bind",
+                      "value": {
+                        "$add": [
+                          "${accB}",
+                          "${v}"
+                        ]
+                      },
+                      "as": "accB"
+                    }
+                  ]
+                },
+                {
+                  "op": "bind",
+                  "path": "state.instances[*id]",
+                  "where": {
+                    "$and": [
+                      {
+                        "$invoke": {
+                          "method": "inPlay",
+                          "args": [
+                            {
+                              "$ref": "state.instances.${c.id}"
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "$not": {
+                          "$invoke": {
+                            "method": "hostTextBlanked",
+                            "args": [
+                              {
+                                "$ref": "state.instances.${c.id}"
+                              }
+                            ]
+                          }
+                        }
+                      }
+                    ]
+                  },
+                  "param": "c",
+                  "as": "liveC"
+                },
+                {
+                  "op": "bind",
+                  "value": 0,
+                  "as": "accC"
+                },
+                {
+                  "op": "for",
+                  "over": {
+                    "card": "$liveC.$map:id"
+                  },
+                  "steps": [
+                    {
+                      "op": "invoke",
+                      "method": "behavior",
+                      "args": [
+                        {
+                          "$ref": "state.instances.${card}"
+                        }
+                      ],
+                      "as": "beh"
+                    },
+                    {
+                      "op": "bind",
+                      "path": "$beh.aftermath.benefitSettlement",
+                      "default": null,
+                      "as": "settle"
+                    },
+                    {
+                      "op": "bind",
+                      "value": {
+                        "$in": [
+                          "${settle}",
+                          [
+                            "rise"
+                          ]
+                        ]
+                      },
+                      "as": "isRise"
+                    },
+                    {
+                      "op": "invoke",
+                      "method": "factionEnhancementTargets",
+                      "args": [
+                        {
+                          "$ref": "state.instances.${card}"
+                        }
+                      ],
+                      "as": "targets"
+                    },
+                    {
+                      "op": "bind",
+                      "value": {
+                        "$in": [
+                          "${seat}",
+                          "${targets}"
+                        ]
+                      },
+                      "as": "hit"
+                    },
+                    {
+                      "op": "bind",
+                      "path": "state.instances.${card}.aftermathInfluenceAmount",
+                      "default": 0,
+                      "as": "amt"
+                    },
+                    {
+                      "op": "bind",
+                      "value": {
+                        "$add": [
+                          "${accC}",
+                          {
+                            "$mul": [
+                              "${isRise}",
+                              "${hit}",
+                              "${amt}"
+                            ]
+                          }
+                        ]
+                      },
+                      "as": "accC"
+                    }
+                  ]
+                },
+                {
+                  "op": "bind",
+                  "path": "state.instances[*controllerSeat=${seat}]",
+                  "where": {
+                    "$and": [
+                      {
+                        "$invoke": {
+                          "method": "inPlay",
+                          "args": [
+                            {
+                              "$ref": "state.instances.${c.id}"
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "$not": {
+                          "$invoke": {
+                            "method": "hostTextBlanked",
+                            "args": [
+                              {
+                                "$ref": "state.instances.${c.id}"
+                              }
+                            ]
+                          }
+                        }
+                      }
+                    ]
+                  },
+                  "param": "c",
+                  "as": "sponsorC"
+                },
+                {
+                  "op": "bind",
+                  "value": 0,
+                  "as": "accD"
+                },
+                {
+                  "op": "for",
+                  "over": {
+                    "card": "$sponsorC.$map:id"
+                  },
+                  "steps": [
+                    {
+                      "op": "invoke",
+                      "method": "behavior",
+                      "args": [
+                        {
+                          "$ref": "state.instances.${card}"
+                        }
+                      ],
+                      "as": "beh"
+                    },
+                    {
+                      "op": "bind",
+                      "path": "$beh.enhancement.directSponsorRatingBonus",
+                      "default": 0,
+                      "as": "v"
+                    },
+                    {
+                      "op": "bind",
+                      "value": {
+                        "$add": [
+                          "${accD}",
+                          "${v}"
+                        ]
+                      },
+                      "as": "accD"
+                    }
+                  ]
+                },
+                {
+                  "op": "call",
+                  "function": "stats.activeAgendaPolicies",
+                  "args": [
+                    {
+                      "$ref": "state"
+                    },
+                    "${seat}",
+                    {
+                      "$catalog": true
+                    }
+                  ],
+                  "as": "policies"
+                },
+                {
+                  "op": "bind",
+                  "path": "$policies.$sum:directRatingPerOwnRaceLocation",
+                  "as": "perLocation"
+                },
+                {
+                  "op": "bind",
+                  "path": "$ctl",
+                  "where": {
+                    "$invoke": {
+                      "method": "inPlay",
+                      "args": [
+                        {
+                          "$ref": "state.instances.${c.id}"
+                        }
+                      ]
+                    }
+                  },
+                  "param": "c",
+                  "as": "ctlInPlay"
+                },
+                {
+                  "op": "bind",
+                  "path": "state.factions[seatId=${seat}].race",
+                  "as": "seatRace"
+                },
+                {
+                  "op": "bind",
+                  "value": 0,
+                  "as": "countE"
+                },
+                {
+                  "op": "for",
+                  "over": {
+                    "card": "$ctlInPlay.$map:id"
+                  },
+                  "steps": [
+                    {
+                      "op": "invoke",
+                      "method": "def",
+                      "args": [
+                        {
+                          "$ref": "state.instances.${card}"
+                        }
+                      ],
+                      "as": "def"
+                    },
+                    {
+                      "op": "bind",
+                      "path": "$def.primaryType",
+                      "as": "ptype"
+                    },
+                    {
+                      "op": "bind",
+                      "value": {
+                        "$in": [
+                          "${ptype}",
+                          [
+                            "location"
+                          ]
+                        ]
+                      },
+                      "as": "isLoc"
+                    },
+                    {
+                      "op": "invoke",
+                      "method": "race",
+                      "args": [
+                        {
+                          "$ref": "state.instances.${card}"
+                        }
+                      ],
+                      "as": "rc"
+                    },
+                    {
+                      "op": "bind",
+                      "value": {
+                        "$in": [
+                          "${rc}",
+                          [
+                            "${seatRace}"
+                          ]
+                        ]
+                      },
+                      "as": "sameRace"
+                    },
+                    {
+                      "op": "bind",
+                      "value": {
+                        "$add": [
+                          "${countE}",
+                          {
+                            "$mul": [
+                              "${isLoc}",
+                              "${sameRace}"
+                            ]
+                          }
+                        ]
+                      },
+                      "as": "countE"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "op": "bind",
+              "value": {
+                "$add": [
+                  "${accA}",
+                  "${accB}"
+                ]
+              },
+              "as": "desired"
+            },
+            {
+              "op": "bind",
+              "value": {
+                "$mul": [
+                  "${perLocation}",
+                  "${countE}"
+                ]
+              },
+              "as": "locations"
+            },
+            {
+              "op": "bind",
+              "value": {
+                "$add": [
+                  "${desired}",
+                  "${accC}",
+                  "${accD}",
+                  "${locations}"
+                ]
+              },
+              "as": "total"
+            },
+            {
+              "op": "bind",
+              "path": "state.factions[seatId=${seat}].directRatingBonusApplied",
+              "default": 0,
+              "as": "applied0"
+            },
+            {
+              "op": "bind",
+              "path": "state.factions[seatId=${seat}].influenceRating",
+              "as": "rating0"
+            },
+            {
+              "op": "bind",
+              "path": "state.factions[seatId=${seat}].appliedInfluence",
+              "as": "appliedInf0"
+            },
+            {
+              "op": "bind",
+              "value": {
+                "$add": [
+                  "${total}",
+                  {
+                    "$mul": [
+                      -1,
+                      "${applied0}"
+                    ]
+                  }
+                ]
+              },
+              "as": "delta"
+            },
+            {
+              "op": "bind",
+              "value": {
+                "$max": [
+                  3,
+                  {
+                    "$add": [
+                      "${rating0}",
+                      "${delta}"
+                    ]
+                  }
+                ]
+              },
+              "as": "rating1"
+            },
+            {
+              "op": "bind",
+              "value": {
+                "$min": [
+                  "${appliedInf0}",
+                  "${rating1}"
+                ]
+              },
+              "as": "applied1"
+            },
+            {
+              "op": "set",
+              "path": "state.factions[seatId=${seat}].influenceRating",
+              "value": "${rating1}"
+            },
+            {
+              "op": "set",
+              "path": "state.factions[seatId=${seat}].appliedInfluence",
+              "value": "${applied1}"
+            },
+            {
+              "op": "set",
+              "path": "state.factions[seatId=${seat}].directRatingBonusApplied",
+              "value": "${total}"
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "expected"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "vH"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-narn",
+          "as": "vN"
+        },
+        {
+          "op": "bind",
+          "path": "view.spectator",
+          "as": "vS"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "now1"
+        },
+        {
+          "op": "expect",
+          "path": "$now1",
+          "equals": "${expected}"
+        },
+        {
+          "op": "restore",
+          "name": "before"
+        },
+        {
+          "op": "invoke",
+          "method": "reconcileDirectRating",
+          "args": []
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "now2"
+        },
+        {
+          "op": "expect",
+          "path": "$now2",
+          "equals": "${expected}"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "vH2"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-narn",
+          "as": "vN2"
+        },
+        {
+          "op": "bind",
+          "path": "view.spectator",
+          "as": "vS2"
+        },
+        {
+          "op": "bind",
+          "value": {
+            "h": "${vH2}",
+            "n": "${vN2}",
+            "s": "${vS2}"
+          },
+          "as": "viewsNow"
+        },
+        {
+          "op": "bind",
+          "value": {
+            "h": "${vH}",
+            "n": "${vN}",
+            "s": "${vS}"
+          },
+          "as": "viewsBefore"
+        },
+        {
+          "op": "expect",
+          "path": "$viewsNow",
+          "equals": "${viewsBefore}"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "now3"
+        },
+        {
+          "op": "expect",
+          "path": "$now3",
+          "equals": "${expected}"
+        },
+        {
+          "op": "invoke",
+          "method": "reconcileDirectRating",
+          "args": []
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "now4"
+        },
+        {
+          "op": "expect",
+          "path": "$now4",
+          "equals": "${expected}"
+        }
+      ]
+    },
+    {
+      "name": "matches prior reconciliation and recipient views: neutralized",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "each": "state.factions.$map:seatId",
+          "path": "state.factions[seatId=${item}].influenceRating",
+          "value": 20
+        },
+        {
+          "op": "set",
+          "each": "state.factions.$map:seatId",
+          "path": "state.factions[seatId=${item}].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "bind",
+          "path": "catalog[behaviorRefsByRuleset.published-original-v1=character.khamak].id",
+          "as": "khamakId"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${khamakId}",
+          "zone": "support",
+          "as": "character"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "ambassadorId"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${ambassadorId}.id",
+          "as": "hostId"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[behaviorRefsByRuleset.published-original-v1=enhancement.the-eye].id",
+          "as": "eyeDefinitionId"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "${eyeDefinitionId}",
+          "zone": "support",
+          "as": "eye"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${eye}.attachedTo",
+          "value": "${hostId}"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[behaviorRefsByRuleset.published-original-v1=enhancement.commerce-raiding].id",
+          "as": "commerceDefinitionId"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "${commerceDefinitionId}",
+          "zone": "support",
+          "as": "commerce"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[behaviorRefsByRuleset.published-original-v1=aftermath.rise-to-power].id",
+          "as": "riseDefinitionId"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${riseDefinitionId}",
+          "zone": "support",
+          "as": "rise"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${rise}.enhancedFactionSeat",
+          "value": "seat-human"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${rise}.aftermathInfluenceAmount",
+          "value": 2
+        },
+        {
+          "op": "bind",
+          "path": "catalog[behaviorRefsByRuleset.published-original-v1=agenda.defense-in-depth].id",
+          "as": "agendaDefinitionId"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${agendaDefinitionId}",
+          "zone": "agenda",
+          "as": "agenda"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.outpost",
+          "zone": "support",
+          "as": "location"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${character}.neutralized",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${eye}.neutralized",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${commerce}.neutralized",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${rise}.neutralized",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${location}.neutralized",
+          "value": true
+        },
+        {
+          "op": "save",
+          "name": "before"
+        },
+        {
+          "op": "for",
+          "over": {
+            "seat": "state.factions.$map:seatId"
+          },
+          "steps": [
+            {
+              "op": "scope",
+              "function": "stats.withProjectionStatCache",
+              "args": [
+                {
+                  "$ref": "state"
+                },
+                {
+                  "$catalog": true
+                }
+              ],
+              "steps": [
+                {
+                  "op": "call",
+                  "function": "stats.controlled",
+                  "args": [
+                    {
+                      "$ref": "state"
+                    },
+                    "${seat}"
+                  ],
+                  "as": "ctl"
+                },
+                {
+                  "op": "bind",
+                  "path": "$ctl",
+                  "where": {
+                    "$and": [
+                      {
+                        "$invoke": {
+                          "method": "inPlay",
+                          "args": [
+                            {
+                              "$ref": "state.instances.${c.id}"
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "$not": {
+                          "$invoke": {
+                            "method": "hostTextBlanked",
+                            "args": [
+                              {
+                                "$ref": "state.instances.${c.id}"
+                              }
+                            ]
+                          }
+                        }
+                      }
+                    ]
+                  },
+                  "param": "c",
+                  "as": "ctlLive"
+                },
+                {
+                  "op": "bind",
+                  "value": 0,
+                  "as": "accA"
+                },
+                {
+                  "op": "for",
+                  "over": {
+                    "card": "$ctlLive.$map:id"
+                  },
+                  "steps": [
+                    {
+                      "op": "invoke",
+                      "method": "behavior",
+                      "args": [
+                        {
+                          "$ref": "state.instances.${card}"
+                        }
+                      ],
+                      "as": "beh"
+                    },
+                    {
+                      "op": "bind",
+                      "path": "$beh.character.directInfluenceRatingBonus",
+                      "default": 0,
+                      "as": "v"
+                    },
+                    {
+                      "op": "bind",
+                      "value": {
+                        "$add": [
+                          "${accA}",
+                          "${v}"
+                        ]
+                      },
+                      "as": "accA"
+                    }
+                  ]
+                },
+                {
+                  "op": "bind",
+                  "path": "state.instances[*controllerSeat=${seat}].$map:id",
+                  "as": "hostIds"
+                },
+                {
+                  "op": "bind",
+                  "path": "state.instances[*!neutralized&attachedTo]",
+                  "where": {
+                    "$and": [
+                      {
+                        "$invoke": {
+                          "method": "inPlay",
+                          "args": [
+                            {
+                              "$ref": "state.instances.${c.id}"
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "$not": {
+                          "$invoke": {
+                            "method": "hostTextBlanked",
+                            "args": [
+                              {
+                                "$ref": "state.instances.${c.id}"
+                              }
+                            ]
+                          }
+                        }
+                      },
+                      {
+                        "$in": [
+                          "${c.attachedTo}",
+                          "${hostIds}"
+                        ]
+                      },
+                      {
+                        "$invoke": {
+                          "method": "inPlay",
+                          "args": [
+                            {
+                              "$ref": "state.instances.${c.attachedTo}"
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  },
+                  "param": "c",
+                  "as": "hostedEnh"
+                },
+                {
+                  "op": "bind",
+                  "value": 0,
+                  "as": "accB"
+                },
+                {
+                  "op": "for",
+                  "over": {
+                    "card": "$hostedEnh.$map:id"
+                  },
+                  "steps": [
+                    {
+                      "op": "invoke",
+                      "method": "behavior",
+                      "args": [
+                        {
+                          "$ref": "state.instances.${card}"
+                        }
+                      ],
+                      "as": "beh"
+                    },
+                    {
+                      "op": "bind",
+                      "path": "$beh.enhancement.hostControllerInfluence",
+                      "default": 0,
+                      "as": "v"
+                    },
+                    {
+                      "op": "bind",
+                      "value": {
+                        "$add": [
+                          "${accB}",
+                          "${v}"
+                        ]
+                      },
+                      "as": "accB"
+                    }
+                  ]
+                },
+                {
+                  "op": "bind",
+                  "path": "state.instances[*id]",
+                  "where": {
+                    "$and": [
+                      {
+                        "$invoke": {
+                          "method": "inPlay",
+                          "args": [
+                            {
+                              "$ref": "state.instances.${c.id}"
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "$not": {
+                          "$invoke": {
+                            "method": "hostTextBlanked",
+                            "args": [
+                              {
+                                "$ref": "state.instances.${c.id}"
+                              }
+                            ]
+                          }
+                        }
+                      }
+                    ]
+                  },
+                  "param": "c",
+                  "as": "liveC"
+                },
+                {
+                  "op": "bind",
+                  "value": 0,
+                  "as": "accC"
+                },
+                {
+                  "op": "for",
+                  "over": {
+                    "card": "$liveC.$map:id"
+                  },
+                  "steps": [
+                    {
+                      "op": "invoke",
+                      "method": "behavior",
+                      "args": [
+                        {
+                          "$ref": "state.instances.${card}"
+                        }
+                      ],
+                      "as": "beh"
+                    },
+                    {
+                      "op": "bind",
+                      "path": "$beh.aftermath.benefitSettlement",
+                      "default": null,
+                      "as": "settle"
+                    },
+                    {
+                      "op": "bind",
+                      "value": {
+                        "$in": [
+                          "${settle}",
+                          [
+                            "rise"
+                          ]
+                        ]
+                      },
+                      "as": "isRise"
+                    },
+                    {
+                      "op": "invoke",
+                      "method": "factionEnhancementTargets",
+                      "args": [
+                        {
+                          "$ref": "state.instances.${card}"
+                        }
+                      ],
+                      "as": "targets"
+                    },
+                    {
+                      "op": "bind",
+                      "value": {
+                        "$in": [
+                          "${seat}",
+                          "${targets}"
+                        ]
+                      },
+                      "as": "hit"
+                    },
+                    {
+                      "op": "bind",
+                      "path": "state.instances.${card}.aftermathInfluenceAmount",
+                      "default": 0,
+                      "as": "amt"
+                    },
+                    {
+                      "op": "bind",
+                      "value": {
+                        "$add": [
+                          "${accC}",
+                          {
+                            "$mul": [
+                              "${isRise}",
+                              "${hit}",
+                              "${amt}"
+                            ]
+                          }
+                        ]
+                      },
+                      "as": "accC"
+                    }
+                  ]
+                },
+                {
+                  "op": "bind",
+                  "path": "state.instances[*controllerSeat=${seat}]",
+                  "where": {
+                    "$and": [
+                      {
+                        "$invoke": {
+                          "method": "inPlay",
+                          "args": [
+                            {
+                              "$ref": "state.instances.${c.id}"
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "$not": {
+                          "$invoke": {
+                            "method": "hostTextBlanked",
+                            "args": [
+                              {
+                                "$ref": "state.instances.${c.id}"
+                              }
+                            ]
+                          }
+                        }
+                      }
+                    ]
+                  },
+                  "param": "c",
+                  "as": "sponsorC"
+                },
+                {
+                  "op": "bind",
+                  "value": 0,
+                  "as": "accD"
+                },
+                {
+                  "op": "for",
+                  "over": {
+                    "card": "$sponsorC.$map:id"
+                  },
+                  "steps": [
+                    {
+                      "op": "invoke",
+                      "method": "behavior",
+                      "args": [
+                        {
+                          "$ref": "state.instances.${card}"
+                        }
+                      ],
+                      "as": "beh"
+                    },
+                    {
+                      "op": "bind",
+                      "path": "$beh.enhancement.directSponsorRatingBonus",
+                      "default": 0,
+                      "as": "v"
+                    },
+                    {
+                      "op": "bind",
+                      "value": {
+                        "$add": [
+                          "${accD}",
+                          "${v}"
+                        ]
+                      },
+                      "as": "accD"
+                    }
+                  ]
+                },
+                {
+                  "op": "call",
+                  "function": "stats.activeAgendaPolicies",
+                  "args": [
+                    {
+                      "$ref": "state"
+                    },
+                    "${seat}",
+                    {
+                      "$catalog": true
+                    }
+                  ],
+                  "as": "policies"
+                },
+                {
+                  "op": "bind",
+                  "path": "$policies.$sum:directRatingPerOwnRaceLocation",
+                  "as": "perLocation"
+                },
+                {
+                  "op": "bind",
+                  "path": "$ctl",
+                  "where": {
+                    "$invoke": {
+                      "method": "inPlay",
+                      "args": [
+                        {
+                          "$ref": "state.instances.${c.id}"
+                        }
+                      ]
+                    }
+                  },
+                  "param": "c",
+                  "as": "ctlInPlay"
+                },
+                {
+                  "op": "bind",
+                  "path": "state.factions[seatId=${seat}].race",
+                  "as": "seatRace"
+                },
+                {
+                  "op": "bind",
+                  "value": 0,
+                  "as": "countE"
+                },
+                {
+                  "op": "for",
+                  "over": {
+                    "card": "$ctlInPlay.$map:id"
+                  },
+                  "steps": [
+                    {
+                      "op": "invoke",
+                      "method": "def",
+                      "args": [
+                        {
+                          "$ref": "state.instances.${card}"
+                        }
+                      ],
+                      "as": "def"
+                    },
+                    {
+                      "op": "bind",
+                      "path": "$def.primaryType",
+                      "as": "ptype"
+                    },
+                    {
+                      "op": "bind",
+                      "value": {
+                        "$in": [
+                          "${ptype}",
+                          [
+                            "location"
+                          ]
+                        ]
+                      },
+                      "as": "isLoc"
+                    },
+                    {
+                      "op": "invoke",
+                      "method": "race",
+                      "args": [
+                        {
+                          "$ref": "state.instances.${card}"
+                        }
+                      ],
+                      "as": "rc"
+                    },
+                    {
+                      "op": "bind",
+                      "value": {
+                        "$in": [
+                          "${rc}",
+                          [
+                            "${seatRace}"
+                          ]
+                        ]
+                      },
+                      "as": "sameRace"
+                    },
+                    {
+                      "op": "bind",
+                      "value": {
+                        "$add": [
+                          "${countE}",
+                          {
+                            "$mul": [
+                              "${isLoc}",
+                              "${sameRace}"
+                            ]
+                          }
+                        ]
+                      },
+                      "as": "countE"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "op": "bind",
+              "value": {
+                "$add": [
+                  "${accA}",
+                  "${accB}"
+                ]
+              },
+              "as": "desired"
+            },
+            {
+              "op": "bind",
+              "value": {
+                "$mul": [
+                  "${perLocation}",
+                  "${countE}"
+                ]
+              },
+              "as": "locations"
+            },
+            {
+              "op": "bind",
+              "value": {
+                "$add": [
+                  "${desired}",
+                  "${accC}",
+                  "${accD}",
+                  "${locations}"
+                ]
+              },
+              "as": "total"
+            },
+            {
+              "op": "bind",
+              "path": "state.factions[seatId=${seat}].directRatingBonusApplied",
+              "default": 0,
+              "as": "applied0"
+            },
+            {
+              "op": "bind",
+              "path": "state.factions[seatId=${seat}].influenceRating",
+              "as": "rating0"
+            },
+            {
+              "op": "bind",
+              "path": "state.factions[seatId=${seat}].appliedInfluence",
+              "as": "appliedInf0"
+            },
+            {
+              "op": "bind",
+              "value": {
+                "$add": [
+                  "${total}",
+                  {
+                    "$mul": [
+                      -1,
+                      "${applied0}"
+                    ]
+                  }
+                ]
+              },
+              "as": "delta"
+            },
+            {
+              "op": "bind",
+              "value": {
+                "$max": [
+                  3,
+                  {
+                    "$add": [
+                      "${rating0}",
+                      "${delta}"
+                    ]
+                  }
+                ]
+              },
+              "as": "rating1"
+            },
+            {
+              "op": "bind",
+              "value": {
+                "$min": [
+                  "${appliedInf0}",
+                  "${rating1}"
+                ]
+              },
+              "as": "applied1"
+            },
+            {
+              "op": "set",
+              "path": "state.factions[seatId=${seat}].influenceRating",
+              "value": "${rating1}"
+            },
+            {
+              "op": "set",
+              "path": "state.factions[seatId=${seat}].appliedInfluence",
+              "value": "${applied1}"
+            },
+            {
+              "op": "set",
+              "path": "state.factions[seatId=${seat}].directRatingBonusApplied",
+              "value": "${total}"
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${agenda}.entryGeneration",
+          "as": "agendaGeneration"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${agenda}.omenDirectProviders",
+          "value": [
+            {
+              "seat": "seat-human",
+              "generation": "${agendaGeneration}",
+              "raw": 1,
+              "canceled": 0
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "expected"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "vH"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-narn",
+          "as": "vN"
+        },
+        {
+          "op": "bind",
+          "path": "view.spectator",
+          "as": "vS"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "now1"
+        },
+        {
+          "op": "expect",
+          "path": "$now1",
+          "equals": "${expected}"
+        },
+        {
+          "op": "restore",
+          "name": "before"
+        },
+        {
+          "op": "invoke",
+          "method": "reconcileDirectRating",
+          "args": []
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "now2"
+        },
+        {
+          "op": "expect",
+          "path": "$now2",
+          "equals": "${expected}"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "vH2"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-narn",
+          "as": "vN2"
+        },
+        {
+          "op": "bind",
+          "path": "view.spectator",
+          "as": "vS2"
+        },
+        {
+          "op": "bind",
+          "value": {
+            "h": "${vH2}",
+            "n": "${vN2}",
+            "s": "${vS2}"
+          },
+          "as": "viewsNow"
+        },
+        {
+          "op": "bind",
+          "value": {
+            "h": "${vH}",
+            "n": "${vN}",
+            "s": "${vS}"
+          },
+          "as": "viewsBefore"
+        },
+        {
+          "op": "expect",
+          "path": "$viewsNow",
+          "equals": "${viewsBefore}"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "now3"
+        },
+        {
+          "op": "expect",
+          "path": "$now3",
+          "equals": "${expected}"
+        },
+        {
+          "op": "invoke",
+          "method": "reconcileDirectRating",
+          "args": []
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "now4"
+        },
+        {
+          "op": "expect",
+          "path": "$now4",
+          "equals": "${expected}"
+        }
+      ]
+    },
+    {
+      "name": "matches prior reconciliation and recipient views: transferred",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "each": "state.factions.$map:seatId",
+          "path": "state.factions[seatId=${item}].influenceRating",
+          "value": 20
+        },
+        {
+          "op": "set",
+          "each": "state.factions.$map:seatId",
+          "path": "state.factions[seatId=${item}].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "bind",
+          "path": "catalog[behaviorRefsByRuleset.published-original-v1=character.khamak].id",
+          "as": "khamakId"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${khamakId}",
+          "zone": "support",
+          "as": "character"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "ambassadorId"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${ambassadorId}.id",
+          "as": "hostId"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[behaviorRefsByRuleset.published-original-v1=enhancement.the-eye].id",
+          "as": "eyeDefinitionId"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "${eyeDefinitionId}",
+          "zone": "support",
+          "as": "eye"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${eye}.attachedTo",
+          "value": "${hostId}"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[behaviorRefsByRuleset.published-original-v1=enhancement.commerce-raiding].id",
+          "as": "commerceDefinitionId"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "${commerceDefinitionId}",
+          "zone": "support",
+          "as": "commerce"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[behaviorRefsByRuleset.published-original-v1=aftermath.rise-to-power].id",
+          "as": "riseDefinitionId"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${riseDefinitionId}",
+          "zone": "support",
+          "as": "rise"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${rise}.enhancedFactionSeat",
+          "value": "seat-human"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${rise}.aftermathInfluenceAmount",
+          "value": 2
+        },
+        {
+          "op": "bind",
+          "path": "catalog[behaviorRefsByRuleset.published-original-v1=agenda.defense-in-depth].id",
+          "as": "agendaDefinitionId"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${agendaDefinitionId}",
+          "zone": "agenda",
+          "as": "agenda"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.outpost",
+          "zone": "support",
+          "as": "location"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${hostId}.controllerSeat",
+          "value": "seat-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${location}.controllerSeat",
+          "value": "seat-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${rise}.enhancedFactionSeat",
+          "value": "seat-narn"
+        },
+        {
+          "op": "save",
+          "name": "before"
+        },
+        {
+          "op": "for",
+          "over": {
+            "seat": "state.factions.$map:seatId"
+          },
+          "steps": [
+            {
+              "op": "scope",
+              "function": "stats.withProjectionStatCache",
+              "args": [
+                {
+                  "$ref": "state"
+                },
+                {
+                  "$catalog": true
+                }
+              ],
+              "steps": [
+                {
+                  "op": "call",
+                  "function": "stats.controlled",
+                  "args": [
+                    {
+                      "$ref": "state"
+                    },
+                    "${seat}"
+                  ],
+                  "as": "ctl"
+                },
+                {
+                  "op": "bind",
+                  "path": "$ctl",
+                  "where": {
+                    "$and": [
+                      {
+                        "$invoke": {
+                          "method": "inPlay",
+                          "args": [
+                            {
+                              "$ref": "state.instances.${c.id}"
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "$not": {
+                          "$invoke": {
+                            "method": "hostTextBlanked",
+                            "args": [
+                              {
+                                "$ref": "state.instances.${c.id}"
+                              }
+                            ]
+                          }
+                        }
+                      }
+                    ]
+                  },
+                  "param": "c",
+                  "as": "ctlLive"
+                },
+                {
+                  "op": "bind",
+                  "value": 0,
+                  "as": "accA"
+                },
+                {
+                  "op": "for",
+                  "over": {
+                    "card": "$ctlLive.$map:id"
+                  },
+                  "steps": [
+                    {
+                      "op": "invoke",
+                      "method": "behavior",
+                      "args": [
+                        {
+                          "$ref": "state.instances.${card}"
+                        }
+                      ],
+                      "as": "beh"
+                    },
+                    {
+                      "op": "bind",
+                      "path": "$beh.character.directInfluenceRatingBonus",
+                      "default": 0,
+                      "as": "v"
+                    },
+                    {
+                      "op": "bind",
+                      "value": {
+                        "$add": [
+                          "${accA}",
+                          "${v}"
+                        ]
+                      },
+                      "as": "accA"
+                    }
+                  ]
+                },
+                {
+                  "op": "bind",
+                  "path": "state.instances[*controllerSeat=${seat}].$map:id",
+                  "as": "hostIds"
+                },
+                {
+                  "op": "bind",
+                  "path": "state.instances[*!neutralized&attachedTo]",
+                  "where": {
+                    "$and": [
+                      {
+                        "$invoke": {
+                          "method": "inPlay",
+                          "args": [
+                            {
+                              "$ref": "state.instances.${c.id}"
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "$not": {
+                          "$invoke": {
+                            "method": "hostTextBlanked",
+                            "args": [
+                              {
+                                "$ref": "state.instances.${c.id}"
+                              }
+                            ]
+                          }
+                        }
+                      },
+                      {
+                        "$in": [
+                          "${c.attachedTo}",
+                          "${hostIds}"
+                        ]
+                      },
+                      {
+                        "$invoke": {
+                          "method": "inPlay",
+                          "args": [
+                            {
+                              "$ref": "state.instances.${c.attachedTo}"
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  },
+                  "param": "c",
+                  "as": "hostedEnh"
+                },
+                {
+                  "op": "bind",
+                  "value": 0,
+                  "as": "accB"
+                },
+                {
+                  "op": "for",
+                  "over": {
+                    "card": "$hostedEnh.$map:id"
+                  },
+                  "steps": [
+                    {
+                      "op": "invoke",
+                      "method": "behavior",
+                      "args": [
+                        {
+                          "$ref": "state.instances.${card}"
+                        }
+                      ],
+                      "as": "beh"
+                    },
+                    {
+                      "op": "bind",
+                      "path": "$beh.enhancement.hostControllerInfluence",
+                      "default": 0,
+                      "as": "v"
+                    },
+                    {
+                      "op": "bind",
+                      "value": {
+                        "$add": [
+                          "${accB}",
+                          "${v}"
+                        ]
+                      },
+                      "as": "accB"
+                    }
+                  ]
+                },
+                {
+                  "op": "bind",
+                  "path": "state.instances[*id]",
+                  "where": {
+                    "$and": [
+                      {
+                        "$invoke": {
+                          "method": "inPlay",
+                          "args": [
+                            {
+                              "$ref": "state.instances.${c.id}"
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "$not": {
+                          "$invoke": {
+                            "method": "hostTextBlanked",
+                            "args": [
+                              {
+                                "$ref": "state.instances.${c.id}"
+                              }
+                            ]
+                          }
+                        }
+                      }
+                    ]
+                  },
+                  "param": "c",
+                  "as": "liveC"
+                },
+                {
+                  "op": "bind",
+                  "value": 0,
+                  "as": "accC"
+                },
+                {
+                  "op": "for",
+                  "over": {
+                    "card": "$liveC.$map:id"
+                  },
+                  "steps": [
+                    {
+                      "op": "invoke",
+                      "method": "behavior",
+                      "args": [
+                        {
+                          "$ref": "state.instances.${card}"
+                        }
+                      ],
+                      "as": "beh"
+                    },
+                    {
+                      "op": "bind",
+                      "path": "$beh.aftermath.benefitSettlement",
+                      "default": null,
+                      "as": "settle"
+                    },
+                    {
+                      "op": "bind",
+                      "value": {
+                        "$in": [
+                          "${settle}",
+                          [
+                            "rise"
+                          ]
+                        ]
+                      },
+                      "as": "isRise"
+                    },
+                    {
+                      "op": "invoke",
+                      "method": "factionEnhancementTargets",
+                      "args": [
+                        {
+                          "$ref": "state.instances.${card}"
+                        }
+                      ],
+                      "as": "targets"
+                    },
+                    {
+                      "op": "bind",
+                      "value": {
+                        "$in": [
+                          "${seat}",
+                          "${targets}"
+                        ]
+                      },
+                      "as": "hit"
+                    },
+                    {
+                      "op": "bind",
+                      "path": "state.instances.${card}.aftermathInfluenceAmount",
+                      "default": 0,
+                      "as": "amt"
+                    },
+                    {
+                      "op": "bind",
+                      "value": {
+                        "$add": [
+                          "${accC}",
+                          {
+                            "$mul": [
+                              "${isRise}",
+                              "${hit}",
+                              "${amt}"
+                            ]
+                          }
+                        ]
+                      },
+                      "as": "accC"
+                    }
+                  ]
+                },
+                {
+                  "op": "bind",
+                  "path": "state.instances[*controllerSeat=${seat}]",
+                  "where": {
+                    "$and": [
+                      {
+                        "$invoke": {
+                          "method": "inPlay",
+                          "args": [
+                            {
+                              "$ref": "state.instances.${c.id}"
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "$not": {
+                          "$invoke": {
+                            "method": "hostTextBlanked",
+                            "args": [
+                              {
+                                "$ref": "state.instances.${c.id}"
+                              }
+                            ]
+                          }
+                        }
+                      }
+                    ]
+                  },
+                  "param": "c",
+                  "as": "sponsorC"
+                },
+                {
+                  "op": "bind",
+                  "value": 0,
+                  "as": "accD"
+                },
+                {
+                  "op": "for",
+                  "over": {
+                    "card": "$sponsorC.$map:id"
+                  },
+                  "steps": [
+                    {
+                      "op": "invoke",
+                      "method": "behavior",
+                      "args": [
+                        {
+                          "$ref": "state.instances.${card}"
+                        }
+                      ],
+                      "as": "beh"
+                    },
+                    {
+                      "op": "bind",
+                      "path": "$beh.enhancement.directSponsorRatingBonus",
+                      "default": 0,
+                      "as": "v"
+                    },
+                    {
+                      "op": "bind",
+                      "value": {
+                        "$add": [
+                          "${accD}",
+                          "${v}"
+                        ]
+                      },
+                      "as": "accD"
+                    }
+                  ]
+                },
+                {
+                  "op": "call",
+                  "function": "stats.activeAgendaPolicies",
+                  "args": [
+                    {
+                      "$ref": "state"
+                    },
+                    "${seat}",
+                    {
+                      "$catalog": true
+                    }
+                  ],
+                  "as": "policies"
+                },
+                {
+                  "op": "bind",
+                  "path": "$policies.$sum:directRatingPerOwnRaceLocation",
+                  "as": "perLocation"
+                },
+                {
+                  "op": "bind",
+                  "path": "$ctl",
+                  "where": {
+                    "$invoke": {
+                      "method": "inPlay",
+                      "args": [
+                        {
+                          "$ref": "state.instances.${c.id}"
+                        }
+                      ]
+                    }
+                  },
+                  "param": "c",
+                  "as": "ctlInPlay"
+                },
+                {
+                  "op": "bind",
+                  "path": "state.factions[seatId=${seat}].race",
+                  "as": "seatRace"
+                },
+                {
+                  "op": "bind",
+                  "value": 0,
+                  "as": "countE"
+                },
+                {
+                  "op": "for",
+                  "over": {
+                    "card": "$ctlInPlay.$map:id"
+                  },
+                  "steps": [
+                    {
+                      "op": "invoke",
+                      "method": "def",
+                      "args": [
+                        {
+                          "$ref": "state.instances.${card}"
+                        }
+                      ],
+                      "as": "def"
+                    },
+                    {
+                      "op": "bind",
+                      "path": "$def.primaryType",
+                      "as": "ptype"
+                    },
+                    {
+                      "op": "bind",
+                      "value": {
+                        "$in": [
+                          "${ptype}",
+                          [
+                            "location"
+                          ]
+                        ]
+                      },
+                      "as": "isLoc"
+                    },
+                    {
+                      "op": "invoke",
+                      "method": "race",
+                      "args": [
+                        {
+                          "$ref": "state.instances.${card}"
+                        }
+                      ],
+                      "as": "rc"
+                    },
+                    {
+                      "op": "bind",
+                      "value": {
+                        "$in": [
+                          "${rc}",
+                          [
+                            "${seatRace}"
+                          ]
+                        ]
+                      },
+                      "as": "sameRace"
+                    },
+                    {
+                      "op": "bind",
+                      "value": {
+                        "$add": [
+                          "${countE}",
+                          {
+                            "$mul": [
+                              "${isLoc}",
+                              "${sameRace}"
+                            ]
+                          }
+                        ]
+                      },
+                      "as": "countE"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "op": "bind",
+              "value": {
+                "$add": [
+                  "${accA}",
+                  "${accB}"
+                ]
+              },
+              "as": "desired"
+            },
+            {
+              "op": "bind",
+              "value": {
+                "$mul": [
+                  "${perLocation}",
+                  "${countE}"
+                ]
+              },
+              "as": "locations"
+            },
+            {
+              "op": "bind",
+              "value": {
+                "$add": [
+                  "${desired}",
+                  "${accC}",
+                  "${accD}",
+                  "${locations}"
+                ]
+              },
+              "as": "total"
+            },
+            {
+              "op": "bind",
+              "path": "state.factions[seatId=${seat}].directRatingBonusApplied",
+              "default": 0,
+              "as": "applied0"
+            },
+            {
+              "op": "bind",
+              "path": "state.factions[seatId=${seat}].influenceRating",
+              "as": "rating0"
+            },
+            {
+              "op": "bind",
+              "path": "state.factions[seatId=${seat}].appliedInfluence",
+              "as": "appliedInf0"
+            },
+            {
+              "op": "bind",
+              "value": {
+                "$add": [
+                  "${total}",
+                  {
+                    "$mul": [
+                      -1,
+                      "${applied0}"
+                    ]
+                  }
+                ]
+              },
+              "as": "delta"
+            },
+            {
+              "op": "bind",
+              "value": {
+                "$max": [
+                  3,
+                  {
+                    "$add": [
+                      "${rating0}",
+                      "${delta}"
+                    ]
+                  }
+                ]
+              },
+              "as": "rating1"
+            },
+            {
+              "op": "bind",
+              "value": {
+                "$min": [
+                  "${appliedInf0}",
+                  "${rating1}"
+                ]
+              },
+              "as": "applied1"
+            },
+            {
+              "op": "set",
+              "path": "state.factions[seatId=${seat}].influenceRating",
+              "value": "${rating1}"
+            },
+            {
+              "op": "set",
+              "path": "state.factions[seatId=${seat}].appliedInfluence",
+              "value": "${applied1}"
+            },
+            {
+              "op": "set",
+              "path": "state.factions[seatId=${seat}].directRatingBonusApplied",
+              "value": "${total}"
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${agenda}.entryGeneration",
+          "as": "agendaGeneration"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${agenda}.omenDirectProviders",
+          "value": [
+            {
+              "seat": "seat-human",
+              "generation": "${agendaGeneration}",
+              "raw": 0,
+              "canceled": 0
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "expected"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "vH"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-narn",
+          "as": "vN"
+        },
+        {
+          "op": "bind",
+          "path": "view.spectator",
+          "as": "vS"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "now1"
+        },
+        {
+          "op": "expect",
+          "path": "$now1",
+          "equals": "${expected}"
+        },
+        {
+          "op": "restore",
+          "name": "before"
+        },
+        {
+          "op": "invoke",
+          "method": "reconcileDirectRating",
+          "args": []
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "now2"
+        },
+        {
+          "op": "expect",
+          "path": "$now2",
+          "equals": "${expected}"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "vH2"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-narn",
+          "as": "vN2"
+        },
+        {
+          "op": "bind",
+          "path": "view.spectator",
+          "as": "vS2"
+        },
+        {
+          "op": "bind",
+          "value": {
+            "h": "${vH2}",
+            "n": "${vN2}",
+            "s": "${vS2}"
+          },
+          "as": "viewsNow"
+        },
+        {
+          "op": "bind",
+          "value": {
+            "h": "${vH}",
+            "n": "${vN}",
+            "s": "${vS}"
+          },
+          "as": "viewsBefore"
+        },
+        {
+          "op": "expect",
+          "path": "$viewsNow",
+          "equals": "${viewsBefore}"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "now3"
+        },
+        {
+          "op": "expect",
+          "path": "$now3",
+          "equals": "${expected}"
+        },
+        {
+          "op": "invoke",
+          "method": "reconcileDirectRating",
+          "args": []
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "now4"
+        },
+        {
+          "op": "expect",
+          "path": "$now4",
+          "equals": "${expected}"
+        }
+      ]
+    },
+    {
+      "name": "matches prior reconciliation and recipient views: departed",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "each": "state.factions.$map:seatId",
+          "path": "state.factions[seatId=${item}].influenceRating",
+          "value": 20
+        },
+        {
+          "op": "set",
+          "each": "state.factions.$map:seatId",
+          "path": "state.factions[seatId=${item}].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "bind",
+          "path": "catalog[behaviorRefsByRuleset.published-original-v1=character.khamak].id",
+          "as": "khamakId"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${khamakId}",
+          "zone": "support",
+          "as": "character"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "ambassadorId"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${ambassadorId}.id",
+          "as": "hostId"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[behaviorRefsByRuleset.published-original-v1=enhancement.the-eye].id",
+          "as": "eyeDefinitionId"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "${eyeDefinitionId}",
+          "zone": "support",
+          "as": "eye"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${eye}.attachedTo",
+          "value": "${hostId}"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[behaviorRefsByRuleset.published-original-v1=enhancement.commerce-raiding].id",
+          "as": "commerceDefinitionId"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "${commerceDefinitionId}",
+          "zone": "support",
+          "as": "commerce"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[behaviorRefsByRuleset.published-original-v1=aftermath.rise-to-power].id",
+          "as": "riseDefinitionId"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${riseDefinitionId}",
+          "zone": "support",
+          "as": "rise"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${rise}.enhancedFactionSeat",
+          "value": "seat-human"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${rise}.aftermathInfluenceAmount",
+          "value": 2
+        },
+        {
+          "op": "bind",
+          "path": "catalog[behaviorRefsByRuleset.published-original-v1=agenda.defense-in-depth].id",
+          "as": "agendaDefinitionId"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${agendaDefinitionId}",
+          "zone": "agenda",
+          "as": "agenda"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.outpost",
+          "zone": "support",
+          "as": "location"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${character}.zone",
+          "value": "discard"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${hostId}.zone",
+          "value": "discard"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${location}.zone",
+          "value": "discard"
+        },
+        {
+          "op": "save",
+          "name": "before"
+        },
+        {
+          "op": "for",
+          "over": {
+            "seat": "state.factions.$map:seatId"
+          },
+          "steps": [
+            {
+              "op": "scope",
+              "function": "stats.withProjectionStatCache",
+              "args": [
+                {
+                  "$ref": "state"
+                },
+                {
+                  "$catalog": true
+                }
+              ],
+              "steps": [
+                {
+                  "op": "call",
+                  "function": "stats.controlled",
+                  "args": [
+                    {
+                      "$ref": "state"
+                    },
+                    "${seat}"
+                  ],
+                  "as": "ctl"
+                },
+                {
+                  "op": "bind",
+                  "path": "$ctl",
+                  "where": {
+                    "$and": [
+                      {
+                        "$invoke": {
+                          "method": "inPlay",
+                          "args": [
+                            {
+                              "$ref": "state.instances.${c.id}"
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "$not": {
+                          "$invoke": {
+                            "method": "hostTextBlanked",
+                            "args": [
+                              {
+                                "$ref": "state.instances.${c.id}"
+                              }
+                            ]
+                          }
+                        }
+                      }
+                    ]
+                  },
+                  "param": "c",
+                  "as": "ctlLive"
+                },
+                {
+                  "op": "bind",
+                  "value": 0,
+                  "as": "accA"
+                },
+                {
+                  "op": "for",
+                  "over": {
+                    "card": "$ctlLive.$map:id"
+                  },
+                  "steps": [
+                    {
+                      "op": "invoke",
+                      "method": "behavior",
+                      "args": [
+                        {
+                          "$ref": "state.instances.${card}"
+                        }
+                      ],
+                      "as": "beh"
+                    },
+                    {
+                      "op": "bind",
+                      "path": "$beh.character.directInfluenceRatingBonus",
+                      "default": 0,
+                      "as": "v"
+                    },
+                    {
+                      "op": "bind",
+                      "value": {
+                        "$add": [
+                          "${accA}",
+                          "${v}"
+                        ]
+                      },
+                      "as": "accA"
+                    }
+                  ]
+                },
+                {
+                  "op": "bind",
+                  "path": "state.instances[*controllerSeat=${seat}].$map:id",
+                  "as": "hostIds"
+                },
+                {
+                  "op": "bind",
+                  "path": "state.instances[*!neutralized&attachedTo]",
+                  "where": {
+                    "$and": [
+                      {
+                        "$invoke": {
+                          "method": "inPlay",
+                          "args": [
+                            {
+                              "$ref": "state.instances.${c.id}"
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "$not": {
+                          "$invoke": {
+                            "method": "hostTextBlanked",
+                            "args": [
+                              {
+                                "$ref": "state.instances.${c.id}"
+                              }
+                            ]
+                          }
+                        }
+                      },
+                      {
+                        "$in": [
+                          "${c.attachedTo}",
+                          "${hostIds}"
+                        ]
+                      },
+                      {
+                        "$invoke": {
+                          "method": "inPlay",
+                          "args": [
+                            {
+                              "$ref": "state.instances.${c.attachedTo}"
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  },
+                  "param": "c",
+                  "as": "hostedEnh"
+                },
+                {
+                  "op": "bind",
+                  "value": 0,
+                  "as": "accB"
+                },
+                {
+                  "op": "for",
+                  "over": {
+                    "card": "$hostedEnh.$map:id"
+                  },
+                  "steps": [
+                    {
+                      "op": "invoke",
+                      "method": "behavior",
+                      "args": [
+                        {
+                          "$ref": "state.instances.${card}"
+                        }
+                      ],
+                      "as": "beh"
+                    },
+                    {
+                      "op": "bind",
+                      "path": "$beh.enhancement.hostControllerInfluence",
+                      "default": 0,
+                      "as": "v"
+                    },
+                    {
+                      "op": "bind",
+                      "value": {
+                        "$add": [
+                          "${accB}",
+                          "${v}"
+                        ]
+                      },
+                      "as": "accB"
+                    }
+                  ]
+                },
+                {
+                  "op": "bind",
+                  "path": "state.instances[*id]",
+                  "where": {
+                    "$and": [
+                      {
+                        "$invoke": {
+                          "method": "inPlay",
+                          "args": [
+                            {
+                              "$ref": "state.instances.${c.id}"
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "$not": {
+                          "$invoke": {
+                            "method": "hostTextBlanked",
+                            "args": [
+                              {
+                                "$ref": "state.instances.${c.id}"
+                              }
+                            ]
+                          }
+                        }
+                      }
+                    ]
+                  },
+                  "param": "c",
+                  "as": "liveC"
+                },
+                {
+                  "op": "bind",
+                  "value": 0,
+                  "as": "accC"
+                },
+                {
+                  "op": "for",
+                  "over": {
+                    "card": "$liveC.$map:id"
+                  },
+                  "steps": [
+                    {
+                      "op": "invoke",
+                      "method": "behavior",
+                      "args": [
+                        {
+                          "$ref": "state.instances.${card}"
+                        }
+                      ],
+                      "as": "beh"
+                    },
+                    {
+                      "op": "bind",
+                      "path": "$beh.aftermath.benefitSettlement",
+                      "default": null,
+                      "as": "settle"
+                    },
+                    {
+                      "op": "bind",
+                      "value": {
+                        "$in": [
+                          "${settle}",
+                          [
+                            "rise"
+                          ]
+                        ]
+                      },
+                      "as": "isRise"
+                    },
+                    {
+                      "op": "invoke",
+                      "method": "factionEnhancementTargets",
+                      "args": [
+                        {
+                          "$ref": "state.instances.${card}"
+                        }
+                      ],
+                      "as": "targets"
+                    },
+                    {
+                      "op": "bind",
+                      "value": {
+                        "$in": [
+                          "${seat}",
+                          "${targets}"
+                        ]
+                      },
+                      "as": "hit"
+                    },
+                    {
+                      "op": "bind",
+                      "path": "state.instances.${card}.aftermathInfluenceAmount",
+                      "default": 0,
+                      "as": "amt"
+                    },
+                    {
+                      "op": "bind",
+                      "value": {
+                        "$add": [
+                          "${accC}",
+                          {
+                            "$mul": [
+                              "${isRise}",
+                              "${hit}",
+                              "${amt}"
+                            ]
+                          }
+                        ]
+                      },
+                      "as": "accC"
+                    }
+                  ]
+                },
+                {
+                  "op": "bind",
+                  "path": "state.instances[*controllerSeat=${seat}]",
+                  "where": {
+                    "$and": [
+                      {
+                        "$invoke": {
+                          "method": "inPlay",
+                          "args": [
+                            {
+                              "$ref": "state.instances.${c.id}"
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "$not": {
+                          "$invoke": {
+                            "method": "hostTextBlanked",
+                            "args": [
+                              {
+                                "$ref": "state.instances.${c.id}"
+                              }
+                            ]
+                          }
+                        }
+                      }
+                    ]
+                  },
+                  "param": "c",
+                  "as": "sponsorC"
+                },
+                {
+                  "op": "bind",
+                  "value": 0,
+                  "as": "accD"
+                },
+                {
+                  "op": "for",
+                  "over": {
+                    "card": "$sponsorC.$map:id"
+                  },
+                  "steps": [
+                    {
+                      "op": "invoke",
+                      "method": "behavior",
+                      "args": [
+                        {
+                          "$ref": "state.instances.${card}"
+                        }
+                      ],
+                      "as": "beh"
+                    },
+                    {
+                      "op": "bind",
+                      "path": "$beh.enhancement.directSponsorRatingBonus",
+                      "default": 0,
+                      "as": "v"
+                    },
+                    {
+                      "op": "bind",
+                      "value": {
+                        "$add": [
+                          "${accD}",
+                          "${v}"
+                        ]
+                      },
+                      "as": "accD"
+                    }
+                  ]
+                },
+                {
+                  "op": "call",
+                  "function": "stats.activeAgendaPolicies",
+                  "args": [
+                    {
+                      "$ref": "state"
+                    },
+                    "${seat}",
+                    {
+                      "$catalog": true
+                    }
+                  ],
+                  "as": "policies"
+                },
+                {
+                  "op": "bind",
+                  "path": "$policies.$sum:directRatingPerOwnRaceLocation",
+                  "as": "perLocation"
+                },
+                {
+                  "op": "bind",
+                  "path": "$ctl",
+                  "where": {
+                    "$invoke": {
+                      "method": "inPlay",
+                      "args": [
+                        {
+                          "$ref": "state.instances.${c.id}"
+                        }
+                      ]
+                    }
+                  },
+                  "param": "c",
+                  "as": "ctlInPlay"
+                },
+                {
+                  "op": "bind",
+                  "path": "state.factions[seatId=${seat}].race",
+                  "as": "seatRace"
+                },
+                {
+                  "op": "bind",
+                  "value": 0,
+                  "as": "countE"
+                },
+                {
+                  "op": "for",
+                  "over": {
+                    "card": "$ctlInPlay.$map:id"
+                  },
+                  "steps": [
+                    {
+                      "op": "invoke",
+                      "method": "def",
+                      "args": [
+                        {
+                          "$ref": "state.instances.${card}"
+                        }
+                      ],
+                      "as": "def"
+                    },
+                    {
+                      "op": "bind",
+                      "path": "$def.primaryType",
+                      "as": "ptype"
+                    },
+                    {
+                      "op": "bind",
+                      "value": {
+                        "$in": [
+                          "${ptype}",
+                          [
+                            "location"
+                          ]
+                        ]
+                      },
+                      "as": "isLoc"
+                    },
+                    {
+                      "op": "invoke",
+                      "method": "race",
+                      "args": [
+                        {
+                          "$ref": "state.instances.${card}"
+                        }
+                      ],
+                      "as": "rc"
+                    },
+                    {
+                      "op": "bind",
+                      "value": {
+                        "$in": [
+                          "${rc}",
+                          [
+                            "${seatRace}"
+                          ]
+                        ]
+                      },
+                      "as": "sameRace"
+                    },
+                    {
+                      "op": "bind",
+                      "value": {
+                        "$add": [
+                          "${countE}",
+                          {
+                            "$mul": [
+                              "${isLoc}",
+                              "${sameRace}"
+                            ]
+                          }
+                        ]
+                      },
+                      "as": "countE"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "op": "bind",
+              "value": {
+                "$add": [
+                  "${accA}",
+                  "${accB}"
+                ]
+              },
+              "as": "desired"
+            },
+            {
+              "op": "bind",
+              "value": {
+                "$mul": [
+                  "${perLocation}",
+                  "${countE}"
+                ]
+              },
+              "as": "locations"
+            },
+            {
+              "op": "bind",
+              "value": {
+                "$add": [
+                  "${desired}",
+                  "${accC}",
+                  "${accD}",
+                  "${locations}"
+                ]
+              },
+              "as": "total"
+            },
+            {
+              "op": "bind",
+              "path": "state.factions[seatId=${seat}].directRatingBonusApplied",
+              "default": 0,
+              "as": "applied0"
+            },
+            {
+              "op": "bind",
+              "path": "state.factions[seatId=${seat}].influenceRating",
+              "as": "rating0"
+            },
+            {
+              "op": "bind",
+              "path": "state.factions[seatId=${seat}].appliedInfluence",
+              "as": "appliedInf0"
+            },
+            {
+              "op": "bind",
+              "value": {
+                "$add": [
+                  "${total}",
+                  {
+                    "$mul": [
+                      -1,
+                      "${applied0}"
+                    ]
+                  }
+                ]
+              },
+              "as": "delta"
+            },
+            {
+              "op": "bind",
+              "value": {
+                "$max": [
+                  3,
+                  {
+                    "$add": [
+                      "${rating0}",
+                      "${delta}"
+                    ]
+                  }
+                ]
+              },
+              "as": "rating1"
+            },
+            {
+              "op": "bind",
+              "value": {
+                "$min": [
+                  "${appliedInf0}",
+                  "${rating1}"
+                ]
+              },
+              "as": "applied1"
+            },
+            {
+              "op": "set",
+              "path": "state.factions[seatId=${seat}].influenceRating",
+              "value": "${rating1}"
+            },
+            {
+              "op": "set",
+              "path": "state.factions[seatId=${seat}].appliedInfluence",
+              "value": "${applied1}"
+            },
+            {
+              "op": "set",
+              "path": "state.factions[seatId=${seat}].directRatingBonusApplied",
+              "value": "${total}"
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${agenda}.entryGeneration",
+          "as": "agendaGeneration"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${agenda}.omenDirectProviders",
+          "value": [
+            {
+              "seat": "seat-human",
+              "generation": "${agendaGeneration}",
+              "raw": 0,
+              "canceled": 0
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "expected"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "vH"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-narn",
+          "as": "vN"
+        },
+        {
+          "op": "bind",
+          "path": "view.spectator",
+          "as": "vS"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "now1"
+        },
+        {
+          "op": "expect",
+          "path": "$now1",
+          "equals": "${expected}"
+        },
+        {
+          "op": "restore",
+          "name": "before"
+        },
+        {
+          "op": "invoke",
+          "method": "reconcileDirectRating",
+          "args": []
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "now2"
+        },
+        {
+          "op": "expect",
+          "path": "$now2",
+          "equals": "${expected}"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "vH2"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-narn",
+          "as": "vN2"
+        },
+        {
+          "op": "bind",
+          "path": "view.spectator",
+          "as": "vS2"
+        },
+        {
+          "op": "bind",
+          "value": {
+            "h": "${vH2}",
+            "n": "${vN2}",
+            "s": "${vS2}"
+          },
+          "as": "viewsNow"
+        },
+        {
+          "op": "bind",
+          "value": {
+            "h": "${vH}",
+            "n": "${vN}",
+            "s": "${vS}"
+          },
+          "as": "viewsBefore"
+        },
+        {
+          "op": "expect",
+          "path": "$viewsNow",
+          "equals": "${viewsBefore}"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "now3"
+        },
+        {
+          "op": "expect",
+          "path": "$now3",
+          "equals": "${expected}"
+        },
+        {
+          "op": "invoke",
+          "method": "reconcileDirectRating",
+          "args": []
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "now4"
+        },
+        {
+          "op": "expect",
+          "path": "$now4",
+          "equals": "${expected}"
+        }
+      ]
+    },
+    {
+      "name": "matches prior reconciliation and recipient views: global",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "each": "state.factions.$map:seatId",
+          "path": "state.factions[seatId=${item}].influenceRating",
+          "value": 20
+        },
+        {
+          "op": "set",
+          "each": "state.factions.$map:seatId",
+          "path": "state.factions[seatId=${item}].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "bind",
+          "path": "catalog[behaviorRefsByRuleset.published-original-v1=character.khamak].id",
+          "as": "khamakId"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${khamakId}",
+          "zone": "support",
+          "as": "character"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "ambassadorId"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${ambassadorId}.id",
+          "as": "hostId"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[behaviorRefsByRuleset.published-original-v1=enhancement.the-eye].id",
+          "as": "eyeDefinitionId"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "${eyeDefinitionId}",
+          "zone": "support",
+          "as": "eye"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${eye}.attachedTo",
+          "value": "${hostId}"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[behaviorRefsByRuleset.published-original-v1=enhancement.commerce-raiding].id",
+          "as": "commerceDefinitionId"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "${commerceDefinitionId}",
+          "zone": "support",
+          "as": "commerce"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[behaviorRefsByRuleset.published-original-v1=aftermath.rise-to-power].id",
+          "as": "riseDefinitionId"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${riseDefinitionId}",
+          "zone": "support",
+          "as": "rise"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${rise}.enhancedFactionSeat",
+          "value": "seat-human"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${rise}.aftermathInfluenceAmount",
+          "value": 2
+        },
+        {
+          "op": "bind",
+          "path": "catalog[behaviorRefsByRuleset.published-original-v1=agenda.defense-in-depth].id",
+          "as": "agendaDefinitionId"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${agendaDefinitionId}",
+          "zone": "agenda",
+          "as": "agenda"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.outpost",
+          "zone": "support",
+          "as": "location"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${character}.uncontrolledGlobal",
+          "value": true
+        },
+        {
+          "op": "save",
+          "name": "before"
+        },
+        {
+          "op": "for",
+          "over": {
+            "seat": "state.factions.$map:seatId"
+          },
+          "steps": [
+            {
+              "op": "scope",
+              "function": "stats.withProjectionStatCache",
+              "args": [
+                {
+                  "$ref": "state"
+                },
+                {
+                  "$catalog": true
+                }
+              ],
+              "steps": [
+                {
+                  "op": "call",
+                  "function": "stats.controlled",
+                  "args": [
+                    {
+                      "$ref": "state"
+                    },
+                    "${seat}"
+                  ],
+                  "as": "ctl"
+                },
+                {
+                  "op": "bind",
+                  "path": "$ctl",
+                  "where": {
+                    "$and": [
+                      {
+                        "$invoke": {
+                          "method": "inPlay",
+                          "args": [
+                            {
+                              "$ref": "state.instances.${c.id}"
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "$not": {
+                          "$invoke": {
+                            "method": "hostTextBlanked",
+                            "args": [
+                              {
+                                "$ref": "state.instances.${c.id}"
+                              }
+                            ]
+                          }
+                        }
+                      }
+                    ]
+                  },
+                  "param": "c",
+                  "as": "ctlLive"
+                },
+                {
+                  "op": "bind",
+                  "value": 0,
+                  "as": "accA"
+                },
+                {
+                  "op": "for",
+                  "over": {
+                    "card": "$ctlLive.$map:id"
+                  },
+                  "steps": [
+                    {
+                      "op": "invoke",
+                      "method": "behavior",
+                      "args": [
+                        {
+                          "$ref": "state.instances.${card}"
+                        }
+                      ],
+                      "as": "beh"
+                    },
+                    {
+                      "op": "bind",
+                      "path": "$beh.character.directInfluenceRatingBonus",
+                      "default": 0,
+                      "as": "v"
+                    },
+                    {
+                      "op": "bind",
+                      "value": {
+                        "$add": [
+                          "${accA}",
+                          "${v}"
+                        ]
+                      },
+                      "as": "accA"
+                    }
+                  ]
+                },
+                {
+                  "op": "bind",
+                  "path": "state.instances[*controllerSeat=${seat}].$map:id",
+                  "as": "hostIds"
+                },
+                {
+                  "op": "bind",
+                  "path": "state.instances[*!neutralized&attachedTo]",
+                  "where": {
+                    "$and": [
+                      {
+                        "$invoke": {
+                          "method": "inPlay",
+                          "args": [
+                            {
+                              "$ref": "state.instances.${c.id}"
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "$not": {
+                          "$invoke": {
+                            "method": "hostTextBlanked",
+                            "args": [
+                              {
+                                "$ref": "state.instances.${c.id}"
+                              }
+                            ]
+                          }
+                        }
+                      },
+                      {
+                        "$in": [
+                          "${c.attachedTo}",
+                          "${hostIds}"
+                        ]
+                      },
+                      {
+                        "$invoke": {
+                          "method": "inPlay",
+                          "args": [
+                            {
+                              "$ref": "state.instances.${c.attachedTo}"
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  },
+                  "param": "c",
+                  "as": "hostedEnh"
+                },
+                {
+                  "op": "bind",
+                  "value": 0,
+                  "as": "accB"
+                },
+                {
+                  "op": "for",
+                  "over": {
+                    "card": "$hostedEnh.$map:id"
+                  },
+                  "steps": [
+                    {
+                      "op": "invoke",
+                      "method": "behavior",
+                      "args": [
+                        {
+                          "$ref": "state.instances.${card}"
+                        }
+                      ],
+                      "as": "beh"
+                    },
+                    {
+                      "op": "bind",
+                      "path": "$beh.enhancement.hostControllerInfluence",
+                      "default": 0,
+                      "as": "v"
+                    },
+                    {
+                      "op": "bind",
+                      "value": {
+                        "$add": [
+                          "${accB}",
+                          "${v}"
+                        ]
+                      },
+                      "as": "accB"
+                    }
+                  ]
+                },
+                {
+                  "op": "bind",
+                  "path": "state.instances[*id]",
+                  "where": {
+                    "$and": [
+                      {
+                        "$invoke": {
+                          "method": "inPlay",
+                          "args": [
+                            {
+                              "$ref": "state.instances.${c.id}"
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "$not": {
+                          "$invoke": {
+                            "method": "hostTextBlanked",
+                            "args": [
+                              {
+                                "$ref": "state.instances.${c.id}"
+                              }
+                            ]
+                          }
+                        }
+                      }
+                    ]
+                  },
+                  "param": "c",
+                  "as": "liveC"
+                },
+                {
+                  "op": "bind",
+                  "value": 0,
+                  "as": "accC"
+                },
+                {
+                  "op": "for",
+                  "over": {
+                    "card": "$liveC.$map:id"
+                  },
+                  "steps": [
+                    {
+                      "op": "invoke",
+                      "method": "behavior",
+                      "args": [
+                        {
+                          "$ref": "state.instances.${card}"
+                        }
+                      ],
+                      "as": "beh"
+                    },
+                    {
+                      "op": "bind",
+                      "path": "$beh.aftermath.benefitSettlement",
+                      "default": null,
+                      "as": "settle"
+                    },
+                    {
+                      "op": "bind",
+                      "value": {
+                        "$in": [
+                          "${settle}",
+                          [
+                            "rise"
+                          ]
+                        ]
+                      },
+                      "as": "isRise"
+                    },
+                    {
+                      "op": "invoke",
+                      "method": "factionEnhancementTargets",
+                      "args": [
+                        {
+                          "$ref": "state.instances.${card}"
+                        }
+                      ],
+                      "as": "targets"
+                    },
+                    {
+                      "op": "bind",
+                      "value": {
+                        "$in": [
+                          "${seat}",
+                          "${targets}"
+                        ]
+                      },
+                      "as": "hit"
+                    },
+                    {
+                      "op": "bind",
+                      "path": "state.instances.${card}.aftermathInfluenceAmount",
+                      "default": 0,
+                      "as": "amt"
+                    },
+                    {
+                      "op": "bind",
+                      "value": {
+                        "$add": [
+                          "${accC}",
+                          {
+                            "$mul": [
+                              "${isRise}",
+                              "${hit}",
+                              "${amt}"
+                            ]
+                          }
+                        ]
+                      },
+                      "as": "accC"
+                    }
+                  ]
+                },
+                {
+                  "op": "bind",
+                  "path": "state.instances[*controllerSeat=${seat}]",
+                  "where": {
+                    "$and": [
+                      {
+                        "$invoke": {
+                          "method": "inPlay",
+                          "args": [
+                            {
+                              "$ref": "state.instances.${c.id}"
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "$not": {
+                          "$invoke": {
+                            "method": "hostTextBlanked",
+                            "args": [
+                              {
+                                "$ref": "state.instances.${c.id}"
+                              }
+                            ]
+                          }
+                        }
+                      }
+                    ]
+                  },
+                  "param": "c",
+                  "as": "sponsorC"
+                },
+                {
+                  "op": "bind",
+                  "value": 0,
+                  "as": "accD"
+                },
+                {
+                  "op": "for",
+                  "over": {
+                    "card": "$sponsorC.$map:id"
+                  },
+                  "steps": [
+                    {
+                      "op": "invoke",
+                      "method": "behavior",
+                      "args": [
+                        {
+                          "$ref": "state.instances.${card}"
+                        }
+                      ],
+                      "as": "beh"
+                    },
+                    {
+                      "op": "bind",
+                      "path": "$beh.enhancement.directSponsorRatingBonus",
+                      "default": 0,
+                      "as": "v"
+                    },
+                    {
+                      "op": "bind",
+                      "value": {
+                        "$add": [
+                          "${accD}",
+                          "${v}"
+                        ]
+                      },
+                      "as": "accD"
+                    }
+                  ]
+                },
+                {
+                  "op": "call",
+                  "function": "stats.activeAgendaPolicies",
+                  "args": [
+                    {
+                      "$ref": "state"
+                    },
+                    "${seat}",
+                    {
+                      "$catalog": true
+                    }
+                  ],
+                  "as": "policies"
+                },
+                {
+                  "op": "bind",
+                  "path": "$policies.$sum:directRatingPerOwnRaceLocation",
+                  "as": "perLocation"
+                },
+                {
+                  "op": "bind",
+                  "path": "$ctl",
+                  "where": {
+                    "$invoke": {
+                      "method": "inPlay",
+                      "args": [
+                        {
+                          "$ref": "state.instances.${c.id}"
+                        }
+                      ]
+                    }
+                  },
+                  "param": "c",
+                  "as": "ctlInPlay"
+                },
+                {
+                  "op": "bind",
+                  "path": "state.factions[seatId=${seat}].race",
+                  "as": "seatRace"
+                },
+                {
+                  "op": "bind",
+                  "value": 0,
+                  "as": "countE"
+                },
+                {
+                  "op": "for",
+                  "over": {
+                    "card": "$ctlInPlay.$map:id"
+                  },
+                  "steps": [
+                    {
+                      "op": "invoke",
+                      "method": "def",
+                      "args": [
+                        {
+                          "$ref": "state.instances.${card}"
+                        }
+                      ],
+                      "as": "def"
+                    },
+                    {
+                      "op": "bind",
+                      "path": "$def.primaryType",
+                      "as": "ptype"
+                    },
+                    {
+                      "op": "bind",
+                      "value": {
+                        "$in": [
+                          "${ptype}",
+                          [
+                            "location"
+                          ]
+                        ]
+                      },
+                      "as": "isLoc"
+                    },
+                    {
+                      "op": "invoke",
+                      "method": "race",
+                      "args": [
+                        {
+                          "$ref": "state.instances.${card}"
+                        }
+                      ],
+                      "as": "rc"
+                    },
+                    {
+                      "op": "bind",
+                      "value": {
+                        "$in": [
+                          "${rc}",
+                          [
+                            "${seatRace}"
+                          ]
+                        ]
+                      },
+                      "as": "sameRace"
+                    },
+                    {
+                      "op": "bind",
+                      "value": {
+                        "$add": [
+                          "${countE}",
+                          {
+                            "$mul": [
+                              "${isLoc}",
+                              "${sameRace}"
+                            ]
+                          }
+                        ]
+                      },
+                      "as": "countE"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "op": "bind",
+              "value": {
+                "$add": [
+                  "${accA}",
+                  "${accB}"
+                ]
+              },
+              "as": "desired"
+            },
+            {
+              "op": "bind",
+              "value": {
+                "$mul": [
+                  "${perLocation}",
+                  "${countE}"
+                ]
+              },
+              "as": "locations"
+            },
+            {
+              "op": "bind",
+              "value": {
+                "$add": [
+                  "${desired}",
+                  "${accC}",
+                  "${accD}",
+                  "${locations}"
+                ]
+              },
+              "as": "total"
+            },
+            {
+              "op": "bind",
+              "path": "state.factions[seatId=${seat}].directRatingBonusApplied",
+              "default": 0,
+              "as": "applied0"
+            },
+            {
+              "op": "bind",
+              "path": "state.factions[seatId=${seat}].influenceRating",
+              "as": "rating0"
+            },
+            {
+              "op": "bind",
+              "path": "state.factions[seatId=${seat}].appliedInfluence",
+              "as": "appliedInf0"
+            },
+            {
+              "op": "bind",
+              "value": {
+                "$add": [
+                  "${total}",
+                  {
+                    "$mul": [
+                      -1,
+                      "${applied0}"
+                    ]
+                  }
+                ]
+              },
+              "as": "delta"
+            },
+            {
+              "op": "bind",
+              "value": {
+                "$max": [
+                  3,
+                  {
+                    "$add": [
+                      "${rating0}",
+                      "${delta}"
+                    ]
+                  }
+                ]
+              },
+              "as": "rating1"
+            },
+            {
+              "op": "bind",
+              "value": {
+                "$min": [
+                  "${appliedInf0}",
+                  "${rating1}"
+                ]
+              },
+              "as": "applied1"
+            },
+            {
+              "op": "set",
+              "path": "state.factions[seatId=${seat}].influenceRating",
+              "value": "${rating1}"
+            },
+            {
+              "op": "set",
+              "path": "state.factions[seatId=${seat}].appliedInfluence",
+              "value": "${applied1}"
+            },
+            {
+              "op": "set",
+              "path": "state.factions[seatId=${seat}].directRatingBonusApplied",
+              "value": "${total}"
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${agenda}.entryGeneration",
+          "as": "agendaGeneration"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${agenda}.omenDirectProviders",
+          "value": [
+            {
+              "seat": "seat-human",
+              "generation": "${agendaGeneration}",
+              "raw": 1,
+              "canceled": 0
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "expected"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "vH"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-narn",
+          "as": "vN"
+        },
+        {
+          "op": "bind",
+          "path": "view.spectator",
+          "as": "vS"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "now1"
+        },
+        {
+          "op": "expect",
+          "path": "$now1",
+          "equals": "${expected}"
+        },
+        {
+          "op": "restore",
+          "name": "before"
+        },
+        {
+          "op": "invoke",
+          "method": "reconcileDirectRating",
+          "args": []
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "now2"
+        },
+        {
+          "op": "expect",
+          "path": "$now2",
+          "equals": "${expected}"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "vH2"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-narn",
+          "as": "vN2"
+        },
+        {
+          "op": "bind",
+          "path": "view.spectator",
+          "as": "vS2"
+        },
+        {
+          "op": "bind",
+          "value": {
+            "h": "${vH2}",
+            "n": "${vN2}",
+            "s": "${vS2}"
+          },
+          "as": "viewsNow"
+        },
+        {
+          "op": "bind",
+          "value": {
+            "h": "${vH}",
+            "n": "${vN}",
+            "s": "${vS}"
+          },
+          "as": "viewsBefore"
+        },
+        {
+          "op": "expect",
+          "path": "$viewsNow",
+          "equals": "${viewsBefore}"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "now3"
+        },
+        {
+          "op": "expect",
+          "path": "$now3",
+          "equals": "${expected}"
+        },
+        {
+          "op": "invoke",
+          "method": "reconcileDirectRating",
+          "args": []
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "now4"
+        },
+        {
+          "op": "expect",
+          "path": "$now4",
+          "equals": "${expected}"
+        }
+      ]
+    },
+    {
+      "name": "matches prior reconciliation and recipient views: floor",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "each": "state.factions.$map:seatId",
+          "path": "state.factions[seatId=${item}].influenceRating",
+          "value": 20
+        },
+        {
+          "op": "set",
+          "each": "state.factions.$map:seatId",
+          "path": "state.factions[seatId=${item}].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "bind",
+          "path": "catalog[behaviorRefsByRuleset.published-original-v1=character.khamak].id",
+          "as": "khamakId"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${khamakId}",
+          "zone": "support",
+          "as": "character"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "ambassadorId"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${ambassadorId}.id",
+          "as": "hostId"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[behaviorRefsByRuleset.published-original-v1=enhancement.the-eye].id",
+          "as": "eyeDefinitionId"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "${eyeDefinitionId}",
+          "zone": "support",
+          "as": "eye"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${eye}.attachedTo",
+          "value": "${hostId}"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[behaviorRefsByRuleset.published-original-v1=enhancement.commerce-raiding].id",
+          "as": "commerceDefinitionId"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "${commerceDefinitionId}",
+          "zone": "support",
+          "as": "commerce"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[behaviorRefsByRuleset.published-original-v1=aftermath.rise-to-power].id",
+          "as": "riseDefinitionId"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${riseDefinitionId}",
+          "zone": "support",
+          "as": "rise"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${rise}.enhancedFactionSeat",
+          "value": "seat-human"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${rise}.aftermathInfluenceAmount",
+          "value": 2
+        },
+        {
+          "op": "bind",
+          "path": "catalog[behaviorRefsByRuleset.published-original-v1=agenda.defense-in-depth].id",
+          "as": "agendaDefinitionId"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${agendaDefinitionId}",
+          "zone": "agenda",
+          "as": "agenda"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.outpost",
+          "zone": "support",
+          "as": "location"
+        },
+        {
+          "op": "set",
+          "each": "state.factions.$map:seatId",
+          "path": "state.factions[seatId=${item}].influenceRating",
+          "value": 4
+        },
+        {
+          "op": "set",
+          "each": "state.factions.$map:seatId",
+          "path": "state.factions[seatId=${item}].appliedInfluence",
+          "value": 4
+        },
+        {
+          "op": "set",
+          "each": "state.factions.$map:seatId",
+          "path": "state.factions[seatId=${item}].directRatingBonusApplied",
+          "value": 20
+        },
+        {
+          "op": "save",
+          "name": "before"
+        },
+        {
+          "op": "for",
+          "over": {
+            "seat": "state.factions.$map:seatId"
+          },
+          "steps": [
+            {
+              "op": "scope",
+              "function": "stats.withProjectionStatCache",
+              "args": [
+                {
+                  "$ref": "state"
+                },
+                {
+                  "$catalog": true
+                }
+              ],
+              "steps": [
+                {
+                  "op": "call",
+                  "function": "stats.controlled",
+                  "args": [
+                    {
+                      "$ref": "state"
+                    },
+                    "${seat}"
+                  ],
+                  "as": "ctl"
+                },
+                {
+                  "op": "bind",
+                  "path": "$ctl",
+                  "where": {
+                    "$and": [
+                      {
+                        "$invoke": {
+                          "method": "inPlay",
+                          "args": [
+                            {
+                              "$ref": "state.instances.${c.id}"
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "$not": {
+                          "$invoke": {
+                            "method": "hostTextBlanked",
+                            "args": [
+                              {
+                                "$ref": "state.instances.${c.id}"
+                              }
+                            ]
+                          }
+                        }
+                      }
+                    ]
+                  },
+                  "param": "c",
+                  "as": "ctlLive"
+                },
+                {
+                  "op": "bind",
+                  "value": 0,
+                  "as": "accA"
+                },
+                {
+                  "op": "for",
+                  "over": {
+                    "card": "$ctlLive.$map:id"
+                  },
+                  "steps": [
+                    {
+                      "op": "invoke",
+                      "method": "behavior",
+                      "args": [
+                        {
+                          "$ref": "state.instances.${card}"
+                        }
+                      ],
+                      "as": "beh"
+                    },
+                    {
+                      "op": "bind",
+                      "path": "$beh.character.directInfluenceRatingBonus",
+                      "default": 0,
+                      "as": "v"
+                    },
+                    {
+                      "op": "bind",
+                      "value": {
+                        "$add": [
+                          "${accA}",
+                          "${v}"
+                        ]
+                      },
+                      "as": "accA"
+                    }
+                  ]
+                },
+                {
+                  "op": "bind",
+                  "path": "state.instances[*controllerSeat=${seat}].$map:id",
+                  "as": "hostIds"
+                },
+                {
+                  "op": "bind",
+                  "path": "state.instances[*!neutralized&attachedTo]",
+                  "where": {
+                    "$and": [
+                      {
+                        "$invoke": {
+                          "method": "inPlay",
+                          "args": [
+                            {
+                              "$ref": "state.instances.${c.id}"
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "$not": {
+                          "$invoke": {
+                            "method": "hostTextBlanked",
+                            "args": [
+                              {
+                                "$ref": "state.instances.${c.id}"
+                              }
+                            ]
+                          }
+                        }
+                      },
+                      {
+                        "$in": [
+                          "${c.attachedTo}",
+                          "${hostIds}"
+                        ]
+                      },
+                      {
+                        "$invoke": {
+                          "method": "inPlay",
+                          "args": [
+                            {
+                              "$ref": "state.instances.${c.attachedTo}"
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  },
+                  "param": "c",
+                  "as": "hostedEnh"
+                },
+                {
+                  "op": "bind",
+                  "value": 0,
+                  "as": "accB"
+                },
+                {
+                  "op": "for",
+                  "over": {
+                    "card": "$hostedEnh.$map:id"
+                  },
+                  "steps": [
+                    {
+                      "op": "invoke",
+                      "method": "behavior",
+                      "args": [
+                        {
+                          "$ref": "state.instances.${card}"
+                        }
+                      ],
+                      "as": "beh"
+                    },
+                    {
+                      "op": "bind",
+                      "path": "$beh.enhancement.hostControllerInfluence",
+                      "default": 0,
+                      "as": "v"
+                    },
+                    {
+                      "op": "bind",
+                      "value": {
+                        "$add": [
+                          "${accB}",
+                          "${v}"
+                        ]
+                      },
+                      "as": "accB"
+                    }
+                  ]
+                },
+                {
+                  "op": "bind",
+                  "path": "state.instances[*id]",
+                  "where": {
+                    "$and": [
+                      {
+                        "$invoke": {
+                          "method": "inPlay",
+                          "args": [
+                            {
+                              "$ref": "state.instances.${c.id}"
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "$not": {
+                          "$invoke": {
+                            "method": "hostTextBlanked",
+                            "args": [
+                              {
+                                "$ref": "state.instances.${c.id}"
+                              }
+                            ]
+                          }
+                        }
+                      }
+                    ]
+                  },
+                  "param": "c",
+                  "as": "liveC"
+                },
+                {
+                  "op": "bind",
+                  "value": 0,
+                  "as": "accC"
+                },
+                {
+                  "op": "for",
+                  "over": {
+                    "card": "$liveC.$map:id"
+                  },
+                  "steps": [
+                    {
+                      "op": "invoke",
+                      "method": "behavior",
+                      "args": [
+                        {
+                          "$ref": "state.instances.${card}"
+                        }
+                      ],
+                      "as": "beh"
+                    },
+                    {
+                      "op": "bind",
+                      "path": "$beh.aftermath.benefitSettlement",
+                      "default": null,
+                      "as": "settle"
+                    },
+                    {
+                      "op": "bind",
+                      "value": {
+                        "$in": [
+                          "${settle}",
+                          [
+                            "rise"
+                          ]
+                        ]
+                      },
+                      "as": "isRise"
+                    },
+                    {
+                      "op": "invoke",
+                      "method": "factionEnhancementTargets",
+                      "args": [
+                        {
+                          "$ref": "state.instances.${card}"
+                        }
+                      ],
+                      "as": "targets"
+                    },
+                    {
+                      "op": "bind",
+                      "value": {
+                        "$in": [
+                          "${seat}",
+                          "${targets}"
+                        ]
+                      },
+                      "as": "hit"
+                    },
+                    {
+                      "op": "bind",
+                      "path": "state.instances.${card}.aftermathInfluenceAmount",
+                      "default": 0,
+                      "as": "amt"
+                    },
+                    {
+                      "op": "bind",
+                      "value": {
+                        "$add": [
+                          "${accC}",
+                          {
+                            "$mul": [
+                              "${isRise}",
+                              "${hit}",
+                              "${amt}"
+                            ]
+                          }
+                        ]
+                      },
+                      "as": "accC"
+                    }
+                  ]
+                },
+                {
+                  "op": "bind",
+                  "path": "state.instances[*controllerSeat=${seat}]",
+                  "where": {
+                    "$and": [
+                      {
+                        "$invoke": {
+                          "method": "inPlay",
+                          "args": [
+                            {
+                              "$ref": "state.instances.${c.id}"
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "$not": {
+                          "$invoke": {
+                            "method": "hostTextBlanked",
+                            "args": [
+                              {
+                                "$ref": "state.instances.${c.id}"
+                              }
+                            ]
+                          }
+                        }
+                      }
+                    ]
+                  },
+                  "param": "c",
+                  "as": "sponsorC"
+                },
+                {
+                  "op": "bind",
+                  "value": 0,
+                  "as": "accD"
+                },
+                {
+                  "op": "for",
+                  "over": {
+                    "card": "$sponsorC.$map:id"
+                  },
+                  "steps": [
+                    {
+                      "op": "invoke",
+                      "method": "behavior",
+                      "args": [
+                        {
+                          "$ref": "state.instances.${card}"
+                        }
+                      ],
+                      "as": "beh"
+                    },
+                    {
+                      "op": "bind",
+                      "path": "$beh.enhancement.directSponsorRatingBonus",
+                      "default": 0,
+                      "as": "v"
+                    },
+                    {
+                      "op": "bind",
+                      "value": {
+                        "$add": [
+                          "${accD}",
+                          "${v}"
+                        ]
+                      },
+                      "as": "accD"
+                    }
+                  ]
+                },
+                {
+                  "op": "call",
+                  "function": "stats.activeAgendaPolicies",
+                  "args": [
+                    {
+                      "$ref": "state"
+                    },
+                    "${seat}",
+                    {
+                      "$catalog": true
+                    }
+                  ],
+                  "as": "policies"
+                },
+                {
+                  "op": "bind",
+                  "path": "$policies.$sum:directRatingPerOwnRaceLocation",
+                  "as": "perLocation"
+                },
+                {
+                  "op": "bind",
+                  "path": "$ctl",
+                  "where": {
+                    "$invoke": {
+                      "method": "inPlay",
+                      "args": [
+                        {
+                          "$ref": "state.instances.${c.id}"
+                        }
+                      ]
+                    }
+                  },
+                  "param": "c",
+                  "as": "ctlInPlay"
+                },
+                {
+                  "op": "bind",
+                  "path": "state.factions[seatId=${seat}].race",
+                  "as": "seatRace"
+                },
+                {
+                  "op": "bind",
+                  "value": 0,
+                  "as": "countE"
+                },
+                {
+                  "op": "for",
+                  "over": {
+                    "card": "$ctlInPlay.$map:id"
+                  },
+                  "steps": [
+                    {
+                      "op": "invoke",
+                      "method": "def",
+                      "args": [
+                        {
+                          "$ref": "state.instances.${card}"
+                        }
+                      ],
+                      "as": "def"
+                    },
+                    {
+                      "op": "bind",
+                      "path": "$def.primaryType",
+                      "as": "ptype"
+                    },
+                    {
+                      "op": "bind",
+                      "value": {
+                        "$in": [
+                          "${ptype}",
+                          [
+                            "location"
+                          ]
+                        ]
+                      },
+                      "as": "isLoc"
+                    },
+                    {
+                      "op": "invoke",
+                      "method": "race",
+                      "args": [
+                        {
+                          "$ref": "state.instances.${card}"
+                        }
+                      ],
+                      "as": "rc"
+                    },
+                    {
+                      "op": "bind",
+                      "value": {
+                        "$in": [
+                          "${rc}",
+                          [
+                            "${seatRace}"
+                          ]
+                        ]
+                      },
+                      "as": "sameRace"
+                    },
+                    {
+                      "op": "bind",
+                      "value": {
+                        "$add": [
+                          "${countE}",
+                          {
+                            "$mul": [
+                              "${isLoc}",
+                              "${sameRace}"
+                            ]
+                          }
+                        ]
+                      },
+                      "as": "countE"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "op": "bind",
+              "value": {
+                "$add": [
+                  "${accA}",
+                  "${accB}"
+                ]
+              },
+              "as": "desired"
+            },
+            {
+              "op": "bind",
+              "value": {
+                "$mul": [
+                  "${perLocation}",
+                  "${countE}"
+                ]
+              },
+              "as": "locations"
+            },
+            {
+              "op": "bind",
+              "value": {
+                "$add": [
+                  "${desired}",
+                  "${accC}",
+                  "${accD}",
+                  "${locations}"
+                ]
+              },
+              "as": "total"
+            },
+            {
+              "op": "bind",
+              "path": "state.factions[seatId=${seat}].directRatingBonusApplied",
+              "default": 0,
+              "as": "applied0"
+            },
+            {
+              "op": "bind",
+              "path": "state.factions[seatId=${seat}].influenceRating",
+              "as": "rating0"
+            },
+            {
+              "op": "bind",
+              "path": "state.factions[seatId=${seat}].appliedInfluence",
+              "as": "appliedInf0"
+            },
+            {
+              "op": "bind",
+              "value": {
+                "$add": [
+                  "${total}",
+                  {
+                    "$mul": [
+                      -1,
+                      "${applied0}"
+                    ]
+                  }
+                ]
+              },
+              "as": "delta"
+            },
+            {
+              "op": "bind",
+              "value": {
+                "$max": [
+                  3,
+                  {
+                    "$add": [
+                      "${rating0}",
+                      "${delta}"
+                    ]
+                  }
+                ]
+              },
+              "as": "rating1"
+            },
+            {
+              "op": "bind",
+              "value": {
+                "$min": [
+                  "${appliedInf0}",
+                  "${rating1}"
+                ]
+              },
+              "as": "applied1"
+            },
+            {
+              "op": "set",
+              "path": "state.factions[seatId=${seat}].influenceRating",
+              "value": "${rating1}"
+            },
+            {
+              "op": "set",
+              "path": "state.factions[seatId=${seat}].appliedInfluence",
+              "value": "${applied1}"
+            },
+            {
+              "op": "set",
+              "path": "state.factions[seatId=${seat}].directRatingBonusApplied",
+              "value": "${total}"
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${agenda}.entryGeneration",
+          "as": "agendaGeneration"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${agenda}.omenDirectProviders",
+          "value": [
+            {
+              "seat": "seat-human",
+              "generation": "${agendaGeneration}",
+              "raw": 1,
+              "canceled": 0
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "expected"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "vH"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-narn",
+          "as": "vN"
+        },
+        {
+          "op": "bind",
+          "path": "view.spectator",
+          "as": "vS"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "now1"
+        },
+        {
+          "op": "expect",
+          "path": "$now1",
+          "equals": "${expected}"
+        },
+        {
+          "op": "restore",
+          "name": "before"
+        },
+        {
+          "op": "invoke",
+          "method": "reconcileDirectRating",
+          "args": []
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "now2"
+        },
+        {
+          "op": "expect",
+          "path": "$now2",
+          "equals": "${expected}"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "vH2"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-narn",
+          "as": "vN2"
+        },
+        {
+          "op": "bind",
+          "path": "view.spectator",
+          "as": "vS2"
+        },
+        {
+          "op": "bind",
+          "value": {
+            "h": "${vH2}",
+            "n": "${vN2}",
+            "s": "${vS2}"
+          },
+          "as": "viewsNow"
+        },
+        {
+          "op": "bind",
+          "value": {
+            "h": "${vH}",
+            "n": "${vN}",
+            "s": "${vS}"
+          },
+          "as": "viewsBefore"
+        },
+        {
+          "op": "expect",
+          "path": "$viewsNow",
+          "equals": "${viewsBefore}"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "now3"
+        },
+        {
+          "op": "expect",
+          "path": "$now3",
+          "equals": "${expected}"
+        },
+        {
+          "op": "invoke",
+          "method": "reconcileDirectRating",
+          "args": []
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "now4"
+        },
+        {
+          "op": "expect",
+          "path": "$now4",
+          "equals": "${expected}"
+        }
+      ]
     }
   ],
   "outOfScope": [

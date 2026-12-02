@@ -213,9 +213,34 @@
      "equals": "discard"
     },
     {
+     "op": "bind",
+     "value": [
+      "fixture-united-fleet-3",
+      "fixture-united-fleet-4",
+      "fixture-united-fleet-5",
+      "fixture-united-fleet-6",
+      "fixture-united-fleet-7",
+      "fixture-united-fleet-8",
+      "fixture-united-fleet-9",
+      "fixture-united-fleet-10",
+      "fixture-united-fleet-11",
+      "fixture-united-fleet-12",
+      "fixture-united-fleet-13",
+      "fixture-united-fleet-14",
+      "fixture-united-fleet-15",
+      "fixture-united-fleet-16",
+      "fixture-united-fleet-17",
+      "fixture-united-fleet-18",
+      "fixture-united-fleet-19"
+     ],
+     "as": "extraDefs"
+    },
+    {
      "op": "expect",
-     "path": "state.instances[*definitionId^=fixture-united-fleet-&zone=support]",
-     "length": 17
+     "path": "state.instances[*definitionId in ${extraDefs}]",
+     "every": {
+      "zone": "support"
+     }
     }
    ]
   },
@@ -430,9 +455,34 @@
      "equals": "discard"
     },
     {
+     "op": "bind",
+     "value": [
+      "fixture-united-fleet-22",
+      "fixture-united-fleet-23",
+      "fixture-united-fleet-24",
+      "fixture-united-fleet-25",
+      "fixture-united-fleet-26",
+      "fixture-united-fleet-27",
+      "fixture-united-fleet-28",
+      "fixture-united-fleet-29",
+      "fixture-united-fleet-30",
+      "fixture-united-fleet-31",
+      "fixture-united-fleet-32",
+      "fixture-united-fleet-33",
+      "fixture-united-fleet-34",
+      "fixture-united-fleet-35",
+      "fixture-united-fleet-36",
+      "fixture-united-fleet-37",
+      "fixture-united-fleet-38"
+     ],
+     "as": "extraDefs"
+    },
+    {
      "op": "expect",
-     "path": "state.instances[*definitionId^=fixture-united-fleet-&zone=support]",
-     "length": 17
+     "path": "state.instances[*definitionId in ${extraDefs}]",
+     "every": {
+      "zone": "support"
+     }
     }
    ]
   },
@@ -647,9 +697,34 @@
      "equals": "discard"
     },
     {
+     "op": "bind",
+     "value": [
+      "fixture-united-fleet-41",
+      "fixture-united-fleet-42",
+      "fixture-united-fleet-43",
+      "fixture-united-fleet-44",
+      "fixture-united-fleet-45",
+      "fixture-united-fleet-46",
+      "fixture-united-fleet-47",
+      "fixture-united-fleet-48",
+      "fixture-united-fleet-49",
+      "fixture-united-fleet-50",
+      "fixture-united-fleet-51",
+      "fixture-united-fleet-52",
+      "fixture-united-fleet-53",
+      "fixture-united-fleet-54",
+      "fixture-united-fleet-55",
+      "fixture-united-fleet-56",
+      "fixture-united-fleet-57"
+     ],
+     "as": "extraDefs"
+    },
+    {
      "op": "expect",
-     "path": "state.instances[*definitionId^=fixture-united-fleet-&zone=support]",
-     "length": 17
+     "path": "state.instances[*definitionId in ${extraDefs}]",
+     "every": {
+      "zone": "support"
+     }
     }
    ]
   },

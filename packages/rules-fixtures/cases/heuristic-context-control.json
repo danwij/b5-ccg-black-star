@@ -4573,6 +4573,428 @@
           "noKey": "contextualControl"
         }
       ]
+    },
+    {
+      "name": "contextual enabled-action scoring > includes both native Chaos transfers across sponsorship and exchange",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 19
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 12
+        },
+        {
+          "op": "set",
+          "each": "state.instances[*zone=support||zone=innerCircle].$map:id",
+          "path": "state.instances.${item}.rotated",
+          "value": true
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:406",
+          "zone": "hand",
+          "as": "source",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].drakh",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].race",
+          "value": "Drakh"
+        },
+        {
+          "op": "bind",
+          "as": "ambassador",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${ambassador}.loyaltyRace",
+          "value": "Drakh"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${ambassador}.rotated",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${ambassador}.printedDelta.diplomacy",
+          "value": 30
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${ambassador}.chaos",
+          "value": 1
+        },
+        {
+          "op": "serial",
+          "as": "downN"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.control-${downN}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.control-${downN}",
+            "personalityKey": "fixture.control-${downN}",
+            "printedRace": "Drakh",
+            "printedCost": 10,
+            "printedAbilities": {
+              "diplomacy": 1
+            },
+            "boldTraits": [],
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.control-${downN}",
+          "zone": "innerCircle",
+          "set": {
+            "marks": {}
+          },
+          "as": "down"
+        },
+        {
+          "op": "serial",
+          "as": "upN"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.control-${upN}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.control-${upN}",
+            "personalityKey": "fixture.control-${upN}",
+            "printedRace": "Drakh",
+            "printedCost": 10,
+            "printedAbilities": {
+              "diplomacy": 12
+            },
+            "boldTraits": [],
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.control-${upN}",
+          "zone": "support",
+          "set": {
+            "marks": {}
+          },
+          "as": "up"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${down}.rotated",
+          "value": true
+        },
+        {
+          "op": "patchCard",
+          "id": "fixture.control-${downN}",
+          "set": {
+            "boldTraits": [
+              "Drakh"
+            ]
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "fixture.control-${upN}",
+          "set": {
+            "boldTraits": [
+              "Drakh"
+            ]
+          }
+        },
+        {
+          "op": "serial",
+          "as": "recN"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.control-${recN}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.control-${recN}",
+            "personalityKey": "fixture.control-${recN}",
+            "printedRace": "Human",
+            "printedCost": 9,
+            "printedAbilities": {
+              "diplomacy": 8
+            },
+            "boldTraits": [],
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.control-${recN}",
+          "zone": "hand",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "contextualControlPreviews",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${source}"
+            }
+          ],
+          "as": "qs"
+        },
+        {
+          "op": "bind",
+          "as": "exq",
+          "path": "$qs[kind=drakh-exchange&upRef=${up}]"
+        },
+        {
+          "op": "bind",
+          "as": "chaos",
+          "path": "$exq.outcome.followups[*flow=chaos]"
+        },
+        {
+          "op": "expect",
+          "path": "$chaos",
+          "length": 2
+        }
+      ]
+    },
+    {
+      "name": "contextual enabled-action scoring > batches Chaos transfers without changing any per-option native quote",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 19
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 12
+        },
+        {
+          "op": "set",
+          "each": "state.instances[*zone=support||zone=innerCircle].$map:id",
+          "path": "state.instances.${item}.rotated",
+          "value": true
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:406",
+          "zone": "support",
+          "as": "source",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "serial",
+          "as": "tN"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.control-${tN}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.control-${tN}",
+            "personalityKey": "fixture.control-${tN}",
+            "printedRace": "Drakh",
+            "printedCost": 5,
+            "printedAbilities": {
+              "diplomacy": 4
+            },
+            "boldTraits": [],
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.control-${tN}",
+          "zone": "support",
+          "as": "target",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "serial",
+          "as": "cn"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cn}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.dip-win-inf-1",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 5,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.passMarks",
+          "value": []
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].drakh",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${source}.chaos",
+          "value": 1
+        },
+        {
+          "op": "patchCard",
+          "id": "fixture.control-${tN}",
+          "set": {
+            "boldTraits": [
+              "Drakh"
+            ]
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "queueChaos",
+          "args": [
+            "seat-human"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "before",
+          "path": "state"
+        },
+        {
+          "op": "for",
+          "over": {
+            "opt": "view.seat-human.pending.decision.options.$slice:0,8.$map:id"
+          },
+          "steps": [
+            {
+              "op": "bind",
+              "as": "parts",
+              "path": "$opt.$split::"
+            },
+            {
+              "op": "bind",
+              "as": "srcId",
+              "path": "$parts[0]"
+            },
+            {
+              "op": "invoke",
+              "method": "contextualControlPreviews",
+              "args": [
+                "seat-human",
+                {
+                  "$ref": "state.instances.${srcId}"
+                },
+                {
+                  "mode": "chaos",
+                  "targetId": "${opt}"
+                }
+              ],
+              "as": "cc"
+            },
+            {
+              "op": "expect",
+              "path": "view.seat-human.pending.decision.options[id=${opt}].contextualControl",
+              "equals": "${cc}"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state",
+          "equals": "${before}"
+        }
+      ]
     }
   ],
   "outOfScope": [

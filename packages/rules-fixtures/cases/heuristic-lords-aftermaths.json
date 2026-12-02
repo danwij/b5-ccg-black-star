@@ -2870,6 +2870,255 @@
      "equals": "innerCircle"
     }
    ]
+  },
+  {
+   "name": "rebuilds Approval reconciliation after restoring into an existing engine",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 14
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "value": 16
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:83",
+     "zone": "hand",
+     "set": {
+      "marks": {}
+     },
+     "as": "source"
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+     "as": "host"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.grey-member",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "boldTraits": [
+       "Grey Council"
+      ]
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.grey-member",
+     "zone": "support",
+     "set": {
+      "marks": {},
+      "rotated": true
+     },
+     "as": "target"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].race",
+     "value": "Minbari"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${target}.entryGeneration",
+     "as": "tgen"
+    },
+    {
+     "op": "serial",
+     "as": "cs"
+    },
+    {
+     "op": "bind",
+     "value": "wave-conflict-${cs}",
+     "as": "cid"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${cs}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "intrigue",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "behaviorId": "conflict.intrigue",
+       "faceDown": false,
+       "status": "resolved",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [
+        {
+         "instanceId": "${target}",
+         "seatId": "seat-human",
+         "sideSeat": "seat-human",
+         "role": "support",
+         "sourceAbility": "intrigue",
+         "asAbility": "intrigue",
+         "entryGeneration": "${tgen}"
+        }
+       ],
+       "won": true,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 5,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": []
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "resolution"
+    },
+    {
+     "op": "set",
+     "path": "state.resolvingConflictId",
+     "value": "${cid}"
+    },
+    {
+     "op": "set",
+     "path": "state.resolutionQueue",
+     "value": [
+      "${cid}"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.aftermathMarks",
+     "value": []
+    },
+    {
+     "op": "invoke",
+     "method": "turnOrder",
+     "as": "to"
+    },
+    {
+     "op": "bind",
+     "path": "$to.$indexOf:seat-human",
+     "as": "ix"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": "${ix}"
+    },
+    {
+     "op": "invoke",
+     "method": "promptAftermath"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "aftermath:${source}"
+    },
+    {
+     "op": "invoke",
+     "method": "exportPublicReconstruction",
+     "args": [
+      "seat-human"
+     ],
+     "as": "packet"
+    },
+    {
+     "op": "call",
+     "function": "public-state-reconstruction.reconstructPublicState",
+     "args": [
+      "${packet}",
+      "${packet.binding}",
+      {
+       "$catalogValues": true
+      }
+     ],
+     "as": "rebuilt"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${source}.ongoingPromotion",
+     "as": "promo"
+    },
+    {
+     "op": "expect",
+     "path": "$rebuilt.engine.state.instances.${source}.ongoingPromotion",
+     "equals": "${promo}"
+    },
+    {
+     "op": "save",
+     "name": "snapshot"
+    },
+    {
+     "op": "base",
+     "base": "action/human-narn",
+     "as": "fresh"
+    },
+    {
+     "op": "bind",
+     "path": "state",
+     "as": "freshState"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "restart",
+     "as": "other",
+     "state": "${freshState}"
+    },
+    {
+     "op": "invoke",
+     "method": "reconcileOngoingPromotions"
+    },
+    {
+     "op": "restore",
+     "name": "snapshot"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${source}.suppressed",
+     "value": true
+    },
+    {
+     "op": "invoke",
+     "method": "reconcileOngoingPromotions"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.zone",
+     "equals": "support"
+    }
+   ]
   }
  ],
  "outOfScope": [

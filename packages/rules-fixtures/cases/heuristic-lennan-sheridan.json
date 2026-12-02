@@ -5289,6 +5289,703 @@
           "absent": true
         }
       ]
+    },
+    {
+      "name": "John Sheridan native extra-conflict scoring > retains the full public council ballot tree without assuming cooperation",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.status",
+          "value": "playing"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.actionOrdinal.seat-human",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.actionChances",
+          "value": {}
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 15
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 15
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "each": "state.instances[*zone=innerCircle].$map:id",
+          "path": "state.instances.${item}.rotated",
+          "value": true
+        },
+        {
+          "op": "set",
+          "each": "state.instances[*zone=support].$map:id",
+          "path": "state.instances.${item}.rotated",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "each": "state.instances[*ownerSeat=seat-human&zone=hand].$map:id",
+          "method": "moveZone",
+          "args": [
+            {
+              "$ref": "state.instances.${item}"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:735",
+          "zone": "support",
+          "set": {
+            "marks": {},
+            "rotated": false
+          },
+          "as": "source"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.conflict.diplomacy",
+          "from": "fixture.conflict.diplomacy",
+          "set": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "conflict.dip-win-inf-1"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.conflict.diplomacy",
+          "zone": "hand",
+          "set": {
+            "marks": {}
+          },
+          "as": "card"
+        },
+        {
+          "op": "defineCard",
+          "id": "sheridan-support",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "sheridan-support",
+            "printedAbilities": {
+              "diplomacy": 20
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "sheridan-support",
+          "zone": "support",
+          "set": {
+            "marks": {}
+          },
+          "as": "supporter"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${card}.definitionId",
+          "value": "owner:38"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOpportunityPreview",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${source}"
+            },
+            {}
+          ],
+          "as": "q"
+        },
+        {
+          "op": "expect",
+          "path": "$q.plans[0].additionalCouncil.responses",
+          "defined": true
+        },
+        {
+          "op": "expect",
+          "anyOf": [
+            {
+              "path": "$q.plans[0].additionalCouncil.responses.chooserSeat",
+              "equals": "seat-human"
+            },
+            {
+              "path": "$q.plans[0].additionalCouncil.responses.options[0].quote.responses.chooserSeat",
+              "equals": "seat-human"
+            },
+            {
+              "path": "$q.plans[0].additionalCouncil.responses.options[1].quote.responses.chooserSeat",
+              "equals": "seat-human"
+            },
+            {
+              "path": "$q.plans[0].additionalCouncil.responses.options[2].quote.responses.chooserSeat",
+              "equals": "seat-human"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "anyOf": [
+            {
+              "path": "$q.plans[0].additionalCouncil.responses.chooserSeat",
+              "equals": "seat-narn"
+            },
+            {
+              "path": "$q.plans[0].additionalCouncil.responses.options[0].quote.responses.chooserSeat",
+              "equals": "seat-narn"
+            },
+            {
+              "path": "$q.plans[0].additionalCouncil.responses.options[1].quote.responses.chooserSeat",
+              "equals": "seat-narn"
+            },
+            {
+              "path": "$q.plans[0].additionalCouncil.responses.options[2].quote.responses.chooserSeat",
+              "equals": "seat-narn"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$q.plans[0].additionalCouncil.responses.options",
+          "length": 3
+        },
+        {
+          "op": "expect",
+          "path": "$q.plans[0].additionalCouncil.responses.options[0].quote.responses",
+          "defined": true
+        },
+        {
+          "op": "expect",
+          "path": "$q.plans[0].additionalCouncil.responses.options[0].quote.responses.options",
+          "length": 3
+        },
+        {
+          "op": "expect",
+          "path": "$q.plans[0].additionalCouncil.responses.options[0].quote.responses.options[0].quote.responses",
+          "absent": true
+        },
+        {
+          "op": "bind",
+          "as": "b00",
+          "path": "$q.plans[0].additionalCouncil.responses.options[0].quote.responses.options[0].quote.rating[seatId=seat-human].before"
+        },
+        {
+          "op": "expect",
+          "path": "$q.plans[0].additionalCouncil.responses.options[0].quote.responses.options[1].quote.responses",
+          "absent": true
+        },
+        {
+          "op": "bind",
+          "as": "b01",
+          "path": "$q.plans[0].additionalCouncil.responses.options[0].quote.responses.options[1].quote.rating[seatId=seat-human].before"
+        },
+        {
+          "op": "expect",
+          "path": "$q.plans[0].additionalCouncil.responses.options[0].quote.responses.options[2].quote.responses",
+          "absent": true
+        },
+        {
+          "op": "bind",
+          "as": "b02",
+          "path": "$q.plans[0].additionalCouncil.responses.options[0].quote.responses.options[2].quote.rating[seatId=seat-human].before"
+        },
+        {
+          "op": "expect",
+          "path": "$q.plans[0].additionalCouncil.responses.options[1].quote.responses",
+          "defined": true
+        },
+        {
+          "op": "expect",
+          "path": "$q.plans[0].additionalCouncil.responses.options[1].quote.responses.options",
+          "length": 3
+        },
+        {
+          "op": "expect",
+          "path": "$q.plans[0].additionalCouncil.responses.options[1].quote.responses.options[0].quote.responses",
+          "absent": true
+        },
+        {
+          "op": "bind",
+          "as": "b10",
+          "path": "$q.plans[0].additionalCouncil.responses.options[1].quote.responses.options[0].quote.rating[seatId=seat-human].before"
+        },
+        {
+          "op": "expect",
+          "path": "$q.plans[0].additionalCouncil.responses.options[1].quote.responses.options[1].quote.responses",
+          "absent": true
+        },
+        {
+          "op": "bind",
+          "as": "b11",
+          "path": "$q.plans[0].additionalCouncil.responses.options[1].quote.responses.options[1].quote.rating[seatId=seat-human].before"
+        },
+        {
+          "op": "expect",
+          "path": "$q.plans[0].additionalCouncil.responses.options[1].quote.responses.options[2].quote.responses",
+          "absent": true
+        },
+        {
+          "op": "bind",
+          "as": "b12",
+          "path": "$q.plans[0].additionalCouncil.responses.options[1].quote.responses.options[2].quote.rating[seatId=seat-human].before"
+        },
+        {
+          "op": "expect",
+          "path": "$q.plans[0].additionalCouncil.responses.options[2].quote.responses",
+          "defined": true
+        },
+        {
+          "op": "expect",
+          "path": "$q.plans[0].additionalCouncil.responses.options[2].quote.responses.options",
+          "length": 3
+        },
+        {
+          "op": "expect",
+          "path": "$q.plans[0].additionalCouncil.responses.options[2].quote.responses.options[0].quote.responses",
+          "absent": true
+        },
+        {
+          "op": "bind",
+          "as": "b20",
+          "path": "$q.plans[0].additionalCouncil.responses.options[2].quote.responses.options[0].quote.rating[seatId=seat-human].before"
+        },
+        {
+          "op": "expect",
+          "path": "$q.plans[0].additionalCouncil.responses.options[2].quote.responses.options[1].quote.responses",
+          "absent": true
+        },
+        {
+          "op": "bind",
+          "as": "b21",
+          "path": "$q.plans[0].additionalCouncil.responses.options[2].quote.responses.options[1].quote.rating[seatId=seat-human].before"
+        },
+        {
+          "op": "expect",
+          "path": "$q.plans[0].additionalCouncil.responses.options[2].quote.responses.options[2].quote.responses",
+          "absent": true
+        },
+        {
+          "op": "bind",
+          "as": "b22",
+          "path": "$q.plans[0].additionalCouncil.responses.options[2].quote.responses.options[2].quote.rating[seatId=seat-human].before"
+        },
+        {
+          "op": "expect",
+          "anyOf": [
+            {
+              "path": "$q.plans[0].additionalCouncil.responses.options[0].quote.responses.options[0].quote.rating[seatId=seat-human].after",
+              "equals": {
+                "$add": [
+                  "${b00}",
+                  0
+                ]
+              }
+            },
+            {
+              "path": "$q.plans[0].additionalCouncil.responses.options[0].quote.responses.options[0].quote.rating[seatId=seat-human].after",
+              "equals": {
+                "$add": [
+                  "${b00}",
+                  2
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "anyOf": [
+            {
+              "path": "$q.plans[0].additionalCouncil.responses.options[0].quote.responses.options[1].quote.rating[seatId=seat-human].after",
+              "equals": {
+                "$add": [
+                  "${b01}",
+                  0
+                ]
+              }
+            },
+            {
+              "path": "$q.plans[0].additionalCouncil.responses.options[0].quote.responses.options[1].quote.rating[seatId=seat-human].after",
+              "equals": {
+                "$add": [
+                  "${b01}",
+                  2
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "anyOf": [
+            {
+              "path": "$q.plans[0].additionalCouncil.responses.options[0].quote.responses.options[2].quote.rating[seatId=seat-human].after",
+              "equals": {
+                "$add": [
+                  "${b02}",
+                  0
+                ]
+              }
+            },
+            {
+              "path": "$q.plans[0].additionalCouncil.responses.options[0].quote.responses.options[2].quote.rating[seatId=seat-human].after",
+              "equals": {
+                "$add": [
+                  "${b02}",
+                  2
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "anyOf": [
+            {
+              "path": "$q.plans[0].additionalCouncil.responses.options[1].quote.responses.options[0].quote.rating[seatId=seat-human].after",
+              "equals": {
+                "$add": [
+                  "${b10}",
+                  0
+                ]
+              }
+            },
+            {
+              "path": "$q.plans[0].additionalCouncil.responses.options[1].quote.responses.options[0].quote.rating[seatId=seat-human].after",
+              "equals": {
+                "$add": [
+                  "${b10}",
+                  2
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "anyOf": [
+            {
+              "path": "$q.plans[0].additionalCouncil.responses.options[1].quote.responses.options[1].quote.rating[seatId=seat-human].after",
+              "equals": {
+                "$add": [
+                  "${b11}",
+                  0
+                ]
+              }
+            },
+            {
+              "path": "$q.plans[0].additionalCouncil.responses.options[1].quote.responses.options[1].quote.rating[seatId=seat-human].after",
+              "equals": {
+                "$add": [
+                  "${b11}",
+                  2
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "anyOf": [
+            {
+              "path": "$q.plans[0].additionalCouncil.responses.options[1].quote.responses.options[2].quote.rating[seatId=seat-human].after",
+              "equals": {
+                "$add": [
+                  "${b12}",
+                  0
+                ]
+              }
+            },
+            {
+              "path": "$q.plans[0].additionalCouncil.responses.options[1].quote.responses.options[2].quote.rating[seatId=seat-human].after",
+              "equals": {
+                "$add": [
+                  "${b12}",
+                  2
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "anyOf": [
+            {
+              "path": "$q.plans[0].additionalCouncil.responses.options[2].quote.responses.options[0].quote.rating[seatId=seat-human].after",
+              "equals": {
+                "$add": [
+                  "${b20}",
+                  0
+                ]
+              }
+            },
+            {
+              "path": "$q.plans[0].additionalCouncil.responses.options[2].quote.responses.options[0].quote.rating[seatId=seat-human].after",
+              "equals": {
+                "$add": [
+                  "${b20}",
+                  2
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "anyOf": [
+            {
+              "path": "$q.plans[0].additionalCouncil.responses.options[2].quote.responses.options[1].quote.rating[seatId=seat-human].after",
+              "equals": {
+                "$add": [
+                  "${b21}",
+                  0
+                ]
+              }
+            },
+            {
+              "path": "$q.plans[0].additionalCouncil.responses.options[2].quote.responses.options[1].quote.rating[seatId=seat-human].after",
+              "equals": {
+                "$add": [
+                  "${b21}",
+                  2
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "anyOf": [
+            {
+              "path": "$q.plans[0].additionalCouncil.responses.options[2].quote.responses.options[2].quote.rating[seatId=seat-human].after",
+              "equals": {
+                "$add": [
+                  "${b22}",
+                  0
+                ]
+              }
+            },
+            {
+              "path": "$q.plans[0].additionalCouncil.responses.options[2].quote.responses.options[2].quote.rating[seatId=seat-human].after",
+              "equals": {
+                "$add": [
+                  "${b22}",
+                  2
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "anyOf": [
+            {
+              "path": "$q.plans[0].additionalCouncil.responses.options[0].quote.responses.options[0].quote.rating[seatId=seat-human].after",
+              "equals": {
+                "$add": [
+                  "${b00}",
+                  0
+                ]
+              }
+            },
+            {
+              "path": "$q.plans[0].additionalCouncil.responses.options[0].quote.responses.options[1].quote.rating[seatId=seat-human].after",
+              "equals": {
+                "$add": [
+                  "${b01}",
+                  0
+                ]
+              }
+            },
+            {
+              "path": "$q.plans[0].additionalCouncil.responses.options[0].quote.responses.options[2].quote.rating[seatId=seat-human].after",
+              "equals": {
+                "$add": [
+                  "${b02}",
+                  0
+                ]
+              }
+            },
+            {
+              "path": "$q.plans[0].additionalCouncil.responses.options[1].quote.responses.options[0].quote.rating[seatId=seat-human].after",
+              "equals": {
+                "$add": [
+                  "${b10}",
+                  0
+                ]
+              }
+            },
+            {
+              "path": "$q.plans[0].additionalCouncil.responses.options[1].quote.responses.options[1].quote.rating[seatId=seat-human].after",
+              "equals": {
+                "$add": [
+                  "${b11}",
+                  0
+                ]
+              }
+            },
+            {
+              "path": "$q.plans[0].additionalCouncil.responses.options[1].quote.responses.options[2].quote.rating[seatId=seat-human].after",
+              "equals": {
+                "$add": [
+                  "${b12}",
+                  0
+                ]
+              }
+            },
+            {
+              "path": "$q.plans[0].additionalCouncil.responses.options[2].quote.responses.options[0].quote.rating[seatId=seat-human].after",
+              "equals": {
+                "$add": [
+                  "${b20}",
+                  0
+                ]
+              }
+            },
+            {
+              "path": "$q.plans[0].additionalCouncil.responses.options[2].quote.responses.options[1].quote.rating[seatId=seat-human].after",
+              "equals": {
+                "$add": [
+                  "${b21}",
+                  0
+                ]
+              }
+            },
+            {
+              "path": "$q.plans[0].additionalCouncil.responses.options[2].quote.responses.options[2].quote.rating[seatId=seat-human].after",
+              "equals": {
+                "$add": [
+                  "${b22}",
+                  0
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "anyOf": [
+            {
+              "path": "$q.plans[0].additionalCouncil.responses.options[0].quote.responses.options[0].quote.rating[seatId=seat-human].after",
+              "equals": {
+                "$add": [
+                  "${b00}",
+                  2
+                ]
+              }
+            },
+            {
+              "path": "$q.plans[0].additionalCouncil.responses.options[0].quote.responses.options[1].quote.rating[seatId=seat-human].after",
+              "equals": {
+                "$add": [
+                  "${b01}",
+                  2
+                ]
+              }
+            },
+            {
+              "path": "$q.plans[0].additionalCouncil.responses.options[0].quote.responses.options[2].quote.rating[seatId=seat-human].after",
+              "equals": {
+                "$add": [
+                  "${b02}",
+                  2
+                ]
+              }
+            },
+            {
+              "path": "$q.plans[0].additionalCouncil.responses.options[1].quote.responses.options[0].quote.rating[seatId=seat-human].after",
+              "equals": {
+                "$add": [
+                  "${b10}",
+                  2
+                ]
+              }
+            },
+            {
+              "path": "$q.plans[0].additionalCouncil.responses.options[1].quote.responses.options[1].quote.rating[seatId=seat-human].after",
+              "equals": {
+                "$add": [
+                  "${b11}",
+                  2
+                ]
+              }
+            },
+            {
+              "path": "$q.plans[0].additionalCouncil.responses.options[1].quote.responses.options[2].quote.rating[seatId=seat-human].after",
+              "equals": {
+                "$add": [
+                  "${b12}",
+                  2
+                ]
+              }
+            },
+            {
+              "path": "$q.plans[0].additionalCouncil.responses.options[2].quote.responses.options[0].quote.rating[seatId=seat-human].after",
+              "equals": {
+                "$add": [
+                  "${b20}",
+                  2
+                ]
+              }
+            },
+            {
+              "path": "$q.plans[0].additionalCouncil.responses.options[2].quote.responses.options[1].quote.rating[seatId=seat-human].after",
+              "equals": {
+                "$add": [
+                  "${b21}",
+                  2
+                ]
+              }
+            },
+            {
+              "path": "$q.plans[0].additionalCouncil.responses.options[2].quote.responses.options[2].quote.rating[seatId=seat-human].after",
+              "equals": {
+                "$add": [
+                  "${b22}",
+                  2
+                ]
+              }
+            }
+          ]
+        }
+      ]
     }
   ],
   "outOfScope": [

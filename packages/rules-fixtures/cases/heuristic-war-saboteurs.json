@@ -1405,6 +1405,139 @@
    ]
   },
   {
+   "name": "native War Footing and Saboteurs opportunity scoring > includes A Rising Power in known held next-turn income comparisons",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 15
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "value": 19
+    },
+    {
+     "op": "set",
+     "each": "state.instances[*zone=support||zone=innerCircle].$map:id",
+     "path": "state.instances.${item}.rotated",
+     "value": true
+    },
+    {
+     "op": "bind",
+     "as": "ambassador",
+     "path": "state.factions[seatId=seat-human].ambassadorInstanceId"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${ambassador}.rotated",
+     "value": false
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1654",
+     "zone": "hand",
+     "as": "source",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "set",
+     "each": "state.instances[*controllerSeat=seat-human&zone=support||controllerSeat=seat-human&zone=innerCircle].$map:id",
+     "path": "state.instances.${item}.printedDelta.diplomacy",
+     "value": -100
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:16",
+     "zone": "agenda",
+     "as": "agenda",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${agenda}.rotated",
+     "value": false
+    },
+    {
+     "op": "defineCard",
+     "id": "future-diplomatic-income",
+     "from": "fixture.conflict.diplomacy",
+     "set": {
+      "identityKey": "future-diplomatic-income",
+      "printedCost": 0,
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "conflict.dip-win-inf-1"
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "future-diplomatic-income",
+     "zone": "hand",
+     "as": "held",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "assetOpportunityPreviews",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.instances.${source}"
+      }
+     ],
+     "as": "q"
+    },
+    {
+     "op": "expect",
+     "path": "$q.length",
+     "greaterThan": 0
+    },
+    {
+     "op": "expect",
+     "path": "$q",
+     "some": {
+      "before": {
+       "$some": {
+        "future": true,
+        "id": "declare:${held}",
+        "margin": {
+         "$atLeastField": "requiredMargin"
+        }
+       }
+      },
+      "after": {
+       "$some": {
+        "future": true,
+        "id": "declare:${held}",
+        "margin": {
+         "$ltField": "requiredMargin"
+        }
+       }
+      }
+     }
+    }
+   ]
+  },
+  {
    "name": "native War Footing and Saboteurs opportunity scoring > protects unmodeled council-vote opportunities when replacing a home agenda",
    "steps": [
     {
@@ -1490,6 +1623,171 @@
      "op": "expect",
      "path": "$q",
      "equals": []
+    }
+   ]
+  },
+  {
+   "name": "native War Footing and Saboteurs opportunity scoring > does not invent Total War income for automatic opposition alone",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 15
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "value": 19
+    },
+    {
+     "op": "set",
+     "each": "state.instances[*zone=support||zone=innerCircle].$map:id",
+     "path": "state.instances.${item}.rotated",
+     "value": true
+    },
+    {
+     "op": "bind",
+     "as": "ambassador",
+     "path": "state.factions[seatId=seat-human].ambassadorInstanceId"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${ambassador}.rotated",
+     "value": false
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1654",
+     "zone": "hand",
+     "as": "source",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1550",
+     "zone": "agenda",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "defineCard",
+     "id": "asset-income",
+     "from": "fixture.conflict.military",
+     "set": {
+      "identityKey": "asset-income",
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "conflict.military"
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "asset-income",
+     "zone": "support",
+     "as": "card",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "serial",
+     "as": "conflictSerial"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${conflictSerial}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "military",
+       "cardInstanceId": "${card}",
+       "revealedCardId": null,
+       "behaviorId": "conflict.military",
+       "faceDown": false,
+       "status": "initiated",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": true,
+       "automaticOpposition": 1,
+       "targetLocationId": null,
+       "targetFactionSeat": "seat-narn",
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [],
+       "won": null,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": [],
+       "strengthAdjustments": [
+        {
+         "id": "asset-margin",
+         "sourceInstanceId": "${card}",
+         "role": "support",
+         "sideSeat": "seat-human",
+         "amount": 20
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "assetOpportunityPreviews",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.instances.${source}"
+      }
+     ],
+     "as": "q"
+    },
+    {
+     "op": "expect",
+     "path": "$q.length",
+     "greaterThan": 0
+    },
+    {
+     "op": "expect",
+     "path": "$q",
+     "every": {
+      "before": {
+       "$every": {
+        "rating": {
+         "$every": {
+          "after": {
+           "$eqField": "before"
+          }
+         }
+        }
+       }
+      }
+     }
     }
    ]
   },

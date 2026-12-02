@@ -257,6 +257,10 @@ fn partial(actual: &Value, expected: &Value) -> bool {
     if expected.get("$absent") == Some(&Value::Bool(true)) {
         return actual.get("$undefined").is_some();
     }
+    // `{"$absent": false}`: the field is present.
+    if expected.get("$absent") == Some(&Value::Bool(false)) {
+        return actual.get("$undefined").is_none();
+    }
     // `{"$every": x}`: an array whose every element matches x.
     if let Some(inner) = expected.get("$every") {
         return actual.as_array().is_some_and(|items| items.iter().all(|item| partial(item, inner)));
@@ -276,6 +280,21 @@ fn partial(actual: &Value, expected: &Value) -> bool {
         Value::Object(fields) => fields
             .iter()
             .all(|(key, want)| {
+                // `{"$eqField": "other"}` / `{"$atLeastField": "other"}`: compared with a sibling field.
+                if let Some(other) = want.get("$eqField").and_then(Value::as_str) {
+                    return match (actual.get(key), actual.get(other)) {
+                        (Some(left), Some(right)) => same(left, right),
+                        (None, None) => true,
+                        _ => false,
+                    };
+                }
+                if let Some(other) = want.get("$atLeastField").and_then(Value::as_str) {
+                    return matches!((actual.get(key).and_then(Value::as_f64), actual.get(other).and_then(Value::as_f64)), (Some(left), Some(right)) if left >= right);
+                }
+                // `{"$ltField": "other"}`: strictly below a sibling field.
+                if let Some(other) = want.get("$ltField").and_then(Value::as_str) {
+                    return matches!((actual.get(key).and_then(Value::as_f64), actual.get(other).and_then(Value::as_f64)), (Some(left), Some(right)) if left < right);
+                }
                 actual.get(key).is_some_and(|got| partial(got, want))
                     || (want.is_null() && actual.get(key).is_none())
                     || ((want.get("$absent") == Some(&Value::Bool(true)) || want.get("$none").is_some()) && actual.get(key).is_none())
@@ -495,6 +514,41 @@ impl Run<'_> {
                 });
                 continue;
             }
+            // `$pick:a,b`: each element reduced to those fields.
+            if let Some(keys) = segment.strip_prefix("$pick:") {
+                let keys: Vec<String> = keys.split(',').map(str::to_owned).collect();
+                current = current.and_then(|value| match value {
+                    Value::Array(items) => Some(Value::Array(items.into_iter().map(|item| match item {
+                        Value::Object(fields) => Value::Object(fields.into_iter().filter(|(key, _)| keys.contains(key)).collect()),
+                        other @ (Value::Null | Value::Bool(_) | Value::Number(_) | Value::String(_) | Value::Array(_)) => other,
+                    }).collect())),
+                    Value::Null | Value::Bool(_) | Value::Number(_) | Value::String(_) | Value::Object(_) => None,
+                });
+                continue;
+            }
+            // `$slice:a,b`: `x.slice(a, b)` of an array (b optional).
+            if let Some(bounds) = segment.strip_prefix("$slice:") {
+                let (start, end) = bounds.split_once(',').unwrap_or((bounds, ""));
+                let Ok(start) = start.parse::<usize>() else { return failed(format!("bad $slice start in {segment}")); };
+                let end: Option<usize> = if end.is_empty() { None } else { let Ok(end) = end.parse::<usize>() else { return failed(format!("bad $slice end in {segment}")); }; Some(end) };
+                current = current.and_then(|value| match value {
+                    Value::Array(items) => {
+                        let stop = end.unwrap_or(items.len()).min(items.len());
+                        Some(Value::Array(items.into_iter().take(stop).skip(start).collect()))
+                    }
+                    Value::Null | Value::Bool(_) | Value::Number(_) | Value::String(_) | Value::Object(_) => None,
+                });
+                continue;
+            }
+            // `$split:<text>`: a string split on that text.
+            if let Some(separator) = segment.strip_prefix("$split:") {
+                let separator = separator.to_owned();
+                current = current.and_then(|value| match value {
+                    Value::String(text) => Some(Value::Array(text.split(separator.as_str()).map(|part| json!(part)).collect())),
+                    Value::Null | Value::Bool(_) | Value::Number(_) | Value::Array(_) | Value::Object(_) => None,
+                });
+                continue;
+            }
             // `$reversed`: a reversed copy of an array.
             if segment == "$reversed" {
                 current = current.and_then(|value| match value {
@@ -700,8 +754,8 @@ impl Run<'_> {
         if let Some(path) = arg.get("$jsonCopy").and_then(Value::as_str) {
             return self.value(path);
         }
-        if ["$invoke", "$catalogValues", "$out", "$fn", "$newMap"].iter().any(|key| arg.get(key).is_some()) {
-            return unsupported("`$invoke`, `$catalogValues`, `$out`, `$fn` and `$newMap` arguments");
+        if ["$invoke", "$catalogValues", "$out", "$fn", "$newMap", "$and", "$or", "$record", "$catalogCopy", "$partial"].iter().any(|key| arg.get(key).is_some()) {
+            return unsupported("`$invoke`, `$catalogValues`, `$out`, `$fn`, `$newMap`, `$and`, `$or`, `$record`, `$catalogCopy` and `$partial` arguments");
         }
         self.substitute(arg)
     }
@@ -847,6 +901,8 @@ impl Run<'_> {
                 let parent = self.target(&parts)?;
                 match (position(parent, &last), value) {
                     (Some(Position::Key(key)), Some(value)) => match parent.as_object_mut() {
+                        // `{"$undefined": true}` leaves the field absent, as `x.f = undefined` does once serialized.
+                        Some(object) if value.get("$undefined").is_some() => { object.shift_remove(&key); }
                         Some(object) => { object.insert(key, value); }
                         None => return failed(format!("no object at {}", parts.join("."))),
                     },
@@ -958,6 +1014,9 @@ impl Run<'_> {
                     let value = self.substitute(value)?;
                     self.bindings.insert(text("as")?, value);
                     return Ok(());
+                }
+                if step.get("where").is_some() {
+                    return unsupported("`bind` with `where` (a TypeScript predicate)");
                 }
                 let found = self.value(step.get("path").and_then(Value::as_str).unwrap_or_default())?;
                 let value = match step.get("default") {
