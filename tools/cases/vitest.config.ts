@@ -10,7 +10,8 @@ export default defineConfig({
   resolve: { alias: [{ find: /^@b5\/([^/]+)$/, replacement: `${root}/packages/$1/src/index.ts` }] },
   test: {
     include: ["tools/cases/*.test.ts", "packages/**/*.test.ts"],
-    setupFiles: process.env.CASES_CAPTURE_OUT ? ["tools/cases/capture.setup.ts"] : [],
+    // B5_KERNEL_SHADOW runs the Rust shadow harness against this checkout's TypeScript (docs/kernel-shadow-harness.md).
+    setupFiles: [...(process.env.CASES_CAPTURE_OUT ? ["tools/cases/capture.setup.ts"] : []), ...(process.env.B5_KERNEL_SHADOW ? ["tools/kernel-parity/shadow.setup.ts"] : [])],
     testTimeout: 600_000,
     pool: "forks",
     server: { deps: { external: ["node:sqlite"] } },

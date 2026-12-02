@@ -1019,7 +1019,7 @@ impl Engine {
     }
 
     // ts: Engine.oppositionAbilities, outside a pawn conflict
-    fn opposition_abilities(&self, conflict: &ConflictState) -> EngineResult<Vec<AbilityName>> {
+    pub(crate) fn opposition_abilities(&self, conflict: &ConflictState) -> EngineResult<Vec<AbilityName>> {
         let mut abilities: Vec<AbilityName> = Vec::new();
         let granted = self
             .state

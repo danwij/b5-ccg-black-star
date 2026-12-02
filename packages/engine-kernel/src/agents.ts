@@ -2,7 +2,7 @@ import { cloneMatchData } from "./clone-match-data";
 import {monitoredControllerChoice,monitoredNegotiationReply} from "./monitored-controller";
 import type { AgentDecision, DecisionAgent, DecisionBudget, LegalDecisionDescription, MatchCommand, PublicEvent, SeatObservation } from "@b5/rules-api";
 
-type AgentInput = Parameters<DecisionAgent["decide"]>[0];
+export type AgentInput = Parameters<DecisionAgent["decide"]>[0];
 
 function currentDecision(input: AgentInput): LegalDecisionDescription {
   const decision = input.observation.pending?.decision;
@@ -30,6 +30,10 @@ export class ScriptedController implements DecisionAgent {
   constructor(private readonly steps: readonly (string | readonly string[])[]) {}
 
   async decide(input: { observation: SeatObservation; decision: LegalDecisionDescription | null; rememberedEvents: readonly PublicEvent[]; budget: DecisionBudget }): Promise<AgentDecision> {
+    return this.choose(input);
+  }
+
+  choose(input: AgentInput): AgentDecision {
     const decision = currentDecision(input);
     const option = this.steps[this.index] ?? fallbackOptions(decision);
     this.index += 1;
@@ -66,6 +70,10 @@ export class LegalRandomAgent implements DecisionAgent {
   }
 
   async decide(input: AgentInput): Promise<AgentDecision> {
+    return this.choose(input);
+  }
+
+  choose(input: AgentInput): AgentDecision {
     const monitored=monitoredControllerChoice(input.observation)??monitoredNegotiationReply(input.observation);
     if(monitored)return {command:monitored};
     const decision = currentDecision(input);
@@ -97,7 +105,10 @@ export interface AgentRunReport {
   decisionKinds: Record<string, number>;
 }
 
-export async function runSeatAgents(engine: { state: { matchId: string; status: string; pending: { chooserSeat: string } | null; monitoredDeals?:Pick<import("@b5/rules-api").MonitoredDealState,"drafts"> }; apply: (seat: string, command: MatchCommand) => { ok: boolean; error?: { message: string } }; project: (seat: string) => SeatObservation; observeWithPlanningState?: (seat:string)=>{observation:SeatObservation;planningState:import("@b5/rules-api").PublicStateReconstruction}; decisionStamp?: () => { version: number; decisionId: string | undefined }; projectEvents?: (seat: string) => PublicEvent[]; exportPublicReconstruction?: (seat: string) => import("@b5/rules-api").PublicStateReconstruction; exportPlanningState?: (seat: string) => import("@b5/rules-api").PublicHealingExport | undefined }, agents: Record<string, DecisionAgent>, budget: DecisionBudget, limit = 400): Promise<AgentRunReport> {
+export type SeatAgentEngine = { state: { matchId: string; status: string; pending: { chooserSeat: string } | null; monitoredDeals?:Pick<import("@b5/rules-api").MonitoredDealState,"drafts"> }; apply: (seat: string, command: MatchCommand) => { ok: boolean; error?: { message: string } }; project: (seat: string) => SeatObservation; observeWithPlanningState?: (seat:string)=>{observation:SeatObservation;planningState:import("@b5/rules-api").PublicStateReconstruction}; decisionStamp?: () => { version: number; decisionId: string | undefined }; projectEvents?: (seat: string) => PublicEvent[]; exportPublicReconstruction?: (seat: string) => import("@b5/rules-api").PublicStateReconstruction; exportPlanningState?: (seat: string) => import("@b5/rules-api").PublicHealingExport | undefined };
+
+/** The scheduler: projects, yields each controller input, validates and applies the answer. */
+function* seatAgentRun(engine: SeatAgentEngine, agents: Record<string, DecisionAgent>, budget: DecisionBudget, limit: number): Generator<{ seat: string; agent: DecisionAgent; input: AgentInput }, AgentRunReport, AgentDecision> {
   if (!Number.isInteger(limit) || limit < 0 || !Number.isFinite(budget.deadlineMs) || budget.deadlineMs <= 0) throw new Error("Invalid controller run budget.");
   const memory: Record<string, PublicEvent[]> = {};
   const report: AgentRunReport = { reason: "decision-limit", decisions: 0, decisionKinds: {} };
@@ -125,20 +136,11 @@ export async function runSeatAgents(engine: { state: { matchId: string; status: 
     if (!agent) {report.reason="human-decision";break;}
     const observed=agent.agentType==="turn-planning"?engine.observeWithPlanningState?.(seat):undefined;
     const observation = observed?.observation??engine.project(seat);
-    let timer: ReturnType<typeof setTimeout> | undefined;
     // Clone the authorized projection so even a faulty policy cannot mutate engine-owned values.
     const input = cloneMatchData({ observation, planningState: observed?.planningState??(agent.agentType === "turn-planning" ? engine.exportPublicReconstruction?.(seat) : undefined), simulation: agent.agentType === "native-planning" ? engine.exportPlanningState?.(seat) : undefined, decision: observation.pending?.decision ?? null, rememberedEvents: memory[seat] ?? [], budget });
-    let decision: AgentDecision;
     const started = performance.now();
-    try {
-      decision = await Promise.race([
-        Promise.resolve().then(() => {
-          const choice=agent.agentType==="scripted"?undefined:monitoredControllerChoice(input.observation);
-          return choice?{command:choice}:agent.decide(input);
-        }),
-        new Promise<never>((_, reject) => { timer = setTimeout(() => reject(new Error(`Controller deadline exceeded for ${seat}.`)), budget.deadlineMs); }),
-      ]);
-    } finally { clearTimeout(timer); }
+    const choice=agent.agentType==="scripted"?undefined:monitoredControllerChoice(input.observation);
+    const decision: AgentDecision = choice?{command:choice}:yield { seat, agent, input };
     if (performance.now() - started > budget.deadlineMs) throw new Error(`Controller deadline exceeded for ${seat}.`);
     const current = engine.decisionStamp?.() ?? (() => { const view = engine.project(seat); return { version: view.version, decisionId: view.pending?.decisionId }; })();
     if (current.version !== observation.version || current.decisionId !== observation.pending?.decisionId) throw new Error("Stale controller decision discarded.");
@@ -160,4 +162,33 @@ export async function runSeatAgents(engine: { state: { matchId: string; status: 
   }
   report.reason = engine.state.status === "finished" ? "finished" : !engine.state.pending ? "no-pending-decision" : report.reason==="human-decision"?"human-decision":"decision-limit";
   return report;
+}
+
+export async function runSeatAgents(engine: SeatAgentEngine, agents: Record<string, DecisionAgent>, budget: DecisionBudget, limit = 400): Promise<AgentRunReport> {
+  const run = seatAgentRun(engine, agents, budget, limit);
+  for (let next = run.next(); ; ) {
+    if (next.done) return next.value;
+    const { seat, agent, input } = next.value;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    let decision: AgentDecision;
+    try {
+      decision = await Promise.race([
+        Promise.resolve().then(() => agent.decide(input)),
+        new Promise<never>((_, reject) => { timer = setTimeout(() => reject(new Error(`Controller deadline exceeded for ${seat}.`)), budget.deadlineMs); }),
+      ]);
+    } finally { clearTimeout(timer); }
+    next = run.next(decision);
+  }
+}
+
+/** A controller that can answer synchronously (every built-in one). */
+export type SyncDecisionAgent = DecisionAgent & { choose(input: AgentInput): AgentDecision };
+
+/** runSeatAgents for synchronous controllers (the case harness); the same scheduler, no timer. */
+export function runSeatAgentsSync(engine: SeatAgentEngine, agents: Record<string, SyncDecisionAgent>, budget: DecisionBudget, limit = 400): AgentRunReport {
+  const run = seatAgentRun(engine, agents, budget, limit);
+  for (let next = run.next(); ; ) {
+    if (next.done) return next.value;
+    next = run.next(agents[next.value.seat].choose(next.value.input));
+  }
 }

@@ -480,7 +480,7 @@ impl Engine {
     }
 
     // ts: Engine.oppositionProviders
-    fn opposition_providers(&self, conflict: &ConflictState) -> EngineResult<JsRecord<i64>> {
+    pub(crate) fn opposition_providers(&self, conflict: &ConflictState) -> EngineResult<JsRecord<i64>> {
         let mut totals = Vec::new();
         for entry in conflict
             .commitments

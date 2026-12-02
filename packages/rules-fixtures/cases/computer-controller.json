@@ -3,6 +3,633 @@
  "source": "packages/rules-fixtures/src/computer-controller.test.ts",
  "tests": [
   {
+   "name": "computer controller foundation > answers mandatory multi-card choices without inventing pass",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn",
+     "as": "main"
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-human",
+     "as": "obs"
+    },
+    {
+     "op": "set",
+     "path": "$obs.pending.decisionId",
+     "value": "test"
+    },
+    {
+     "op": "set",
+     "path": "$obs.pending.decision",
+     "value": {
+      "decisionId": "test",
+      "chooserSeat": "seat-human",
+      "kind": "list",
+      "optional": false,
+      "prompt": "Choose",
+      "min": 2,
+      "max": 3,
+      "options": [
+       {
+        "id": "a",
+        "label": "a"
+       },
+       {
+        "id": "b",
+        "label": "b"
+       },
+       {
+        "id": "c",
+        "label": "c"
+       }
+      ]
+     }
+    },
+    {
+     "op": "agent",
+     "create": "pass",
+     "kind": "legal-pass"
+    },
+    {
+     "op": "agent",
+     "decide": "pass",
+     "observation": "$obs",
+     "as": "r"
+    },
+    {
+     "op": "expect",
+     "path": "$r.command.args.optionIds",
+     "equals": [
+      "a",
+      "b"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "computer controller foundation > permits an empty optional subset and an empty mandatory zero-choice",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn",
+     "as": "main"
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-human",
+     "as": "obs"
+    },
+    {
+     "op": "set",
+     "path": "$obs.pending.decisionId",
+     "value": "test"
+    },
+    {
+     "op": "set",
+     "path": "$obs.pending.decision",
+     "value": {
+      "decisionId": "test",
+      "chooserSeat": "seat-human",
+      "kind": "list",
+      "optional": true,
+      "prompt": "Choose",
+      "min": 0,
+      "max": 3,
+      "options": [
+       {
+        "id": "a",
+        "label": "a"
+       },
+       {
+        "id": "b",
+        "label": "b"
+       },
+       {
+        "id": "c",
+        "label": "c"
+       }
+      ]
+     }
+    },
+    {
+     "op": "agent",
+     "create": "pass",
+     "kind": "legal-pass"
+    },
+    {
+     "op": "agent",
+     "decide": "pass",
+     "observation": "$obs",
+     "as": "r"
+    },
+    {
+     "op": "expect",
+     "path": "$r.command.args.optionIds",
+     "equals": []
+    },
+    {
+     "op": "base",
+     "base": "action/human-narn",
+     "as": "second"
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-human",
+     "as": "zero"
+    },
+    {
+     "op": "set",
+     "path": "$zero.pending.decisionId",
+     "value": "test"
+    },
+    {
+     "op": "set",
+     "path": "$zero.pending.decision",
+     "value": {
+      "decisionId": "test",
+      "chooserSeat": "seat-human",
+      "kind": "list",
+      "optional": true,
+      "prompt": "Choose",
+      "min": 0,
+      "max": 0,
+      "options": []
+     }
+    },
+    {
+     "op": "set",
+     "path": "$zero.pending.decision.optional",
+     "value": false
+    },
+    {
+     "op": "agent",
+     "decide": "pass",
+     "observation": "$zero",
+     "as": "z"
+    },
+    {
+     "op": "expect",
+     "path": "$z.command.args.optionIds",
+     "equals": []
+    }
+   ]
+  },
+  {
+   "name": "computer controller foundation > passes ordinary actions even when the decision is mandatory",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn",
+     "as": "main"
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-human",
+     "as": "obs"
+    },
+    {
+     "op": "set",
+     "path": "$obs.pending.decisionId",
+     "value": "test"
+    },
+    {
+     "op": "set",
+     "path": "$obs.pending.decision",
+     "value": {
+      "decisionId": "test",
+      "chooserSeat": "seat-human",
+      "kind": "list",
+      "optional": false,
+      "prompt": "Choose",
+      "min": 1,
+      "max": 1,
+      "options": [
+       {
+        "id": "a",
+        "label": "a"
+       },
+       {
+        "id": "pass",
+        "label": "pass"
+       }
+      ]
+     }
+    },
+    {
+     "op": "agent",
+     "create": "pass",
+     "kind": "legal-pass"
+    },
+    {
+     "op": "agent",
+     "decide": "pass",
+     "observation": "$obs",
+     "as": "r"
+    },
+    {
+     "op": "expect",
+     "path": "$r.command.args.optionIds",
+     "equals": [
+      "pass"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "computer controller foundation > supports explicit ordered scripted selections",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn",
+     "as": "main"
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-human",
+     "as": "obs"
+    },
+    {
+     "op": "set",
+     "path": "$obs.pending.decisionId",
+     "value": "test"
+    },
+    {
+     "op": "set",
+     "path": "$obs.pending.decision",
+     "value": {
+      "decisionId": "test",
+      "chooserSeat": "seat-human",
+      "kind": "list",
+      "optional": false,
+      "prompt": "Choose",
+      "min": 2,
+      "max": 2,
+      "options": [
+       {
+        "id": "a",
+        "label": "a"
+       },
+       {
+        "id": "b",
+        "label": "b"
+       },
+       {
+        "id": "c",
+        "label": "c"
+       }
+      ]
+     }
+    },
+    {
+     "op": "agent",
+     "create": "script",
+     "kind": "scripted",
+     "steps": [
+      [
+       "c",
+       "a"
+      ]
+     ]
+    },
+    {
+     "op": "agent",
+     "decide": "script",
+     "observation": "$obs",
+     "as": "r"
+    },
+    {
+     "op": "expect",
+     "path": "$r.command.args.optionIds",
+     "equals": [
+      "c",
+      "a"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "computer controller foundation > reproduces random choices and never repeats an option in a subset",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn",
+     "as": "main"
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-human",
+     "as": "obs"
+    },
+    {
+     "op": "set",
+     "path": "$obs.pending.decisionId",
+     "value": "test"
+    },
+    {
+     "op": "set",
+     "path": "$obs.pending.decision",
+     "value": {
+      "decisionId": "test",
+      "chooserSeat": "seat-human",
+      "kind": "list",
+      "optional": false,
+      "prompt": "Choose",
+      "min": 2,
+      "max": 3,
+      "options": [
+       {
+        "id": "a",
+        "label": "a"
+       },
+       {
+        "id": "b",
+        "label": "b"
+       },
+       {
+        "id": "c",
+        "label": "c"
+       }
+      ]
+     }
+    },
+    {
+     "op": "agent",
+     "create": "a",
+     "kind": "legal-random",
+     "seed": 42
+    },
+    {
+     "op": "agent",
+     "create": "b",
+     "kind": "legal-random",
+     "seed": 42
+    },
+    {
+     "op": "for",
+     "over": {
+      "i": [
+       0,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       7,
+       8,
+       9,
+       10,
+       11,
+       12,
+       13,
+       14,
+       15,
+       16,
+       17,
+       18,
+       19
+      ]
+     },
+     "steps": [
+      {
+       "op": "agent",
+       "decide": "a",
+       "observation": "$obs",
+       "as": "ra"
+      },
+      {
+       "op": "agent",
+       "decide": "b",
+       "observation": "$obs",
+       "as": "rb"
+      },
+      {
+       "op": "expect",
+       "path": "$ra",
+       "equals": "${rb}"
+      },
+      {
+       "op": "expect",
+       "path": "$ra.command.args.optionIds.length",
+       "atLeast": 2
+      },
+      {
+       "op": "expect",
+       "path": "$ra.command.args.optionIds.$duplicates",
+       "length": 0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "computer controller foundation > rejects decisions belonging to another seat",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn",
+     "as": "main"
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-human",
+     "as": "obs"
+    },
+    {
+     "op": "set",
+     "path": "$obs.pending.decisionId",
+     "value": "test"
+    },
+    {
+     "op": "set",
+     "path": "$obs.pending.decision",
+     "value": {
+      "decisionId": "test",
+      "chooserSeat": "seat-human",
+      "kind": "list",
+      "optional": false,
+      "prompt": "Choose",
+      "min": 1,
+      "max": 1,
+      "options": [
+       {
+        "id": "a",
+        "label": "a"
+       },
+       {
+        "id": "b",
+        "label": "b"
+       },
+       {
+        "id": "c",
+        "label": "c"
+       }
+      ]
+     }
+    },
+    {
+     "op": "set",
+     "path": "$obs.pending.decision.chooserSeat",
+     "value": "seat-narn"
+    },
+    {
+     "op": "agent",
+     "create": "random",
+     "kind": "legal-random"
+    },
+    {
+     "op": "agent",
+     "decide": "random",
+     "observation": "$obs",
+     "throws": "authorized"
+    }
+   ]
+  },
+  {
+   "name": "computer controller foundation > reports no pending decision separately from game completion",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "agent",
+     "run": {},
+     "as": "report"
+    },
+    {
+     "op": "expect",
+     "path": "$report",
+     "partial": {
+      "reason": "no-pending-decision",
+      "decisions": 0
+     }
+    }
+   ]
+  },
+  {
+   "name": "computer controller foundation > rejects duplicate selections before they reach the engine",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "bind",
+     "path": "state",
+     "as": "before"
+    },
+    {
+     "op": "agent",
+     "create": "bad",
+     "kind": "scripted",
+     "steps": [
+      [
+       "pass",
+       "pass"
+      ]
+     ]
+    },
+    {
+     "op": "agent",
+     "run": {
+      "seat-human": "bad"
+     },
+     "limit": 1,
+     "throws": "invalid selection"
+    },
+    {
+     "op": "expect",
+     "path": "state",
+     "equals": "${before}"
+    }
+   ]
+  },
+  {
+   "name": "computer controller foundation > makes the same decision when unavailable opponent cards change",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn",
+     "as": "a"
+    },
+    {
+     "op": "base",
+     "base": "action/human-narn",
+     "as": "b"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances[ownerSeat=seat-narn&zone=hand]",
+     "as": "hidden"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${hidden.id}.definitionId",
+     "value": "fixture.event.power"
+    },
+    {
+     "op": "use",
+     "engine": "a"
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-human",
+     "as": "av"
+    },
+    {
+     "op": "use",
+     "engine": "b"
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-human",
+     "as": "bv"
+    },
+    {
+     "op": "expect",
+     "path": "$bv",
+     "equals": "${av}"
+    },
+    {
+     "op": "agent",
+     "create": "ra",
+     "kind": "legal-random",
+     "seed": 9
+    },
+    {
+     "op": "agent",
+     "create": "rb",
+     "kind": "legal-random",
+     "seed": 9
+    },
+    {
+     "op": "agent",
+     "decide": "ra",
+     "observation": "$av",
+     "as": "da"
+    },
+    {
+     "op": "agent",
+     "decide": "rb",
+     "observation": "$bv",
+     "as": "db"
+    },
+    {
+     "op": "expect",
+     "path": "$da",
+     "equals": "${db}"
+    }
+   ]
+  },
+  {
    "name": "computer controller foundation > filters the fast event history exactly like each recipient's full view",
    "steps": [
     {
@@ -82,64 +709,67 @@
     }
    ],
    "notes": []
+  },
+  {
+   "name": "computer controller foundation > drives the mandatory victory checkpoint and reports actual completion",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 20
+    },
+    {
+     "op": "agent",
+     "create": "human",
+     "kind": "legal-pass"
+    },
+    {
+     "op": "agent",
+     "create": "narn",
+     "kind": "legal-pass"
+    },
+    {
+     "op": "agent",
+     "run": {
+      "seat-human": "human",
+      "seat-narn": "narn"
+     },
+     "limit": 30,
+     "as": "report"
+    },
+    {
+     "op": "expect",
+     "path": "$report.reason",
+     "equals": "finished"
+    },
+    {
+     "op": "expect",
+     "path": "state.status",
+     "equals": "finished"
+    }
+   ]
   }
  ],
  "outOfScope": [
   {
-   "name": "computer controller foundation > answers mandatory multi-card choices without inventing pass",
-   "reason": "tests the computer seat controller (LegalPassAgent.decide on a constructed decision), a computer player; no case op runs decision agents"
-  },
-  {
-   "name": "computer controller foundation > permits an empty optional subset and an empty mandatory zero-choice",
-   "reason": "tests the computer seat controller (LegalPassAgent.decide on constructed decisions), a computer player; no case op runs decision agents"
-  },
-  {
-   "name": "computer controller foundation > passes ordinary actions even when the decision is mandatory",
-   "reason": "tests the computer seat controller (LegalPassAgent.decide), a computer player; no case op runs decision agents"
-  },
-  {
-   "name": "computer controller foundation > supports explicit ordered scripted selections",
-   "reason": "tests the computer seat controller (ScriptedController.decide), a computer player; no case op runs decision agents"
-  },
-  {
-   "name": "computer controller foundation > reproduces random choices and never repeats an option in a subset",
-   "reason": "tests the computer seat controller (LegalRandomAgent seeded determinism and subset rules), a computer player; no case op runs decision agents"
-  },
-  {
-   "name": "computer controller foundation > rejects decisions belonging to another seat",
-   "reason": "tests the computer seat controller (LegalRandomAgent authorization check), a computer player; no case op runs decision agents"
-  },
-  {
-   "name": "computer controller foundation > reports no pending decision separately from game completion",
-   "reason": "tests the seat-controller driver runSeatAgents with a computer policy, not a rules-engine behaviour; no case op runs seat agents"
-  },
-  {
-   "name": "computer controller foundation > rejects duplicate selections before they reach the engine",
-   "reason": "tests the seat-controller driver runSeatAgents rejecting a computer policy's answer, a computer player; no case op runs seat agents"
-  },
-  {
    "name": "computer controller foundation > discards stale answers without applying them to a new decision",
-   "reason": "tests the seat-controller driver runSeatAgents discarding a late computer policy answer, a computer player; no case op runs seat agents"
+   "reason": "the test's policy body applies a command of its own inside decide (a hand-written agent); the agent op runs only built-in controllers"
   },
   {
    "name": "computer controller foundation > bounds a hanging asynchronous policy without changing the match",
-   "reason": "tests the seat-controller driver's deadline for a hanging computer policy, a computer player; no case op runs seat agents"
+   "reason": "the test's policy is a never-resolving Promise that exercises the async timer; case controllers (TypeScript choose, Rust) are synchronous"
   },
   {
    "name": "computer controller foundation > isolates the projection from a policy mutating its input",
-   "reason": "tests the seat-controller driver isolating a computer policy's projection copy, a computer player; no case op runs seat agents"
-  },
-  {
-   "name": "computer controller foundation > makes the same decision when unavailable opponent cards change",
-   "reason": "tests that the computer seat controller's random choice ignores hidden opponent cards, a computer player fairness check; no case op runs decision agents"
+   "reason": "the test's policy body mutates its own input object (a hand-written agent); the agent op runs only built-in controllers"
   },
   {
    "name": "computer controller foundation > keeps complete controller inputs and settled state identical with the fast transport",
-   "reason": "tests the seat-controller driver's fast transport against its baseline for computer policies, a computer player; no case op runs seat agents"
-  },
-  {
-   "name": "computer controller foundation > drives the mandatory victory checkpoint and reports actual completion",
-   "reason": "tests the seat-controller driver reaching finish with computer pass policies, a computer player; no case op runs seat agents"
+   "reason": "compares two hand-built TypeScript engine ports (projection counting, the decisionStamp/projectEvents fast path) through a capturing policy: a TypeScript transport detail with no case form"
   }
  ]
 }

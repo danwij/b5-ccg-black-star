@@ -646,7 +646,7 @@ impl Engine {
     // ts: damageReadout (damage-readout.ts)
     /// Why a harmed card's displayed abilities differ from its undamaged ones. `None` is
     /// TypeScript's `undefined`: an unharmed card, or harm that changes no ability.
-    fn damage_readout(
+    pub(crate) fn damage_readout(
         &self,
         card: &CardInstance,
         definition: &CardDefinition,
@@ -799,7 +799,7 @@ impl Engine {
     }
 
     // ts: Engine.visibleAppliedMarks
-    fn visible_applied_marks(&self, card: &CardInstance) -> EngineResult<Value> {
+    pub(crate) fn visible_applied_marks(&self, card: &CardInstance) -> EngineResult<Value> {
         let mut marks = match serde_json::to_value(&card.marks) {
             Ok(Value::Object(marks)) => marks,
             _ => return Err(EngineError::Invariant("visibleAppliedMarks: the marks")),

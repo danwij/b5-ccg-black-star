@@ -3,9 +3,10 @@
 //! cannot run yet (an untranslated engine path, a seat view, a TypeScript-only helper) makes the test
 //! `unsupported`; that is coverage, not a failure. A failed expectation or step fails the test.
 //! Needs `packages/rules-fixtures/cases/generated/catalog.json` (`npm run cases:bases`). The report goes
-//! to `packages/rules-fixtures/cases/generated/rust-cases.json`.
+//! to `packages/rules-fixtures/cases/generated/rust-cases.json` (`rust-cases-only.json` for a `B5_CASES_ONLY` run).
 #![forbid(unsafe_code)]
 
+use b5_kernel::agent::{self, AgentError, AgentInput, DecisionAgent};
 use b5_kernel::engine::content::Content;
 use b5_kernel::engine::error::EngineError;
 use b5_kernel::engine::{Engine, NativeOffers, probe};
@@ -386,6 +387,8 @@ struct Run<'s> {
     result: Value,
     serial: u64,
     expectations: Vec<(usize, Option<String>)>,
+    /// Named computer seat controllers (`agent` `create`).
+    agents: HashMap<String, Box<dyn DecisionAgent>>,
 }
 
 impl Run<'_> {
@@ -446,7 +449,14 @@ impl Run<'_> {
                 }
             },
             "engine" => return unsupported("engine fields outside the state (`engine.`)"),
-            "view" => return unsupported("seat views (`view.<seat>`): the structural engine has no `project` yet"),
+            "view" => {
+                let seat = rest.next().cloned().unwrap_or_default();
+                match self.engine_now()?.project(&seat) {
+                    Ok(view) => view,
+                    Err(error @ EngineError::Unsupported(_)) => return unsupported(error.to_string()),
+                    Err(error) => return failed(format!("view.{seat}: {error}")),
+                }
+            }
             other => match other.strip_prefix('$') {
                 Some(name) => match self.bindings.get(name) {
                     Some(value) => value.clone(),
@@ -719,6 +729,88 @@ impl Run<'_> {
         let mut engine = Engine::new(state, content);
         engine.offers = slot.offers.clone();
         Ok(engine)
+    }
+
+    /// The engine of the current slot without caching its content (for reads under `&self`).
+    fn engine_now(&self) -> Step<Engine> {
+        let slot = self.slot()?;
+        let content = match &slot.content {
+            Some(content) => content.clone(),
+            None => Arc::new(Content::from_catalog(&slot.catalog).map_err(|error| Stop::Failed(error.to_string()))?),
+        };
+        let mut engine = Engine::new(MatchState::from_value(slot.state.clone())?, content);
+        engine.offers = slot.offers.clone();
+        Ok(engine)
+    }
+
+    /// `agent`: see VOCABULARY.md.
+    fn agent(&mut self, index: usize, step: &Value) -> Step<()> {
+        let text = |key: &str| step.get(key).and_then(Value::as_str).map(str::to_owned);
+        if let Some(name) = text("create") {
+            let agent: Box<dyn DecisionAgent> = match text("kind").as_deref() {
+                Some("legal-pass") => Box::new(agent::LegalPassAgent),
+                Some("legal-random") => {
+                    let seed = self.substitute(&step.get("seed").cloned().unwrap_or(json!(1)))?;
+                    Box::new(agent::LegalRandomAgent::new(seed.as_u64().and_then(|seed| u32::try_from(seed).ok()).unwrap_or(1)))
+                }
+                Some("scripted") => Box::new(agent::ScriptedController::new(serde_json::from_value(self.substitute(&step.get("steps").cloned().unwrap_or(json!([])))?)?)),
+                other => return failed(format!("agent: unknown kind {other:?}")),
+            };
+            self.agents.insert(name, agent);
+            return Ok(());
+        }
+        let outcome: Step<Result<Value, AgentError>> = if let Some(name) = text("decide") {
+            let observation = self.value(&text("observation").unwrap_or_default())?;
+            let Some(controller) = self.agents.get_mut(&name) else { return failed(format!("agent: no controller {name}")) };
+            Ok(controller.decide(&AgentInput::new(observation)).map(|command| json!({"command": command})))
+        } else if let Some(seats) = step.get("run") {
+            let seats = self.substitute(seats)?;
+            let mut chosen = Vec::new();
+            for (seat, name) in seats.as_object().into_iter().flatten() {
+                let name = as_text(name);
+                let Some(controller) = self.agents.remove(&name) else { return failed(format!("agent: no controller {name}")) };
+                chosen.push((seat.clone(), name, controller));
+            }
+            let deadline = self.substitute(&step.get("deadlineMs").cloned().unwrap_or(json!(1000)))?.as_f64().unwrap_or(1000.0);
+            let limit = self.substitute(&step.get("limit").cloned().unwrap_or(json!(400)))?.as_u64().unwrap_or(400);
+            let mut engine = self.engine()?;
+            let mut seated: Vec<(String, Box<dyn DecisionAgent>)> = Vec::new();
+            let mut names = Vec::new();
+            for (seat, name, controller) in chosen {
+                names.push(name);
+                seated.push((seat, controller));
+            }
+            let report = agent::run_seat_agents(&mut engine, &mut seated, deadline, limit);
+            for (name, (_, controller)) in names.into_iter().zip(seated) {
+                self.agents.insert(name, controller);
+            }
+            // Commands applied before an error stay applied, as on TypeScript's live engine.
+            self.store(&engine)?;
+            Ok(report.map(|report| report.to_json()))
+        } else {
+            return failed("agent: needs create, decide or run");
+        };
+        let throws = step.get("throws").map(|pattern| self.substitute(pattern)).transpose()?;
+        match (outcome?, throws) {
+            (Err(AgentError::Engine(error @ EngineError::Unsupported(_))), _) => unsupported(error.to_string()),
+            (Ok(value), None) => {
+                if let Some(name) = step.get("as").and_then(Value::as_str) {
+                    self.bindings.insert(name.to_owned(), value);
+                }
+                Ok(())
+            }
+            (Ok(_), Some(pattern)) => {
+                self.expectations.push((index, Some(format!("expected the agent to throw /{}/, it returned", as_text(&pattern)))));
+                Ok(())
+            }
+            (Err(error), Some(pattern)) => {
+                let message = error.to_string();
+                let ok = pattern == Value::Bool(true) || text_matches(&as_text(&pattern), &message, true)?;
+                self.expectations.push((index, (!ok).then(|| format!("expected /{}/, threw {message}", as_text(&pattern)))));
+                Ok(())
+            }
+            (Err(error), None) => failed(format!("agent: {error}")),
+        }
     }
 
     fn store(&mut self, engine: &Engine) -> Step<()> {
@@ -1041,6 +1133,7 @@ impl Run<'_> {
                 self.bindings.insert(text("as")?, value);
             }
             "invoke" => self.invoke(index, step)?,
+            "agent" => self.agent(index, step)?,
             "engineFlag" => return unsupported(format!("engine flag {}", as_text(&field("name")))),
             "call" => return unsupported(format!("`call` of the TypeScript helper {}", as_text(&field("function")))),
             "scope" => return unsupported("`scope`: steps inside a TypeScript callback"),
@@ -1300,6 +1393,11 @@ fn run_all() -> Fallible<()> {
     let mut files: Vec<PathBuf> = std::fs::read_dir(&directory)?.filter_map(Result::ok).map(|entry| entry.path())
         .filter(|path| path.extension().is_some_and(|extension| extension == "json")).collect();
     files.sort();
+    // `B5_CASES_ONLY=<text>` runs only the case files whose name contains it, and keeps the full report.
+    let only = std::env::var("B5_CASES_ONLY").ok().filter(|only| !only.is_empty());
+    if let Some(only) = &only {
+        files.retain(|path| path.file_name().is_some_and(|name| name.to_string_lossy().contains(only.as_str())));
+    }
     let mut report = Vec::new();
     let mut totals: BTreeMap<&str, u64> = BTreeMap::new();
     let mut failures = Vec::new();
@@ -1315,7 +1413,7 @@ fn run_all() -> Fallible<()> {
             let key = if *count == 1 { format!("{name}|{test_name}|") } else { format!("{name}|{test_name}#{count}|") };
             let mut run = Run {
                 shared: &mut shared, key, slots: HashMap::new(), current: String::new(), bindings: HashMap::new(),
-                saved: HashMap::new(), result: Value::Null, serial: 0, expectations: Vec::new(),
+                saved: HashMap::new(), result: Value::Null, serial: 0, expectations: Vec::new(), agents: HashMap::new(),
             };
             let mut stop = None;
             for (index, step) in test.get("steps").and_then(Value::as_array).into_iter().flatten().enumerate() {
@@ -1341,7 +1439,8 @@ fn run_all() -> Fallible<()> {
         }
     }
     let out = json!({"totals": totals, "tests": report});
-    std::fs::write(directory.join("generated/rust-cases.json"), serde_json::to_string_pretty(&out)?)?;
+    let report_name = if only.is_some() { "generated/rust-cases-only.json" } else { "generated/rust-cases.json" };
+    std::fs::write(directory.join(report_name), serde_json::to_string_pretty(&out)?)?;
     if failures.is_empty() {
         Ok(())
     } else {

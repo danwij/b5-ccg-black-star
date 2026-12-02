@@ -1,0 +1,1002 @@
+//! The seat projection: what one seat (or a spectator) may see of the match, as JSON in the
+//! shape of TypeScript's `SeatObservation`. Computer seats read only this.
+//!
+//! Option previews the port has not translated are exact guards: absent when TypeScript
+//! provably gives none, `Unsupported` otherwise.
+
+use super::{
+    Engine,
+    error::{EngineError, EngineResult},
+    helpers::controlled,
+    payments::available_ordinary,
+    stat_reads::led_fleet_ids,
+};
+use crate::model::{AbilityName, CardInstance, ConflictState, PendingChoice};
+use serde::Serialize;
+use serde_json::{Map, Value, json};
+
+/// A JavaScript number as JSON: integral values as integers, as `JSON.stringify` writes them.
+pub(crate) fn num(value: f64) -> Value {
+    match crate::model::JsNumber(value).to_safe_integer() {
+        Some(integer) => json!(integer),
+        None => serde_json::Number::from_f64(value).map_or(Value::Null, Value::Number),
+    }
+}
+
+fn to_json<T: Serialize>(value: &T) -> EngineResult<Value> {
+    serde_json::to_value(value).map_err(|_| EngineError::Unrepresentable("projection value".into()))
+}
+
+fn text(value: Option<&Value>) -> Option<&str> {
+    value.and_then(Value::as_str)
+}
+
+/// JavaScript `String(value)` for a loose resume field.
+fn js_string(value: Option<&Value>) -> String {
+    match value {
+        None => "undefined".to_owned(),
+        Some(Value::String(text)) => text.clone(),
+        Some(Value::Null) => "null".to_owned(),
+        Some(other) => other.to_string(),
+    }
+}
+
+/// Copy `key` from `source` when TypeScript would write it (present and not `undefined`).
+fn copy(target: &mut Map<String, Value>, key: &str, source: &Value) {
+    if let Some(value) = source.get(key) {
+        target.insert(key.to_owned(), value.clone());
+    }
+}
+
+fn zone_of(card: &CardInstance) -> String {
+    serde_json::to_value(card.zone)
+        .ok()
+        .and_then(|zone| zone.as_str().map(str::to_owned))
+        .unwrap_or_default()
+}
+
+/// ts: Engine.projectionAccess
+struct Access<'e> {
+    engine: &'e Engine,
+    you: Option<&'e str>,
+    replay: bool,
+    inspection_refs: Option<Vec<String>>,
+}
+
+impl Access<'_> {
+    fn inspected(&self, card: &CardInstance) -> bool {
+        self.inspection_refs.as_ref().is_some_and(|refs| refs.contains(&card.id))
+    }
+
+    fn shown(&self, card: &CardInstance) -> bool {
+        card.revealed_hand_key.as_deref() == Some(card.secret_key.as_str())
+            || card.public_declaration_key.as_deref() == Some(card.secret_key.as_str())
+    }
+
+    fn controlled_by_you(&self, card: &CardInstance) -> bool {
+        self.you == Some(card.controller_seat.as_str())
+    }
+
+    fn visible(&self, card: &CardInstance) -> bool {
+        if self.replay {
+            return true;
+        }
+        let state = &self.engine.state;
+        let zone = zone_of(card);
+        if zone == "outside"
+            && card.response_recalled.as_ref().is_some_and(|recalled| recalled.generation == card.entry_generation)
+        {
+            return true;
+        }
+        match zone.as_str() {
+            "deck" => return self.inspected(card),
+            "submitted" => {
+                return state.discard_event_play.as_ref().is_some_and(|play| {
+                    play.event_id == card.id && play.committed == Some(true)
+                });
+            }
+            "hand" => {
+                return self.you == Some(self.engine.zone_seat(card)) || self.shown(card) || self.inspected(card);
+            }
+            _ => {}
+        }
+        if card.face_down && card.attached_to.is_some() {
+            return self.controlled_by_you(card) || self.inspected(card);
+        }
+        if card.face_down && zone != "discard" {
+            let conflict = state
+                .conflicts
+                .iter()
+                .find(|conflict| conflict.card_instance_id.as_deref() == Some(card.id.as_str()));
+            if let Some(conflict) = conflict.filter(|conflict| conflict.face_down) {
+                return self.you == Some(conflict.initiator_seat.as_str());
+            }
+        }
+        matches!(zone.as_str(), "innerCircle" | "support" | "discard" | "removed" | "agenda")
+    }
+
+    fn table_visible(&self, card: &CardInstance) -> bool {
+        self.visible(card)
+            && (self.replay
+                || zone_of(card) != "hand"
+                || self.inspected(card)
+                || (self.shown(card) && self.you != Some(self.engine.zone_seat(card))))
+    }
+
+    fn reveal(&self, card: &CardInstance) -> bool {
+        self.replay
+            || self.shown(card)
+            || self.inspected(card)
+            || !card.face_down
+            || self.controlled_by_you(card)
+            || card.neutralized
+    }
+
+    /// Whether the face of a visible card is known (the protection and attachment readouts).
+    fn face_known(&self, card: &CardInstance) -> bool {
+        !card.face_down || self.controlled_by_you(card) || self.inspected(card)
+    }
+}
+
+impl Engine {
+    fn projection_access<'e>(&'e self, recipient: &'e str, replay: bool) -> Access<'e> {
+        let you = (recipient != "spectator").then_some(recipient);
+        let inspection = self
+            .state
+            .pending
+            .as_ref()
+            .filter(|pending| {
+                text(pending.resume.get("flow")) == Some("hand-inspection") && you == Some(pending.chooser_seat.as_str())
+            })
+            .map(|pending| &pending.resume);
+        let inspection_refs = inspection.map(|resume| {
+            let page = resume.get("page").and_then(Value::as_f64).unwrap_or(0.0);
+            let start = crate::model::JsNumber((page * 3.0).max(0.0))
+                .to_safe_integer()
+                .and_then(|start| usize::try_from(start).ok())
+                .unwrap_or(0);
+            let zone = text(resume.get("zone")).unwrap_or("hand");
+            resume
+                .get("cards")
+                .and_then(Value::as_array)
+                .into_iter()
+                .flatten()
+                .skip(start)
+                .take(3)
+                .filter_map(|entry| {
+                    let id = text(entry.get("id"))?;
+                    let card = self.state.instances.get(id)?;
+                    (text(entry.get("key")) == Some(card.secret_key.as_str())
+                        && entry.get("generation").and_then(Value::as_i64) == Some(card.entry_generation)
+                        && zone_of(card) == zone)
+                        .then(|| card.id.clone())
+                })
+                .collect()
+        });
+        Access { engine: self, you, replay, inspection_refs }
+    }
+
+    // ts: Engine.projectedHand
+    fn projected_hand(&self, you: Option<&str>) -> EngineResult<Vec<&CardInstance>> {
+        let Some(you) = you else { return Ok(Vec::new()) };
+        let mut cards = self.hand(you)?;
+        let event = self.state.discard_event_play.as_ref().map(|play| play.event_id.as_str());
+        cards.extend(self.state.instances.values().filter(|card| {
+            self.zone_seat(card) == you && zone_of(card) == "submitted" && event != Some(card.id.as_str())
+        }));
+        Ok(cards)
+    }
+
+    // ts: Engine.projectEvents
+    pub(crate) fn project_events(&self, recipient: Option<&str>) -> EngineResult<Value> {
+        let you = recipient.filter(|id| self.state.factions.iter().any(|seat| seat.seat_id == *id));
+        let mut events = Vec::new();
+        for event in &self.state.events {
+            let event = to_json(event)?;
+            let chooser = event.pointer("/data/visibility").and_then(Value::as_str) == Some("chooser");
+            if !chooser || (you.is_some() && text(event.get("seatId")) == you) {
+                events.push(event);
+            }
+        }
+        Ok(Value::Array(events))
+    }
+
+    /// ts: projectView's `protectionView`.
+    fn protection_view(&self, access: &Access<'_>, card: &CardInstance) -> EngineResult<Option<Value>> {
+        let Some(protected) = &card.protected_character else { return Ok(None) };
+        let target = self.state.instances.get(&protected.id);
+        let Some(target) = target.filter(|target| self.in_play(target) && target.entry_generation == protected.generation) else {
+            return Ok(Some(json!({"targetPresent": false, "targetLabel": "Character no longer in play"})));
+        };
+        Ok(Some(if access.visible(target) {
+            json!({"targetPresent": true, "targetRef": target.id, "targetLabel": self.def(target)?.name})
+        } else {
+            json!({"targetPresent": true, "targetRef": target.secret_key, "targetLabel": "Face-down character"})
+        }))
+    }
+
+    /// ts: projectView's `toPublic`.
+    fn public_card(&self, access: &Access<'_>, card: &CardInstance, reveal: bool) -> EngineResult<Value> {
+        let rules = self.state.manifest.ruleset_id.as_str();
+        let face = reveal || !card.face_down;
+        let mut out = Map::new();
+        out.insert("viewRef".into(), json!(if reveal { &card.id } else { &card.secret_key }));
+        let definition = self.def(card)?;
+        let def_json = to_json(&*definition)?;
+        if reveal {
+            out.insert("definitionId".into(), json!(card.definition_id));
+            copy(&mut out, "name", &def_json);
+            copy(&mut out, "primaryType", &def_json);
+            // ts: Engine.race returns `string | null`.
+            out.insert("race".into(), json!(self.race(card)?));
+            let loyalties: Vec<String> = self.reader().effective_loyalties(card, &definition)?.into_iter().flatten().collect();
+            out.insert("racialLoyalties".into(), json!(loyalties));
+        }
+        out.insert("ownerSeat".into(), json!(card.owner_seat));
+        out.insert("controllerSeat".into(), json!(card.controller_seat));
+        if card.uncontrolled_global == Some(true) {
+            out.insert("uncontrolledGlobal".into(), json!(true));
+        }
+        out.insert("zone".into(), json!(zone_of(card)));
+        out.insert("rotated".into(), json!(card.rotated));
+        out.insert("neutralized".into(), json!(card.neutralized));
+        out.insert("normalDamage".into(), json!(if face { card.normal_damage } else { 0 }));
+        out.insert("severeDamage".into(), json!(if face { card.severe_damage } else { 0 }));
+        if face {
+            if let Some(race) = card.chosen_effect_race.as_deref().filter(|race| !race.is_empty()) {
+                out.insert("chosenEffectRace".into(), json!(race));
+            }
+            if let Some(label) = card.chosen_attack_target_label.as_deref().filter(|label| !label.is_empty()) {
+                out.insert("chosenAttackTargetLabel".into(), json!(label));
+            }
+        }
+        if reveal && let Some(protection) = self.protection_view(access, card)? {
+            out.insert("protection".into(), protection);
+        }
+        if reveal && (card.effect_counters.is_some() || card.response_recalled.is_some()) {
+            let mut counters = match &card.effect_counters {
+                Some(counters) => to_json(counters)?.as_object().cloned().unwrap_or_default(),
+                None => Map::new(),
+            };
+            if let Some(recalled) = &card.response_recalled {
+                counters.insert("recallTokens".into(), json!(recalled.tokens));
+            }
+            out.insert("effectCounters".into(), Value::Object(counters));
+        }
+        if face {
+            if let Some(tokens) = card.construction_tokens {
+                out.insert("constructionTokens".into(), json!(tokens));
+            }
+            if card.chaos > 0 {
+                out.insert("chaos".into(), json!(card.chaos));
+            }
+            let traits = self.effective_bold_traits(card)?;
+            out.insert("effectiveTraits".into(), json!(traits));
+            let acquired: Vec<Value> = match &card.acquired_traits {
+                Some(grants) => to_json(grants)?
+                    .as_array()
+                    .cloned()
+                    .unwrap_or_default()
+                    .into_iter()
+                    .filter(|grant| {
+                        grant.get("generation").and_then(Value::as_i64) == Some(card.entry_generation)
+                            && text(grant.get("trait")).is_some_and(|name| traits.iter().any(|t| t == name))
+                    })
+                    .filter_map(|grant| grant.get("trait").cloned())
+                    .collect(),
+                None => Vec::new(),
+            };
+            if !acquired.is_empty() {
+                out.insert("acquiredTraits".into(), json!(acquired));
+            }
+        }
+        out.insert("marks".into(), if face { self.visible_applied_marks(card)? } else { json!({}) });
+        out.insert("hidden".into(), json!(!reveal));
+        if reveal && let Some(seat) = to_json(card)?.get("enhancedFactionSeat") {
+            out.insert("enhancedFactionSeat".into(), seat.clone());
+        }
+        if let Some(host) = card.attached_to.as_ref().and_then(|id| self.state.instances.get(id))
+            && access.visible(host)
+        {
+            let known = access.replay || access.face_known(host);
+            out.insert("attachedTo".into(), json!(if known { &host.id } else { &host.secret_key }));
+        }
+        let led = led_fleet_ids(&self.state, card);
+        if let Some(first) = led.first() {
+            out.insert("leaderOf".into(), json!(first));
+            out.insert("leadingFleetIds".into(), json!(led));
+        }
+        if reveal {
+            let mut abilities = Map::new();
+            for (name, ability) in [
+                ("diplomacy", AbilityName::Diplomacy),
+                ("intrigue", AbilityName::Intrigue),
+                ("psi", AbilityName::Psi),
+                ("military", AbilityName::Military),
+                ("leadership", AbilityName::Leadership),
+            ] {
+                abilities.insert(name.into(), num(self.reader().current_ability(card, &definition, ability)?));
+            }
+            out.insert("abilities".into(), Value::Object(abilities));
+            if let Some(readout) = self.damage_readout(card, &definition)? {
+                out.insert("damageReadout".into(), readout);
+            }
+            if self.host_text_blanked(card)? {
+                out.insert("textBlanked".into(), json!(true));
+            }
+            let known = |source: &CardInstance| access.visible(source) && access.face_known(source);
+            if let Some(readout) = self.damage_protection_readout(card, &known)? {
+                out.insert("damageProtection".into(), readout);
+            }
+            copy(&mut out, "printedCost", &def_json);
+            if let Some(text) = def_json.get("effectiveTextByRuleset").and_then(|texts| texts.get(rules)) {
+                out.insert("text".into(), text.clone());
+            }
+            out.insert("errata".into(), json!(card.definition_id.starts_with("published.")));
+        }
+        Ok(Value::Object(out))
+    }
+
+    /// ts: projectView's question-source card (the chooser's `sourceCard`).
+    fn question_source_card(&self, access: &Access<'_>, pending: &PendingChoice) -> EngineResult<Option<Value>> {
+        let resume = &pending.resume;
+        let source_id = match &pending.question_source_id {
+            Some(id) => Some(id.clone()),
+            None => self.card_question_source_id(&resume.iter().map(|(key, value)| (key.clone(), value.clone())).collect()),
+        };
+        let source = source_id.as_deref().and_then(|id| self.state.instances.get(id));
+        if let Some(source) = source.filter(|source| access.visible(source) && access.face_known(source)) {
+            return self.public_card(access, source, true).map(Some);
+        }
+        let Some(identity) = resume.get("questionSourceIdentity").filter(|identity| identity.is_object()) else {
+            return Ok(None);
+        };
+        let known = source_id.is_some()
+            && text(identity.get("id")) == source_id.as_deref()
+            && (identity.get("public") == Some(&json!(true))
+                || access.you.is_some_and(|you| {
+                    identity.get("knownTo").and_then(Value::as_array).is_some_and(|seats| seats.iter().any(|seat| seat == you))
+                }));
+        let definition = if known { text(identity.get("definitionId")).and_then(|id| self.content.definition(id)) } else { None };
+        let Some(definition) = definition else { return Ok(None) };
+        let d = to_json(definition)?;
+        let rules = self.state.manifest.ruleset_id.as_str();
+        let mut card = Map::new();
+        card.insert("viewRef".into(), identity.get("id").cloned().unwrap_or(Value::Null));
+        copy(&mut card, "id", &d);
+        if let Some(id) = card.remove("id") {
+            card.insert("definitionId".into(), id);
+        }
+        copy(&mut card, "name", &d);
+        for (to, from) in [("ownerSeat", "ownerSeat"), ("controllerSeat", "controllerSeat"), ("zone", "zone")] {
+            if let Some(value) = identity.get(from) {
+                card.insert(to.into(), value.clone());
+            }
+        }
+        copy(&mut card, "primaryType", &d);
+        if let Some(race) = d.get("printedRace") {
+            card.insert("race".into(), race.clone());
+        }
+        card.insert("rotated".into(), json!(false));
+        card.insert("neutralized".into(), json!(false));
+        card.insert("normalDamage".into(), json!(0));
+        card.insert("severeDamage".into(), json!(0));
+        card.insert("marks".into(), d.get("printedMarks").cloned().unwrap_or_else(|| json!({})));
+        card.insert("hidden".into(), json!(false));
+        card.insert("abilities".into(), d.get("printedAbilities").cloned().unwrap_or_else(|| json!({})));
+        copy(&mut card, "printedCost", &d);
+        if let Some(text) = d.get("effectiveTextByRuleset").and_then(|texts| texts.get(rules)).or_else(|| d.get("printedText")) {
+            card.insert("text".into(), text.clone());
+        }
+        Ok(Some(Value::Object(card)))
+    }
+
+    /// ts: projectView's `decision`.
+    fn project_decision(
+        &self,
+        access: &Access<'_>,
+        pending: &PendingChoice,
+        public_prompt: &str,
+        conflict_id: Option<String>,
+    ) -> EngineResult<Value> {
+        let you = access.you;
+        let chooser = you == Some(pending.chooser_seat.as_str());
+        let resume = &pending.resume;
+        let flow = js_string(resume.get("flow"));
+        let mut d = Map::new();
+        d.insert("decisionId".into(), json!(pending.decision_id));
+        d.insert("kind".into(), json!(pending.kind));
+        d.insert("optional".into(), json!(pending.optional));
+        d.insert("prompt".into(), json!(if chooser { pending.prompt.as_str() } else { public_prompt }));
+        if let Some(refs) = &access.inspection_refs {
+            d.insert("inspectionCardRefs".into(), json!(refs));
+        }
+        if chooser {
+            let mut choices = Vec::new();
+            for (option_id, card_id) in self.inspection_choice_cards(pending)? {
+                let card = self.state.instances.get(&card_id).ok_or(EngineError::Unrepresentable("inspected card".into()))?;
+                choices.push(json!({"optionId": option_id, "card": self.public_card(access, card, true)?}));
+            }
+            if !choices.is_empty() {
+                d.insert("inspectionChoices".into(), Value::Array(choices));
+            }
+            if let Some(card) = self.question_source_card(access, pending)? {
+                d.insert("sourceCardName".into(), card.get("name").cloned().unwrap_or(Value::Null));
+                d.insert("sourceCardRef".into(), card.get("viewRef").cloned().unwrap_or(Value::Null));
+                d.insert("sourceCard".into(), card);
+            }
+        }
+        d.insert("min".into(), json!(pending.min));
+        d.insert("max".into(), json!(pending.max));
+        let mut options = Vec::new();
+        if chooser {
+            let actor = pending.chooser_seat.as_str();
+            let chaos_source = (flow == "chaos")
+                .then(|| pending.options.first().and_then(|option| option.id.split(':').next()))
+                .flatten()
+                .and_then(|id| self.state.instances.get(id));
+            if chaos_source.is_some() {
+                return Err(EngineError::Unsupported("contextualControlPreviews: chaos"));
+            }
+            let extra = self.extra_conflict_choice_previews(actor, pending)?;
+            let priority = self.deck_priority_choices(actor, pending)?;
+            for option in &pending.options {
+                let mut value = to_json(option)?;
+                let Some(fields) = value.as_object_mut() else { continue };
+                if let Some(preview) = priority.as_ref().and_then(|map| map.get(&option.id)) {
+                    fields.insert("deckPriority".into(), preview.clone());
+                }
+                if let Some(preview) = extra.as_ref().and_then(|map| map.get(&option.id)) {
+                    fields.insert("actionOpportunity".into(), preview.clone());
+                }
+                match self.gestalt_allocation_preview(pending, &option.id)? {
+                    Some(preview) => {
+                        fields.insert("damageAllocation".into(), preview);
+                    }
+                    None => {
+                        fields.shift_remove("damageAllocation");
+                    }
+                }
+                if flow == "conscript-entry" {
+                    return Err(EngineError::Unsupported("conscriptPlacementPreview"));
+                }
+                options.push(value);
+            }
+        }
+        d.insert("options".into(), Value::Array(options));
+        if !chooser {
+            if let Some(id) = conflict_id {
+                d.insert("conflictId".into(), json!(id));
+            }
+            d.insert("chooserSeat".into(), json!(pending.chooser_seat));
+            return Ok(Value::Object(d));
+        }
+        let instance_id = text(resume.get("instanceId"));
+        let source_of = |key: &str| text(resume.get(key)).and_then(|id| self.state.instances.get(id));
+        if matches!(flow.as_str(), "activate-own-tension-race" | "activate-ability-payment")
+            && instance_id.is_some_and(|id| self.state.instances.contains_key(id))
+        {
+            return Err(EngineError::Unsupported("abilityPaymentPreview"));
+        }
+        let event_target = flow == "target" && text(resume.get("mode")) == Some("event");
+        let source_ref = if (event_target
+            || matches!(
+                flow.as_str(),
+                "activate-choice" | "activate-target" | "aftermath-target" | "participation-ability" | "event-target-conflict"
+                    | "sponsor-enhancement-host" | "attach-enhancement" | "sponsor-pick" | "personal-protection"
+            ))
+            && instance_id.is_some()
+        {
+            instance_id.map(str::to_owned)
+        } else if flow == "requested-agenda-target" {
+            Some(js_string(resume.get("sourceId")))
+        } else if matches!(
+            flow.as_str(),
+            "faction-conflict-target" | "character-conflict-target" | "location-conflict-target" | "any-in-play-conflict-target"
+        ) {
+            text(resume.get("partial").and_then(|partial| partial.get("cardInstanceId"))).map(str::to_owned)
+        } else {
+            None
+        };
+        if let Some(source_ref) = source_ref {
+            d.insert("sourceRef".into(), json!(source_ref));
+        }
+        if flow == "character-conflict-target" {
+            let source = text(resume.get("partial").and_then(|partial| partial.get("cardInstanceId")))
+                .and_then(|id| self.state.instances.get(id));
+            if let Some(preview) = self.hate_crime_previews(pending.chooser_seat.as_str(), source, None)? {
+                d.insert("hateCrime".into(), preview);
+            }
+        }
+        if matches!(flow.as_str(), "entry-mark-purge" | "zathras-replacement-return" | "zathras-entry-transfer") {
+            return Err(EngineError::Unsupported("replacementFollowupPreview"));
+        }
+        if matches!(flow.as_str(), "replacement-transfer" | "replacement-aftermaths") {
+            return Err(EngineError::Unsupported("complexReplacementPreview"));
+        }
+        if flow == "declare-psi-inspection"
+            && let Some(source) = source_of("sourceId")
+            && self.behavior(source)?.is_some_and(|behavior| {
+                behavior.group.as_ref().is_some_and(|group| group.additional_psi_inspection.is_some())
+            })
+        {
+            d.insert(
+                "inspectionConflict".into(),
+                json!({"sourceRef": source.id, "influenceCost": num(self.host_rotate_influence_cost(source)?)}),
+            );
+        }
+        if flow == "monitored-deal-start" {
+            d.insert("monitoredOpening".into(), json!(true));
+        }
+        if let Some(preview) = self.aftermath_setup_previews(pending.chooser_seat.as_str())? {
+            d.insert("aftermathSetup".into(), preview);
+        }
+        if flow == "aftermath-resolution" {
+            return Err(EngineError::Unsupported("resolutionAftermathPreview"));
+        }
+        if flow == "bottom-hand-card"
+            && let Some(source) = source_of("sourceId")
+            && self.behavior(source)?.is_some_and(|behavior| behavior.id == "group.imperial-telepaths")
+        {
+            return Err(EngineError::Unsupported("handFilteringBottom"));
+        }
+        if flow == "inspection-bottom" {
+            let deck_seat = js_string(resume.get("deckSeat"));
+            let entries = resume.get("entries").and_then(Value::as_array).cloned().unwrap_or_default();
+            let mut candidates = Vec::new();
+            for option in &pending.options {
+                let Some(card) = self.state.instances.get(&option.id) else { continue };
+                let entry = entries.iter().find(|entry| text(entry.get("id")) == Some(option.id.as_str()));
+                if entry.is_some_and(|entry| {
+                    zone_of(card) == "deck"
+                        && self.zone_seat(card) == deck_seat
+                        && text(entry.get("key")) == Some(card.secret_key.as_str())
+                        && entry.get("generation").and_then(Value::as_i64) == Some(card.entry_generation)
+                }) {
+                    candidates.push(json!({"optionId": option.id, "definitionId": card.definition_id}));
+                }
+            }
+            d.insert("inspectedBottom".into(), json!({"deckSeat": deck_seat, "candidates": candidates}));
+        }
+        if flow == "free-draw-count" {
+            let number = |key: &str| resume.get(key).cloned().unwrap_or(Value::Null);
+            d.insert("freeDrawCount".into(), json!({"minimum": number("minimum"), "maximum": number("maximum")}));
+        }
+        if flow == "personal-protection" {
+            return Err(EngineError::Unsupported("personalProtectionPreviews"));
+        }
+        if matches!(flow.as_str(), "character-search-offer" | "character-search-select" | "corps-father-deck") {
+            let corps_agenda = flow == "corps-father-deck" && text(resume.get("stage")) == Some("agenda");
+            let mut candidates = Vec::new();
+            if flow != "character-search-offer" {
+                for option in &pending.options {
+                    let Some(card) = self.state.instances.get(&option.id) else { continue };
+                    if zone_of(card) == "deck" && Some(self.zone_seat(card)) == you {
+                        if !corps_agenda {
+                            return Err(EngineError::Unsupported("searchSponsorshipPreview"));
+                        }
+                        candidates.push(json!({"optionId": option.id, "definitionId": card.definition_id}));
+                    }
+                }
+            }
+            d.insert(
+                "cardSearch".into(),
+                json!({
+                    "stage": if flow == "character-search-offer" { "offer" } else { "select" },
+                    "destination": if corps_agenda { "play" } else { "hand" },
+                    "candidates": candidates,
+                }),
+            );
+        }
+        if let Some(id) = conflict_id {
+            d.insert("conflictId".into(), json!(id));
+        }
+        d.insert("chooserSeat".into(), json!(pending.chooser_seat));
+        Ok(Value::Object(d))
+    }
+
+    fn project_faction(&self, seat: &crate::model::FactionState, state: &Value) -> EngineResult<Value> {
+        let s = to_json(seat)?;
+        let available = available_ordinary(seat);
+        let development = (seat.influence_rating as f64 - seat.applied_influence as f64 - available).max(0.0);
+        let (power, breakdown) = self.power_breakdown(seat)?;
+        let mut f = Map::new();
+        for key in ["seatId", "displayName", "race", "factionId", "influenceRating", "appliedInfluence", "temporaryInfluence"] {
+            copy(&mut f, key, &s);
+        }
+        if development != 0.0 {
+            f.insert("developmentInfluence".into(), num(development));
+        }
+        if seat.banked_sponsorship_discount.is_some_and(|discount| discount != 0) {
+            copy(&mut f, "bankedSponsorshipDiscount", &s);
+        }
+        let scheduled: Vec<Value> = s
+            .get("scheduledInfluence")
+            .and_then(Value::as_array)
+            .into_iter()
+            .flatten()
+            .map(|grant| {
+                let mut g = Map::new();
+                copy(&mut g, "turn", grant);
+                copy(&mut g, "amount", grant);
+                if grant.get("purpose").and_then(Value::as_str).is_some_and(|purpose| !purpose.is_empty()) {
+                    copy(&mut g, "purpose", grant);
+                    let remaining = grant.get("remaining").filter(|value| !value.is_null()).or_else(|| grant.get("amount"));
+                    g.insert("remaining".into(), remaining.cloned().unwrap_or(Value::Null));
+                }
+                if grant.get("markAtActivation").is_some_and(|mark| mark.as_str().is_some_and(|m| !m.is_empty())) {
+                    copy(&mut g, "markAtActivation", grant);
+                }
+                if grant.get("ratingAtEndTurn").is_some() {
+                    copy(&mut g, "ratingAtEndTurn", grant);
+                    if grant.get("ratingFromSeat").and_then(Value::as_str).is_some_and(|seat| !seat.is_empty()) {
+                        copy(&mut g, "ratingFromSeat", grant);
+                        copy(&mut g, "ratingDivisor", grant);
+                    }
+                }
+                Value::Object(g)
+            })
+            .collect();
+        f.insert("scheduledInfluence".into(), Value::Array(scheduled));
+        let payments: Vec<Value> = state
+            .get("readyPayments")
+            .and_then(Value::as_array)
+            .into_iter()
+            .flatten()
+            .filter(|payment| text(payment.get("seatId")) == Some(seat.seat_id.as_str()))
+            .map(|payment| {
+                let mut p = Map::new();
+                for key in ["turn", "timing", "amount", "perFreeTrade", "perMark"] {
+                    copy(&mut p, key, payment);
+                }
+                Value::Object(p)
+            })
+            .collect();
+        if !payments.is_empty() {
+            f.insert("readyPayments".into(), Value::Array(payments));
+        }
+        f.insert("availableInfluence".into(), num(available));
+        f.insert("power".into(), num(power));
+        f.insert("powerBreakdown".into(), Value::Array(breakdown));
+        copy(&mut f, "unrest", &s);
+        let crusade = self.state.crusade_order.get(&seat.seat_id).map_or(0, Vec::len);
+        f.insert("crusadePile".into(), json!(crusade));
+        if let Some(ambassador) = s.get("ambassadorInstanceId") {
+            f.insert("ambassadorViewRef".into(), ambassador.clone());
+        }
+        let inner = controlled(&self.state.instances, &seat.seat_id).filter(|card| zone_of(card) == "innerCircle").count();
+        f.insert("innerCircle".into(), json!(inner));
+        copy(&mut f, "eliminated", &s);
+        copy(&mut f, "forfeitCause", &s);
+        copy(&mut f, "designations", &s);
+        Ok(Value::Object(f))
+    }
+
+    fn project_conflict(&self, access: &Access<'_>, conflict: &ConflictState) -> EngineResult<Value> {
+        let you = access.you;
+        let c = to_json(conflict)?;
+        let hidden = conflict.face_down && you != Some(conflict.initiator_seat.as_str());
+        let mut out = self.drakh_conflict_presentation(conflict, you)?;
+        if !hidden {
+            copy(&mut out, "pairTargets", &c);
+        }
+        copy(&mut out, "id", &c);
+        copy(&mut out, "initiatorSeat", &c);
+        out.insert("type".into(), if hidden { json!("hidden") } else { c.get("type").cloned().unwrap_or(Value::Null) });
+        copy(&mut out, "faceDown", &c);
+        if !hidden {
+            out.insert("name".into(), json!(self.conflict_public_name(conflict)?));
+        }
+        if let Some(card) = self.generated_conflict_card(conflict, you, access.replay)? {
+            out.insert("tokenCard".into(), card);
+        }
+        if !hidden {
+            copy(&mut out, "elderTarget", &c);
+        }
+        copy(&mut out, "status", &c);
+        copy(&mut out, "resolveFirst", &c);
+        out.insert("support".into(), if conflict.face_down { json!(0) } else { c.get("support").cloned().unwrap_or(Value::Null) });
+        if !conflict.face_down
+            && let Some(reward) = c.get("deckInspectionReward").filter(|reward| reward.is_object())
+        {
+            out.insert("deckInspectionReward".into(), json!({"deckSeat": reward.get("deckSeat"), "amount": reward.get("amount")}));
+        }
+        if let Some(strength) = self.public_conflict_strength(conflict)? {
+            out.insert("currentStrength".into(), strength);
+        }
+        out.insert("briefing".into(), self.public_conflict_briefing(conflict, you, access.replay)?);
+        let card = conflict.card_instance_id.as_ref().and_then(|id| self.state.instances.get(id));
+        if let Some(card) = card {
+            let conflict_type = to_json(&self.def(card)?.primary_type)?;
+            if conflict_type == json!("conflict") && (access.replay || access.visible(card)) {
+                let reveal = access.replay
+                    || !card.face_down
+                    || access.controlled_by_you(card)
+                    || you == Some(conflict.initiator_seat.as_str());
+                out.insert("cardViewRef".into(), json!(if reveal { &card.id } else { &card.secret_key }));
+            }
+        }
+        let actor = you.unwrap_or(conflict.initiator_seat.as_str());
+        if let Some(first) = self
+            .hate_crime_previews(actor, card, Some(conflict))?
+            .and_then(|previews| previews.as_array().and_then(|list| list.first().cloned()))
+        {
+            out.insert("hateCrime".into(), first);
+        }
+        let mut applied = Vec::new();
+        if !conflict.face_down {
+            for (effect, amount) in self.active_strength_adjustments(conflict)? {
+                let e = to_json(effect)?;
+                applied.push(json!({
+                    "role": e.get("role"),
+                    "amount": num(amount),
+                    "sideSeat": e.get("sideSeat").cloned().unwrap_or(Value::Null),
+                    "sourceViewRef": e.get("sourceInstanceId"),
+                }));
+            }
+        }
+        out.insert("appliedStrength".into(), Value::Array(applied));
+        out.insert("opposition".into(), if conflict.face_down { json!(0) } else { c.get("opposition").cloned().unwrap_or(Value::Null) });
+        out.insert("sides".into(), if conflict.face_down { json!({}) } else { c.get("sides").cloned().unwrap_or_else(|| json!({})) });
+        copy(&mut out, "won", &c);
+        copy(&mut out, "rewardThresholdMet", &c);
+        copy(&mut out, "contested", &c);
+        Ok(Value::Object(out))
+    }
+
+    // ts: Engine.project
+    /// The seat observation of `recipient` (a seat ID or "spectator"), with deck knowledge.
+    pub fn project(&self, recipient: &str) -> EngineResult<Value> {
+        let mut view = self.project_view(recipient)?;
+        let monitored = self.monitored_deal_projection((recipient != "spectator").then_some(recipient))?;
+        let any = ["contexts", "drafts", "contracts"]
+            .iter()
+            .any(|key| monitored.get(*key).and_then(Value::as_array).is_some_and(|list| !list.is_empty()));
+        if any && let Some(fields) = view.as_object_mut() {
+            fields.insert("monitoredDeals".into(), monitored);
+        }
+        Ok(view)
+    }
+
+    // ts: Engine.projectView (live, with deck knowledge and decisions)
+    fn project_view(&self, recipient: &str) -> EngineResult<Value> {
+        let access = self.projection_access(recipient, false);
+        let you = access.you;
+        let state = to_json(&self.state)?;
+        let pending = self.state.pending.as_ref();
+        let chooser = pending.is_some_and(|pending| you == Some(pending.chooser_seat.as_str()));
+        let public = pending.is_some_and(|pending| to_json(&pending.visibility).ok() == Some(json!("public")));
+        let flow = pending.map(|pending| js_string(pending.resume.get("flow"))).unwrap_or_default();
+        let vote_conflict = text(state.pointer("/councilVoteEffect/afterConflictId"));
+        let affirmation = vote_conflict
+            .filter(|_| public && matches!(flow.as_str(), "council-vote-order" | "vote" | "league-support-vote"))
+            .and_then(|id| {
+                self.state.conflicts.iter().find(|conflict| {
+                    conflict.id == id
+                        && conflict.behavior_id == "conflict.affirmation-of-peace"
+                        && !conflict.face_down
+                })
+            });
+        let public_prompt = match (affirmation, pending) {
+            (Some(_), Some(pending)) => format!(
+                "Affirmation of Peace · {} · {}",
+                if text(state.pointer("/voteRound/kind")) == Some("isa") { "ISA vote" } else { "Babylon 5 vote" },
+                pending.public_prompt
+            ),
+            (_, Some(pending)) => pending.public_prompt.clone(),
+            _ => String::new(),
+        };
+        let decision = match pending {
+            Some(pending) if chooser || public => {
+                let conflict_id = match affirmation {
+                    Some(conflict) => Some(conflict.id.clone()),
+                    None => self.pending_side_conflict_id(pending)?,
+                };
+                Some(self.project_decision(&access, pending, &public_prompt, conflict_id)?)
+            }
+            _ => None,
+        };
+
+        let mut view = Map::new();
+        view.insert("recipient".into(), json!(recipient));
+        copy(&mut view, "manifest", &state);
+        if let Some(list) = you.and_then(|you| state.get("submittedDeckLists").and_then(|lists| lists.get(you))) {
+            view.insert("ownDeckList".into(), list.clone());
+        }
+        if let Some(you) = you {
+            let known = |card: &CardInstance| {
+                access.visible(card)
+                    && (access.shown(card)
+                        || access.inspected(card)
+                        || !card.face_down
+                        || access.controlled_by_you(card)
+                        || card.neutralized
+                        || (self.zone_seat(card) == you && zone_of(card) == "hand"))
+            };
+            view.insert("deckKnowledge".into(), self.project_deck_knowledge(you, &known)?);
+        }
+        for key in ["version", "turn", "phase", "substep", "initiative", "activeSeat"] {
+            copy(&mut view, key, &state);
+        }
+        let mut factions = Vec::new();
+        for seat in &self.state.factions {
+            factions.push(self.project_faction(seat, &state)?);
+        }
+        view.insert("factions".into(), Value::Array(factions));
+
+        let order: Vec<String> = pending
+            .and_then(|pending| pending.resume.get("cards"))
+            .and_then(Value::as_array)
+            .into_iter()
+            .flatten()
+            .filter_map(|entry| text(entry.get("id")).map(str::to_owned))
+            .collect();
+        let index = |card: &CardInstance| order.iter().position(|id| *id == card.id).and_then(|at| i64::try_from(at).ok()).unwrap_or(-1);
+        let mut table: Vec<&CardInstance> = self.state.instances.values().filter(|card| access.table_visible(card)).collect();
+        table.sort_by(|a, b| {
+            if access.inspected(a) || access.inspected(b) { index(a).cmp(&index(b)) } else { std::cmp::Ordering::Equal }
+        });
+        let mut cards = Vec::new();
+        for card in table {
+            cards.push(self.public_card(&access, card, access.reveal(card))?);
+        }
+        view.insert("cards".into(), Value::Array(cards));
+        let mut hand = Vec::new();
+        for card in self.projected_hand(you)? {
+            hand.push(self.public_card(&access, card, true)?);
+        }
+        view.insert("hand".into(), Value::Array(hand));
+
+        let mut hand_counts = Map::new();
+        let mut deck_counts = Map::new();
+        let mut piles = Map::new();
+        let mut discard_counts = Map::new();
+        for seat in &self.state.factions {
+            let id = seat.seat_id.as_str();
+            hand_counts.insert(id.into(), json!(self.hand(id)?.len()));
+            deck_counts.insert(id.into(), json!(self.deck(id).len()));
+            let strings = |key: &str| -> Vec<String> {
+                state
+                    .get(key)
+                    .and_then(|record| record.get(id))
+                    .and_then(Value::as_array)
+                    .into_iter()
+                    .flatten()
+                    .filter_map(|value| value.as_str().map(str::to_owned))
+                    .collect()
+            };
+            let pile = strings("discardOrder");
+            let unknown = strings("discardUnknown");
+            let actual: Vec<&CardInstance> = self
+                .state
+                .instances
+                .values()
+                .filter(|card| zone_of(card) == "discard" && card.owner_seat == id)
+                .collect();
+            let complete = actual.len() == pile.len() && actual.iter().all(|card| pile.contains(&card.id)) && unknown.is_empty();
+            let distinct: std::collections::BTreeSet<&String> = pile.iter().chain(unknown.iter()).collect();
+            let known_top = distinct.len() == pile.len() + unknown.len()
+                && actual.len() == pile.len() + unknown.len()
+                && actual.iter().all(|card| pile.contains(&card.id) || unknown.contains(&card.id));
+            let mut entry = json!({"topToBottom": pile, "complete": complete});
+            if !complete && let Some(fields) = entry.as_object_mut() {
+                fields.insert("knownTopToBottom".into(), if known_top { json!(pile) } else { json!([]) });
+            }
+            piles.insert(id.into(), entry);
+            discard_counts.insert(id.into(), json!(actual.len()));
+        }
+        view.insert("opponentHandCounts".into(), Value::Object(hand_counts));
+        view.insert("deckCounts".into(), Value::Object(deck_counts));
+        view.insert("discardPiles".into(), Value::Object(piles));
+        view.insert("discardCounts".into(), Value::Object(discard_counts));
+
+        let vote_id = state.pointer("/voteRound/id");
+        let mut political = Vec::new();
+        for rule in state.get("deferredPoliticalRules").and_then(Value::as_array).into_iter().flatten() {
+            if rule.get("settled") != Some(&json!(true)) {
+                political.push(json!({"id": rule.get("id"), "kind": rule.get("kind"), "actorSeat": rule.get("actor"), "turn": rule.get("turn")}));
+            }
+        }
+        for rule in state.get("councilVoteControls").and_then(Value::as_array).into_iter().flatten() {
+            let round = rule.get("roundId").filter(|round| round.as_str().is_some_and(|r| !r.is_empty()));
+            if round.is_none() || round == vote_id {
+                let mut entry = json!({"id": rule.get("id"), "kind": "council-vote", "actorSeat": rule.get("actor"), "targetSeat": rule.get("target")});
+                if let (Some(round), Some(fields)) = (rule.get("roundId"), entry.as_object_mut()) {
+                    fields.insert("voteId".into(), round.clone());
+                }
+                political.push(entry);
+            }
+        }
+        view.insert("politicalEffects".into(), Value::Array(political));
+        let mut rules = Vec::new();
+        for rule in state.get("pairConflictRules").and_then(Value::as_array).into_iter().flatten() {
+            let cease = text(rule.get("kind")) == Some("cease-fire");
+            let live = if cease {
+                rule.get("untilTurn").and_then(Value::as_f64).is_some_and(|until| (self.state.turn as f64) <= until)
+            } else {
+                rule.get("warIds").and_then(Value::as_array).is_some_and(|ids| {
+                    ids.iter().any(|id| self.state.relations.iter().any(|war| Some(war.id.as_str()) == id.as_str()))
+                })
+            };
+            if !live {
+                continue;
+            }
+            let start = rule.get("startTurn").and_then(Value::as_f64).unwrap_or(f64::NAN) + if cease { 1.0 } else { 0.0 };
+            let mut entry = Map::new();
+            copy(&mut entry, "id", rule);
+            copy(&mut entry, "kind", rule);
+            copy(&mut entry, "warOnly", rule);
+            copy(&mut entry, "pair", rule);
+            entry.insert("startsOnTurn".into(), num(start));
+            copy(&mut entry, "untilTurn", rule);
+            copy(&mut entry, "warIds", rule);
+            rules.push(Value::Object(entry));
+        }
+        view.insert("diplomaticRules".into(), Value::Array(rules));
+        let mut conflicts = Vec::new();
+        for conflict in &self.state.conflicts {
+            conflicts.push(self.project_conflict(&access, conflict)?);
+        }
+        view.insert("conflicts".into(), Value::Array(conflicts));
+        copy(&mut view, "civilWarRaces", &state);
+        let tensions: Vec<Value> = self
+            .state
+            .tensions
+            .iter()
+            .map(|(key, value)| {
+                let mut parts = key.split("->");
+                json!({"from": parts.next(), "to": parts.next(), "value": value})
+            })
+            .collect();
+        view.insert("tensions".into(), Value::Array(tensions));
+        let mut states = Vec::new();
+        for relation in &self.state.relations {
+            let r = to_json(relation)?;
+            let negated = self.state.state_negations.iter().flatten().any(|negation| {
+                to_json(negation).is_ok_and(|n| text(n.get("relationId")) == Some(relation.id.as_str()) && n.get("turn") == Some(&json!(self.state.turn)))
+            });
+            let free_trade = text(r.get("kind")) == Some("free-trade");
+            let active = self.reader().diplomatic_state_active(relation) && !negated && (!free_trade || self.reader().active_free_trade(relation)?);
+            states.push(json!({"id": r.get("id"), "kind": r.get("kind"), "parties": r.get("parties"), "active": active}));
+        }
+        view.insert("states".into(), Value::Array(states));
+        let mut globals = Map::new();
+        globals.insert("babylon5Influence".into(), num(self.effective_babylon_influence()?.0));
+        copy(&mut globals, "shadowInfluence", &state);
+        copy(&mut globals, "vorlonInfluence", &state);
+        copy(&mut globals, "shadowWar", &state);
+        for (to, from) in [("isaExists", "exists"), ("isaFounder", "founderSeat"), ("isaMembers", "members")] {
+            if let Some(value) = state.get("isa").and_then(|isa| isa.get(from)) {
+                globals.insert(to.into(), value.clone());
+            }
+        }
+        view.insert("globals".into(), Value::Object(globals));
+        let pending_view = match pending {
+            Some(pending) => json!({
+                "decisionId": pending.decision_id,
+                "chooserSeat": pending.chooser_seat,
+                "youAreChooser": chooser,
+                "publicPrompt": public_prompt,
+                "decision": decision.clone().unwrap_or(Value::Null),
+            }),
+            None => Value::Null,
+        };
+        view.insert("pending".into(), pending_view);
+        let mut legal = Vec::new();
+        if chooser && let Some(options) = decision.as_ref().and_then(|d| d.get("options")).and_then(Value::as_array) {
+            for option in options {
+                legal.push(json!({"id": option.get("id"), "label": option.get("label"), "explanation": option.get("label")}));
+            }
+        }
+        if let Some(you) = you
+            && (self.power_restriction_actions_any(you)? || self.free_character_entry_actions_any(you)?)
+        {
+            return Err(EngineError::Unsupported("projectView: anytime actions"));
+        }
+        view.insert("legalActions".into(), Value::Array(legal));
+        view.insert("log".into(), self.project_events(you)?);
+        copy(&mut view, "winners", &state);
+        copy(&mut view, "status", &state);
+        Ok(Value::Object(view))
+    }
+}

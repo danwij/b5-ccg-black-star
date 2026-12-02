@@ -617,7 +617,7 @@ impl Engine {
     // ts: Engine.conflictPublicName
     /// The name a viewer who may see the conflict reads. A Drakh-named, pawn or Taking Credit
     /// conflict, or a printed source, is not translated.
-    fn conflict_public_name(&self, conflict: &ConflictState) -> EngineResult<String> {
+    pub(crate) fn conflict_public_name(&self, conflict: &ConflictState) -> EngineResult<String> {
         let printed = printed_conflict(conflict)?;
         guard(
             conflict_part(&printed).is_some_and(|r| {
@@ -680,7 +680,7 @@ impl Engine {
     }
 
     // ts: Engine.publicConflictTargetLabel
-    fn public_conflict_target_label(
+    pub(crate) fn public_conflict_target_label(
         &self,
         conflict: &ConflictState,
         you: &str,

@@ -176,6 +176,8 @@ pub const METHODS: &[&str] = &[
     "politicalRace",
     "politicsMaximumUnrest",
     "politicsReconcile",
+    "project",
+    "projectEvents",
     "promoteAnswer",
     "promotionCost",
     "promotionPermission",
@@ -981,6 +983,11 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<Value, Prob
         }
         "ongoingKind" => json(engine.ongoing_kind(arguments.card(0)?)?),
         "effectiveBabylonInfluence" => json(engine.effective_babylon_influence()?),
+        "project" => Ok(engine.project(arguments.text(0)?)?),
+        "projectEvents" => {
+            let recipient: Option<String> = arguments.parsed(0)?;
+            Ok(engine.project_events(recipient.as_deref())?)
+        }
         "loyalTo" => {
             let race: Option<String> = arguments.parsed(1)?;
             json(engine.loyal_to(arguments.card(0)?, race.as_deref())?)

@@ -9,7 +9,7 @@ import { fileURLToPath } from "node:url";
 import { catalogMap, starterDeck } from "@b5/card-catalog";
 import * as kernel from "@b5/engine-kernel";
 import { Engine, type CardInstance } from "@b5/engine-kernel";
-import type { CardDefinition, CommandResult, ZoneName } from "@b5/rules-api";
+import type { CardDefinition, CommandResult, SeatObservation, ZoneName } from "@b5/rules-api";
 import { injectCard } from "../../packages/rules-fixtures/src/card-matrix/inject";
 
 export const CASES_DIR = fileURLToPath(new URL("../../packages/rules-fixtures/cases/", import.meta.url));
@@ -199,6 +199,8 @@ class Run {
   engines = new Map<string, Engine>();
   bindings = new Map<string, unknown>();
   saved = new Map<string, kernel.MatchState>();
+  /** Named computer seat controllers (`agent` `create`); they keep their state (a random seed, a script position). */
+  agents = new Map<string, kernel.SyncDecisionAgent>();
   result: CommandResult | undefined;
   commandSerial = 0;
 
@@ -666,6 +668,38 @@ export function runTest(test: CaseTest, onEngine?: (engine: Engine, skip: number
             break;
           }
           run.bindings.set(str(step.as, "as"), structuredClone(found === undefined && "default" in step ? at("default") : found));
+          break;
+        }
+        // `agent`: computer seat controllers. `create` + `kind` (legal-pass, legal-random with `seed`, scripted with
+        // `steps`) makes a named controller. `decide` asks one to answer `observation` (a path; the decision is its
+        // `pending.decision`). `run` drives seats ({seat: controller name}) with runSeatAgentsSync, `deadlineMs`
+        // (default 1000) and `limit` (default 400). `as` binds the answer or report; `throws` expects an error.
+        case "agent": {
+          if (step.create !== undefined) {
+            const kind = str(step.kind, "kind");
+            const agent = kind === "legal-pass" ? new kernel.LegalPassAgent() : kind === "legal-random" ? new kernel.LegalRandomAgent(Number(at("seed") ?? 1))
+              : kind === "scripted" ? new kernel.ScriptedController(at("steps") as string[][]) : fail(`agent: unknown kind ${kind}`);
+            run.agents.set(str(step.create, "create"), agent);
+            break;
+          }
+          const named = (name: string) => run.agents.get(name) ?? fail(`agent: no controller ${name}`);
+          try {
+            let value: unknown;
+            if (step.decide !== undefined) {
+              const observation = run.value(str(step.observation, "observation")) as SeatObservation;
+              value = named(str(step.decide, "decide")).choose({ observation, decision: observation.pending?.decision ?? null, rememberedEvents: [], budget: { maxSteps: 1, deadlineMs: 1000 } });
+            } else if (step.run !== undefined) {
+              const seats = Object.fromEntries(Object.entries(at("run") as Record<string, string>).map(([seat, name]) => [seat, named(name)]));
+              value = kernel.runSeatAgentsSync(run.engine, seats, { maxSteps: 1, deadlineMs: Number(at("deadlineMs") ?? 1000) }, Number(at("limit") ?? 400));
+            } else fail("agent: needs create, decide or run");
+            if (step.throws !== undefined) expectations.push({ step: index, op: "agent", ok: false, detail: `expected the agent to throw /${String(step.throws)}/, it returned` });
+            else if (typeof step.as === "string") run.bindings.set(step.as, cloneOrKeep(plain(value)));
+          } catch (error) {
+            if (step.throws === undefined) throw error;
+            const message = error instanceof Error ? error.message : String(error);
+            const ok = step.throws === true || new RegExp(String(at("throws")), "i").test(message);
+            expectations.push({ step: index, op: "agent", ok, detail: ok ? undefined : `expected /${String(step.throws)}/, threw ${message}` });
+          }
           break;
         }
         case "invoke": {

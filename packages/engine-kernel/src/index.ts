@@ -3,8 +3,8 @@ export { installCommandAdmissionBackend, type CommandAdmissionBackend } from "./
 export { installInfluencePaymentPlanner, type InfluencePaymentPlanner } from "./influence-payment";
 export {monitoredNegotiationReply,monitoredControllerChoice} from "./monitored-controller";
 export type { EngineDeps, LabInstallRequest, LabPlacement } from "./engine";
-export { LegalPassAgent, LegalRandomAgent, ScriptedController, decisionCommand, runSeatAgents } from "./agents";
-export type { AgentRunReport } from "./agents";
+export { LegalPassAgent, LegalRandomAgent, ScriptedController, decisionCommand, runSeatAgents, runSeatAgentsSync } from "./agents";
+export type { AgentRunReport, SyncDecisionAgent } from "./agents";
 export { HeuristicAgent } from "./heuristic-agent";
 export { TurnPlanningAgent } from "./turn-planning-agent";
 export type { TurnPlan, TurnPlanStep, TurnSearchDiagnostics } from "./turn-planning-sandbox";

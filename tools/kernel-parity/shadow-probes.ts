@@ -1336,6 +1336,9 @@ export const PROBES: readonly ProbeSpec[] = [
     return definition;
   } },
   { method: "effectiveBabylonInfluence", calls: () => [[]] },
+  // The seat projection: every seat and a spectator. Computer seats read only this.
+  { method: "project", calls: engine => [...engine.state.factions.map(seat => [same(seat.seatId)]), [same("spectator")]] },
+  { method: "projectEvents", calls: engine => [...engine.state.factions.map(seat => [same(seat.seatId)]), [same("spectator")]] },
   { method: "entryPolicies", calls: each("gravity", "retaliation", "intervention", "sortie") },
   {
     method: "factionMarkTotal",
