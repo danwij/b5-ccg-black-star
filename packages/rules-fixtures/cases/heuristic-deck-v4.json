@@ -2146,7 +2146,7 @@
   "outOfScope": [
     {
       "name": "accepts only offered free-entry commands through the bounded controller runner",
-      "reason": "its second assertion rejects a seat controller answer that a hand-written decide policy rewrites (the runSeatAgents rejection); a custom decide body has no form, and the first assertion alone does not complete the original test"
+      "reason": "needs-primitive: the second assertion replaces the seat controller answer with a freeCharacterEntry command whose actionId is an unoffered id (the rewritten decide policy); the scripted agent op only yields submitChoice commands (decisionCommand), so it cannot reproduce the rewritten command kind, and the first assertion alone does not complete the original test"
     }
   ]
 }

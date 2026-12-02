@@ -150,7 +150,8 @@ const descend = (value: unknown, segment: string): unknown => {
   if (value === null || value === undefined) return undefined;
   // `$map:<field>`: that field of every element (`options.map(o => o.id)`).
   if (segment.startsWith("$map:")) {
-    const keys = segment.slice(5).split(".");
+    // `>` also separates keys, since the path itself splits at dots: `$map:cases>0>definitionId`, `$map:seats>length`.
+    const keys = segment.slice(5).split(/[.>]/);
     return Array.isArray(value) ? value.map(item => keys.reduce((found: unknown, key) => found && typeof found === "object" ? (found as Record<string, unknown>)[key] : undefined, item)) : undefined;
   }
   // `$indexOf:<value>`: the position of that element in an array (-1 when absent), for order checks.
@@ -433,6 +434,9 @@ const partial = (actual: unknown, expected: unknown): boolean => {
   // Matchers inside expected values: `{"$includes": "x"}` (a string containing x), `{"$matches": "re"}`.
   if (expected && typeof expected === "object" && !Array.isArray(expected)) {
     const matcher = expected as { $includes?: unknown; $matches?: unknown; $some?: unknown; $none?: unknown; $every?: unknown; $absent?: unknown; $length?: unknown; $gt?: unknown; $lt?: unknown };
+    // `{"$all": [a, b]}`: the value matches every listed expectation (two `$some`s on one list).
+    const all = (expected as { $all?: unknown }).$all;
+    if (Array.isArray(all)) return all.every(item => partial(actual, item));
     if (typeof matcher.$includes === "string") return typeof actual === "string" && actual.includes(matcher.$includes);
     if (typeof matcher.$matches === "string") return typeof actual === "string" && new RegExp(matcher.$matches).test(actual);
     // `{"$some": x}`: an array with an element matching x (a nested `.some(...)`).
@@ -697,8 +701,9 @@ export function runTest(test: CaseTest, onEngine?: (engine: Engine, skip: number
             const kind = str(step.kind, "kind");
             const agent = kind === "legal-pass" ? new kernel.LegalPassAgent() : kind === "legal-random" ? new kernel.LegalRandomAgent(Number(at("seed") ?? 1))
               : kind === "scripted" ? new kernel.ScriptedController(at("steps") as string[][])
-              // The heuristic player reads the current engine's catalog, as `new HeuristicAgent(engine.deps.catalog.values())`.
-              : kind === "heuristic" ? new kernel.HeuristicAgent((run.engine as unknown as { deps: { catalog: Map<string, CardDefinition> } }).deps.catalog.values())
+              // The heuristic player reads the current engine's catalog, as `new HeuristicAgent(engine.deps.catalog.values())`;
+              // before any `base` it has none (`new HeuristicAgent([])`).
+              : kind === "heuristic" ? new kernel.HeuristicAgent(run.engine ? (run.engine as unknown as { deps: { catalog: Map<string, CardDefinition> } }).deps.catalog.values() : [])
               : fail(`agent: unknown kind ${kind}`);
             run.agents.set(str(step.create, "create"), agent);
             break;

@@ -697,7 +697,7 @@
   "outOfScope": [
     {
       "name": "synchronous computer observation > uses the combined adapter path and retains legal commands",
-      "reason": "rule 1: the subject is the computer seat adapter: runSeatAgents runs a LegalPassAgent (a computer player) and the spy reads its observeWithPlanningState path"
+      "reason": "missing form: the agent op cannot set a controller's agentType. The original sets LegalPassAgent.agentType = \"turn-planning\" so runSeatAgents takes the observeWithPlanningState path the spy counts; the agent kinds (legal-pass, legal-random, scripted, heuristic) all keep their own agentType, so the spy would see 0 calls"
     }
   ]
 }

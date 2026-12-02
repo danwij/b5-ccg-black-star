@@ -299,6 +299,10 @@ fn same(left: &Value, right: &Value) -> bool {
 fn partial(actual: &Value, expected: &Value) -> bool {
     // Matchers inside expected values (vocabulary v0.1). `$matches` patterns with regex syntax are
     // refused before this point (see `regex_matcher`).
+    // `{"$all": [a, b]}`: the value matches every listed expectation.
+    if let Some(all) = expected.get("$all").and_then(Value::as_array) {
+        return all.iter().all(|inner| partial(actual, inner));
+    }
     if let Some(needle) = expected.get("$includes").and_then(Value::as_str) {
         return actual.as_str().is_some_and(|text| text.contains(needle));
     }
@@ -411,12 +415,15 @@ struct Slot {
 
 struct Shared {
     reference: Arc<Map<String, Value>>,
+    /// Parsed bases, for the current case file only. Kept for the whole run, they and a per-base copy of
+    /// the reference content grew to about 20 GB (5,000+ bases).
     bases: HashMap<String, Arc<Value>>,
-    contents: HashMap<String, Arc<Content>>,
+    /// The content built from the unpatched reference catalog, shared by every base without patches.
+    reference_content: Option<Arc<Content>>,
     /// `generated/base-index.json`: "file|test|step" to the base file of a fixture base step.
-    index: Map<String, Value>,
+    index: Arc<Map<String, Value>>,
     /// `generated/decks.json`: the starter deck per race, for `{"$deck": race}`.
-    decks: Map<String, Value>,
+    decks: Arc<Map<String, Value>>,
 }
 
 impl Shared {
@@ -545,12 +552,17 @@ impl Run<'_> {
             }
             if let Some(field) = segment.strip_prefix("$map:") {
                 current = match current {
+                    // `>` also separates keys (`$map:cases>0>definitionId`); arrays read `length` and indexes.
                     Some(Value::Array(items)) => Some(Value::Array(items.iter().map(|item| {
-                        let mut found = Some(item);
-                        for key in field.split('.') {
-                            found = found.and_then(|value| value.get(key));
+                        let mut found = Some(item.clone());
+                        for key in field.split(['.', '>']) {
+                            found = found.and_then(|value| match &value {
+                                Value::Array(list) if key == "length" => Some(Value::from(list.len())),
+                                Value::Array(list) => key.parse::<usize>().ok().and_then(|index| list.get(index).cloned()),
+                                Value::Object(_) | Value::Null | Value::Bool(_) | Value::Number(_) | Value::String(_) => value.get(key).cloned(),
+                            });
                         }
-                        found.cloned().unwrap_or(Value::Null)
+                        found.unwrap_or(Value::Null)
                     }).collect())),
                     Some(_) | None => None,
                 };
@@ -847,7 +859,11 @@ impl Run<'_> {
                     Box::new(agent::LegalRandomAgent::new(seed.as_u64().and_then(|seed| u32::try_from(seed).ok()).unwrap_or(1)))
                 }
                 Some("scripted") => Box::new(agent::ScriptedController::new(serde_json::from_value(self.substitute(&step.get("steps").cloned().unwrap_or(json!([])))?)?)),
-                Some("heuristic") => Box::new(agent::heuristic::HeuristicAgent::new(self.content()?)),
+                // Before any `base` there is no catalog: an empty one (`new HeuristicAgent([])`).
+                Some("heuristic") => {
+                    let content = if self.slots.contains_key(&self.current) { self.content()? } else { Arc::new(Content::default()) };
+                    Box::new(agent::heuristic::HeuristicAgent::new(content))
+                }
                 other => return failed(format!("agent: unknown kind {other:?}")),
             };
             self.agents.insert(name, agent);
@@ -1035,7 +1051,8 @@ impl Run<'_> {
                     }
                     catalog = Some(Arc::new(patched));
                 }
-                let content = if catalog.is_none() { self.shared.contents.get(&name).cloned() } else { None };
+                let patched = catalog.is_some();
+                let content = if patched { None } else { self.shared.reference_content.clone() };
                 let slot = Slot {
                     state: base.get("state").cloned().unwrap_or(Value::Null),
                     catalog: catalog.unwrap_or_else(|| self.shared.reference.clone()),
@@ -1049,7 +1066,9 @@ impl Run<'_> {
                 self.slots.insert(as_name.clone(), slot);
                 self.current = as_name;
                 let content = self.content()?;
-                self.shared.contents.entry(name).or_insert(content);
+                if !patched {
+                    self.shared.reference_content.get_or_insert(content);
+                }
             }
             "use" => self.current = text("engine")?,
             "restart" => {
@@ -1500,20 +1519,74 @@ fn case_files_run_on_the_structural_engine() -> Fallible<()> {
     }
 }
 
+/// One test's result: its outcome, the failure line (failures only) and its report entry.
+type TestResult = (&'static str, Option<String>, Value);
+
+/// Runs every test of one case file. `targets` (matrix-selected runs) lists the tests to run; the
+/// names it still holds afterwards were not found.
+fn run_file(shared: &mut Shared, name: &str, case: &Value, mut targets: Option<&mut HashSet<String>>) -> Vec<TestResult> {
+    // Bases are shared by the tests of one file; dropping them per file bounds the runner's memory.
+    shared.bases.clear();
+    let mut results = Vec::new();
+    // A second test with the same name is keyed "name#2" in the base index (see make-bases.test.ts).
+    let mut seen: HashMap<String, u32> = HashMap::new();
+    for test in case.get("tests").and_then(Value::as_array).into_iter().flatten() {
+        let test_name = test.get("name").and_then(Value::as_str).unwrap_or_default();
+        let count = seen.entry(test_name.to_owned()).or_insert(0);
+        *count += 1;
+        let key = if *count == 1 { format!("{name}|{test_name}|") } else { format!("{name}|{test_name}#{count}|") };
+        if let Some(names) = targets.as_deref_mut() && !names.remove(test_name) {
+            continue;
+        }
+        let mut run = Run {
+            shared: &mut *shared, key, slots: HashMap::new(), current: String::new(), bindings: HashMap::new(),
+            saved: HashMap::new(), result: Value::Null, serial: 0, expectations: Vec::new(), agents: HashMap::new(),
+        };
+        let mut stop = None;
+        for (index, step) in test.get("steps").and_then(Value::as_array).into_iter().flatten().enumerate() {
+            if let Err(reason) = run.step(index, step) {
+                stop = Some((index, reason));
+                break;
+            }
+        }
+        let wrong: Vec<String> = run.expectations.iter().filter_map(|(index, problem)| problem.as_ref().map(|problem| format!("step {index}: {problem}"))).collect();
+        let checked = run.expectations.len();
+        let (outcome, detail) = match (&stop, wrong.is_empty()) {
+            (Some((index, Stop::Failed(message))), _) => ("fail", format!("step {index}: {message}")),
+            (_, false) => ("fail", wrong.join("; ")),
+            (Some((index, Stop::Unsupported(reason))), true) => ("unsupported", format!("step {index}: {reason}")),
+            (None, true) => ("pass", String::new()),
+        };
+        let test_name = test.get("name").cloned().unwrap_or(Value::Null);
+        let failure = (outcome == "fail").then(|| format!("{name} :: {} :: {detail}", as_text(&test_name)));
+        results.push((outcome, failure, json!({"file": name, "test": test_name, "outcome": outcome, "expectationsChecked": checked, "detail": detail})));
+    }
+    results
+}
+
+/// The case files a run selects, in name order. `B5_CASES_ONLY=a,b` keeps the files whose name contains
+/// any of the listed texts; `finished` (a resumed run) drops the files an earlier run completed.
+fn select_files(mut files: Vec<(String, PathBuf)>, only: Option<&str>, finished: &HashSet<String>) -> Vec<(String, PathBuf)> {
+    files.sort();
+    if let Some(only) = only {
+        let wanted: Vec<&str> = only.split(',').map(str::trim).filter(|text| !text.is_empty()).collect();
+        files.retain(|(name, _)| wanted.iter().any(|text| name.contains(text)));
+    }
+    files.retain(|(name, _)| !finished.contains(name));
+    files
+}
+
 fn run_all() -> Fallible<()> {
     let directory = cases_dir();
     let catalog_file = directory.join("generated/catalog.json");
     if !catalog_file.exists() {
         return Err("packages/rules-fixtures/cases/generated/catalog.json is missing: run `npm run cases:bases`".into());
     }
-    let reference: Map<String, Value> = serde_json::from_str(&std::fs::read_to_string(catalog_file)?)?;
-    let read_map = |name: &str| -> Fallible<Map<String, Value>> {
-        Ok(serde_json::from_str(&std::fs::read_to_string(directory.join("generated").join(name))?)?)
+    let reference: Arc<Map<String, Value>> = Arc::new(serde_json::from_str(&std::fs::read_to_string(catalog_file)?)?);
+    let read_map = |name: &str| -> Fallible<Arc<Map<String, Value>>> {
+        Ok(Arc::new(serde_json::from_str(&std::fs::read_to_string(directory.join("generated").join(name))?)?))
     };
-    let mut shared = Shared {
-        reference: Arc::new(reference), bases: HashMap::new(), contents: HashMap::new(),
-        index: read_map("base-index.json")?, decks: read_map("decks.json")?,
-    };
+    let (index, decks) = (read_map("base-index.json")?, read_map("decks.json")?);
     let matrix_only = std::env::var("B5_CASES_MATRIX_ONLY").is_ok_and(|value| value == "1");
     let mut targets = match std::env::var_os("B5_CASES_MATRIX_TARGETS") {
         Some(path) if matrix_only => {
@@ -1536,68 +1609,94 @@ fn run_all() -> Fallible<()> {
                 let entry = entry?;
                 let path = entry.path();
                 if entry.file_type()?.is_file() && path.extension().is_some_and(|extension| extension == "json") {
-                    files.push(path);
+                    let name = path.strip_prefix(&directory)?.to_string_lossy().replace('\\', "/");
+                    files.push((name, path));
                 }
             }
         }
     }
-    files.sort();
-    // `B5_CASES_ONLY=<text>` runs only the case files whose name contains it, and keeps the full report.
     let only = std::env::var("B5_CASES_ONLY").ok().filter(|only| !only.is_empty());
-    if let Some(only) = &only {
-        files.retain(|path| path.file_name().is_some_and(|name| name.to_string_lossy().contains(only.as_str())));
+    // `generated/rust-cases-progress.txt` lists each finished file, one per line, as the run goes.
+    // `B5_CASES_RESUME=1` skips the files listed there (an interrupted run) and keeps appending.
+    let progress_file = directory.join("generated/rust-cases-progress.txt");
+    let resume = std::env::var("B5_CASES_RESUME").is_ok_and(|value| value == "1");
+    let finished: HashSet<String> = if resume {
+        std::fs::read_to_string(&progress_file).unwrap_or_default().lines().map(str::to_owned).collect()
+    } else {
+        std::fs::write(&progress_file, "")?;
+        HashSet::new()
+    };
+    let progress = std::sync::Mutex::new(std::fs::OpenOptions::new().create(true).append(true).open(&progress_file)?);
+    let mut files = select_files(files, only.as_deref(), &finished);
+    if let Some(selected) = targets.as_ref() {
+        files.retain(|(name, _)| selected.contains_key(name));
+        if let Some(missing) = selected.keys().find(|name| !files.iter().any(|(file, _)| file == *name)) {
+            return Err(format!("matrix target file missing: {missing}").into());
+        }
     }
+    // Each file is one job: its name, path and (matrix-selected runs) the tests to run.
+    let jobs: Vec<(String, PathBuf, Option<HashSet<String>>)> = files
+        .into_iter()
+        .map(|(name, path)| {
+            let wanted = targets.as_mut().and_then(|selected| selected.remove(&name));
+            (name, path, wanted)
+        })
+        .collect();
+    // `B5_CASES_THREADS=n` workers (default: the available cores, at most 16) take files in turn.
+    let threads = match std::env::var("B5_CASES_THREADS").ok().filter(|value| !value.is_empty()) {
+        Some(value) => value.parse::<usize>().map_err(|_| format!("B5_CASES_THREADS: not a count: {value:?}"))?.max(1),
+        None => std::thread::available_parallelism().map_or(1, usize::from).min(16),
+    };
+    let queue = std::sync::Mutex::new(jobs.into_iter().enumerate().collect::<std::collections::VecDeque<_>>());
+    let mut done: Vec<(usize, Vec<TestResult>, usize)> = Vec::new();
+    std::thread::scope(|scope| -> Fallible<()> {
+        let mut workers = Vec::new();
+        for _ in 0..threads {
+            let (queue, progress, reference, index, decks) = (&queue, &progress, reference.clone(), index.clone(), decks.clone());
+            // The engine's recursion needs more than a thread's default stack, as on the runner thread.
+            let worker = std::thread::Builder::new().stack_size(256 * 1024 * 1024).spawn_scoped(scope, move || -> Result<Vec<(usize, Vec<TestResult>, usize)>, String> {
+                let mut shared = Shared { reference, bases: HashMap::new(), reference_content: None, index, decks };
+                let mut out = Vec::new();
+                loop {
+                    let next = queue.lock().map_err(|_| "the case queue was poisoned".to_owned())?.pop_front();
+                    let Some((position, (name, path, mut wanted))) = next else { break };
+                    let text = std::fs::read_to_string(&path).map_err(|error| format!("{name}: {error}"))?;
+                    let parsed = serde_json::from_str(&text).map_err(|error| format!("{name}: {error}"))?;
+                    let case = matrix_templates::expand(parsed, &name).map_err(|error| format!("{name}: {error}"))?;
+                    let results = run_file(&mut shared, &name, &case, wanted.as_mut());
+                    out.push((position, results, wanted.map_or(0, |names| names.len())));
+                    let mut log = progress.lock().map_err(|_| "the progress file lock was poisoned".to_owned())?;
+                    std::io::Write::write_all(&mut *log, format!("{name}
+").as_bytes()).map_err(|error| format!("progress file: {error}"))?;
+                }
+                Ok(out)
+            })?;
+            workers.push(worker);
+        }
+        for worker in workers {
+            done.extend(worker.join().map_err(|_| "a case worker thread panicked")??);
+        }
+        Ok(())
+    })?;
+    done.sort_by_key(|(position, _, _)| *position);
+
     let mut report = Vec::new();
     let mut totals: BTreeMap<&str, u64> = BTreeMap::new();
     let mut failures = Vec::new();
-    for file in files {
-        let name = file.strip_prefix(&directory)?.to_string_lossy().replace('\\', "/");
-        if targets.as_ref().is_some_and(|files| !files.contains_key(&name)) { continue; }
-        let case = matrix_templates::expand(serde_json::from_str(&std::fs::read_to_string(&file)?)?, &name)?;
-        // A second test with the same name is keyed "name#2" in the base index (see make-bases.test.ts).
-        let mut seen: HashMap<String, u32> = HashMap::new();
-        for test in case.get("tests").and_then(Value::as_array).into_iter().flatten() {
-            let test_name = test.get("name").and_then(Value::as_str).unwrap_or_default();
-            let count = seen.entry(test_name.to_owned()).or_insert(0);
-            *count += 1;
-            let key = if *count == 1 { format!("{name}|{test_name}|") } else { format!("{name}|{test_name}#{count}|") };
-            if let Some(selected) = targets.as_mut() {
-                let names = selected.get_mut(&name).ok_or_else(|| format!("matrix target file missing: {name}"))?;
-                if !names.remove(test_name) { continue; }
-            }
-            let mut run = Run {
-                shared: &mut shared, key, slots: HashMap::new(), current: String::new(), bindings: HashMap::new(),
-                saved: HashMap::new(), result: Value::Null, serial: 0, expectations: Vec::new(), agents: HashMap::new(),
-            };
-            let mut stop = None;
-            for (index, step) in test.get("steps").and_then(Value::as_array).into_iter().flatten().enumerate() {
-                if let Err(reason) = run.step(index, step) {
-                    stop = Some((index, reason));
-                    break;
-                }
-            }
-            let wrong: Vec<String> = run.expectations.iter().filter_map(|(index, problem)| problem.as_ref().map(|problem| format!("step {index}: {problem}"))).collect();
-            let checked = run.expectations.len();
-            let (outcome, detail) = match (&stop, wrong.is_empty()) {
-                (Some((index, Stop::Failed(message))), _) => ("fail", format!("step {index}: {message}")),
-                (_, false) => ("fail", wrong.join("; ")),
-                (Some((index, Stop::Unsupported(reason))), true) => ("unsupported", format!("step {index}: {reason}")),
-                (None, true) => ("pass", String::new()),
-            };
+    let mut missing = 0;
+    for (_, results, unfound) in done {
+        missing += unfound;
+        for (outcome, failure, entry) in results {
             *totals.entry(outcome).or_default() += 1;
-            let test_name = test.get("name").cloned().unwrap_or(Value::Null);
-            if outcome == "fail" {
-                failures.push(format!("{name} :: {} :: {detail}", as_text(&test_name)));
-            }
-            report.push(json!({"file": name, "test": test_name, "outcome": outcome, "expectationsChecked": checked, "detail": detail}));
+            failures.extend(failure);
+            report.push(entry);
         }
     }
     let out = json!({"totals": totals, "tests": report});
-    if let Some(names) = targets.as_ref() {
-        let missing: usize = names.values().map(HashSet::len).sum();
-        if missing > 0 { return Err(format!("{missing} matrix targets were not found").into()); }
+    if targets.is_some() && missing > 0 {
+        return Err(format!("{missing} matrix targets were not found").into());
     }
-    let report_name = match (targets.is_some(), only.is_some(), matrix_only) {
+    let report_name = match (targets.is_some(), only.is_some() || resume, matrix_only) {
         (true, _, _) => "generated/rust-cases-matrix-selected.json",
         (false, true, _) => "generated/rust-cases-only.json",
         (false, false, true) => "generated/rust-cases-matrix.json",
@@ -1609,6 +1708,17 @@ fn run_all() -> Fallible<()> {
     } else {
         Err(format!("{} case tests failed on the structural engine:\n{}", failures.len(), failures.join("\n")).into())
     }
+}
+
+#[test]
+fn file_selection_takes_lists_and_resumes() {
+    let files = ["c-three.json", "a-one.json", "b-two.json"].map(|name| (name.to_owned(), PathBuf::from(name))).to_vec();
+    let names = |selected: Vec<(String, PathBuf)>| selected.into_iter().map(|(name, _)| name).collect::<Vec<_>>();
+    let none = HashSet::new();
+    assert_eq!(names(select_files(files.clone(), None, &none)), ["a-one.json", "b-two.json", "c-three.json"]);
+    assert_eq!(names(select_files(files.clone(), Some("one, three"), &none)), ["a-one.json", "c-three.json"]);
+    let finished = HashSet::from(["a-one.json".to_owned()]);
+    assert_eq!(names(select_files(files, None, &finished)), ["b-two.json", "c-three.json"]);
 }
 
 #[test]

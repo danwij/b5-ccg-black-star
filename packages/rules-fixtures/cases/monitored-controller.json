@@ -1,7 +1,219 @@
 {
   "schema": "b5.engine-case.v1",
   "source": "packages/engine-kernel/src/monitored-controller.test.ts",
-  "tests": [],
+  "tests": [
+    {
+      "name": "monitored controller integration > ordinary controllers choose No and explicit confirmation without ranking unavailable private information",
+      "steps": [
+        {
+          "op": "bind",
+          "value": {
+            "recipient": "bot",
+            "version": 8,
+            "manifest": {
+              "manifestHash": "manifest"
+            },
+            "monitoredDeals": {
+              "contexts": [
+                {
+                  "id": "ctx",
+                  "proposerSeat": "other",
+                  "status": "drafting",
+                  "createdAt": {
+                    "turn": 3,
+                    "sequence": 20,
+                    "phase": "action"
+                  },
+                  "expiresTurn": 3,
+                  "source": {
+                    "sourceId": "event",
+                    "sourceGeneration": 1,
+                    "sourcePlayId": "play",
+                    "monitor": {
+                      "id": "monitor",
+                      "generation": 1
+                    },
+                    "rotationSequence": 1
+                  }
+                }
+              ],
+              "drafts": [],
+              "contracts": [],
+              "acceptanceOpen": true,
+              "authoring": {
+                "clock": {
+                  "turn": 3,
+                  "sequence": 20,
+                  "phase": "action"
+                },
+                "activeSeats": [
+                  "bot",
+                  "other"
+                ],
+                "entries": [],
+                "conflicts": [],
+                "ballots": []
+              }
+            },
+            "pending": {
+              "decisionId": "opening",
+              "decision": {
+                "decisionId": "opening",
+                "chooserSeat": "bot",
+                "kind": "list",
+                "min": 1,
+                "max": 1,
+                "optional": false,
+                "prompt": "Propose now?",
+                "monitoredOpening": true,
+                "options": [
+                  {
+                    "id": "yes",
+                    "label": "Yes"
+                  },
+                  {
+                    "id": "no",
+                    "label": "No"
+                  }
+                ]
+              }
+            }
+          },
+          "as": "view"
+        },
+        {
+          "op": "agent",
+          "create": "pass",
+          "kind": "legal-pass"
+        },
+        {
+          "op": "agent",
+          "create": "random",
+          "kind": "legal-random",
+          "seed": 17
+        },
+        {
+          "op": "agent",
+          "create": "heuristic",
+          "kind": "heuristic"
+        },
+        {
+          "op": "agent",
+          "decide": "pass",
+          "observation": "$view",
+          "as": "passOpening"
+        },
+        {
+          "op": "expect",
+          "path": "$passOpening.command.args.optionIds",
+          "equals": [
+            "no"
+          ]
+        },
+        {
+          "op": "agent",
+          "decide": "random",
+          "observation": "$view",
+          "as": "randomOpening"
+        },
+        {
+          "op": "expect",
+          "path": "$randomOpening.command.args.optionIds",
+          "equals": [
+            "no"
+          ]
+        },
+        {
+          "op": "agent",
+          "decide": "heuristic",
+          "observation": "$view",
+          "as": "heuristicOpening"
+        },
+        {
+          "op": "expect",
+          "path": "$heuristicOpening.command.args.optionIds",
+          "equals": [
+            "no"
+          ]
+        },
+        {
+          "op": "delete",
+          "path": "$view.pending.decision.monitoredOpening"
+        },
+        {
+          "op": "set",
+          "path": "$view.pending.decision.options",
+          "value": [
+            {
+              "id": "cancel",
+              "label": "Cancel"
+            },
+            {
+              "id": "confirm",
+              "label": "Confirm breach"
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "$view.monitoredDeals.warning",
+          "value": {
+            "kind": "requires-confirmation",
+            "actor": "bot",
+            "key": "key",
+            "matches": [
+              {
+                "contractId": "contract",
+                "clauseIds": [
+                  "pact"
+                ]
+              }
+            ],
+            "warning": "Confirmed breach"
+          }
+        },
+        {
+          "op": "agent",
+          "decide": "pass",
+          "observation": "$view",
+          "as": "passConfirm"
+        },
+        {
+          "op": "expect",
+          "path": "$passConfirm.command.args.optionIds",
+          "equals": [
+            "confirm"
+          ]
+        },
+        {
+          "op": "agent",
+          "decide": "random",
+          "observation": "$view",
+          "as": "randomConfirm"
+        },
+        {
+          "op": "expect",
+          "path": "$randomConfirm.command.args.optionIds",
+          "equals": [
+            "confirm"
+          ]
+        },
+        {
+          "op": "agent",
+          "decide": "heuristic",
+          "observation": "$view",
+          "as": "heuristicConfirm"
+        },
+        {
+          "op": "expect",
+          "path": "$heuristicConfirm.command.args.optionIds",
+          "equals": [
+            "confirm"
+          ]
+        }
+      ]
+    }
+  ],
   "outOfScope": [
     {
       "name": "conservative monitored controller decisions > accepts a lawful no-liability benefit using the exact revision without inspecting hands",
@@ -24,16 +236,12 @@
       "reason": "calls monitoredNegotiationReply on a plain observation object; builds no engine. It tests the controller's reply to suspended and liability offers"
     },
     {
-      "name": "monitored controller integration > ordinary controllers choose No and explicit confirmation without ranking unavailable private information",
-      "reason": "Rule 1: the subject is the computer player (LegalPassAgent, LegalRandomAgent, HeuristicAgent over plain observations, no engine). The vi.spyOn(HeuristicAgent, \"rank\") throw-stub is that agent's instrumentation, so it is out of scope regardless of spies."
-    },
-    {
       "name": "monitored controller integration > sends an exact private bot reply while human gameplay remains pending and never calls the ordinary policy",
-      "reason": "Rule 1: the subject is the computer-player driver runSeatAgents and its ordinary policy. Rule 2: the engine is a hand-built fake object with project/apply stub bodies, not a case engine, and the assertions read the stub's recorded commands."
+      "reason": "drives runSeatAgents on a hand-built fake engine (project/apply stubs that record commands); the agent op runs on real engines, and no fixture base reaches a pending monitored opening or an open draft for a computer seat, so a faithful rewrite needs a new engine scenario first."
     },
     {
       "name": "monitored controller integration > the driver preserves a scripted native Yes instead of replacing it with conservative No",
-      "reason": "Rule 1: the subject is the computer-player driver runSeatAgents with a ScriptedController agent. Rule 2: the engine is a hand-built fake object with stub bodies, and the assertions read the stub's recorded commands."
+      "reason": "drives runSeatAgents on a hand-built fake engine (project/apply stubs that record commands); the agent op runs on real engines, and no fixture base reaches a pending monitored opening or an open draft for a computer seat, so a faithful rewrite needs a new engine scenario first."
     }
   ]
 }

@@ -285,12 +285,47 @@
           "equals": "${current}"
         }
       ]
-    }
-  ],
-  "outOfScope": [
+    },
     {
       "name": "public current conflict strength > the policy stops at the current margin even when stored totals remain zero",
-      "reason": "pairs an engine projection read with a HeuristicAgent decision (decide() outcome and budget); it tests the computer player's policy, not the engine, and it mutates the projected view and its decision options, so there is no engine assertion to translate."
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "helpers#startAction",
+          "args": [
+            {
+              "humanThird": "fixture.conflict.diplomacy",
+              "declareHuman": true
+            }
+          ]
+        },
+        { "op": "bind", "path": "view.seat-human", "as": "obs" },
+        {
+          "op": "set",
+          "path": "$obs.conflicts[0].currentStrength",
+          "value": { "basis": "current-phase", "support": 5, "opposition": 0, "requiredMargin": 1 }
+        },
+        {
+          "op": "bind",
+          "path": "$obs.pending.decision.options[id^=support:]",
+          "as": "support"
+        },
+        {
+          "op": "set",
+          "path": "$obs.pending.decision.options",
+          "value": [ "${support}", { "id": "pass", "label": "Pass" } ]
+        },
+        { "op": "agent", "create": "policy", "kind": "heuristic" },
+        { "op": "agent", "decide": "policy", "observation": "$obs", "as": "first" },
+        { "op": "expect", "path": "$first.command.args.optionIds", "equals": [ "pass" ] },
+        { "op": "set", "path": "$obs.conflicts[0].currentStrength.bonusMargin", "value": 6 },
+        { "op": "agent", "decide": "policy", "observation": "$obs", "as": "second" },
+        { "op": "expect", "path": "$second.command.args.optionIds", "equals": [ "${support.id}" ] },
+        { "op": "set", "path": "$obs.conflicts[0].currentStrength", "value": { "$undefined": true } },
+        { "op": "agent", "decide": "policy", "observation": "$obs", "as": "third" },
+        { "op": "expect", "path": "$third.command.args.optionIds", "equals": [ "pass" ] }
+      ]
     }
-  ]
+  ],
+  "outOfScope": []
 }

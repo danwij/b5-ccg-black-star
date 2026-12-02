@@ -90,12 +90,20 @@
         { "op": "choose", "actor": "seat-human", "option": "play:${end}" },
         { "op": "expect", "path": "state.civilWarRaces", "notContains": "Human" }
       ]
-    }
-  ],
-  "outOfScope": [
+    },
     {
       "name": "seat controller > a scripted legal-pass controller finishes several decisions without a browser",
-      "reason": "drives the computer seat controller (LegalPassAgent through runSeatAgents) and checks its observation; a computer-player test, and no case op runs seat agents"
+      "steps": [
+        { "op": "base", "base": "action/human-narn" },
+        { "op": "bind", "as": "before", "path": "state.version" },
+        { "op": "agent", "create": "human", "kind": "legal-pass" },
+        { "op": "agent", "create": "narn", "kind": "legal-pass" },
+        { "op": "agent", "run": { "seat-human": "human", "seat-narn": "narn" }, "limit": 12, "deadlineMs": 50 },
+        { "op": "expect", "path": "state.version", "greaterThan": "${before}" },
+        { "op": "expect", "path": "view.seat-narn.hand.$json", "notContains": "Fixture Diplomat" },
+        { "op": "expect", "path": "view.seat-narn.opponentHandCounts.seat-human", "greaterThan": 0 }
+      ]
     }
-  ]
+  ],
+  "outOfScope": []
 }

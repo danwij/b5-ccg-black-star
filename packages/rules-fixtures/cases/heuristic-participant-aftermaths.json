@@ -18702,6 +18702,421 @@
       ]
     },
     {
+      "name": "Combat Experience prices ready-based power lost by future leadership",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 15
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.preferences.seat-human",
+          "value": {
+            "autoDeclineOptional": false
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 15
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.preferences.seat-narn",
+          "value": {
+            "autoDeclineOptional": false
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "moveZone",
+          "args": [
+            {
+              "$ref": "state.instances.${item}"
+            },
+            "discard"
+          ],
+          "each": "state.instances[*ownerSeat=seat-human&zone=hand].$map:id"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "host"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+          "as": "rival"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${host}.definitionId",
+          "as": "hostDef"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${rival}.definitionId",
+          "as": "rivalDef"
+        },
+        {
+          "op": "patchCard",
+          "id": "${hostDef}",
+          "set": {
+            "printedAbilities": {
+              "diplomacy": 3,
+              "intrigue": 7,
+              "leadership": 2,
+              "psi": 0
+            },
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "${rivalDef}",
+          "set": {
+            "printedAbilities": {
+              "diplomacy": 0,
+              "intrigue": 0,
+              "leadership": 0,
+              "psi": 0
+            },
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.rotated",
+          "value": true
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:247",
+          "zone": "hand",
+          "set": {
+            "marks": {}
+          },
+          "as": "source"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${host}.controllerSeat",
+          "as": "hostSeat"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${host}.entryGeneration",
+          "as": "hostGen"
+        },
+        {
+          "op": "serial",
+          "as": "cs"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "military",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.military",
+              "faceDown": false,
+              "status": "resolved",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${host}",
+                  "seatId": "${hostSeat}",
+                  "sideSeat": "${hostSeat}",
+                  "role": "support",
+                  "sourceAbility": "military",
+                  "asAbility": "military",
+                  "entryGeneration": "${hostGen}"
+                }
+              ],
+              "won": true,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 5,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[0].id",
+          "as": "cid"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "aftermath"
+        },
+        {
+          "op": "set",
+          "path": "state.resolvingConflictId",
+          "value": "${cid}"
+        },
+        {
+          "op": "set",
+          "path": "state.resolutionQueue",
+          "value": [
+            "${cid}"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.aftermathMarks",
+          "value": []
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "defineCard",
+          "id": "ability-income",
+          "from": "fixture.conflict.diplomacy",
+          "set": {
+            "identityKey": "ability-income",
+            "personalityKey": null,
+            "identityClass": "multiple",
+            "printedRace": null,
+            "raceRestricted": false,
+            "printedCost": 0,
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "conflict.mil-win-inf-1"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "ability-income",
+          "zone": "hand",
+          "set": {
+            "marks": {}
+          },
+          "as": "card"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "fASer"
+        },
+        {
+          "op": "defineCard",
+          "id": "ability-fleet-${fASer}",
+          "from": "fixture.human.cruiser",
+          "set": {
+            "identityKey": "ability-fleet-${fASer}",
+            "identityClass": "multiple",
+            "printedRace": "Human",
+            "printedAbilities": {
+              "military": 4
+            },
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "ability-fleet-${fASer}",
+          "zone": "support",
+          "set": {
+            "marks": {}
+          },
+          "as": "fA"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "fBSer"
+        },
+        {
+          "op": "defineCard",
+          "id": "ability-fleet-${fBSer}",
+          "from": "fixture.human.cruiser",
+          "set": {
+            "identityKey": "ability-fleet-${fBSer}",
+            "identityClass": "multiple",
+            "printedRace": "Narn",
+            "printedAbilities": {
+              "military": 12
+            },
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "ability-fleet-${fBSer}",
+          "zone": "support",
+          "set": {
+            "marks": {}
+          },
+          "as": "fB"
+        },
+        {
+          "op": "patchCard",
+          "id": "${hostDef}",
+          "set": {
+            "printedAbilities": {
+              "diplomacy": 30,
+              "intrigue": 7,
+              "leadership": 2,
+              "psi": 0
+            },
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:16",
+          "zone": "agenda",
+          "set": {
+            "marks": {}
+          },
+          "as": "agenda"
+        },
+        {
+          "op": "invoke",
+          "method": "abilityAftermathPreview",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${source}"
+            },
+            {
+              "$ref": "state.conflicts[id=${cid}]"
+            }
+          ],
+          "as": "q"
+        },
+        {
+          "op": "agent",
+          "create": "h",
+          "kind": "heuristic"
+        },
+        {
+          "op": "expect",
+          "path": "$q.future",
+          "defined": true
+        },
+        {
+          "op": "bind",
+          "path": "$q.future.after[fleetRef]",
+          "as": "led"
+        },
+        {
+          "op": "expect",
+          "path": "$led",
+          "defined": true
+        },
+        {
+          "op": "expect",
+          "path": "$led.opportunities",
+          "some": {
+            "margin": {
+              "$atLeastField": "requiredMargin"
+            }
+          }
+        },
+        {
+          "op": "expect",
+          "path": "$led.opportunities",
+          "some": {
+            "power": {
+              "$some": {
+                "seatId": "seat-human",
+                "after": {
+                  "$ltField": "before"
+                }
+              }
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.aftermathMarks",
+          "value": []
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "invoke",
+          "method": "promptAftermath",
+          "args": []
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "view"
+        },
+        {
+          "op": "agent",
+          "rank": "h",
+          "observation": "$view",
+          "as": "rk"
+        },
+        {
+          "op": "expect",
+          "path": "$rk[id=aftermath:${source}].score",
+          "lessThan": 0
+        }
+      ]
+    },
+    {
       "name": "committed-only reward previews never activate A Rising Power for free",
       "steps": [
         {
@@ -21519,10 +21934,6 @@
     {
       "name": "owner:1035 contextual permanent participant ability > weights possible future conflicts by remaining copies and legitimate inspected positions",
       "reason": "needs-primitive: submittedDeckLists counts by definition and a Engine.prototype beginReady spy predicate over hand instances; see requests.md (heuristic-participant-aftermaths, weights)"
-    },
-    {
-      "name": "Combat Experience prices ready-based power lost by future leadership",
-      "reason": "needs-primitive: first-match truthy fleetRef filter over q.future.after; see requests.md (heuristic-participant-aftermaths, Combat Experience)"
     }
   ]
 }

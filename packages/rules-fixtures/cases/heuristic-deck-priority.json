@@ -3621,24 +3621,985 @@
           "lessThan": 0
         }
       ]
-    }
-  ],
-  "outOfScope": [
-    {
-      "name": "deck-priority native computer scoring > quotes Drop Your Barriers as contribution, without increasing the target Psi rating",
-      "reason": "the original asserts afterMargin - beforeMargin === 4 on a nested conflict quote; no matcher expresses an arithmetic field difference, see requests.md"
     },
     {
-      "name": "deck-priority native computer scoring > models Reprogramming Team's full transfer price and both old/new promotion hosts",
-      "reason": "one quoted plan must hold two assets (old host to support, new host to innerCircle) at once; a some/$some matcher checks one element, so the conjunction across two assets cannot be stated, see requests.md"
+      "name": "deck-priority native computer scoring > quotes Drop Your Barriers as contribution, without increasing the target Psi rating",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "deck-priority-fixtures#prioritySetup",
+          "args": [
+            "owner:415"
+          ]
+        },
+        {
+          "op": "agent",
+          "create": "h",
+          "kind": "heuristic"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 15
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "hostSerial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.faction-stat-${hostSerial}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.faction-stat-${hostSerial}",
+            "personalityKey": null,
+            "printedCost": 3,
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 8,
+              "intrigue": 8,
+              "psi": 8,
+              "leadership": 8
+            },
+            "boldTraits": []
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.faction-stat-${hostSerial}",
+          "zone": "support",
+          "as": "host"
+        },
+        {
+          "op": "serial",
+          "as": "cs"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "psi",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.psi",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${host}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "support",
+                  "sourceAbility": "psi",
+                  "asAbility": "psi"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "actions"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.passMarks",
+          "value": []
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "view"
+        },
+        {
+          "op": "agent",
+          "rank": "h",
+          "observation": "$view",
+          "as": "ranked"
+        },
+        {
+          "op": "expect",
+          "path": "$ranked[id=activate:${subject}].coverage",
+          "equals": "modeled"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "actions"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.passMarks",
+          "value": []
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "view2"
+        },
+        {
+          "op": "bind",
+          "path": "$view2.pending.decision.options[id=activate:${subject}].deckPriority.plans[0].outcome.impact.conflicts[0].beforeMargin",
+          "as": "dybBefore"
+        },
+        {
+          "op": "expect",
+          "path": "$view2.pending.decision.options[id=activate:${subject}].deckPriority.plans",
+          "some": {
+            "outcome": {
+              "impact": {
+                "conflicts": {
+                  "$some": {
+                    "afterMargin": {
+                      "$add": [
+                        "${dybBefore}",
+                        4
+                      ]
+                    },
+                    "beforeMargin": "${dybBefore}"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${host}.marks",
+          "equals": {}
+        }
+      ]
     },
     {
       "name": "deck-priority native computer scoring > quotes Alyt's additional half leadership through its real action",
-      "reason": "the original asserts after.military - before.military === 3 on a nested asset quote; no matcher expresses an arithmetic field difference, see requests.md"
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "deck-priority-fixtures#prioritySetup",
+          "args": [
+            "owner:68"
+          ]
+        },
+        {
+          "op": "agent",
+          "create": "h",
+          "kind": "heuristic"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 15
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "hostSerial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.faction-stat-${hostSerial}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.faction-stat-${hostSerial}",
+            "personalityKey": null,
+            "printedCost": 3,
+            "printedRace": "Minbari",
+            "printedAbilities": {
+              "diplomacy": 5,
+              "intrigue": 5,
+              "psi": 5,
+              "leadership": 5
+            },
+            "boldTraits": []
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.faction-stat-${hostSerial}",
+          "zone": "support",
+          "as": "host"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "leaderSerial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.faction-stat-${leaderSerial}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.faction-stat-${leaderSerial}",
+            "personalityKey": null,
+            "printedCost": 3,
+            "printedRace": "Minbari",
+            "printedAbilities": {
+              "diplomacy": 4,
+              "intrigue": 4,
+              "psi": 4,
+              "leadership": 4
+            },
+            "boldTraits": []
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.faction-stat-${leaderSerial}",
+          "zone": "support",
+          "as": "leader"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "fleetSerial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.faction-stat-${fleetSerial}",
+          "from": "fixture.human.cruiser",
+          "set": {
+            "identityKey": "fixture.faction-stat-${fleetSerial}",
+            "personalityKey": null,
+            "printedCost": 3,
+            "printedRace": "Minbari",
+            "printedAbilities": {
+              "military": 6
+            },
+            "boldTraits": []
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.faction-stat-${fleetSerial}",
+          "zone": "support",
+          "as": "fleet"
+        },
+        {
+          "op": "patchCard",
+          "id": "fixture.faction-stat-${hostSerial}",
+          "set": {
+            "boldTraits": [
+              "Warrior Caste"
+            ]
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${leader}.leaderOf",
+          "value": "${fleet}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${leader}.rotated",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "actions"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.passMarks",
+          "value": []
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "view2"
+        },
+        {
+          "op": "expect",
+          "path": "$view2.pending.decision.options[id=alyt:${host}:${fleet}].deckPriority.modeled",
+          "equals": true
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${fleet}"
+            },
+            {
+              "$card": "fixture.faction-stat-${fleetSerial}"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "fleetBefore"
+        },
+        {
+          "op": "expect",
+          "path": "$view2.pending.decision.options[id=alyt:${host}:${fleet}].deckPriority.plans",
+          "some": {
+            "assets": {
+              "$some": {
+                "before": {
+                  "viewRef": "${fleet}",
+                  "abilities": {
+                    "military": "${fleetBefore}"
+                  }
+                },
+                "after": {
+                  "abilities": {
+                    "military": {
+                      "$add": [
+                        "${fleetBefore}",
+                        3
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
     },
     {
       "name": "deck-priority native computer scoring > prices Presidential Coup's public changes and native Clark bonus",
-      "reason": "the original asserts after.diplomacy - before.diplomacy === 5 on a nested asset quote; no matcher expresses an arithmetic field difference, see requests.md"
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "deck-priority-fixtures#prioritySetup",
+          "args": [
+            "owner:1130"
+          ]
+        },
+        {
+          "op": "agent",
+          "create": "h",
+          "kind": "heuristic"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 15
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1692",
+          "zone": "support",
+          "as": "clark"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${sponsor}.marks.shadow",
+          "value": 3
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "ic0Serial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.faction-stat-${ic0Serial}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.faction-stat-${ic0Serial}",
+            "personalityKey": null,
+            "printedCost": 3,
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 3,
+              "intrigue": 3,
+              "psi": 3,
+              "leadership": 3
+            },
+            "boldTraits": []
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.faction-stat-${ic0Serial}",
+          "zone": "support",
+          "as": "ic0"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${ic0}.zone",
+          "value": "innerCircle"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "ic1Serial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.faction-stat-${ic1Serial}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.faction-stat-${ic1Serial}",
+            "personalityKey": null,
+            "printedCost": 3,
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 3,
+              "intrigue": 3,
+              "psi": 3,
+              "leadership": 3
+            },
+            "boldTraits": []
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.faction-stat-${ic1Serial}",
+          "zone": "support",
+          "as": "ic1"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${ic1}.zone",
+          "value": "innerCircle"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "ic2Serial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.faction-stat-${ic2Serial}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.faction-stat-${ic2Serial}",
+            "personalityKey": null,
+            "printedCost": 3,
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 3,
+              "intrigue": 3,
+              "psi": 3,
+              "leadership": 3
+            },
+            "boldTraits": []
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.faction-stat-${ic2Serial}",
+          "zone": "support",
+          "as": "ic2"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${ic2}.zone",
+          "value": "innerCircle"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "actions"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.passMarks",
+          "value": []
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "view2"
+        },
+        {
+          "op": "expect",
+          "path": "$view2.pending.decision.options[id=sponsor:${subject}].deckPriority.modeled",
+          "equals": true
+        },
+        {
+          "op": "bind",
+          "path": "catalog[\"owner:1692\"].printedAbilities.diplomacy",
+          "as": "clarkBefore"
+        },
+        {
+          "op": "expect",
+          "path": "$view2.pending.decision.options[id=sponsor:${subject}].deckPriority.plans",
+          "some": {
+            "assets": {
+              "$some": {
+                "before": {
+                  "viewRef": "${clark}",
+                  "abilities": {
+                    "diplomacy": "${clarkBefore}"
+                  }
+                },
+                "after": {
+                  "abilities": {
+                    "diplomacy": {
+                      "$add": [
+                        "${clarkBefore}",
+                        5
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "deck-priority native computer scoring > models Reprogramming Team's full transfer price and both old/new promotion hosts",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "deck-priority-fixtures#prioritySetup",
+          "args": [
+            "owner:1235"
+          ]
+        },
+        {
+          "op": "agent",
+          "create": "h",
+          "kind": "heuristic"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 15
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 30
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].psiCorps",
+          "value": true
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "oldSerial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.faction-stat-${oldSerial}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.faction-stat-${oldSerial}",
+            "personalityKey": null,
+            "printedCost": 3,
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 2,
+              "intrigue": 2,
+              "psi": 2,
+              "leadership": 2
+            },
+            "boldTraits": []
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.faction-stat-${oldSerial}",
+          "zone": "support",
+          "as": "old"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "hostSerial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.faction-stat-${hostSerial}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.faction-stat-${hostSerial}",
+            "personalityKey": null,
+            "printedCost": 3,
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 8,
+              "intrigue": 8,
+              "psi": 8,
+              "leadership": 8
+            },
+            "boldTraits": []
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.faction-stat-${hostSerial}",
+          "zone": "support",
+          "as": "host"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1022",
+          "zone": "hand",
+          "as": "moved"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${old}.entryGeneration",
+          "as": "oldGen"
+        },
+        {
+          "op": "serial",
+          "as": "cs"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "status": "resolved",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${old}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "support",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy",
+                  "entryGeneration": "${oldGen}"
+                }
+              ],
+              "won": true,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "aftermath"
+        },
+        {
+          "op": "set",
+          "path": "state.resolutionQueue",
+          "value": [
+            "wave-conflict-${cs}"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.resolvingConflictId",
+          "value": "wave-conflict-${cs}"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.preferences.seat-human.autoDeclineOptional",
+          "value": false
+        },
+        {
+          "op": "bind",
+          "path": "catalog.owner:1022.name",
+          "as": "movedName"
+        },
+        {
+          "op": "serial",
+          "as": "ps"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "priority-after-${ps}",
+            "chooserSeat": "seat-human",
+            "kind": "aftermath",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Aftermath",
+            "publicPrompt": "Aftermath",
+            "options": [
+              {
+                "id": "aftermath:${moved}",
+                "label": "${movedName}"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "aftermath"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${moved}"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "actions"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.passMarks",
+          "value": []
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "view2"
+        },
+        {
+          "op": "agent",
+          "rank": "h",
+          "observation": "$view2",
+          "as": "ranked"
+        },
+        {
+          "op": "expect",
+          "path": "$ranked[id=activate:${subject}].coverage",
+          "equals": "modeled"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "actions"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.passMarks",
+          "value": []
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "view3"
+        },
+        {
+          "op": "expect",
+          "path": "$view3.pending.decision.options[id=activate:${subject}].deckPriority.plans",
+          "some": {
+            "outcome": {
+              "influenceCost": 8
+            },
+            "assets": {
+              "$all": [
+                {
+                  "$some": {
+                    "before": {
+                      "viewRef": "${old}"
+                    },
+                    "after": {
+                      "zone": "support"
+                    }
+                  }
+                },
+                {
+                  "$some": {
+                    "before": {
+                      "viewRef": "${host}"
+                    },
+                    "after": {
+                      "zone": "innerCircle"
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        }
+      ]
     }
-  ]
+  ],
+  "outOfScope": []
 }
